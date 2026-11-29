@@ -59,6 +59,7 @@ const QUICK = { home: ['dumbbell', 'accent'], recovery: ['heart', 'accent'], car
 
 export default function Today() {
   const data = useData((s) => s.data);
+  const activeId = useData((s) => s.activeWorkoutId);
   const update = useData((s) => s.update);
   const navigate = useNavigate();
   const today = useToday();
@@ -297,7 +298,7 @@ export default function Today() {
       {weightFirst ? weightBlock : todayBlock}
       {weightFirst ? todayBlock : weightBlock}
       {/* Not over the tour: What's new waits until it ends. */}
-      {(newsMode === 'sheet' && !tourDue(data)) || (newsOpen && news.length) ? <WhatsNewSheet notes={news} onClose={() => { setNewsOpen(false); update((d) => markSeen(d, APP.version)); }} /> : null}
+      {(newsMode === 'sheet' && !tourDue(data, { workoutActive: Boolean(activeId) })) || (newsOpen && news.length) ? <WhatsNewSheet notes={news} onClose={() => { setNewsOpen(false); update((d) => markSeen(d, APP.version)); }} /> : null}
       {weighing ? <WeighInSheet data={data} update={update} today={today} onClose={() => setWeighing(false)} /> : null}
       {/* One thin line, not a card (UX-02). */}
       {line === 'news' ? (

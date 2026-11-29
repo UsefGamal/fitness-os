@@ -19,6 +19,9 @@ const present = () => [...document.querySelectorAll('[data-tour]')].map((el) => 
 const find = (name) => (name ? document.querySelector(`[data-tour="${name}"]`) : null);
 const route = () => (window.location.hash || '#/').slice(1).split('?')[0] || '/';
 const go = (page) => { if (route() !== page) window.location.hash = `#${page}`; };
+// Where the tour was, so it carries on after the app comes back from the
+// background (the intro replays then and unmounts the tour for a moment).
+let resumeAt = 0;
 const TICK = 60; // ms between looks for the stop's control
 const SETTLE = 5; // looks while the page draws (300 ms)
 const WAIT = 20; // then give up on a control that never shows (1.2 s)
@@ -35,16 +38,17 @@ export default function GuidedTour() {
     const d = useData.getState().data;
     return tourStops({ meals: moduleOn(d, 'meals'), weight: moduleOn(d, 'weight') && !d.safety?.hide_weight });
   });
-  const [i, setI] = useState(0);
-  const [dir, setDir] = useState(1);
   // The control lit for this stop: undefined while the page draws.
   const [lit, setLit] = useState(undefined);
+  const [i, setIndex] = useState(() => resumeAt);
+  const setI = (n) => { resumeAt = n; setLit(undefined); setIndex(n); };
+  const [dir, setDir] = useState(1);
   const [rect, setRect] = useState(null);
   const [tipH, setTipH] = useState(200);
   const card = useRef(null);
 
   const stop = stops[i];
-  const end = (skipped) => { go('/'); update((d) => finishTour(d, todayISO(), { skipped })); };
+  const end = (skipped) => { resumeAt = 0; go('/'); update((d) => finishTour(d, todayISO(), { skipped })); };
   useEffect(() => pushOverlay(() => end(true)), []);
   // Both bars stay in place while the tour scrolls the page (styles.css).
   useEffect(() => {
@@ -100,7 +104,8 @@ export default function GuidedTour() {
 
   useLayoutEffect(() => {
     if (card.current) setTipH(card.current.offsetHeight);
-    card.current?.focus({ preventScroll: true });
+    // Focus the card once it shows, so TalkBack reads the new stop.
+    if (lit !== undefined) card.current?.focus({ preventScroll: true });
   }, [i, lit]);
 
   if (!stop) return null;
