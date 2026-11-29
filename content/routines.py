@@ -352,7 +352,7 @@ def timed(name, sets, secs, rest, group, note=None):
 
 STRENGTH_5X5 = routine(
     "strength-5x5", "Barbell strength 5x5, 3 days",
-    "Three big barbell lifts a session, five sets of five, more weight each time every set gets all five reps. Simple and very well known for first-year strength.",
+    "Three big barbell lifts a session, five sets of five, more weight each time every set gets all five reps. Day A comes twice a week and Day B once; swap them with Move on Plan to even it out. Sessions run about an hour.",
     "beginner", "gym",
     {"five_a": "Day A", "five_b": "Day B"},
     {"five_a": "Squat, bench press, row", "five_b": "Squat, overhead press, deadlift"},
@@ -382,16 +382,16 @@ STRENGTH_SIZE = routine(
     {"sunday": "heavy_upper", "monday": "heavy_lower", "wednesday": "size_upper", "thursday": "size_lower"},
     {
         "heavy_upper": session([
-            ex("Bench Press", 4, "4-6", "3m", "Chest", "1-3", warm_up=True),
-            ex("Bent-over Row", 4, "4-6", "3m", "Back", "1-3"),
-            ex("Overhead Press", 3, "5-8", "2-3m", "Shoulders", "1-3"),
-            ex("Pull-up", 3, "5-8", "2m", "Back", "1-3", note="Use the assisted machine or a band if you need to."),
+            ex("Bench Press", 4, "4-6", "3m", "Chest", warm_up=True),
+            ex("Bent-over Row", 4, "4-6", "3m", "Back"),
+            ex("Overhead Press", 3, "5-8", "2-3m", "Shoulders"),
+            ex("Pull-up", 3, "5-8", "2m", "Back", note="Use the assisted machine or a band if you need to."),
             ex("Dumbbell Curl", 2, "8-10", "1m", "Arms", "1-2"),
         ]),
         "heavy_lower": session([
-            ex("Back Squat", 4, "4-6", "3m", "Legs", "1-3", warm_up=True),
+            ex("Back Squat", 4, "4-6", "3m", "Legs", warm_up=True),
             ex("Deadlift", 3, "4-6", "3m", "Legs", "2-3", warm_up=True),
-            ex("Leg Press", 3, "8-10", "2m", "Legs", "1-3"),
+            ex("Leg Press", 3, "8-10", "2m", "Legs"),
             ex("Standing Calf Raise", 3, "8-10", "1m", "Legs", "1-2"),
         ]),
         "size_upper": session([
@@ -410,7 +410,7 @@ STRENGTH_SIZE = routine(
             ex("Seated Calf Raise", 3, "12-15", "1m", "Legs", "1-2"),
         ]),
     },
-    "RIR 1-3 means stop with 1-3 left. Heavy days stay at 2-3.",
+    "Heavy days stop with 2-3 left; size days can go to 1-2.",
 )
 
 THREE_TIER = routine(
@@ -418,9 +418,9 @@ THREE_TIER = routine(
     "Each day starts with one heavy lift for a few reps, then a second lift for medium reps, then light work for high reps. A common next step after 5x5.",
     "intermediate", "gym",
     {"tier_a1": "Squat day", "tier_b1": "Press day", "tier_a2": "Bench day", "tier_b2": "Deadlift day"},
-    {"tier_a1": "Heavy squat, bench, pulldown", "tier_b1": "Heavy press, deadlift, row",
-     "tier_a2": "Heavy bench, squat, pulldown", "tier_b2": "Heavy deadlift, press, row"},
-    {"sunday": "tier_a1", "monday": "tier_b1", "wednesday": "tier_a2", "thursday": "tier_b2"},
+    {"tier_a1": "Heavy squat, bench, pulldown", "tier_b1": "Heavy press, Romanian deadlift, row",
+     "tier_a2": "Heavy bench, leg press, pulldown", "tier_b2": "Heavy deadlift, press, row"},
+    {"sunday": "tier_a1", "monday": "tier_b1", "wednesday": "tier_a2", "friday": "tier_b2"},
     {
         "tier_a1": session([
             ex("Back Squat", 5, "3", "3m", "Legs", "2-3", warm_up=True, note="Heavy: 5 sets of 3."),
@@ -429,12 +429,12 @@ THREE_TIER = routine(
         ]),
         "tier_b1": session([
             ex("Overhead Press", 5, "3", "3m", "Shoulders", "2-3", warm_up=True),
-            ex("Deadlift", 3, "8", "2-3m", "Legs", "2-3"),
+            ex("Romanian Deadlift", 3, "10", "2m", "Legs", "1-3", warm_up=True),
             ex("Seated Cable Row", 3, "15", "1m", "Back", "1-2"),
         ]),
         "tier_a2": session([
             ex("Bench Press", 5, "3", "3m", "Chest", "2-3", warm_up=True),
-            ex("Back Squat", 3, "10", "2m", "Legs", "1-3"),
+            ex("Leg Press", 3, "10", "2m", "Legs", "1-3"),
             ex("Lat Pulldown", 3, "15", "1m", "Back", "1-2"),
         ]),
         "tier_b2": session([
@@ -489,7 +489,7 @@ CIRCUIT_20 = routine(
     {
         "circuit_a": session([
             timed("Bodyweight Squat", 3, "40s", "20s", "Legs"),
-            timed("Push-up", 3, "40s", "20s", "Chest", note="As many good reps as you can; knees down is fine."),
+            timed("Push-up", 3, "40s", "20s", "Chest", note="Keep moving for the 40 s; knees down is fine."),
             timed("Mountain Climbers", 3, "40s", "20s", "Core"),
             timed("Superman Row", 3, "40s", "20s", "Back"),
             timed("Plank", 3, "40s", "20s", "Core"),
@@ -514,20 +514,20 @@ CIRCUIT_20 = routine(
 
 WALK_TO_RUN = routine(
     "walk-to-run-3", "Walk to 5 km run, 3 days",
-    "From walking to running 5 km over about 8 weeks. Each run is a timed bout and the rest between is a brisk walk. The runs grow by 5 seconds each time you finish them all.",
+    "From walking to running 5 km. Each run is a timed bout and the rest between is a brisk walk. When you finish every run, the next ones are 5 seconds longer; most people run 20 minutes non-stop after 2-3 months.",
     "beginner", "home",
     {"run_a": "Run A", "run_b": "Run B", "run_c": "Run C"},
     {"run_a": "Short runs, walk between", "run_b": "Medium runs, walk between", "run_c": "Longer runs, walk between"},
     {"sunday": "run_a", "tuesday": "run_b", "thursday": "run_c"},
     {
         "run_a": session([
-            timed("Easy Run", 8, "60s", "90s", "Legs", note="Walk briskly during the rest. Run slow enough to talk."),
+            timed("Easy Run", 8, "60-120s", "90s", "Legs", note="Walk briskly during the rest. Run slow enough to talk."),
         ], HOME_WARM_UP, "5 min brisk walk"),
         "run_b": session([
-            timed("Easy Run", 6, "90s", "2m", "Legs", note="Walk briskly during the rest."),
+            timed("Easy Run", 6, "90-180s", "2m", "Legs", note="Walk briskly during the rest."),
         ], HOME_WARM_UP, "5 min brisk walk"),
         "run_c": session([
-            timed("Easy Run", 5, "120s", "2m", "Legs", note="Walk briskly during the rest. Once these reach 5 min, try 20 min without stopping."),
+            timed("Easy Run", 5, "120-300s", "2m", "Legs", note="Walk briskly during the rest. Once these reach 5 min, try 20 min without stopping."),
         ], HOME_WARM_UP, "5 min brisk walk"),
     },
     "Easy pace: you can still talk in short sentences.",
@@ -535,7 +535,7 @@ WALK_TO_RUN = routine(
 
 CARDIO_FITNESS = routine(
     "cardio-fitness-3", "Cardio fitness, 3 days",
-    "Two easy days at a pace you can talk at, for the heart and fat burning, and one short day of hard intervals on a bike or rower.",
+    "Two easy days at a pace you can talk at, for the heart, and one short day of hard intervals on a bike or rower.",
     "beginner", "gym",
     {"easy_a": "Easy cardio A", "hard": "Intervals", "easy_b": "Easy cardio B"},
     {"easy_a": "25 min easy, bike or brisk walk", "hard": "Bike or rower, 30 s hard", "easy_b": "25 min easy, rower or incline walk"},
@@ -558,7 +558,7 @@ PADEL_STRENGTH = routine(
     "padel-2", "Padel player, 2 days",
     "Two short strength days for padel or tennis: legs for quick steps, core for turning, and shoulder care. Play on the other days.",
     "beginner", "gym",
-    {"padel_a": "Padel A", "padel_b": "Padel B"},
+    {"padel_a": "Footwork", "padel_b": "Power"},
     {"padel_a": "Lunges, single-leg work, core turns", "padel_b": "Squats, hinge, shoulder care, calves"},
     {"sunday": "padel_a", "wednesday": "padel_b"},
     {
@@ -584,13 +584,13 @@ FOOTBALL_STRENGTH = routine(
     "football-2", "Football player, 2 days",
     "Two strength days for football: hamstrings and groin to stay injury-free, single-leg power for sprints and core. Train and play on the other days.",
     "beginner", "gym",
-    {"foot_a": "Football A", "foot_b": "Football B"},
+    {"foot_a": "Strength", "foot_b": "Speed"},
     {"foot_a": "Squat, hamstrings, groin, core", "foot_b": "Single-leg, hinge, jumps, calves"},
     {"monday": "foot_a", "thursday": "foot_b"},
     {
         "foot_a": session([
             ex("Back Squat", 3, "5-8", "2-3m", "Legs", warm_up=True),
-            ex("Nordic Curl", 3, "3-6", "2m", "Legs", note="Lower as slowly as you can, push back up with your hands."),
+            ex("Nordic Curl", 2, "3-5", "2m", "Legs", note="Lower as slowly as you can, push back up with your hands."),
             ex("Copenhagen Plank", 2, "15-25s per side", "1m", "Legs", note="Top knee on a bench; from the knee is the easy version."),
             ex("Pallof Press", 3, "10 per side", "1m", "Core"),
         ]),
@@ -609,7 +609,7 @@ RUNNER_STRENGTH = routine(
     "runner-2", "Runner's strength, 2 days",
     "Two short bodyweight days for runners: calves, hips and single-leg strength, the parts that keep knees and shins happy. Run on the other days.",
     "beginner", "home",
-    {"runner_a": "Runner A", "runner_b": "Runner B"},
+    {"runner_a": "Legs and calves", "runner_b": "Hips and glutes"},
     {"runner_a": "Split squats, calves, hips, core", "runner_b": "Single-leg hinge, step-ups, glutes, core"},
     {"monday": "runner_a", "thursday": "runner_b"},
     {
