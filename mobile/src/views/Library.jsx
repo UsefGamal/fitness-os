@@ -2,7 +2,6 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import BodyMap from '../components/BodyMap.jsx';
-import EmptyState from '../components/EmptyState.jsx';
 import Icon from '../components/Icon.jsx';
 import MuscleTags from '../components/MuscleTags.jsx';
 import { entryFor, thumbOf } from '../lib/catalogue.js';
@@ -18,15 +17,16 @@ import useViewState from '../components/useViewState.js';
 // The six groups an exercise you add yourself is saved with.
 export const MUSCLES = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core'];
 const LIT = { lit: 'color-mix(in srgb, var(--accent) 85%, transparent)' };
+// A muscle page's add form starts on the matching one of the six.
+const SIX = { chest: 'Chest', back: 'Back', traps: 'Back', lower_back: 'Back', shoulders: 'Shoulders', biceps: 'Arms', triceps: 'Arms', forearms: 'Arms', abs: 'Core', obliques: 'Core' };
 
 export default function Library() {
   const data = useData((s) => s.data);
   const update = useData((s) => s.update);
-  // The tab, search, muscle and map come back as they were (Yusuf, 27 Nov).
+  // The search, muscle and map come back as they were (Yusuf, 27 Nov).
   const [q, setQ] = useViewState('q', '');
   const [muscle, setMuscle] = useViewState('muscle', null);
   const query = useDeferredValue(q); // typing stays instant while the list catches up
-  const [tab, setTab] = useViewState('tab', 'mine');
   const [showMap, setShowMap] = useViewState('map', false);
   const { catalogue } = useCatalogue();
   // The picked group's chip scrolls into sight (picked from By muscle or the map).
@@ -36,7 +36,8 @@ export default function Library() {
     if (on && chips.current.scrollWidth > chips.current.clientWidth) chips.current.scrollLeft = Math.max(0, on.offsetLeft - chips.current.offsetLeft - 16);
   }, [muscle]);
   const [newName, setNewName] = useState('');
-  const [newMuscle, setNewMuscle] = useState('Chest');
+  const [picked, setNewMuscle] = useState(null);
+  const newMuscle = picked || (muscle ? SIX[muscle] || 'Legs' : 'Chest');
   const bests = useMemo(() => D.personalBests(data), [data]);
   // Your exercises by the 16 groups: the hand-checked muscles, else the
   // catalogue's, else the group you saved it with.
@@ -53,15 +54,12 @@ export default function Library() {
     e.preventDefault();
     update((d) => D.addCustomExercise(d, { name: newName, muscle_group: newMuscle }));
     setNewName('');
+    setNewMuscle(null);
   };
 
   return (
     <div className="page">
       <h1 className="page-title">Library</h1>
-      <div className="seg" style={{ marginBottom: 12 }}>
-        <button type="button" className={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}>Your exercises</button>
-        <button type="button" className={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>All with photos</button>
-      </div>
       <input type="text" placeholder="Search exercises" value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('aria.searchExercises')} style={{ marginBottom: 12 }} />
       {/* Search and muscle chips first; the body map opens on request so the list starts on the first screen (UX-25). */}
       <div ref={chips} className="chip-row scroll" role="group" aria-label={t('library.filter')}>
@@ -76,10 +74,12 @@ export default function Library() {
           <BodyMap fine groupFill={muscle ? { [muscle]: LIT.lit } : null} onPick={(g) => setMuscle(muscle === g ? null : g)} label={t('library.mapLabel')} />
         </section>
       ) : null}
-      {tab === 'all' ? <Catalogue q={query} muscle={muscle} onPick={setMuscle} /> : (
+      {/* One Library (Yusuf, 29 Nov): your own exercises sit at the top of
+          each muscle and of a search, the photo catalogue under them. */}
+      {(muscle || query.trim()) && list.length ? (
       <>
-      <div className="section-label">{muscle ? `${GROUP16[muscle].label} · ` : ''}{list.length} exercises</div>
-      <div className="list">
+      <div className="section-label">{t('library.yours', { n: list.length })}</div>
+      <div className="list" style={{ marginBottom: 12 }}>
         {list.map((e) => {
           const b = bests.get(e.id);
           return (
@@ -91,16 +91,16 @@ export default function Library() {
             </Link>
           );
         })}
-        {!list.length ? <EmptyState art="search" className="in-list" note={t('empty.search')} /> : null}
       </div>
+      </>
+      ) : null}
+      <Catalogue q={query} muscle={muscle} onPick={setMuscle} />
       <form className="card stack" onSubmit={add}>
-        <strong>Add your own exercise</strong>
+        <strong>{muscle ? t('library.addTo', { group: GROUP16[muscle].label }) : 'Add your own exercise'}</strong>
         <input type="text" placeholder="Name" value={newName} onChange={(e) => setNewName(e.target.value)} aria-label={t('aria.newExercise')} />
         <select value={newMuscle} onChange={(e) => setNewMuscle(e.target.value)} aria-label={t('aria.muscleGroup')}>{MUSCLES.map((m) => <option key={m}>{m}</option>)}</select>
         <button type="submit" className="btn secondary" disabled={!newName.trim()}>Add</button>
       </form>
-      </>
-      )}
     </div>
   );
 }

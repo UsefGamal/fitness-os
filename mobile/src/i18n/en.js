@@ -1571,6 +1571,8 @@ export default {
   'profile.how': 'How we got this number',
   'library.filter': 'Filter by muscle group',
   'library.all': 'All',
+  'library.yours': 'Your exercises · {n}',
+  'library.addTo': 'Add your own {group} exercise',
   'library.showMap': 'Pick on the body',
   'library.hideMap': 'Hide the body map',
   'library.mapLabel': 'Tap a muscle group to filter',
