@@ -33,6 +33,9 @@ def _our_names() -> set[str]:
     from content import interval_program
 
     names.update(interval_program.INTERVAL_MOVES)
+    from content import cooldown_stretches
+
+    names.update(cooldown_stretches.COOLDOWN_STRETCHES)
     return names
 
 

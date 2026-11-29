@@ -138,6 +138,9 @@ export const STATES = [
   { name: 'stats: recovery by group', route: '/stats?tab=muscles', act: (p) => p.getByRole('button', { name: 'Recovery' }).click() },
   { name: 'stats: body', route: '/stats?tab=body' },
   { name: 'stats: badges', route: '/stats?tab=badges' },
+  // STR-1: the stretch card on a finished session, and its follow-along.
+  { name: 'history: stretch what you trained', route: '/history/9001', data: doneBefore, check: (p) => p.getByText(en['cooldown.title']).first().waitFor() },
+  { name: 'follow: stretch cool-down', route: '/follow?src=stretch:9001', data: doneBefore, check: (p) => p.getByText(en['cooldown.title']).first().waitFor() },
   { name: 'stats: weigh-in history', route: '/stats/body/weigh-ins' },
   { name: 'stats: body measurements', route: '/stats/body/measurements' },
   { name: 'sheet: more menu', route: '/plan', act: (p) => btnNamed(p, en['more.label']).first().click() },

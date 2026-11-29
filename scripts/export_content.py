@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from content import (  # noqa: E402
     bonus_tasks,
     cardio_program,
+    cooldown_stretches,
     eating_out_guide,
     exercise_photos,
     exercise_targets,
@@ -85,6 +86,13 @@ def build_content() -> dict:
                 "progressions": progressions.LADDERS,
                 "fitness_test": {"every_days": fitness_test.EVERY_DAYS, "items": fitness_test.ITEMS, "guide": fitness_test.GUIDE},
                 "exercise_photos": exercise_photos.EXERCISE_PHOTOS,
+                "cooldown": {
+                    "max": cooldown_stretches.COOLDOWN_MAX,
+                    "stretches": [
+                        {"name": name, "hold": hold, "floor": floor, "muscles": muscles, "note": note}
+                        for name, (hold, floor, muscles, note) in cooldown_stretches.COOLDOWN_STRETCHES.items()
+                    ],
+                },
                 "safety_swaps": {"areas": safety_swaps.AREAS, "swaps": safety_swaps.SWAPS},
                 "exercise_targets": {
                     name: {"main": main, "helpers": helpers, "angle": angle}
