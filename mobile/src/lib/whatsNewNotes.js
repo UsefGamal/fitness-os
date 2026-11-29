@@ -5,10 +5,17 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.54',
+    version: '1.1.55',
     items: [
       { icon: 'check', text: 'One Library: the "Your exercises" and "All with photos" switch is gone. Every exercise with photos is there.' },
       { icon: 'check', text: 'Open a muscle and your own exercises for it sit at the top, with your best set.' },
+    ],
+  },
+  {
+    version: '1.1.54',
+    items: [
+      { icon: 'drop', text: 'New water widget: add 250 or 500 ml from your home screen without opening the app.' },
+      { icon: 'drop', text: 'To add it, hold an empty spot on your home screen, tap Widgets, find Tafra and pick "Tafra water".' },
     ],
   },
   {

@@ -26,7 +26,21 @@ public class WidgetPlugin extends Plugin {
         getContext().getSharedPreferences(TodayWidget.PREFS, Context.MODE_PRIVATE)
             .edit().putString(TodayWidget.KEY_DAYS, days.toString()).apply();
         TodayWidget.refresh(getContext());
+        JSObject water = call.getObject("water");
+        if (water != null) {
+            WaterWidget.saveSnapshot(getContext(), water);
+            WaterWidget.refresh(getContext());
+        }
         call.resolve();
+    }
+
+    /** { taps: [{ id, date, ml }] } logged on the water widget and not yet
+     * in the app's data. They stay until a snapshot's upTo covers them. */
+    @PluginMethod
+    public void water(PluginCall call) {
+        JSObject out = new JSObject();
+        out.put("taps", WaterWidget.taps(getContext()));
+        call.resolve(out);
     }
 
     /** { count, canPin }: widgets placed now, and whether the launcher
