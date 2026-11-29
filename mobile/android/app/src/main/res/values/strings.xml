@@ -4,5 +4,6 @@
     <string name="title_activity_main">Tafra</string>
     <string name="package_name">com.usefgamal.fitnessos</string>
     <string name="custom_url_scheme">com.usefgamal.fitnessos</string>
+    <string name="widget_water_description">Log a glass of water with one tap</string>
     <string name="widget_description">Today\'s session, your streak and meals</string>
 </resources>

@@ -9,6 +9,7 @@ import { linkRoute } from '../lib/routes.js';
 import { clearHealthDeletes, pendingHealthDeletes, healthWorkouts, mergeWeighIns } from '../lib/health.js';
 import { timesOf } from '../lib/times.js';
 import { widgetDays } from '../lib/widget.js';
+import { applyWidgetWater, waterWidgetSnapshot } from '../lib/widgetWater.js';
 import { openFromReminders, watchReminders } from './notify.js';
 import { Health, isNative, Widget } from './native.js';
 import { content, flushSave, useData } from './useData.js';
@@ -19,8 +20,27 @@ let widgetTimer = null;
 function pushWidget() {
   clearTimeout(widgetTimer);
   widgetTimer = setTimeout(() => {
-    Widget.update({ days: widgetDays(useData.getState().data, content, todayISO()) }).catch(() => {});
+    const { data, saveFailing } = useData.getState();
+    const today = todayISO();
+    const water = waterWidgetSnapshot(data, today);
+    // Not saved to the phone: the widget keeps its taps (upTo 0) until it is.
+    if (saveFailing) water.upTo = 0;
+    Widget.update({ days: widgetDays(data, content, today), water }).catch(() => {});
   }, 800);
+}
+
+// Water added on the home-screen water widget while the app was closed
+// (lib/widgetWater.js). Saved to the phone before the widget is told it can
+// forget the taps, so a tap is never lost or added twice.
+async function takeWidgetWater() {
+  try {
+    const { taps } = await Widget.water();
+    if (!taps?.length) return;
+    useData.getState().update((d) => applyWidgetWater(d, taps));
+    flushSave();
+  } catch {
+    // an older APK without the water widget
+  }
 }
 
 // Widget taps open fitnessos://open/<route>; lib/routes.js allows only a few screens.
@@ -102,6 +122,7 @@ export function startPhoneSync() {
   if (!isNative()) return;
   openFromReminders();
   watchReminders(content);
+  takeWidgetWater();
   pushWidget();
   useData.subscribe((s, prev) => {
     if (s.data !== prev.data) pushWidget();
@@ -112,6 +133,7 @@ export function startPhoneSync() {
       maybeBackup(); // BAK-1: today's backup, if one is due
       return;
     }
+    takeWidgetWater();
     pushWidget();
     useTimer.getState().sync();
     syncHealth().catch(() => {});
