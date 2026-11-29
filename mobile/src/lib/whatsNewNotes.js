@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.54',
+    items: [
+      { icon: 'drop', text: 'New water widget: add 250 or 500 ml from your home screen without opening the app.' },
+      { icon: 'drop', text: 'To add it, hold an empty spot on your home screen, tap Widgets, find Tafra and pick "Tafra water".' },
+    ],
+  },
+  {
     version: '1.1.53',
     items: [
       { icon: 'check', text: 'Calmer sets: a done set is one line, and the next set has − and + for kg and reps right there.' },
