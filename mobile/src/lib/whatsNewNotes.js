@@ -5,10 +5,17 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.55',
+    version: '1.1.56',
     items: [
       { icon: 'play', text: 'After a workout, padel or a run, "Stretch what you trained" picks stretches for the muscles you just worked.' },
       { icon: 'play', text: 'Tap Follow along and each stretch plays with a timer, standing ones first, then the floor.' },
+    ],
+  },
+  {
+    version: '1.1.55',
+    items: [
+      { icon: 'check', text: 'One Library: the "Your exercises" and "All with photos" switch is gone. Every exercise with photos is there.' },
+      { icon: 'check', text: 'Open a muscle and your own exercises for it sit at the top, with your best set.' },
     ],
   },
   {

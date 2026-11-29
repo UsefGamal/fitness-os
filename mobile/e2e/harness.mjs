@@ -121,8 +121,8 @@ export const STATES = [
   { name: 'settings: training all open', route: '/settings/training', act: async (p) => { for (const k of ['set.equipExp', 'set.soundsVib', 'set.advanced']) await p.getByRole('button', { name: en[k] }).click(); } },
   { name: 'sheet: rest time', route: '/settings/training', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['set.restBig']}`) }).click() },
   { name: 'sheet: export CSV', route: '/settings/data', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['set.exportCsv']}`) }).click() },
-  { name: 'library: by muscle', route: '/library', act: (p) => p.getByRole('button', { name: 'All with photos' }).click() },
-  { name: 'library: one group', route: '/library', act: async (p) => { await p.getByRole('button', { name: 'All with photos' }).click(); await p.getByRole('button', { name: 'Shoulders', exact: true }).click(); } },
+  { name: 'library: one group', route: '/library', act: (p) => p.getByRole('button', { name: 'Shoulders', exact: true }).first().click() },
+  { name: 'library: search', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('press') },
   // BeFit item 10: Swap by muscle (the chips work without the catalogue).
   {
     name: 'sheet: swap by muscle',
