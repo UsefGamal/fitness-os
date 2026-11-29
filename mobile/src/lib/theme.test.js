@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { reduceMotion, resolveTheme, setReduceMotion, setTextSize, setTheme, sizeForSystem, TEXT_SIZES, textScale, textSize, THEME_BG, themeChoice } from './theme.js';
+import { paletteChoice, PALETTES, reduceMotion, setPalette, resolveTheme, setReduceMotion, setTextSize, setTheme, sizeForSystem, TEXT_SIZES, textScale, textSize, THEME_BG, themeChoice } from './theme.js';
 
 test('theme: dark by default, light or matching the phone when chosen', () => {
   assert.equal(themeChoice({}), 'dark');
@@ -24,7 +24,7 @@ test('theme: every dark colour token has a light value', () => {
   // Sizes, safe areas, the text size and the type scale (--fs-*) are the same in both themes.
   const layout = new Set(['--radius', '--radius-lg', '--gutter', '--tabbar', '--appbar', '--ts']);
   for (const n of dark) if (!layout.has(n) && !n.startsWith('--fs-')) assert.ok(light.has(n), `${n} has no light value`);
-  assert.equal(THEME_BG.light, '#eef1ee');
+  assert.equal(THEME_BG.light, '#f4f4f0');
   assert.ok(block(':root[data-theme="light"] {').includes(`--bg: ${THEME_BG.light}`));
 });
 
@@ -86,4 +86,11 @@ test('text size starts from the phone font size, capped at 130, and a picked siz
   assert.equal(sizeForSystem('x'), 100);
   assert.equal(textSize({}, 1.3), 130);
   assert.equal(textSize({ settings: { text_size: 100 } }, 1.3), 100);
+});
+
+test('palette: Electric lime by default, any listed palette when chosen', () => {
+  assert.equal(paletteChoice({}), 'lime');
+  assert.equal(paletteChoice({ settings: { palette: 'pink' } }), 'lime');
+  for (const p of PALETTES) assert.equal(paletteChoice(setPalette({ settings: {} }, p)), p);
+  assert.deepEqual(setPalette({ settings: { theme: 'light' } }, 'pink'), { settings: { theme: 'light' } });
 });

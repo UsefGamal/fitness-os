@@ -2,7 +2,7 @@
 // or 'system' (match the phone). Pure; theme.test.js.
 export const THEMES = ['dark', 'light', 'system'];
 /** The page colour per theme, for the browser bar and the status bar. */
-export const THEME_BG = { dark: '#000000', light: '#eef1ee' };
+export const THEME_BG = { dark: '#0a0a0a', light: '#f4f4f0' };
 
 export function themeChoice(data) {
   const v = data?.settings?.theme;
@@ -14,6 +14,28 @@ export function resolveTheme(choice, phoneLight = false) {
   if (choice === 'light') return 'light';
   if (choice === 'system') return phoneLight ? 'light' : 'dark';
   return 'dark';
+}
+
+// Colour palettes (PAL-1): Settings > Look > Colours. Each one only swaps
+// the role tokens (styles.css :root[data-palette]); 'lime', Electric lime,
+// is the default look and needs no attribute.
+export const PALETTES = ['lime', 'ocean', 'gold', 'mono', 'desert'];
+/** The page colour per palette and theme, for the browser and status bars. */
+export const PALETTE_BG = {
+  lime: THEME_BG,
+  ocean: { dark: '#070b12', light: '#eff3f8' },
+  gold: { dark: '#0d0b07', light: '#f7f3ea' },
+  mono: { dark: '#000000', light: '#f2f2f2' },
+  desert: { dark: '#0f0c09', light: '#f6f1ea' },
+};
+
+export function paletteChoice(data) {
+  const v = data?.settings?.palette;
+  return PALETTES.includes(v) ? v : 'lime';
+}
+
+export function setPalette(data, palette) {
+  return PALETTES.includes(palette) ? { ...data, settings: { ...data.settings, palette } } : data;
 }
 
 export function setTheme(data, choice) {

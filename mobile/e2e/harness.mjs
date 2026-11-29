@@ -317,6 +317,12 @@ export const STATES = [
   { name: 'light: Settings', route: '/settings/modules', data: lightTheme },
   { name: 'light: History', route: '/history', data: lightTheme },
   { name: 'light: Library', route: '/library', data: lightTheme },
+  // PAL-1: each colour palette on Home and a workout, dark and light.
+  ...['ocean', 'gold', 'mono', 'desert'].flatMap((p) => [
+    { name: `palette ${p}: Home`, route: '/', data: (d) => ({ ...d, settings: { ...d.settings, palette: p } }) },
+    { name: `palette ${p}: Plan, light`, route: '/plan', data: (d) => ({ ...d, settings: { ...d.settings, palette: p, theme: 'light' } }) },
+    { name: `palette ${p}: workout, light`, route: '/workout', data: (d) => ({ ...d, settings: { ...d.settings, palette: p, theme: 'light' } }), act: startSession },
+  ]),
   { name: 'check-in card on Plan', route: '/plan', data: eightWeeks, check: (p) => p.getByText(en['checkin.cardTitle']).first().waitFor() },
   { name: 'plan check-in', route: '/plan/checkin', data: eightWeeks, check: (p) => p.getByRole('heading', { name: en['checkin.title'] }).waitFor() },
   { name: 'monday week on Plan', route: '/plan', data: (d) => ({ ...d, profile: { ...d.profile, week_start: 'mon' } }) },

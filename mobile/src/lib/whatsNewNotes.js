@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.61',
+    items: [
+      { icon: 'info', text: 'Tafra has a new look: Electric lime.' },
+      { icon: 'info', text: 'Or pick Ocean blue, Royal gold, Mono calm or Desert sun in Settings > Look > Colours.' },
+      { icon: 'info', text: 'Each one works in dark and light, and all text stays easy to read.' },
+    ],
+  },
+  {
     version: '1.1.60',
     items: [
       { icon: 'info', text: 'The green oval behind the open tab is gone. The open tab now shows a bolder icon and its name.' },

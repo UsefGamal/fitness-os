@@ -6,10 +6,10 @@ import BodyMap from './BodyMap.jsx';
 // #13). The workout list can hold a dozen of these: as live SVG their
 // hundreds of paths made every logged set re-style the page (device test
 // set-log, 50 ms budget at 6x CPU); as images they cost nothing after the
-// first paint. Pictures are cached per muscles + theme for the session.
+// first paint. Pictures are cached per muscles + theme + palette for the session.
 const CACHE = new Map();
 
-const themeKey = () => (typeof document === 'undefined' ? '' : document.documentElement.dataset.theme || '');
+const themeKey = () => (typeof document === 'undefined' ? '' : `${document.documentElement.dataset.theme || ''}/${document.documentElement.dataset.palette || ''}`);
 
 /** The SVG as a standalone picture: classes and CSS variables written out,
  * since an image can't see the page's styles. */
