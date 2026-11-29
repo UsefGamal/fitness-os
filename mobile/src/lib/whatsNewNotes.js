@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.60',
+    items: [
+      { icon: 'info', text: 'The green oval behind the open tab is gone. The open tab now shows a bolder icon and its name.' },
+    ],
+  },
+  {
     version: '1.1.59',
     items: [
       { icon: 'info', text: 'The tour now walks through every page: Home, Plan, Start, Meals, Library, Stats and Settings, and what each one does.' },
