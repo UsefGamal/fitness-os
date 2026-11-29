@@ -1664,9 +1664,12 @@ details.warm-more[open] { padding-bottom: 16px; }
 :root.xbar .route .plan-head { justify-content: flex-end; margin-bottom: 4px; }
 :root.xbar .stats-tabs { top: calc(var(--sat) + var(--appbar) + 8px); transition: top var(--dur-std) var(--ease-emph); }
 .tabbar { transition: transform var(--dur-std) var(--ease-emph); }
+/* Only the open tab shows its name (X-style); the icon moves to the middle on the others. */
+.tab:not(.active) .tab-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.tab.active .tab-label { animation: appbar-in var(--dur-std) var(--ease-emph); }
 :root.bars-hidden .appbar { transform: translateY(-100%); }
 :root.bars-hidden .tabbar { transform: translateY(100%); }
 :root.xbar.bars-hidden .stats-tabs { top: calc(var(--sat) + 8px); }
-@media (prefers-reduced-motion: reduce) { .appbar, .tabbar, .appbar-title, :root.xbar .stats-tabs { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .appbar, .tabbar, .appbar-title, .tab-label, :root.xbar .stats-tabs { transition: none; animation: none; } }
 /* reduce-motion mirror: Settings > Look > Reduce motion */
-:root[data-motion="reduce"] .appbar, :root[data-motion="reduce"] .tabbar, :root[data-motion="reduce"] .appbar-title, :root[data-motion="reduce"].xbar .stats-tabs { transition: none; animation: none; }
+:root[data-motion="reduce"] .appbar, :root[data-motion="reduce"] .tabbar, :root[data-motion="reduce"] .tab-label, :root[data-motion="reduce"] .appbar-title, :root[data-motion="reduce"].xbar .stats-tabs { transition: none; animation: none; }

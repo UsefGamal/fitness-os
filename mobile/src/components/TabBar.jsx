@@ -51,7 +51,8 @@ export default function TabBar() {
           data-tour={`tab-${tab.to === '/' ? 'home' : tab.to.slice(1)}`}
         >
           <Icon name={tab.icon} className="icon" />
-          {t(tab.label)}
+          {/* X-style: only the open tab shows its name; the others keep it for screen readers. */}
+          <span className="tab-label">{t(tab.label)}</span>
         </NavLink>
       ))}
     </nav>
