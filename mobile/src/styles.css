@@ -13,21 +13,21 @@
   --fs-t1: 28px;
   --fs-display: 34px;
   --fs-hero: 52px; /* the one number a card is about; not scaled, it already fills the card */
-  --bg: #000;
-  --surface: #1c1c1e;
-  --surface2: #2c2c2e;
-  --surface3: #3a3a3c;
+  --bg: #0a0a0a;
+  --surface: #171717;
+  --surface2: #262626;
+  --surface3: #383838;
   --text: #fff;
   --text-body: #ebebf0; /* paragraphs: pure white smears on OLED black for some eyes (LF-5) */
-  --muted: #aeaeb2; /* 4.5:1 or better on every surface, surface3 too (E6-S6, BRAND-1) */
-  --faint: #7c7c80; /* icons, chevrons and borders only, never text: under 4.5:1 (A11Y-1) */
-  /* Green has three jobs (BRAND-1). Fill: buttons, ticks, set numbers, with
+  --muted: #b0b0b0; /* 4.5:1 or better on every surface, surface3 too (E6-S6, BRAND-1) */
+  --faint: #7a7a7a; /* icons, chevrons and borders only, never text: under 4.5:1 (A11Y-1) */
+  /* The main colour has three jobs (BRAND-1). Fill: buttons, ticks, set numbers, with
      --on-accent text. Accent: green words and icons. Stroke: bars, rings,
-     chart lines. On black all three are the brand green. */
-  --accent: #30d158;
-  --accent-fill: #30d158;
-  --accent-stroke: #30d158;
-  --accent-dim: rgba(48, 209, 88, 0.16);
+     chart lines. On black all three are the brand lime. */
+  --accent: #c6f432;
+  --accent-fill: #c6f432;
+  --accent-stroke: #b5e61d;
+  --accent-dim: rgba(198, 244, 50, 0.16);
   --on-accent: #000;
   --on-tone: #000; /* text on a badge's own colour */
   --warn: #ffd60a;
@@ -40,15 +40,15 @@
   /* Brand (BRAND-1, "Guava & Nile"): green = training and progress, guava =
      food, Nile cyan = recovery, water, sleep and insights. Orange stays a
      caution colour (failure sets, effort, lifts going down), never food. */
-  --guava: #ff5fa2;
-  --nile: #4cc9f0;
+  --guava: #ff6b9d;
+  --nile: #60a5fa;
   --blue: var(--nile);
   /* Muscle-group tag colours (TAG-1): small tags only, never buttons or big
      areas. Legs green, Chest coral, Back nile, Shoulders violet, Arms sun,
      Core grey; each tag also has its own shape. */
   --coral: #ff8a5c;
   --violet: #a78bfa;
-  --sun: #ffc247;
+  --sun: #22d3ee;
   --tag-mix: 15%; /* tag background strength; 10% on light keeps text 4.5:1 */
   /* Caution: amber, a step away from the coral tags (TAG-1). */
   --orange: #ffb340;
@@ -56,15 +56,15 @@
   --card-shadow: none;
   --seg-on: var(--surface3);
   /* Colours that differ between the dark and light themes (THEME-1). */
-  --sheet-bg: rgb(44, 44, 46);
-  --tabbar-bg: rgb(22, 22, 24);
+  --sheet-bg: #262626;
+  --tabbar-bg: #121212;
   --warn-dim: rgba(255, 214, 10, 0.15);
   --caution: #ffb340;
   --caution-dim: rgba(255, 159, 10, 0.14);
   --save-bar-bg: #2b2611; /* dark amber, so the yellow text reads (LF-1: was pointing at itself) */
   --deep-shadow: rgba(0, 0, 0, 0.7);
   --scrim: rgba(0, 0, 0, 0.62); /* the dim behind every popup and sheet */
-  --glow-top: #3ee06a;
+  --glow-top: #d4ff4a;
   --chart-label: #8e8e93;
   --body: #3a3a3c;
   --body-head: #2c2c2e;
@@ -82,20 +82,20 @@
 :root[data-theme="light"] {
   --scrim: rgba(0, 0, 0, 0.45);
   /* Neutrals lean very slightly green, so the greys belong to the brand. */
-  --bg: #eef1ee;
+  --bg: #f4f4f0;
   --surface: #fff;
-  --surface2: #e6eae6;
-  --surface3: #d3d9d4;
-  --text: #0b120d;
-  --text-body: #1f2621;
-  --muted: #5a625c;
-  --faint: #878f89; /* icons and borders only */
+  --surface2: #e8e8e2;
+  --surface3: #d6d6cf;
+  --text: #111;
+  --text-body: #262626;
+  --muted: #5c5c57;
+  --faint: #8c8c86; /* icons and borders only */
   /* The same bright green buttons as dark mode, with black text; a deeper
      green for words (6.2:1 on white) and for bars and rings (3.5:1). */
-  --accent: #0d7030;
-  --accent-fill: #30d158;
-  --accent-stroke: #1a9e42;
-  --accent-dim: rgba(48, 209, 88, 0.18);
+  --accent: #4a6600;
+  --accent-fill: #7fb000;
+  --accent-stroke: #6b9400;
+  --accent-dim: rgba(127, 176, 0, 0.18);
   --on-accent: #000;
   --on-tone: #fff;
   --warn: #8a5a00;
@@ -103,16 +103,16 @@
   --danger-fill: #c8001a;
   --hair: 0.5px solid rgba(30, 45, 35, 0.22);
   --guava: #b0225f;
-  --nile: #006e93;
+  --nile: #1d5fc4;
   --blue: var(--nile);
   --coral: #b4441a;
   --violet: #6236c9;
-  --sun: #8f5a00;
+  --sun: #0a6680;
   --tag-mix: 10%;
   --orange: #a35200;
   --purple: #7a3fb0;
   --sheet-bg: #fff;
-  --tabbar-bg: #f7f8f7;
+  --tabbar-bg: #f9f9f6;
   --card-shadow: 0 1px 2px rgba(16, 32, 20, 0.06), 0 4px 14px rgba(16, 32, 20, 0.06);
   --seg-on: #fff;
   --warn-dim: rgba(255, 204, 0, 0.18);
@@ -120,7 +120,7 @@
   --caution-dim: rgba(255, 149, 0, 0.14);
   --save-bar-bg: #fff4cc;
   --deep-shadow: rgba(0, 0, 0, 0.18);
-  --glow-top: #5ee07f;
+  --glow-top: #d4ff4a;
   --chart-label: #5a625c;
   --body: #d1d1d6;
   --body-head: #c7c7cc;
@@ -1670,3 +1670,41 @@ details.warm-more[open] { padding-bottom: 16px; }
 @media (prefers-reduced-motion: reduce) { .appbar, .tabbar, .appbar-title, .tab-label, :root.xbar .stats-tabs { transition: none; animation: none; } }
 /* reduce-motion mirror: Settings > Look > Reduce motion */
 :root[data-motion="reduce"] .appbar, :root[data-motion="reduce"] .tabbar, :root[data-motion="reduce"] .tab-label, :root[data-motion="reduce"] .appbar-title, :root[data-motion="reduce"].xbar .stats-tabs { transition: none; animation: none; }
+
+/* Colour palettes (Settings > Look > Colours, lib/theme.js PALETTES).
+ * Only the role tokens change; every text colour keeps 4.5:1 on the page,
+ * cards and sheets in both themes (themeContrast.test.js).
+ * Electric lime is the default (the plain :root blocks above) and has no
+ * block of its own. */
+:root[data-palette="ocean"] { /* Ocean Blue, dark */
+  --bg: #070b12; --surface: #121926; --surface2: #1c2535; --surface3: #2a3549; --tabbar-bg: #0d131d; --sheet-bg: #1c2535; --muted: #a6b0c2; --faint: #738096; --accent: #6fb1ff; --accent-fill: #1f6fe0; --accent-stroke: #4d9bff; --on-accent: #fff; --glow-top: #6fb1ff; --guava: #ff9f43; --nile: #b39dff; --coral: #ff7eb6; --violet: #2dd4bf; --sun: #ffd60a; --danger: #ff6b6b; --caution: #ffd60a; --orange: #ffd60a; --warn: #ffd60a;
+  --accent-dim: color-mix(in srgb, var(--accent-fill) 16%, transparent); --caution-dim: color-mix(in srgb, var(--caution) 14%, transparent); --warn-dim: color-mix(in srgb, var(--warn) 15%, transparent);
+}
+:root[data-palette="ocean"][data-theme="light"] { /* Ocean Blue, light */
+  --bg: #eff3f8; --surface: #fff; --surface2: #e3e9f2; --surface3: #cfd8e6; --tabbar-bg: #f6f8fc; --sheet-bg: #fff; --text: #0a1220; --text-body: #1e2838; --muted: #525d70; --faint: #8590a3; --accent: #1556c0; --accent-fill: #1f6fe0; --accent-stroke: #1f6fe0; --on-accent: #fff; --glow-top: #6fb1ff; --guava: #a34a00; --nile: #5b3cc4; --coral: #a3195b; --violet: #0c6b64; --sun: #7a5c00; --danger: #c8001a; --caution: #7a5c00; --orange: #7a5c00; --warn: #7a5c00;
+  --accent-dim: color-mix(in srgb, var(--accent-fill) 18%, transparent); --caution-dim: color-mix(in srgb, var(--caution) 14%, transparent); --warn-dim: color-mix(in srgb, var(--warn) 15%, transparent);
+}
+:root[data-palette="gold"] { /* Royal Gold, dark */
+  --bg: #0d0b07; --surface: #1b1812; --surface2: #28241b; --surface3: #3a3427; --tabbar-bg: #14120d; --sheet-bg: #28241b; --muted: #b8b1a3; --faint: #857e70; --accent: #ffc94d; --accent-fill: #ffc233; --accent-stroke: #f5b81f; --on-accent: #000; --glow-top: #ffd66b; --guava: #ff7eb6; --nile: #5ab8ff; --coral: #ff8a5c; --violet: #a78bfa; --sun: #2dd4bf; --danger: #ff6b6b; --caution: #ff9f43; --orange: #ff9f43; --warn: #ff9f43;
+  --accent-dim: color-mix(in srgb, var(--accent-fill) 16%, transparent); --caution-dim: color-mix(in srgb, var(--caution) 14%, transparent); --warn-dim: color-mix(in srgb, var(--warn) 15%, transparent);
+}
+:root[data-palette="gold"][data-theme="light"] { /* Royal Gold, light */
+  --bg: #f7f3ea; --surface: #fff; --surface2: #eee7d8; --surface3: #ddd3bf; --tabbar-bg: #fbf8f2; --sheet-bg: #fff; --text: #17130a; --text-body: #2b251a; --muted: #645c4c; --faint: #978e7c; --accent: #7d5600; --accent-fill: #ffc233; --accent-stroke: #a87800; --on-accent: #000; --glow-top: #ffd66b; --guava: #a3195b; --nile: #006e93; --coral: #b4441a; --violet: #6236c9; --sun: #0c6b64; --danger: #c8001a; --caution: #a34a00; --orange: #a34a00; --warn: #a34a00;
+  --accent-dim: color-mix(in srgb, var(--accent-fill) 18%, transparent); --caution-dim: color-mix(in srgb, var(--caution) 14%, transparent); --warn-dim: color-mix(in srgb, var(--warn) 15%, transparent);
+}
+:root[data-palette="mono"] { /* Mono Calm, dark */
+  --bg: #000; --surface: #161616; --surface2: #232323; --surface3: #333; --tabbar-bg: #0e0e0e; --sheet-bg: #232323; --muted: #ababab; --faint: #777; --accent: #f2f2f2; --accent-fill: #f2f2f2; --accent-stroke: #e0e0e0; --on-accent: #000; --glow-top: #fff; --guava: #ff8fab; --nile: #7cc4ff; --coral: #ffa07a; --violet: #b9a6ff; --sun: #ffd166; --danger: #ff6b6b; --caution: #ffb340; --orange: #ffb340; --warn: #ffd60a;
+  --accent-dim: color-mix(in srgb, var(--accent-fill) 16%, transparent); --caution-dim: color-mix(in srgb, var(--caution) 14%, transparent); --warn-dim: color-mix(in srgb, var(--warn) 15%, transparent);
+}
+:root[data-palette="mono"][data-theme="light"] { /* Mono Calm, light */
+  --bg: #f2f2f2; --surface: #fff; --surface2: #e8e8e8; --surface3: #d6d6d6; --tabbar-bg: #f8f8f8; --sheet-bg: #fff; --text: #111; --text-body: #262626; --muted: #5c5c5c; --faint: #8c8c8c; --accent: #111; --accent-fill: #111; --accent-stroke: #333; --on-accent: #fff; --glow-top: #555; --guava: #b0225f; --nile: #0062a8; --coral: #b4441a; --violet: #6236c9; --sun: #8a5a00; --danger: #c8001a; --caution: #a35200; --orange: #a35200; --warn: #8a5a00;
+  --accent-dim: color-mix(in srgb, var(--accent-fill) 18%, transparent); --caution-dim: color-mix(in srgb, var(--caution) 14%, transparent); --warn-dim: color-mix(in srgb, var(--warn) 15%, transparent);
+}
+:root[data-palette="desert"] { /* Desert Sun, dark */
+  --bg: #0f0c09; --surface: #1c1814; --surface2: #2a241e; --surface3: #3b332b; --tabbar-bg: #161310; --sheet-bg: #2a241e; --muted: #b9afa4; --faint: #857b70; --accent: #ffa463; --accent-fill: #ff8a3d; --accent-stroke: #ff8a3d; --on-accent: #000; --glow-top: #ffa463; --guava: #ff7eb6; --nile: #5ab8ff; --coral: #a3d65c; --violet: #a78bfa; --sun: #2dd4bf; --danger: #ff6b6b; --caution: #ffd60a; --orange: #ffd60a; --warn: #ffd60a;
+  --accent-dim: color-mix(in srgb, var(--accent-fill) 16%, transparent); --caution-dim: color-mix(in srgb, var(--caution) 14%, transparent); --warn-dim: color-mix(in srgb, var(--warn) 15%, transparent);
+}
+:root[data-palette="desert"][data-theme="light"] { /* Desert Sun, light */
+  --bg: #f6f1ea; --surface: #fff; --surface2: #ede5da; --surface3: #ddd1c2; --tabbar-bg: #faf6f1; --sheet-bg: #fff; --text: #1a120b; --text-body: #2e241b; --muted: #675c50; --faint: #998d80; --accent: #a14600; --accent-fill: #ff8a3d; --accent-stroke: #d9661a; --on-accent: #000; --glow-top: #ffa463; --guava: #a3195b; --nile: #0062a8; --coral: #3d6a0c; --violet: #6236c9; --sun: #0c6b64; --danger: #c8001a; --caution: #7a5c00; --orange: #7a5c00; --warn: #7a5c00;
+  --accent-dim: color-mix(in srgb, var(--accent-fill) 18%, transparent); --caution-dim: color-mix(in srgb, var(--caution) 14%, transparent); --warn-dim: color-mix(in srgb, var(--warn) 15%, transparent);
+}

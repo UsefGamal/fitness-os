@@ -40,7 +40,7 @@ import Screening from './Screening.jsx';
 import RamadanSettings from '../components/RamadanSettings.jsx';
 import ReminderCheck from '../components/ReminderCheck.jsx';
 import { t, t as tr } from '../lib/i18n.js';
-import { reduceMotion, setReduceMotion, setTextSize, setTheme, TEXT_SIZES, textSize, themeChoice, THEMES } from '../lib/theme.js';
+import { PALETTES, paletteChoice, reduceMotion, setPalette, setReduceMotion, setTextSize, setTheme, TEXT_SIZES, textSize, themeChoice, THEMES } from '../lib/theme.js';
 import { APP } from '../lib/version.js';
 import { activePlan } from '../lib/plan.js';
 import { notesUpTo } from '../lib/whatsNew.js';
@@ -444,6 +444,7 @@ export default function Settings() {
       <div className="section-label">{tr('theme.title')}</div>
       <div className="list">
         <Choice label={tr('theme.label')} value={themeChoice(data)} onChange={(v) => update((d) => setTheme(d, v))} options={THEMES.map((k) => [k, tr(`theme.${k}`)])} />
+        <Choice label={tr('theme.palette')} value={paletteChoice(data)} onChange={(v) => update((d) => setPalette(d, v))} options={PALETTES.map((k) => [k, tr(`palette.${k}`)])} />
         <Choice label={tr('theme.textSize')} value={textSize(data, fontScale)} onChange={(v) => update((d) => setTextSize(d, Number(v)))} options={TEXT_SIZES.map((k) => [k, tr('theme.textPct', { n: k })])} />
         <Toggle on={reduceMotion(data)} onClick={() => update((d) => setReduceMotion(d, !reduceMotion(d)))} title={tr('theme.reduceMotion')} note={tr('theme.reduceMotionNote')} />
       </div>

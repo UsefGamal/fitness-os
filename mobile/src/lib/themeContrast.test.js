@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { PALETTE_BG, PALETTES } from './theme.js';
+
 const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 
 function block(selector) {
@@ -18,6 +20,14 @@ function block(selector) {
 
 const DARK = block(':root');
 const LIGHT = { ...DARK, ...block(':root[data-theme="light"]') };
+// PAL-1: each palette over the Tafra tokens. In light both its blocks match,
+// and the light one wins where they overlap.
+const THEMES = [['dark', DARK], ['light', LIGHT]];
+for (const p of PALETTES.filter((k) => k !== 'lime')) {
+  const dark = block(`:root[data-palette="${p}"]`);
+  THEMES.push([`${p} dark`, { ...DARK, ...dark }]);
+  THEMES.push([`${p} light`, { ...LIGHT, ...dark, ...block(`:root[data-palette="${p}"][data-theme="light"]`) }]);
+}
 
 function hex(tokens, name, seen = new Set()) {
   const v = tokens[name];
@@ -27,8 +37,7 @@ function hex(tokens, name, seen = new Set()) {
     assert.ok(!seen.has(name), `--${name} refers to itself`);
     return hex(tokens, ref[1], new Set([...seen, name]));
   }
-  if (v === '#000') return '#000000';
-  if (v === '#fff') return '#ffffff';
+  if (/^#[0-9a-f]{3}$/i.test(v)) return `#${[...v.slice(1)].map((c) => c + c).join('')}`;
   assert.match(v, /^#[0-9a-f]{6}$/i, `--${name} should be a 6-digit hex, got ${v}`);
   return v;
 }
@@ -47,7 +56,7 @@ function ratio(a, b) {
 const TEXT = ['text', 'text-body', 'muted', 'accent', 'danger', 'warn', 'guava', 'nile', 'orange', 'purple', 'coral', 'violet', 'sun'];
 const SURFACES = ['bg', 'surface', 'surface2'];
 
-for (const [theme, tokens] of [['dark', DARK], ['light', LIGHT]]) {
+for (const [theme, tokens] of THEMES) {
   test(`${theme}: text colours pass 4.5:1 on every surface`, () => {
     for (const fg of TEXT) {
       for (const bg of SURFACES) {
@@ -77,7 +86,14 @@ for (const [theme, tokens] of [['dark', DARK], ['light', LIGHT]]) {
   });
 }
 
-test('the brand green is the same fill in both themes', () => {
-  assert.equal(hex(DARK, 'accent-fill'), '#30d158');
-  assert.equal(hex(LIGHT, 'accent-fill'), '#30d158');
+test('the default look is Electric lime, a deeper lime on the light page', () => {
+  assert.equal(hex(DARK, 'accent-fill'), '#c6f432');
+  assert.equal(hex(LIGHT, 'accent-fill'), '#7fb000');
+});
+
+test('each palette paints the status bar in its own page colour', () => {
+  for (const [theme, tokens] of THEMES) {
+    const [p, mode] = theme.includes(' ') ? theme.split(' ') : ['lime', theme];
+    assert.equal(hex(tokens, 'bg'), PALETTE_BG[p][mode], `${theme} --bg`);
+  }
 });

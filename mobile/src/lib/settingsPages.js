@@ -73,6 +73,7 @@ export const SETTINGS_INDEX = [
   { label: 'share.title', to: '/settings/data', words: 'share copy' },
   { label: 'set.autoBackup', to: '/settings/data', words: 'automatic backup cloud drive folder' },
   { label: 'theme.title', to: '/settings/prefs', words: 'theme dark light look appearance colour' },
+  { label: 'theme.palette', to: '/settings/prefs', words: 'colours colors palette blue gold mono black white orange lime green accent' },
   { label: 'theme.textSize', to: '/settings/prefs', words: 'text size font bigger' },
   { label: 'theme.reduceMotion', to: '/settings/prefs', words: 'reduce motion animations movement dizzy calm' },
   { label: 'settings.modules', to: '/settings/modules', words: 'modules hide show water widget' },

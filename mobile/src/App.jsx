@@ -48,7 +48,7 @@ import Plan from './views/Plan.jsx';
 import Settings from './views/Settings.jsx';
 import Today from './views/Today.jsx';
 import Workout from './views/Workout.jsx';
-import { reduceMotion, textScale, textSize, themeChoice } from './lib/theme.js';
+import { paletteChoice, reduceMotion, textScale, textSize, themeChoice } from './lib/theme.js';
 import { applyTheme, followPhone } from './store/theme.js';
 import { ghostOut, installMotion, morphLanded } from './store/motionFx.js';
 import { pageMotion } from './lib/motion.js';
@@ -267,7 +267,8 @@ export default function App() {
   const tour = useData((s) => tourDue(s.data, { workoutActive: Boolean(s.activeWorkoutId) }));
   // Light theme (THEME-1): before paint, so there is no dark flash.
   const theme = useData((s) => themeChoice(s.data));
-  useLayoutEffect(() => { applyTheme(theme); return followPhone(theme); }, [theme]);
+  const palette = useData((s) => paletteChoice(s.data));
+  useLayoutEffect(() => { applyTheme(theme, palette); return followPhone(theme, palette); }, [theme, palette]);
   // Text size (UIUX-2): one variable every font size reads.
   const fontScale = useFontScale((s) => s.scale);
   useEffect(() => { loadFontScale(); }, []);
