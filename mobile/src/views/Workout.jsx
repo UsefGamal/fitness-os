@@ -805,47 +805,48 @@ export default function Workout() {
                   <button type="button" className="btn secondary small" aria-label={t('warm.logAria', { n: warm.length, name: x.name })} onClick={() => logWarmups(warm)}>{t('warm.log')}</button>
                 </div>
               ) : null}
-              {/* The set table (B1): one row per set, tap reps or kg to type, the tick logs it. */}
-              <div className={`set-table${timed ? ' timed' : ''}`} role="group" aria-label={t('workout.tableAria', { name: x.name })}>
-
-                <div className="st-row st-head" aria-hidden="true">
-                  <span>{t('workout.colSet')}</span>
-                  <span>{t(timed ? 'workout.colSecs' : 'workout.colReps')}</span>
-                  {timed ? null : <span>{t('workout.colKg')}</span>}
-                  <span>{t('workout.colDone')}</span>
-                </div>
+              {/* The sets (calm set list, 29 Nov): a done set is one quiet line,
+                  the next set is one block with -/+ for kg and reps right there
+                  (tap the number for the ruler), later sets are one grey line. */}
+              <div className="set-list" role="group" aria-label={t('workout.tableAria', { name: x.name })}>
                 {setRows(sets, x.sets).map((r) => {
                   if (r.kind === 'done') {
                     const s = r.set;
                     const type = setFields(s).set_type;
                     const isTime = setFields(s).track === 'time';
+                    const chg = changeText(r.n ? prevWork[r.n - 1] : null, s);
                     return (
                       <SwipeRow key={s.id} onLeft={() => removeSet(s)} onRight={() => logSet(s.weight_kg, s.reps)}>
-                        <div className="st-row done">
-                          <button type="button" className={`set-n${type === 'work' ? '' : ` t-${type}`}`} aria-label={t('setType.aria', { shown: TYPE_LETTER[type] || r.n || s.set_number, n: r.n || s.set_number, type: t(`setType.${type}`) })} onClick={() => setTyping(s)}>
-                            {TYPE_LETTER[type] || r.n || s.set_number}
-                          </button>
-                          <span>{isTime ? setLabel(s) : s.reps}</span>
-                          {timed ? null : <span>{isTime ? '' : s.weight_kg}</span>}
-                          <button type="button" className="st-tick on" aria-label={t('workout.editSet', { n: s.set_number })} onClick={() => setTyping(s)}><Icon name="check" /></button>
-                          <Ghost prev={r.n ? prevWork[r.n - 1] : null} cur={s} />
-                        </div>
+                        <button type="button" className="set-done" aria-label={t('workout.editSet', { n: s.set_number })} onClick={() => setTyping(s)}>
+                          <Icon name="check" className="icon set-done-tick" />
+                          <span className="grow">{t('sets.line', { set: TYPE_LETTER[type] ? t(`setType.${type}`) : t('picker.title', { n: r.n || s.set_number }), what: isTime ? setLabel(s) : t('sets.kgReps', { kg: s.weight_kg, reps: s.reps }) })}</span>
+                          {chg ? <span className="set-chg">{chg}</span> : null}
+                        </button>
                       </SwipeRow>
                     );
                   }
+                  if (!r.next) {
+                    return <div key={`open-${r.n}`} className="set-later">{t('sets.line', { set: t('picker.title', { n: r.n }), what: timed ? t('sets.secs', { secs: reps }) : t('sets.kgReps', { kg: weight, reps }) })}</div>;
+                  }
+                  const prev = prevWork[r.n - 1];
+                  const step = stepFor(entry, { barbell });
                   return (
-                    <div key={`open-${r.n}`} className={`st-row open${r.next ? ' next' : ''}`}>
-                      <span className="set-n">{r.n}</span>
-                      {r.next
-                        ? <button type="button" className="st-input st-pick" aria-haspopup="dialog" aria-label={timed ? t('workout.pickSecs', { n: r.n, secs: reps }) : t('workout.pickReps', { n: r.n, reps })} onClick={openPick}>{reps}</button>
-                        : <span>{reps}</span>}
-                      {timed ? null : r.next
-                        ? <button type="button" className="st-input st-pick" aria-haspopup="dialog" aria-label={t('workout.pickKg', { n: r.n, kg: weight })} onClick={openPick}>{weight}</button>
-                        : <span>{weight}</span>}
-                      {r.next
-                        ? <button type="button" className="st-tick next" disabled={noWeight(weight)} aria-label={t('workout.logSet', { n: r.n })} onClick={() => logSet()}><Icon name="check" /></button>
-                        : <span className="st-tick" aria-hidden="true"><Icon name="check" /></span>}
-                      <Ghost prev={prevWork[r.n - 1]} />
+                    <div key={`open-${r.n}`} className="set-next">
+                      <div className="set-next-head">
+                        <strong>{t('picker.title', { n: r.n })}</strong>
+                        {prev ? <span className="muted small">{t('sets.lastTime', { text: lastText([prev]) })}</span> : null}
+                        {/* A grey tick here too: the bottom bar hides during a rest. */}
+                        <button type="button" className="st-tick next" disabled={noWeight(weight)} aria-label={t('workout.logSet', { n: r.n })} onClick={() => logSet()}><Icon name="check" /></button>
+                      </div>
+                      <div className={`set-steps${timed ? ' one' : ''}`}>
+                        {timed ? null : (
+                          <Stepper value={weight} unit={t('story.kg')} label={t('workout.editKg', { n: r.n })} pick={t('workout.pickKg', { n: r.n, kg: weight })} onPick={openPick}
+                            onStep={(dir) => setWeight(Math.max(0, +(weight + dir * step).toFixed(2)))} />
+                        )}
+                        {timed
+                          ? <Stepper value={reps} unit={t('picker.secsUnit')} label={t('workout.editSecs', { n: r.n })} pick={t('workout.pickSecs', { n: r.n, secs: reps })} onPick={openPick} onStep={(dir) => setReps(Math.max(5, reps + dir * 5))} />
+                          : <Stepper value={reps} unit={t('picker.repsUnit')} label={t('workout.editReps', { n: r.n })} pick={t('workout.pickReps', { n: r.n, reps })} onPick={openPick} onStep={(dir) => setReps(Math.max(1, reps + dir))} />}
+                      </div>
                     </div>
                   );
                 })}
@@ -1011,21 +1012,27 @@ export default function Workout() {
   );
 }
 
-/** The faint line under a set-table row: last time's same set, and once
- * this one is logged, how it compares ("+1 rep", "same"). Text says the
- * change too, so it never rests on colour alone. */
-function Ghost({ prev, cur = null }) {
+/** How a logged set compares with the same set last time ("+1 rep",
+ * "same"), or null when there was no last time. In words, so it never
+ * rests on colour alone. */
+function changeText(prev, cur) {
   if (!prev) return null;
-  const c = cur ? setChange(prev, cur) : null;
-  const sign = (n) => (n > 0 ? '+' : '−');
-  const what = !c || c.kind === 'same' ? null
-    : c.kind === 'kg' ? t('chg.kg', { sign: sign(c.diff), n: Math.abs(c.diff) })
-      : c.kind === 'secs' ? t('chg.secs', { sign: sign(c.diff), n: Math.abs(c.diff) })
-        : t('chg.reps', { sign: sign(c.diff), n: Math.abs(c.diff), s: Math.abs(c.diff) === 1 ? '' : 's' });
+  const c = setChange(prev, cur);
+  if (!c) return null;
+  if (c.kind === 'same') return t('chg.same');
+  const sign = c.diff > 0 ? '+' : '−';
+  const n = Math.abs(c.diff);
+  return c.kind === 'kg' ? t('chg.kg', { sign, n }) : c.kind === 'secs' ? t('chg.secs', { sign, n }) : t('chg.reps', { sign, n, s: n === 1 ? '' : 's' });
+}
+
+/** − value + for the next set. The value opens the ruler sheet; the
+ * buttons step by the exercise's weight step, one rep or five seconds. */
+function Stepper({ value, unit, label, pick, onPick, onStep }) {
   return (
-    <div className="st-ghost">
-      <span>{t('last.ghost', { text: lastText([prev]) })}</span>
-      {c ? <span className={`chip${c.diff > 0 ? ' accent' : ''}`}>{c.kind === 'same' ? `= ${t('chg.same')}` : `${c.diff > 0 ? '▲' : '▼'} ${what}`}</span> : null}
+    <div className="stepper">
+      <button type="button" className="step-btn" aria-label={t('aria.less', { label })} onClick={() => onStep(-1)}><Icon name="minus" /></button>
+      <button type="button" className="step-val" aria-haspopup="dialog" aria-label={pick} onClick={onPick}><b>{value}</b><span>{unit}</span></button>
+      <button type="button" className="step-btn" aria-label={t('aria.more', { label })} onClick={() => onStep(1)}><Icon name="plus" /></button>
     </div>
   );
 }

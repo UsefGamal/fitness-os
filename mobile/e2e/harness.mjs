@@ -307,7 +307,7 @@ export const STATES = [
   { name: 'text 130%: Home', route: '/', data: bigText },
   { name: 'text 130%: Workout', route: '/workout', data: bigText },
   // FEEL-1: the set table's tick stays a 44 px target at 360 px and 130% text.
-  { name: 'text 130%: logging a set', route: '/workout', data: bigText, act: startSession, floor: { sel: '.st-tick.next', min: 44 } },
+  { name: 'text 130%: logging a set', route: '/workout', data: bigText, act: startSession, floor: { sel: '.set-next .st-tick, .step-btn, .step-val', min: 44 } },
   { name: 'text 130%: Meals', route: '/meals', data: bigText, act: toFullMeals },
 ];
 

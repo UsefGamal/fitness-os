@@ -941,21 +941,30 @@ a.banner:active { transform: scale(0.99); background: var(--surface2); }
 .ex-status { color: var(--accent); font-size: calc(var(--fs-sub) * var(--ts)); font-weight: 600; margin-top: 2px; }
 .ex-card.collapsed .ex-next { color: var(--muted); margin-top: 2px; }
 .ex-card.collapsed.started .ex-next { color: var(--accent); }
-.set-table { display: flex; flex-direction: column; gap: 6px; }
-.st-row { display: grid; grid-template-columns: 44px 1fr 1fr 48px; align-items: center; gap: 8px; min-height: 52px; padding: 0 6px; border-radius: 14px; text-align: center; font-size: calc(var(--fs-body) * var(--ts)); font-variant-numeric: tabular-nums; }
-.set-table.timed .st-row { grid-template-columns: 44px 1fr 48px; }
-.st-head { min-height: 28px; font-size: calc(var(--fs-foot) * var(--ts)); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-.st-row.done { background: var(--accent-dim); }
-.st-row.open { background: var(--surface2); color: var(--muted); }
-/* Room above and below the -/+ pickers so they sit inside the next set's
-   green outline instead of painting over it (27 Nov phone screenshot). */
-.st-row.open, .st-row.done { padding-block: 6px; }
-.st-row.open.next { color: var(--text); box-shadow: inset 0 0 0 1.5px var(--accent); }
-.st-row .set-n { justify-self: center; }
+/* The sets (Workout.jsx, 29 Nov calm set list): a done set is one quiet
+   line with a small green tick, the next set one grey block with -/+, a
+   later set one faint line. Green stays for "done" and the Log bar. */
+.set-list { display: flex; flex-direction: column; gap: 4px; }
+.set-done { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--muted); text-align: start; font: inherit; font-variant-numeric: tabular-nums; }
+.set-done-tick { width: 20px; height: 20px; flex: none; color: var(--accent); }
+.set-chg { color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); }
+.set-next { background: var(--surface2); border-radius: 16px; padding: 12px; display: grid; gap: 10px; margin: 2px 0; }
+.set-next-head { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.set-next-head strong { flex: 1; }
+.set-next .st-tick.next { background: var(--surface3); color: var(--text); box-shadow: none; }
+.set-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.set-steps.one { grid-template-columns: 1fr; }
+.stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; background: var(--surface); border-radius: 12px; min-height: 64px; }
+.step-btn { width: 44px; height: 56px; border: 0; padding: 0; background: none; color: var(--text); display: grid; place-items: center; }
+.step-btn .icon { width: 22px; height: 22px; }
+.step-btn:active { transform: scale(0.92); }
+.step-val { min-height: 56px; border: 0; padding: 0; background: none; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; font: inherit; }
+.step-val b { font-size: calc(var(--fs-t2) * var(--ts)); font-variant-numeric: tabular-nums; }
+.step-val span { font-size: calc(var(--fs-foot) * var(--ts)); color: var(--muted); }
+.set-later { min-height: 32px; display: flex; align-items: center; padding: 0 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .st-input { width: 100%; min-height: 44px; font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 600; text-align: center; background: var(--surface); color: var(--text); border: 0; border-radius: 10px; padding: 0 4px; font-variant-numeric: tabular-nums; }
 .st-input:focus { outline: 2px solid var(--accent); }
 /* The next set's reps and kg open the rulers (SetPicker); the dotted line says "tap me". */
-.st-pick { display: block; text-decoration: underline dotted var(--muted); text-underline-offset: 4px; }
 .st-tick { justify-self: center; width: 44px; height: 44px; border-radius: 22px; border: 0; padding: 0; display: grid; place-items: center; background: var(--surface3); color: var(--muted); }
 .st-tick.next { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .st-tick.on { background: var(--accent-fill); color: var(--on-accent); }
@@ -1114,10 +1123,10 @@ p, .page-sub, .muted, .meta, .session-sub { text-wrap: pretty; }
 .check.on svg, .st-tick.on svg { stroke-dasharray: 30; animation: tick-draw 320ms var(--ease-emph) 60ms both; }
 @keyframes tick-draw { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
 .st-tick.on { animation: tick-pop var(--dur-emph) var(--spring), tick-ring 600ms ease-out; }
-.st-row.done { animation: row-done 600ms ease-out; }
-@keyframes row-done { 0% { background-color: color-mix(in srgb, var(--accent) 38%, transparent); transform: scale(1.015); } 100% { background-color: var(--accent-dim); transform: none; } }
-.st-row.open.next { animation: next-in 420ms var(--spring-soft); }
-@keyframes next-in { from { box-shadow: inset 0 0 0 1.5px transparent; } to { box-shadow: inset 0 0 0 1.5px var(--accent); } }
+.set-done { animation: row-done 600ms ease-out; }
+@keyframes row-done { 0% { background-color: var(--accent-dim); } 100% { background-color: transparent; } }
+.set-next { animation: next-in 420ms var(--spring-soft); }
+@keyframes next-in { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* Colour follows progress (colour 2): bars fill green, turn gold when the
    target is met and amber past it. */
@@ -1181,17 +1190,17 @@ label.field input { transition: box-shadow 300ms ease; }
 .swipe-top { transition: transform 340ms var(--spring); }
 
 /* Opening a page with sets already done doesn't replay their ticks. */
-.route:not(.settled) .st-row.done, .route:not(.settled) .st-tick.on, .route:not(.settled) .st-tick.on svg, .route:not(.settled) .check.on svg, .route:not(.settled) .st-row.open.next { animation: none; }
+.route:not(.settled) .set-done, .route:not(.settled) .st-tick.on, .route:not(.settled) .st-tick.on svg, .route:not(.settled) .check.on svg, .route:not(.settled) .set-next { animation: none; }
 
 /* Remove animations: no motion at all, colours still change. */
 @media (prefers-reduced-motion: reduce) {
-  .sheet, .toast, .fanfare, .timer-pill, .tab.active svg, .route .page > *, .check.on.pop, .st-tick.on, .st-row.done, .st-row.open.next,
+  .sheet, .toast, .fanfare, .timer-pill, .tab.active svg, .route .page > *, .check.on.pop, .st-tick.on, .set-done, .set-next,
   polygon.lit, .skel::after, input[aria-invalid="true"], .shake, .fanfare .medal, .ring.done { animation: none !important; }
   .tab-ind, .roll-d, .compact-title, .progress > span { transition: none; }
   .glow::before { display: none; }
 }
 /* reduce-motion mirror: Settings > Look > Reduce motion */
-:root[data-motion="reduce"] .sheet, :root[data-motion="reduce"] .toast, :root[data-motion="reduce"] .fanfare, :root[data-motion="reduce"] .timer-pill, :root[data-motion="reduce"] .tab.active svg, :root[data-motion="reduce"] .route .page > *, :root[data-motion="reduce"] .check.on.pop, :root[data-motion="reduce"] .st-tick.on, :root[data-motion="reduce"] .st-row.done, :root[data-motion="reduce"] .st-row.open.next, :root[data-motion="reduce"] polygon.lit, :root[data-motion="reduce"] .skel::after, :root[data-motion="reduce"] input[aria-invalid="true"], :root[data-motion="reduce"] .shake, :root[data-motion="reduce"] .fanfare .medal, :root[data-motion="reduce"] .ring.done { animation: none !important; }
+:root[data-motion="reduce"] .sheet, :root[data-motion="reduce"] .toast, :root[data-motion="reduce"] .fanfare, :root[data-motion="reduce"] .timer-pill, :root[data-motion="reduce"] .tab.active svg, :root[data-motion="reduce"] .route .page > *, :root[data-motion="reduce"] .check.on.pop, :root[data-motion="reduce"] .st-tick.on, :root[data-motion="reduce"] .set-done, :root[data-motion="reduce"] .set-next, :root[data-motion="reduce"] polygon.lit, :root[data-motion="reduce"] .skel::after, :root[data-motion="reduce"] input[aria-invalid="true"], :root[data-motion="reduce"] .shake, :root[data-motion="reduce"] .fanfare .medal, :root[data-motion="reduce"] .ring.done { animation: none !important; }
 :root[data-motion="reduce"] .tab-ind, :root[data-motion="reduce"] .roll-d, :root[data-motion="reduce"] .compact-title, :root[data-motion="reduce"] .progress > span { transition: none; }
 :root[data-motion="reduce"] .glow::before { display: none; }
 
@@ -1414,8 +1423,6 @@ label.field input { transition: box-shadow 300ms ease; }
 .pace-arrive { margin-top: 6px; }
 .set-ghost { display: block; color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); font-weight: 400; line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums; }
 .set-chg { flex: none; }
-.st-ghost { display: flex; align-items: center; justify-content: space-between; gap: 8px; grid-column: 1 / -1; padding: 0 8px 6px 58px; margin-top: -4px; color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); font-variant-numeric: tabular-nums; text-align: start; }
-.st-ghost .chip { font-size: calc(var(--fs-foot) * var(--ts)); padding: 1px 7px; }
 
 /* Charts step 3: lift movers on Stats > Strength, the last-time comparison after a workout. */
 .chip.effort { background: var(--caution-dim); color: var(--orange); }
@@ -1534,7 +1541,7 @@ label.field input { transition: box-shadow 300ms ease; }
 .mtags { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 3px; }
 .mtag { --c: var(--muted); display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; padding-inline-start: 6px; border-radius: 999px; font-size: calc(var(--fs-foot) * var(--ts)); font-weight: 600; line-height: 1.35; color: var(--c); background: color-mix(in srgb, var(--c) var(--tag-mix), transparent); }
 .mtag svg { width: 10px; height: 10px; fill: currentColor; flex: none; }
-.mtag-legs { --c: var(--accent); }
+.mtag-legs { --c: var(--sun); } /* not green: green means done (29 Nov) */
 .mtag-chest { --c: var(--coral); }
 .mtag-back { --c: var(--nile); }
 .mtag-shoulders { --c: var(--violet); }
