@@ -146,7 +146,7 @@ export default function History() {
       {stretches.length ? (
         <section className="card" aria-label={t('cooldown.title')}>
           <strong>{t('cooldown.title')}</strong>
-          <div className="muted small">{t('cooldown.sub', { n: stretches.length, min: cooldownMinutes(stretches) })}</div>
+          <div className="muted small">{t(stretches.length === 1 ? 'cooldown.subOne' : 'cooldown.sub', { n: stretches.length, min: cooldownMinutes(stretches) })}</div>
           {worked.main.length ? <p className="small" style={{ margin: '6px 0 0' }}>{t('cooldown.for', { muscles: worked.main.slice(0, 4).map((m) => MUSCLE[m]?.label || m).join(', ') })}</p> : null}
           <Link className="btn secondary" style={{ marginTop: 10 }} to={`/follow?src=stretch:${w.id}`}><Icon name="play" /> {t('cooldown.start')}</Link>
         </section>

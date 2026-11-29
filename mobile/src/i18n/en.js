@@ -1155,6 +1155,7 @@ export default {
   'finish.newBest': 'New best · {name}',
   'cooldown.title': 'Stretch what you trained',
   'cooldown.sub': '{n} stretches · about {min} min',
+  'cooldown.subOne': '1 stretch · about {min} min',
   'cooldown.for': 'Worked most: {muscles}',
   'cooldown.start': 'Follow along',
   'finish.next': 'Next: {label} on {date}',

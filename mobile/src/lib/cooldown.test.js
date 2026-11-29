@@ -13,13 +13,15 @@ const names = (lines) => lines.map((l) => l.split(',')[0]);
 
 test('a leg day stretches legs, standing first, then the floor', () => {
   const lines = cooldownLines({ main: ['quadriceps', 'glutes', 'hamstrings'], helpers: ['calves'] }, C);
-  assert.deepEqual(names(lines), ['Wall Calf Stretch', 'Kneeling Hip Flexor Stretch', 'Seated Hamstring Stretch', 'Figure-four Glute Stretch']);
+  assert.deepEqual(names(lines), ['Wall Calf Stretch', 'Side-lying Quad Stretch', 'Seated Hamstring Stretch', 'Figure-four Glute Stretch']);
   assert.ok(lines.every((l) => /, \d+s/.test(l)));
 });
 
 test('one stretch covers several muscles once, and the list stops at the max', () => {
   const quads = cooldownLines({ main: ['hip flexors', 'quadriceps'], helpers: [] }, C);
   assert.deepEqual(names(quads), ['Kneeling Hip Flexor Stretch']);
+  const back = cooldownLines({ main: ['lower back'], helpers: [] }, C);
+  assert.deepEqual(names(back), ["Child's Pose"]);
   const all = cooldownLines({ main: C.stretches.flatMap((s) => s.muscles), helpers: [] }, C);
   assert.equal(all.length, C.max);
 });
@@ -41,9 +43,15 @@ test('gym sets pick muscles by exercise, most worked first', () => {
 test('padel and cardio use their session muscles; recovery has none', () => {
   const padel = workedMuscles(one({ type: 'padel', durationMin: 90 }), [], T);
   assert.deepEqual(padel.main.slice().sort(), ['calves', 'glutes', 'quadriceps']);
-  assert.ok(cooldownLines(padel, C).length >= 3);
+  assert.ok(names(cooldownLines(padel, C)).includes('Seated Hamstring Stretch'));
   assert.deepEqual(workedMuscles(one({ type: 'recovery' }), [], T), { main: [], helpers: [] });
   assert.deepEqual(workedMuscles(null, [], T), { main: [], helpers: [] });
+});
+
+test('a note rides after the hold and the timer still reads the hold', () => {
+  const [line] = cooldownLines({ main: ['forearms'], helpers: [] }, C);
+  assert.equal(line, 'Kneeling Forearm Stretch, 30s, lean back only a little');
+  assert.equal(cooldownMinutes([line]), 1);
 });
 
 test('minutes count both sides', () => {

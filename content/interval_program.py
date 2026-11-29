@@ -46,7 +46,7 @@ PRESET_MOVES = {
 # first row whose words appear in the session's name wins; "padel" is
 # matched by the session type too. Muscle keys match mobile/src/lib/muscles.js.
 SESSION_MUSCLES = [
-    (["padel", "tennis", "squash"], ["quadriceps", "glutes", "calves"], ["front delts", "forearms", "obliques", "hamstrings"]),
+    (["padel", "tennis", "squash"], ["quadriceps", "glutes", "calves"], ["hamstrings", "front delts", "forearms", "obliques"]),
     (["bike", "cycling", "cycle", "spin"], ["quadriceps", "glutes"], ["calves", "hamstrings"]),
     (["row"], ["lats", "middle back", "quadriceps"], ["biceps", "glutes", "hamstrings", "lower back"]),
     (["elliptical", "cross trainer"], ["quadriceps", "glutes"], ["hamstrings", "calves", "front delts"]),

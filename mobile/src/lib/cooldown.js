@@ -29,7 +29,9 @@ export function workedMuscles(w, exercises, training) {
 
 /** Stretch lines for those muscles ("Wall Calf Stretch, 30s/side"): one
  * stretch per muscle not yet covered, main muscles first, then helpers,
- * at most `max`, played standing first. [] when nothing matches.
+ * at most `max`, played standing first. A stretch made for the muscle (its
+ * first muscle) wins over one that only also reaches it. [] when nothing
+ * matches.
  * @param {{ main: string[], helpers: string[] }} muscles @param {any} cooldown */
 export function cooldownLines(muscles, cooldown) {
   const table = cooldown?.stretches || [];
@@ -39,12 +41,12 @@ export function cooldownLines(muscles, cooldown) {
   for (const m of [...(muscles?.main || []), ...(muscles?.helpers || [])]) {
     if (picked.size >= max) break;
     if (covered.has(m)) continue;
-    const row = table.find((r) => r.muscles.includes(m));
+    const row = table.find((r) => r.muscles[0] === m) || table.find((r) => r.muscles.includes(m));
     if (!row) continue;
     picked.add(row.name);
     for (const k of row.muscles) covered.add(k);
   }
-  return table.filter((r) => picked.has(r.name)).map((r) => `${r.name}, ${r.hold}`);
+  return table.filter((r) => picked.has(r.name)).map((r) => `${r.name}, ${r.hold}${r.note ? `, ${r.note}` : ''}`);
 }
 
 /** Whole minutes the lines take on the follow-along timer, at least 1. */

@@ -89,8 +89,8 @@ def build_content() -> dict:
                 "cooldown": {
                     "max": cooldown_stretches.COOLDOWN_MAX,
                     "stretches": [
-                        {"name": name, "hold": hold, "floor": floor, "muscles": muscles}
-                        for name, (hold, floor, muscles) in cooldown_stretches.COOLDOWN_STRETCHES.items()
+                        {"name": name, "hold": hold, "floor": floor, "muscles": muscles, "note": note}
+                        for name, (hold, floor, muscles, note) in cooldown_stretches.COOLDOWN_STRETCHES.items()
                     ],
                 },
                 "safety_swaps": {"areas": safety_swaps.AREAS, "swaps": safety_swaps.SWAPS},

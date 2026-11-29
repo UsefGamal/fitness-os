@@ -167,7 +167,8 @@ export default function FollowAlong() {
         <div className="muted small">{src.title} · {at.index + 1} of {steps.length}</div>
         {img ? <img key={img} className="follow-photo" src={img} alt="" onError={(e) => { e.currentTarget.hidden = true; }} /> : null}
         <div className="follow-name">{step.name}</div>
-        {step.side ? <div className="interval-phase rest">{step.side}</div> : <div className="muted small follow-line">{amountOf(step)}</div>}
+        {step.side ? <div className="interval-phase rest">{step.side}</div> : null}
+        {amountOf(step) ? <div className="muted small follow-line">{amountOf(step)}</div> : null}
         <div style={{ fontSize: 80, fontWeight: 800, fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>{clock(at.left)}</div>
         <div className="muted">{next ? `Next: ${next.name}${next.side ? ` (${next.side.toLowerCase()})` : ''}` : 'Last one'}</div>
         <div className="row" style={{ gap: 12 }}>
@@ -189,7 +190,7 @@ export default function FollowAlong() {
       <div className="list">
         {steps.map((s, i) => (
           <div key={`${s.label}-${i}`} className="list-row">
-            <div className="grow"><div>{s.name}{s.side ? <span className="meta"> · {s.side.toLowerCase()}</span> : null}</div>{amountOf(s) ? <div className="meta">{amountOf(s)}</div> : null}</div>
+            <div className="grow"><div>{s.name}{s.side ? <span className="meta"> · {s.side.toLowerCase()}</span> : null}</div>{s.side !== 'Right side' && amountOf(s) ? <div className="meta">{amountOf(s)}</div> : null}</div>
             <span className="meta">{clock(s.seconds)}</span>
           </div>
         ))}
