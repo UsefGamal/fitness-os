@@ -947,26 +947,25 @@ a.banner:active { transform: scale(0.99); background: var(--surface2); }
 .set-list { display: flex; flex-direction: column; gap: 4px; }
 .set-done { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--muted); text-align: start; font: inherit; font-variant-numeric: tabular-nums; }
 .set-done-tick { width: 20px; height: 20px; flex: none; color: var(--accent); }
-.set-chg { color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); }
+.set-chg { flex: none; color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); }
 .set-next { background: var(--surface2); border-radius: 16px; padding: 6px 6px 4px; display: grid; gap: 2px; margin: 2px 0; }
 .set-next-head { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-inline-start: 6px; color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); }
 .set-next-head strong { color: var(--muted); font-weight: 500; }
 .set-next-head .muted { flex: 1; }
-.set-next .st-tick.next { background: var(--surface3); color: var(--text); box-shadow: none; }
-.set-steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; }
+.set-next .st-tick.next { background: var(--surface3); color: var(--accent); box-shadow: none; }
+.set-next .st-tick.next:disabled { opacity: 1; color: var(--faint); background: none; box-shadow: inset 0 0 0 1.5px var(--surface3); }
+.set-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(128px * var(--ts)), 1fr)); gap: 0; }
 .set-steps.one { grid-template-columns: 1fr; }
 .set-step { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; min-height: 60px; }
 .step-btn { width: 44px; height: 56px; border: 0; padding: 0; background: none; color: var(--muted); display: grid; place-items: center; border-radius: 12px; }
 .step-btn .icon { width: 22px; height: 22px; }
 .step-btn:active { transform: scale(0.92); background: var(--surface3); color: var(--text); }
-.step-val { width: 100%; min-width: 44px; overflow: visible; min-height: 56px; border: 0; padding: 0; background: none; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; font: inherit; white-space: nowrap; }
-/* Capped by the screen width so "102.5" still fits at 360 px and 130% text. */
-.step-val b { font-size: min(calc(var(--fs-t2) * var(--ts)), 6vw); font-variant-numeric: tabular-nums; }
+.step-val { width: 100%; min-width: 44px; min-height: 56px; border: 0; padding: 0; background: none; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; font: inherit; white-space: nowrap; }
+.step-val b { font-size: calc(var(--fs-t3) * var(--ts)); font-variant-numeric: tabular-nums; }
 .step-val span { font-size: calc(var(--fs-foot) * var(--ts)); color: var(--muted); }
 .set-later { min-height: 32px; display: flex; align-items: center; padding: 0 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .st-input { width: 100%; min-height: 44px; font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 600; text-align: center; background: var(--surface); color: var(--text); border: 0; border-radius: 10px; padding: 0 4px; font-variant-numeric: tabular-nums; }
 .st-input:focus { outline: 2px solid var(--accent); }
-/* The next set's reps and kg open the rulers (SetPicker); the dotted line says "tap me". */
 .st-tick { justify-self: center; width: 44px; height: 44px; border-radius: 22px; border: 0; padding: 0; display: grid; place-items: center; background: var(--surface3); color: var(--muted); }
 .st-tick.next { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .st-tick.on { background: var(--accent-fill); color: var(--on-accent); }
@@ -1424,7 +1423,6 @@ label.field input { transition: box-shadow 300ms ease; }
 .pace-range .pace-n { flex-basis: 100%; font-weight: 400; }
 .pace-arrive { margin-top: 6px; }
 .set-ghost { display: block; color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); font-weight: 400; line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.set-chg { flex: none; }
 
 /* Charts step 3: lift movers on Stats > Strength, the last-time comparison after a workout. */
 .chip.effort { background: var(--caution-dim); color: var(--orange); }

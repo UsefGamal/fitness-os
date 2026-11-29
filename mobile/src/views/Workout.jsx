@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 
 import ExercisePhotos from '../components/ExercisePhotos.jsx';
 import Sheet from '../components/Sheet.jsx';
-import SetPicker from '../components/SetPicker.jsx';
+import SetPicker, { PICK_MAX_KG, PICK_MAX_REPS, PICK_MAX_SECS } from '../components/SetPicker.jsx';
 import SwipeRow from '../components/SwipeRow.jsx';
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import EquipmentSheet from '../components/EquipmentPicker.jsx';
@@ -21,6 +21,7 @@ import { afterComeback, comeback, comebackTarget } from '../lib/comeback.js';
 import { activePlan } from '../lib/plan.js';
 import { BARS, isBarbell, plateText, platesPerSide, warmupSets } from '../lib/plates.js';
 import { holdRange, isBodyweight, progressionTarget, stepFor } from '../lib/progression.js';
+import { stepCount, stepKg } from '../lib/setStep.js';
 import { neighbours } from '../lib/progressions.js';
 import { exerciseGroups, GROUP16, GROUPS16 } from '../lib/muscleGroups.js';
 import { targetFor, targetText } from '../lib/muscles.js';
@@ -810,12 +811,14 @@ export default function Workout() {
                   (tap the number for the ruler), later sets are one grey line. */}
               <div className="set-list" role="group" aria-label={t('workout.tableAria', { name: x.name })}>
                 {setRows(sets, x.sets).map((r) => {
+                  // A bodyweight set with no added weight reads "12 reps", not "0 kg × 12".
+                  const kgReps = (kg, n) => (!kg ? t('sets.reps', { reps: n }) : t('sets.kgReps', { kg, reps: n }));
                   if (r.kind === 'done') {
                     const s = r.set;
                     const type = setFields(s).set_type;
                     const isTime = setFields(s).track === 'time';
                     const chg = changeText(r.n ? prevWork[r.n - 1] : null, s);
-                    const line = t('sets.line', { set: TYPE_LETTER[type] ? t(`setType.${type}`) : t('picker.title', { n: r.n || s.set_number }), what: isTime ? setLabel(s) : t('sets.kgReps', { kg: s.weight_kg, reps: s.reps }) });
+                    const line = t('sets.line', { set: TYPE_LETTER[type] ? t(`setType.${type}`) : t('picker.title', { n: r.n || s.set_number }), what: isTime ? setLabel(s) : kgReps(s.weight_kg, s.reps) });
                     return (
                       <SwipeRow key={s.id} onLeft={() => removeSet(s)} onRight={() => logSet(s.weight_kg, s.reps)}>
                         <button type="button" className="set-done" aria-label={t('sets.editAria', { line: chg ? `${line} ${chg}` : line })} onClick={() => setTyping(s)}>
@@ -827,26 +830,26 @@ export default function Workout() {
                     );
                   }
                   if (!r.next) {
-                    return <div key={`open-${r.n}`} className="set-later">{t('sets.line', { set: t('picker.title', { n: r.n }), what: timed ? t('sets.secs', { secs: reps }) : t('sets.kgReps', { kg: weight, reps }) })}</div>;
+                    return <div key={`open-${r.n}`} className="set-later">{t('sets.line', { set: t('picker.title', { n: r.n }), what: timed ? t('sets.secs', { secs: reps }) : kgReps(weight, reps) })}</div>;
                   }
                   const prev = prevWork[r.n - 1];
                   const step = stepFor(entry, { barbell });
                   return (
                     <div key={`open-${r.n}`} className="set-next">
                       <div className="set-next-head">
-                        <strong>{t('picker.title', { n: r.n })}</strong>
+                        <strong>{dropOn ? t('setType.drop') : t('picker.title', { n: r.n })}</strong>
                         {prev ? <span className="muted small">{t('sets.lastTime', { text: lastText([prev]) })}</span> : null}
                         {/* A grey tick here too: the bottom bar hides during a rest. */}
                         <button type="button" className="st-tick next" disabled={noWeight(weight)} aria-label={t('workout.logSet', { n: r.n })} onClick={() => logSet()}><Icon name="check" /></button>
                       </div>
                       <div className={`set-steps${timed ? ' one' : ''}`}>
                         {timed ? null : (
-                          <Stepper value={weight} unit={t('story.kg')} label={t('workout.editKg', { n: r.n })} pick={t('workout.pickKg', { n: r.n, kg: weight })} onPick={openPick}
-                            onStep={(dir) => setWeight(Math.max(0, +(weight + dir * step).toFixed(2)))} />
+                          <Stepper value={weight} unit={t('story.kg')} label={t('sets.kgOf', { n: r.n })} pick={t('workout.pickKg', { n: r.n, kg: weight })} onPick={openPick}
+                            onStep={(dir) => setWeight(stepKg(weight, dir, { step, max: PICK_MAX_KG, barKg: barbell ? barKg : null }))} />
                         )}
                         {timed
-                          ? <Stepper value={reps} unit={t('picker.secsUnit')} label={t('workout.editSecs', { n: r.n })} pick={t('workout.pickSecs', { n: r.n, secs: reps })} onPick={openPick} onStep={(dir) => setReps(Math.max(5, reps + dir * 5))} />
-                          : <Stepper value={reps} unit={t('picker.repsUnit')} label={t('workout.editReps', { n: r.n })} pick={t('workout.pickReps', { n: r.n, reps })} onPick={openPick} onStep={(dir) => setReps(Math.max(1, reps + dir))} />}
+                          ? <Stepper value={reps} unit={t('picker.secsUnit')} label={t('sets.secsOf', { n: r.n })} pick={t('workout.pickSecs', { n: r.n, secs: reps })} onPick={openPick} onStep={(dir) => setReps(stepCount(reps, dir, { step: 5, min: 5, max: PICK_MAX_SECS }))} />
+                          : <Stepper value={reps} unit={t('picker.repsUnit')} label={t('sets.repsOf', { n: r.n })} pick={t('workout.pickReps', { n: r.n, reps })} onPick={openPick} onStep={(dir) => setReps(stepCount(reps, dir, { step: 1, min: 1, max: PICK_MAX_REPS }))} />}
                       </div>
                     </div>
                   );

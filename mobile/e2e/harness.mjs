@@ -55,6 +55,9 @@ const withInsets = (ctx) => ctx.addInitScript((css) => {
 }, INSET_CSS);
 export const STATE_WIDTHS = [360, 412];
 
+// A logged set's line, by how it starts ("Set 1", "Drop set"), named from en.js.
+const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const doneLine = (page, start) => page.getByRole('button', { name: new RegExp(`^${escRe(start)} · .*${escRe(en['sets.editAria'].replace('{line}', ''))}$`) });
 const btnNamed = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' });
 const restWeek = (d) => ({ ...d, program: { ...d.program, blocks: d.program.blocks.map((b) => ({ ...b, schedule: b.schedule.map((x) => ({ ...x, session: 'rest', cardio_after: null })) })) } });
 const fasting = (d) => ({ ...d, diet: { ...d.diet, ramadan: { from: '2026-11-01', to: '2026-11-29', iftar: '17:00', suhoor: '04:30' } } });
@@ -65,7 +68,7 @@ const firstWeek = (d) => ({ ...d, setup: { ...(d.setup || {}), done_on: '2026-11
 const bigText = (d) => ({ ...d, settings: { ...d.settings, text_size: 130 } });
 // UIUX-4: gym mode switched on.
 // A finished session two days back with every exercise in it, so the set
-// table shows its "last: 50 × 6" line under each row (the 27 Nov screenshot).
+// next set shows "last time 50 × 6" (the 27 Nov screenshot's row).
 const doneBefore = (d) => ({ ...d, workouts: [...d.workouts, { id: 9001, log_date: '2026-11-04', workout_type: 'strength', duration_min: 60, notes: 'Earlier', session_rpe: 7, is_deload: false, pain_note: null, result: null, session_key: null, started_at: null, finished_at: Date.parse('2026-11-04T08:00:00Z'), checklist_items: [], sets: d.exercises.flatMap((x, i) => [1, 2, 3].map((n) => ({ id: 90000 + i * 3 + n, exercise_id: x.id, set_number: n, reps: 6, weight_kg: 50, rpe: 8 }))) }] });
 const gymOn = (d) => ({ ...d, settings: { ...d.settings, training: { ...d.settings?.training, gym_mode: true } } });
 // MAINT-1: the goal range is where the weight already is; then the second
@@ -167,7 +170,7 @@ export const STATES = [
       await startSession(p);
       await fillSet(p, 20);
       await btnNamed(p, en['workout.logSet'].replace('{n}', 1)).click();
-      await p.getByRole('button', { name: /^Set 1 · .*tap to edit/ }).click();
+      await doneLine(p, en['picker.title'].replace('{n}', 1)).click();
       await p.getByRole('button', { name: en['setEdit.delete'] }).waitFor({ timeout: 5000 });
     },
   },
@@ -246,10 +249,10 @@ export const STATES = [
       await startSession(p);
       await fillSet(p, 20);
       await btnNamed(p, en['workout.logSet'].replace('{n}', 1)).click();
-      await p.getByRole('button', { name: /^Set 1 · .*tap to edit/ }).click();
+      await doneLine(p, en['picker.title'].replace('{n}', 1)).click();
       // In the sheet: the workout's own Drop set button has the same words.
       await p.getByRole('dialog').getByRole('button', { name: new RegExp(en['setType.drop']) }).click();
-      await p.getByRole('button', { name: new RegExp(`^${en['setType.drop']} · .*tap to edit`) }).click();
+      await doneLine(p, en['setType.drop']).click();
       await p.getByText(en['setType.failureNote']).waitFor({ timeout: 5000 });
     },
   },
