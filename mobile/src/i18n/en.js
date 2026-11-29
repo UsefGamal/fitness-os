@@ -1205,7 +1205,7 @@ export default {
   'workout.colKg': 'kg',
   'workout.editReps': 'Reps for set {n}',
   'workout.pickReps': 'Set {n}: {reps} reps. Tap to change with a ruler',
-  'workout.pickSecs': 'Set {n}: {secs} seconds. Tap to change with a ruler',
+  'workout.pickSecs': 'Set {n}: {secs} s. Tap to change with a ruler',
   'workout.pickKg': 'Set {n}: {kg} kg. Tap to change with a ruler',
   'picker.title': 'Set {n}',
   'picker.weight': 'Weight',

@@ -36,6 +36,9 @@ def _our_names() -> set[str]:
     from content import cooldown_stretches
 
     names.update(cooldown_stretches.COOLDOWN_STRETCHES)
+    from content import routines
+
+    names.update(ex["name"] for r in routines.ROUTINES for day in r["program"] for ex in day["exercises"])
     return names
 
 

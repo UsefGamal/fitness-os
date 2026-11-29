@@ -21,6 +21,7 @@ import en from '../src/i18n/en.js';
 import { SCREENED } from './bigFixture.mjs';
 import { harnessPerson } from './harnessPerson.mjs';
 import { addExercise, createSession } from '../src/lib/myRoutine.js';
+import { startRoutine } from '../src/lib/routines.js';
 import { fillSet, kgCell } from './setPick.mjs';
 
 const require = createRequire(import.meta.url);
@@ -85,6 +86,9 @@ const flatWeeks = (d) => {
   return { ...d, body_logs: logs, meal_logs: meals, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, set_on: '2026-09-01', target_date: '2028-06-01' })) };
 };
 const adjusted = (d) => ({ ...d, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, kcal_adjust: [{ on: '2026-11-01', kcal: -150 }] })) });
+// RT-2: run one of the newer ready-made routines from the fixture's start.
+const CONTENT = JSON.parse(readFileSync(new URL('../src/content.json', import.meta.url), 'utf8'));
+const onRoutine = (id) => (d) => startRoutine(d, CONTENT, id, '2026-11-04');
 const lightTheme = (d) => ({ ...d, settings: { ...d.settings, theme: 'light' } });
 const eightWeeks = (d) => {
   const id = d.program?.active_block;
@@ -160,6 +164,15 @@ export const STATES = [
   // STR-1: the stretch card on a finished session, and its follow-along.
   { name: 'history: stretch what you trained', route: '/history/9001', data: doneBefore, check: (p) => p.getByText(en['cooldown.title']).first().waitFor() },
   { name: 'follow: stretch cool-down', route: '/follow?src=stretch:9001', data: doneBefore, check: (p) => p.getByText(en['cooldown.title']).first().waitFor() },
+  // RT-2: a timed run-walk day and a sport plan's week.
+  { name: 'routine: walk to 5 km run, workout', route: '/workout', data: onRoutine('walk-to-run-3'),
+    act: async (p) => {
+      if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('.list').last().locator('a, button').first().click();
+      await p.getByRole('button', { name: /^Start / }).first().click();
+      await p.getByText('Easy Run').first().waitFor();
+    },
+  },
+  { name: 'routine: padel player, plan', route: '/plan', data: onRoutine('padel-2') },
   { name: 'stats: weigh-in history', route: '/stats/body/weigh-ins' },
   { name: 'stats: body measurements', route: '/stats/body/measurements' },
   { name: 'sheet: more menu', route: '/plan', act: (p) => btnNamed(p, en['more.label']).first().click() },
