@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.57',
+    items: [
+      { icon: 'dumbbell', text: 'Ten new ready-made plans on Plan > Routines: barbell 5x5, strength and size, three-tier strength.' },
+      { icon: 'dumbbell', text: 'At home: pull-up bar and floor, and a 20-minute circuit with no equipment.' },
+      { icon: 'heart', text: 'Cardio: walk to a 5 km run in about 8 weeks, and a cardio fitness plan with easy days and intervals.' },
+      { icon: 'trophy', text: 'For sport: padel player, football player and runner\'s strength, two short days a week.' },
+    ],
+  },
+  {
     version: '1.1.56',
     items: [
       { icon: 'play', text: 'After a workout, padel or a run, "Stretch what you trained" picks stretches for the muscles you just worked.' },

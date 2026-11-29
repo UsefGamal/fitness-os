@@ -340,7 +340,330 @@ UL_PPL_TEMPO = {
     "days": sum(1 for d in _ULPPL_FILE["schedule"] if d["session"] != "rest"),
 }
 
-TEMPLATES = [FULL_BODY, STARTER_2, FULL_BODY_3, FULL_BODY_2, UPPER_LOWER, PPL, UL_PPL, UL_PPL_TEMPO, BODY_PART, HOME]
+# ── More ready-made routines (RT-2, Nov 2026) ─────────────────────────────
+# Well-known kinds of plan, written for Tafra in our own words and named
+# by what they are (no programme brand names). Sets, reps and rest only.
+
+def timed(name, sets, secs, rest, group, note=None):
+    """A timed bodyweight or cardio bout: '60s' plays as a hold, the rest
+    after it is the walk or easy part."""
+    return body(name, sets, secs, group, rest=rest, note=note)
+
+
+STRENGTH_5X5 = routine(
+    "strength-5x5", "Barbell strength 5x5, 3 days",
+    "Three big barbell lifts a session, five sets of five, more weight each time every set gets all five reps. Simple and very well known for first-year strength.",
+    "beginner", "gym",
+    {"five_a": "Day A", "five_b": "Day B"},
+    {"five_a": "Squat, bench press, row", "five_b": "Squat, overhead press, deadlift"},
+    {"sunday": "five_a", "tuesday": "five_b", "thursday": "five_a"},
+    {
+        "five_a": session([
+            ex("Back Squat", 5, "5", "3m", "Legs", warm_up=True, note="Add 2.5 kg next time when all 5 sets get 5 reps."),
+            ex("Bench Press", 5, "5", "3m", "Chest", warm_up=True),
+            ex("Bent-over Row", 5, "5", "2m", "Back"),
+        ]),
+        "five_b": session([
+            ex("Back Squat", 5, "5", "3m", "Legs", warm_up=True),
+            ex("Overhead Press", 5, "5", "3m", "Shoulders", warm_up=True),
+            ex("Deadlift", 1, "5", "3m", "Legs", warm_up=True, note="One hard set of 5 after the warm-up sets."),
+        ]),
+    },
+    "Stop each set with 2-3 good reps left; a slow, grinding rep means stop.",
+)
+
+STRENGTH_SIZE = routine(
+    "strength-size-4", "Strength and size, 4 days",
+    "Two heavy days for strength and two lighter days with more reps for muscle, upper and lower body each.",
+    "intermediate", "gym",
+    {"heavy_upper": "Heavy upper", "heavy_lower": "Heavy lower", "size_upper": "Size upper", "size_lower": "Size lower"},
+    {"heavy_upper": "Bench, row, press, pull-ups", "heavy_lower": "Squat, deadlift, leg press, calves",
+     "size_upper": "Incline press, pulldown, raises, arms", "size_lower": "Leg press, lunges, curls, calves"},
+    {"sunday": "heavy_upper", "monday": "heavy_lower", "wednesday": "size_upper", "thursday": "size_lower"},
+    {
+        "heavy_upper": session([
+            ex("Bench Press", 4, "4-6", "3m", "Chest", "1-3", warm_up=True),
+            ex("Bent-over Row", 4, "4-6", "3m", "Back", "1-3"),
+            ex("Overhead Press", 3, "5-8", "2-3m", "Shoulders", "1-3"),
+            ex("Pull-up", 3, "5-8", "2m", "Back", "1-3", note="Use the assisted machine or a band if you need to."),
+            ex("Dumbbell Curl", 2, "8-10", "1m", "Arms", "1-2"),
+        ]),
+        "heavy_lower": session([
+            ex("Back Squat", 4, "4-6", "3m", "Legs", "1-3", warm_up=True),
+            ex("Deadlift", 3, "4-6", "3m", "Legs", "2-3", warm_up=True),
+            ex("Leg Press", 3, "8-10", "2m", "Legs", "1-3"),
+            ex("Standing Calf Raise", 3, "8-10", "1m", "Legs", "1-2"),
+        ]),
+        "size_upper": session([
+            ex("Incline Dumbbell Press", 3, "8-12", "1.5m", "Chest", "1-2", warm_up=True),
+            ex("Lat Pulldown", 3, "8-12", "1.5m", "Back", "1-2"),
+            ex("Seated Cable Row", 3, "10-12", "1.5m", "Back", "1-2"),
+            ex("Lateral Raise", 3, "12-15", "1m", "Shoulders", "1-2"),
+            ex("Hammer Curl", 2, "10-12", "1m", "Arms", "1-2"),
+            ex("Triceps Pushdown", 2, "10-12", "1m", "Arms", "1-2"),
+        ]),
+        "size_lower": session([
+            ex("Leg Press", 3, "10-15", "2m", "Legs", "1-2", warm_up=True),
+            ex("Walking Lunge", 3, "10 per leg", "1.5m", "Legs", "1-2"),
+            ex("Romanian Deadlift", 3, "8-12", "2m", "Legs", "1-3"),
+            ex("Leg Curl", 3, "10-15", "1m", "Legs", "1-2"),
+            ex("Seated Calf Raise", 3, "12-15", "1m", "Legs", "1-2"),
+        ]),
+    },
+    "RIR 1-3 means stop with 1-3 left. Heavy days stay at 2-3.",
+)
+
+THREE_TIER = routine(
+    "three-tier-4", "Three-tier strength, 4 days",
+    "Each day starts with one heavy lift for a few reps, then a second lift for medium reps, then light work for high reps. A common next step after 5x5.",
+    "intermediate", "gym",
+    {"tier_a1": "Squat day", "tier_b1": "Press day", "tier_a2": "Bench day", "tier_b2": "Deadlift day"},
+    {"tier_a1": "Heavy squat, bench, pulldown", "tier_b1": "Heavy press, deadlift, row",
+     "tier_a2": "Heavy bench, squat, pulldown", "tier_b2": "Heavy deadlift, press, row"},
+    {"sunday": "tier_a1", "monday": "tier_b1", "wednesday": "tier_a2", "thursday": "tier_b2"},
+    {
+        "tier_a1": session([
+            ex("Back Squat", 5, "3", "3m", "Legs", "2-3", warm_up=True, note="Heavy: 5 sets of 3."),
+            ex("Bench Press", 3, "10", "2m", "Chest", "1-3", note="Medium: 3 sets of 10."),
+            ex("Lat Pulldown", 3, "15", "1m", "Back", "1-2", note="Light: 3 sets of 15."),
+        ]),
+        "tier_b1": session([
+            ex("Overhead Press", 5, "3", "3m", "Shoulders", "2-3", warm_up=True),
+            ex("Deadlift", 3, "8", "2-3m", "Legs", "2-3"),
+            ex("Seated Cable Row", 3, "15", "1m", "Back", "1-2"),
+        ]),
+        "tier_a2": session([
+            ex("Bench Press", 5, "3", "3m", "Chest", "2-3", warm_up=True),
+            ex("Back Squat", 3, "10", "2m", "Legs", "1-3"),
+            ex("Lat Pulldown", 3, "15", "1m", "Back", "1-2"),
+        ]),
+        "tier_b2": session([
+            ex("Deadlift", 5, "3", "3m", "Legs", "2-3", warm_up=True),
+            ex("Overhead Press", 3, "10", "2m", "Shoulders", "1-3"),
+            ex("Seated Cable Row", 3, "15", "1m", "Back", "1-2"),
+        ]),
+    },
+    "Heavy sets stop with 2-3 left; the light ones can go to 1-2.",
+)
+
+BAR_AND_FLOOR = routine(
+    "bar-floor-3", "Pull-up bar and floor, 3 days",
+    "Bodyweight strength with a pull-up bar: pulling, pushing, legs and core, each move with an easier and a harder version.",
+    "beginner", "home",
+    {"bar_a": "Bar A", "bar_b": "Bar B", "bar_c": "Bar C"},
+    {"bar_a": "Pull-ups, push-ups, squats, core", "bar_b": "Rows, dips, lunges, hanging core",
+     "bar_c": "Chin-ups, pike push-ups, split squats, hinge"},
+    {"sunday": "bar_a", "tuesday": "bar_b", "thursday": "bar_c"},
+    {
+        "bar_a": session([
+            body("Pull-up", 3, "3-8", "Back", rest="2m", note="Can't do one yet? Jump up and lower slowly over 5 seconds."),
+            body("Push-up", 3, "8-15", "Chest", rest="1.5m", note="From the knees is fine."),
+            body("Bodyweight Squat", 3, "15-20", "Legs", rest="1m"),
+            body("Hollow Hold", 3, "20-30s", "Core", rest="45s"),
+        ], HOME_WARM_UP, "5 min brisk walk or jog in place"),
+        "bar_b": session([
+            body("Inverted Row", 3, "6-12", "Back", rest="1.5m", note="Under a low bar or a sturdy table, body stiff."),
+            body("Chair Dip", 3, "6-12", "Arms", rest="1.5m", note="Hands on a chair behind you, knees bent to make it easier."),
+            body("Walking Lunge", 3, "10 per leg", "Legs", rest="1m"),
+            body("Hanging Knee Raise", 3, "6-12", "Core", rest="1m", note="No swinging: lift the knees, lower slowly."),
+        ], HOME_WARM_UP, "5 min brisk walk or jog in place"),
+        "bar_c": session([
+            body("Chin-up", 3, "3-8", "Back", rest="2m", note="Palms towards you. Lower slowly if you can't pull up yet."),
+            body("Pike Push-up", 3, "6-10", "Shoulders", rest="1.5m"),
+            body("Bulgarian Split Squat", 3, "8-12 per leg", "Legs", rest="1m", note="Back foot on a chair or sofa."),
+            body("Single-leg Romanian Deadlift", 3, "8-10 per leg", "Legs", rest="1m"),
+            body("Side Plank", 2, "20-30s per side", "Core", rest="30s"),
+        ], HOME_WARM_UP, "5 min brisk walk or jog in place"),
+    },
+    "RIR 2-3 means stop with 2-3 left.",
+)
+
+CIRCUIT_20 = routine(
+    "circuit-20", "20-minute circuit, 3 days",
+    "Short and sweaty, no equipment: 40 seconds on, 20 seconds off, three rounds of each move. For busy days and travel.",
+    "beginner", "home",
+    {"circuit_a": "Circuit A", "circuit_b": "Circuit B", "circuit_c": "Circuit C"},
+    {"circuit_a": "Squats, push-ups, climbers, plank", "circuit_b": "Lunges, star jumps, rows, glutes",
+     "circuit_c": "Jump squats, push-ups, bridges, core"},
+    {"sunday": "circuit_a", "tuesday": "circuit_b", "thursday": "circuit_c"},
+    {
+        "circuit_a": session([
+            timed("Bodyweight Squat", 3, "40s", "20s", "Legs"),
+            timed("Push-up", 3, "40s", "20s", "Chest", note="As many good reps as you can; knees down is fine."),
+            timed("Mountain Climbers", 3, "40s", "20s", "Core"),
+            timed("Superman Row", 3, "40s", "20s", "Back"),
+            timed("Plank", 3, "40s", "20s", "Core"),
+        ], HOME_WARM_UP, "3 min jog in place"),
+        "circuit_b": session([
+            timed("Walking Lunge", 3, "40s", "20s", "Legs"),
+            timed("Star Jump", 3, "40s", "20s", "Legs", note="Step it out instead of jumping if you need to."),
+            timed("Reverse Snow Angel", 3, "40s", "20s", "Back"),
+            timed("Glute Bridge", 3, "40s", "20s", "Legs"),
+            timed("Dead Bug", 3, "40s", "20s", "Core"),
+        ], HOME_WARM_UP, "3 min jog in place"),
+        "circuit_c": session([
+            timed("Jump Squat", 3, "40s", "20s", "Legs", note="Land softly; plain squats are fine."),
+            timed("Push-up", 3, "40s", "20s", "Chest"),
+            timed("Glute Bridge March", 3, "40s", "20s", "Legs"),
+            timed("Mountain Climbers", 3, "40s", "20s", "Core"),
+            timed("Side Plank", 3, "20s per side", "20s", "Core"),
+        ], HOME_WARM_UP, "3 min jog in place"),
+    },
+    "Keep a pace you could hold for all three rounds.",
+)
+
+WALK_TO_RUN = routine(
+    "walk-to-run-3", "Walk to 5 km run, 3 days",
+    "From walking to running 5 km over about 8 weeks. Each run is a timed bout and the rest between is a brisk walk. The runs grow by 5 seconds each time you finish them all.",
+    "beginner", "home",
+    {"run_a": "Run A", "run_b": "Run B", "run_c": "Run C"},
+    {"run_a": "Short runs, walk between", "run_b": "Medium runs, walk between", "run_c": "Longer runs, walk between"},
+    {"sunday": "run_a", "tuesday": "run_b", "thursday": "run_c"},
+    {
+        "run_a": session([
+            timed("Easy Run", 8, "60s", "90s", "Legs", note="Walk briskly during the rest. Run slow enough to talk."),
+        ], HOME_WARM_UP, "5 min brisk walk"),
+        "run_b": session([
+            timed("Easy Run", 6, "90s", "2m", "Legs", note="Walk briskly during the rest."),
+        ], HOME_WARM_UP, "5 min brisk walk"),
+        "run_c": session([
+            timed("Easy Run", 5, "120s", "2m", "Legs", note="Walk briskly during the rest. Once these reach 5 min, try 20 min without stopping."),
+        ], HOME_WARM_UP, "5 min brisk walk"),
+    },
+    "Easy pace: you can still talk in short sentences.",
+)
+
+CARDIO_FITNESS = routine(
+    "cardio-fitness-3", "Cardio fitness, 3 days",
+    "Two easy days at a pace you can talk at, for the heart and fat burning, and one short day of hard intervals on a bike or rower.",
+    "beginner", "gym",
+    {"easy_a": "Easy cardio A", "hard": "Intervals", "easy_b": "Easy cardio B"},
+    {"easy_a": "25 min easy, bike or brisk walk", "hard": "Bike or rower, 30 s hard", "easy_b": "25 min easy, rower or incline walk"},
+    {"sunday": "easy_a", "tuesday": "hard", "thursday": "easy_b"},
+    {
+        "easy_a": session([
+            timed("Easy Bike", 5, "300s", "15s", "Legs", note="Keep pedalling through the rest. You can talk in full sentences."),
+        ], HOME_WARM_UP, "3 min easy pace"),
+        "hard": session([
+            timed("Bike Sprint", 8, "30s", "90s", "Legs", note="Hard for 30 s, then pedal easy. A rower works the same way."),
+        ], HOME_WARM_UP, "5 min easy pace"),
+        "easy_b": session([
+            timed("Easy Row", 5, "300s", "15s", "Back", note="Easy pace through the rest. An incline walk works too."),
+        ], HOME_WARM_UP, "3 min easy pace"),
+    },
+    "Easy days stay easy; only the intervals are hard.",
+)
+
+PADEL_STRENGTH = routine(
+    "padel-2", "Padel player, 2 days",
+    "Two short strength days for padel or tennis: legs for quick steps, core for turning, and shoulder care. Play on the other days.",
+    "beginner", "gym",
+    {"padel_a": "Padel A", "padel_b": "Padel B"},
+    {"padel_a": "Lunges, single-leg work, core turns", "padel_b": "Squats, hinge, shoulder care, calves"},
+    {"sunday": "padel_a", "wednesday": "padel_b"},
+    {
+        "padel_a": session([
+            ex("Walking Lunge", 3, "8 per leg", "1.5m", "Legs", warm_up=True),
+            ex("Bulgarian Split Squat", 3, "8 per leg", "1.5m", "Legs"),
+            ex("Cable Woodchop", 3, "10 per side", "1m", "Core", note="Turn from the hips, arms long."),
+            ex("Face Pull", 3, "12-15", "1m", "Shoulders", note="Shoulder care for the overhead shots."),
+            ex("Side Plank", 2, "20-30s per side", "45s", "Core"),
+        ]),
+        "padel_b": session([
+            ex("Goblet Squat", 3, "8-12", "1.5m", "Legs", warm_up=True),
+            ex("Romanian Deadlift", 3, "8-10", "2m", "Legs"),
+            ex("Cable External Rotation", 2, "12-15 per side", "1m", "Shoulders", note="Elbow at your side, light weight."),
+            ex("Standing Calf Raise", 3, "12-15", "1m", "Legs"),
+            ex("Dead Bug", 2, "8 per side", "45s", "Core"),
+        ]),
+    },
+    "Stop each set with 2-3 left so your legs are fresh to play.",
+)
+
+FOOTBALL_STRENGTH = routine(
+    "football-2", "Football player, 2 days",
+    "Two strength days for football: hamstrings and groin to stay injury-free, single-leg power for sprints and core. Train and play on the other days.",
+    "beginner", "gym",
+    {"foot_a": "Football A", "foot_b": "Football B"},
+    {"foot_a": "Squat, hamstrings, groin, core", "foot_b": "Single-leg, hinge, jumps, calves"},
+    {"monday": "foot_a", "thursday": "foot_b"},
+    {
+        "foot_a": session([
+            ex("Back Squat", 3, "5-8", "2-3m", "Legs", warm_up=True),
+            ex("Nordic Curl", 3, "3-6", "2m", "Legs", note="Lower as slowly as you can, push back up with your hands."),
+            ex("Copenhagen Plank", 2, "15-25s per side", "1m", "Legs", note="Top knee on a bench; from the knee is the easy version."),
+            ex("Pallof Press", 3, "10 per side", "1m", "Core"),
+        ]),
+        "foot_b": session([
+            ex("Bulgarian Split Squat", 3, "6-10 per leg", "1.5m", "Legs", warm_up=True),
+            ex("Romanian Deadlift", 3, "6-10", "2m", "Legs"),
+            ex("Box Jump", 3, "5", "1.5m", "Legs", note="Step down, don't jump down."),
+            ex("Standing Calf Raise", 3, "12-15", "1m", "Legs"),
+            ex("Side Plank", 2, "20-30s per side", "45s", "Core"),
+        ]),
+    },
+    "Stop each set with 2-3 left; never train legs hard the day before a match.",
+)
+
+RUNNER_STRENGTH = routine(
+    "runner-2", "Runner's strength, 2 days",
+    "Two short bodyweight days for runners: calves, hips and single-leg strength, the parts that keep knees and shins happy. Run on the other days.",
+    "beginner", "home",
+    {"runner_a": "Runner A", "runner_b": "Runner B"},
+    {"runner_a": "Split squats, calves, hips, core", "runner_b": "Single-leg hinge, step-ups, glutes, core"},
+    {"monday": "runner_a", "thursday": "runner_b"},
+    {
+        "runner_a": session([
+            body("Bulgarian Split Squat", 3, "8-12 per leg", "Legs", rest="1m", note="Back foot on a chair or sofa."),
+            body("1-Leg Standing Calf Raise", 3, "12-15 per leg", "Legs", rest="45s", note="On a step, all the way down and up."),
+            body("Side-lying Leg Raise", 3, "12-15 per side", "Legs", rest="45s"),
+            body("Plank", 2, "30-45s", "Core", rest="45s"),
+        ], HOME_WARM_UP, "5 min brisk walk"),
+        "runner_b": session([
+            body("Single-leg Romanian Deadlift", 3, "8-10 per leg", "Legs", rest="1m"),
+            body("Step-up", 3, "10 per leg", "Legs", rest="1m", note="On a sturdy chair or step, push through the top foot."),
+            body("Single-leg Glute Bridge", 3, "10-12 per leg", "Legs", rest="45s"),
+            body("Dead Bug", 2, "8 per side", "Core", rest="45s"),
+        ], HOME_WARM_UP, "5 min brisk walk"),
+    },
+    "RIR 2-3 means stop with 2-3 left.",
+)
+
+
+# Moves in the gym routines that aren't in the seed library
+# (content/gym_exercises.py). The seed list stays as it is, because a new
+# seed would change every phone's saved exercise list on restore; instead
+# each routine item carries its equipment and the app adds the move to the
+# Library when someone starts the routine (mobile/src/lib/routines.js).
+# Cardio bouts (Easy Bike, Bike Sprint, Easy Row) are timed bodyweight
+# items, so the app never asks for a kg on them.
+EXTRA_KIT = {
+    "Walking Lunge": "Bodyweight",
+    "Bulgarian Split Squat": "Bodyweight",
+    "Side Plank": "Bodyweight",
+    "Box Jump": "Bodyweight",
+    "Nordic Curl": "Bodyweight",
+    "Copenhagen Plank": "Bodyweight",
+    "Goblet Squat": "Dumbbell",
+    "Cable External Rotation": "Cable",
+    "Cable Woodchop": "Cable",
+}
+
+
+def _with_kit(plan: dict) -> dict:
+    for sess in plan["sessions"].values():
+        for block in sess["blocks"]:
+            for item in block.get("items", []):
+                if block["phase"] == "work" and item["name"] in EXTRA_KIT:
+                    item["equipment"] = EXTRA_KIT[item["name"]]
+    return plan
+
+
+TEMPLATES = [
+    FULL_BODY, STARTER_2, FULL_BODY_3, FULL_BODY_2, UPPER_LOWER, PPL, UL_PPL, UL_PPL_TEMPO, BODY_PART, HOME,
+    STRENGTH_5X5, STRENGTH_SIZE, THREE_TIER, BAR_AND_FLOOR, CIRCUIT_20, WALK_TO_RUN, CARDIO_FITNESS,
+    PADEL_STRENGTH, FOOTBALL_STRENGTH, RUNNER_STRENGTH,
+]
 
 
 def _built(plan: dict) -> dict:
@@ -360,4 +683,4 @@ def _built(plan: dict) -> dict:
     }
 
 
-ROUTINES = [_built(p) for p in TEMPLATES]
+ROUTINES = [_built(_with_kit(p)) for p in TEMPLATES]
