@@ -5,10 +5,17 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.54',
+    version: '1.1.55',
     items: [
       { icon: 'play', text: 'After a workout, padel or a run, "Stretch what you trained" picks stretches for the muscles you just worked.' },
       { icon: 'play', text: 'Tap Follow along and each stretch plays with a timer, standing ones first, then the floor.' },
+    ],
+  },
+  {
+    version: '1.1.54',
+    items: [
+      { icon: 'drop', text: 'New water widget: add 250 or 500 ml from your home screen without opening the app.' },
+      { icon: 'drop', text: 'To add it, hold an empty spot on your home screen, tap Widgets, find Tafra and pick "Tafra water".' },
     ],
   },
   {
