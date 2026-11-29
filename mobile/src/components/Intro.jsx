@@ -23,9 +23,9 @@ const DIR = slitDir();
 const TIPS = [[1.2 - 12, 20.88 - 12], [12.66 - 12, 4.62 - 12]];
 const launchEase = (u) => u ** 1.7;
 
-/** Where the mark lands: the header mark on Home, or the spot it would be. */
+/** Where the mark lands: the top bar's mark on Home, or the spot it would be. */
 function landing() {
-  const el = document.querySelector('.home-head .wordmark-mark');
+  const el = document.querySelector('.appbar-mark');
   const r = el?.getBoundingClientRect();
   if (r && r.width > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2, size: r.width, el };
   return { x: 34, y: 38, size: 24, el: null };

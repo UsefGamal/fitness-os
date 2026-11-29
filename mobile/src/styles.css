@@ -73,6 +73,7 @@
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
   --tabbar: 58px;
+  --appbar: 52px;
   color-scheme: dark;
 }
 /* Light theme (THEME-1): Settings > Look, Dark / Light / Match phone; dark
@@ -546,7 +547,7 @@ details.more > summary::-webkit-details-marker { display: none; }
 .intro-name .accent { color: var(--accent); }
 .intro-slogan { position: absolute; left: 0; right: 0; text-align: center; font-weight: 600; letter-spacing: 0.16em; line-height: 1.25; text-transform: uppercase; color: var(--muted); opacity: 0; }
 /* The header mark waits while the intro's own copy lands on it. */
-.intro-on .home-head .wordmark-mark { opacity: 0; }
+.intro-on .appbar-mark { opacity: 0; }
 
 /* Right-to-left (E9-S2): the layout uses logical sides (inline-start/end)
    above, and arrows that mean forward or back point the other way. */
@@ -1051,7 +1052,8 @@ p, .page-sub, .muted, .meta, .session-sub { text-wrap: pretty; }
 .tab { position: relative; z-index: 1; transition: color 200ms ease; }
 .tab.active { color: var(--tone, var(--accent)); }
 .tab-ind { --dir: 1; position: absolute; top: 6px; left: 0; width: calc(100% / var(--n)); height: 32px; pointer-events: none; z-index: 0;
-  transform: translateX(calc(100% * var(--i) * var(--dir))); transition: transform var(--dur-emph) var(--spring); }
+  transform: translateX(calc(100% * (var(--i) + var(--swipe, 0)) * var(--dir))); transition: transform var(--dur-emph) var(--spring); }
+:root.swiping .tab-ind { transition: none; }
 [dir="rtl"] .tab-ind { --dir: -1; left: auto; right: 0; }
 .tab-ind::before { content: ''; position: absolute; inset: 0 calc(50% - 30px); border-radius: 16px; background: color-mix(in srgb, var(--tone) 18%, transparent); transition: background-color 300ms ease; }
 .tab.active svg { animation: tab-hop var(--dur-emph) var(--spring); }
@@ -1637,3 +1639,37 @@ details.warm-more[open] { padding-bottom: 16px; }
 .ex-row .ex-meta { font-size: calc(var(--fs-foot) * var(--ts)); }
 .day-focus { align-items: flex-start; margin: 4px 4px 16px; }
 :root[data-theme="light"] .start-bar .btn { box-shadow: 0 0 0 6px var(--bg), 0 4px 12px color-mix(in srgb, var(--accent-fill) 25%, transparent); }
+
+/* X-style top bar on the main tabs (AppBar.jsx, Yusuf 29 Nov 2026): the
+   mark, the tab's name, Settings. Scrolling down slides it and the tab bar
+   away (:root.bars-hidden); scrolling up brings both back. It sits under the
+   status bar strip (body::before, z 25), so it hides behind it. */
+.appbar { position: fixed; top: 0; left: 0; right: 0; z-index: 22; padding: var(--sat) 4px 0; height: calc(var(--sat) + var(--appbar));
+  display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; background: var(--bg); border-bottom: var(--hair);
+  transition: transform var(--dur-std) var(--ease-emph); }
+.appbar-btn { width: 48px; height: 48px; display: grid; place-items: center; border: 0; background: none; color: var(--text); border-radius: 24px; justify-self: center; }
+.appbar-btn:active { background: var(--surface2); }
+.appbar-btn svg { width: 24px; height: 24px; }
+.appbar-mark path { fill: var(--accent); }
+.appbar-title { text-align: center; font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 800; letter-spacing: -0.02em; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: appbar-in var(--dur-std) var(--ease-emph);
+  --away: max(var(--swipe, 0), calc(-1 * var(--swipe, 0)));
+  transform: translateX(calc(var(--swipe, 0) * -48px)); opacity: calc(1 - var(--away) * 1.6); }
+[dir="rtl"] .appbar-title { transform: translateX(calc(var(--swipe, 0) * 48px)); }
+.appbar-title .wordmark-name span { color: var(--accent); }
+@keyframes appbar-in { from { opacity: 0; } }
+:root.xbar .route .page { padding-top: calc(var(--sat) + var(--appbar) + 4px); }
+:root.xbar .route .tab-title { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+:root.xbar .route .tab-title + .page-sub { margin-top: 4px; }
+:root.xbar .route .plan-head { justify-content: flex-end; margin-bottom: 4px; }
+:root.xbar .stats-tabs { top: calc(var(--sat) + var(--appbar) + 8px); transition: top var(--dur-std) var(--ease-emph); }
+.tabbar { transition: transform var(--dur-std) var(--ease-emph); }
+/* Only the open tab shows its name (X-style); the icon moves to the middle on the others. */
+.tab:not(.active) .tab-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.tab.active .tab-label { animation: appbar-in var(--dur-std) var(--ease-emph); }
+:root.bars-hidden .appbar { transform: translateY(-100%); }
+:root.bars-hidden .tabbar { transform: translateY(100%); }
+:root.xbar.bars-hidden .stats-tabs { top: calc(var(--sat) + 8px); }
+@media (prefers-reduced-motion: reduce) { .appbar, .tabbar, .appbar-title, .tab-label, :root.xbar .stats-tabs { transition: none; animation: none; } }
+/* reduce-motion mirror: Settings > Look > Reduce motion */
+:root[data-motion="reduce"] .appbar, :root[data-motion="reduce"] .tabbar, :root[data-motion="reduce"] .tab-label, :root[data-motion="reduce"] .appbar-title, :root[data-motion="reduce"].xbar .stats-tabs { transition: none; animation: none; }

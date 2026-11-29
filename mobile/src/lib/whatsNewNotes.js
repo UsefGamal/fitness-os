@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.57',
+    items: [
+      { icon: 'home', text: 'A new top bar on the main tabs: the Tafra mark, the page name and Settings. Tap the mark to jump back to the top.' },
+      { icon: 'check', text: 'Scroll down and both bars slide away so you see more; scroll up a little and they come back.' },
+      { icon: 'check', text: 'Swipe left or right between tabs and the tab highlight follows your finger.' },
+      { icon: 'check', text: 'The bottom bar is calmer: only the tab you are on shows its name.' },
+    ],
+  },
+  {
     version: '1.1.56',
     items: [
       { icon: 'play', text: 'After a workout, padel or a run, "Stretch what you trained" picks stretches for the muscles you just worked.' },

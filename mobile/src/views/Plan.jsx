@@ -216,7 +216,7 @@ export default function Plan() {
   return (
     <div className="page">
       <div className="plan-head">
-        <h1 className="page-title">{t('tab.plan')}</h1>
+        <h1 className="page-title tab-title">{t('tab.plan')}</h1>
         <MoreMenu title={t('plan.options')} actions={options} />
       </div>
       {/* One line, nothing twice (Home and Plan simplify); Tempo is in the terms sheet and the workout. */}
