@@ -46,6 +46,11 @@ export default function GuidedTour() {
   const stop = stops[i];
   const end = (skipped) => { go('/'); update((d) => finishTour(d, todayISO(), { skipped })); };
   useEffect(() => pushOverlay(() => end(true)), []);
+  // Both bars stay in place while the tour scrolls the page (styles.css).
+  useEffect(() => {
+    document.documentElement.classList.add('touring');
+    return () => document.documentElement.classList.remove('touring');
+  }, []);
 
   // Open the stop's page, then wait for its control. A control that never
   // shows (no meals planned today) is passed over, the way we were going.

@@ -53,6 +53,7 @@ import { applyTheme, followPhone } from './store/theme.js';
 import { ghostOut, installMotion, morphLanded } from './store/motionFx.js';
 import { pageMotion } from './lib/motion.js';
 import CompactTitle from './components/CompactTitle.jsx';
+import AppBar from './components/AppBar.jsx';
 import { loadFontScale, useFontScale } from './store/fontScale.js';
 
 // Screens you open now and then load on first use, so start-up stays quick.
@@ -104,6 +105,9 @@ function Shell() {
   const gym = useData((s) => inGymMode(s.data, s.activeWorkoutId, pathname));
   useLayoutEffect(() => { document.documentElement.classList.toggle('gym', gym); }, [gym]);
   const swipe = gym ? {} : tabSwipe;
+  // The X-style top bar on the main tabs, but not over a workout being logged.
+  const running = useData((s) => Boolean(s.activeWorkoutId));
+  const appBar = tabPaths(mealsOn).includes(pathname) && !gym && !(pathname === '/workout' && running);
   // MOVE-2: how this page comes in and the last one leaves (lib/motion.js).
   const motion = pageMotion({ isTab: TABS.has(pathname), swipe: state?.swipe || null, back, seen: SEEN.has(pathname) });
   const motionRef = useRef(motion);
@@ -139,7 +143,8 @@ function Shell() {
           </Suspense>
         </ErrorBoundary>
       </div>
-      <CompactTitle pathname={pathname} />
+      {appBar ? null : <CompactTitle pathname={pathname} />}
+      <AppBar pathname={pathname} on={appBar} />
       <RestTimer compact={pathname !== '/workout'} />
       <IntervalRunner />
       <Fanfare />

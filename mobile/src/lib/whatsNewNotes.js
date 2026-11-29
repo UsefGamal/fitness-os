@@ -5,10 +5,19 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.57',
+    version: '1.1.58',
     items: [
       { icon: 'info', text: 'The tour now walks through every page: Home, Plan, Start, Meals, Library, Stats and Settings, and what each one does.' },
       { icon: 'info', text: 'Play it again any time from Settings > Help > Show the tour again.' },
+    ],
+  },
+  {
+    version: '1.1.57',
+    items: [
+      { icon: 'home', text: 'A new top bar on the main tabs: the Tafra mark, the page name and Settings. Tap the mark to jump back to the top.' },
+      { icon: 'check', text: 'Scroll down and both bars slide away so you see more; scroll up a little and they come back.' },
+      { icon: 'check', text: 'Swipe left or right between tabs and the tab highlight follows your finger.' },
+      { icon: 'check', text: 'The bottom bar is calmer: only the tab you are on shows its name.' },
     ],
   },
   {

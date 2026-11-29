@@ -23,7 +23,7 @@ for (const [theme, width, every] of [['dark', 360, true], ['light', 360, false],
     try { await card.waitFor({ timeout: 4000 }); } catch { break; }
     await page.waitForTimeout(500);
     const id = (await card.locator('.tour-count').textContent()).split(' ·')[0].toLowerCase();
-    if (every || [3, 7, 14, 19].includes(n)) await page.screenshot({ path: `${out}/${String(n).padStart(2, '0')}-${id}-${theme}-${width}.png` });
+    if (every || [2, 4, 9, 16, 21].includes(n)) await page.screenshot({ path: `${out}/${String(n).padStart(2, '0')}-${id}-${theme}-${width}.png` });
     await card.locator('.tour-btn').last().click();
   }
   console.log(theme, width, 'tour still open:', await page.locator('.tour').count());

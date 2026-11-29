@@ -14,10 +14,12 @@
  * switched-off part of the app (Meals off, weight hidden). */
 export const TOUR = [
   { id: 'hello', page: '/', target: null },
+  { id: 'appbar', page: '/', target: 'appbar' },
+  { id: 'settings', page: '/', target: 'settings' },
+  { id: 'tabbar', page: '/', target: 'tabbar' },
   { id: 'workout', page: '/', target: 'workout' },
   { id: 'today', page: '/', target: 'today' },
   { id: 'weight', page: '/', target: 'weight', when: 'weight' },
-  { id: 'settings', page: '/', target: 'settings' },
   { id: 'plan', page: '/plan', target: 'tab-plan', tab: true },
   { id: 'planWeek', page: '/plan', target: 'plan-week' },
   { id: 'planRoutines', page: '/plan', target: 'plan-routines' },
