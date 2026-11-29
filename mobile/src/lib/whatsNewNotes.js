@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.57',
+    items: [
+      { icon: 'info', text: 'The tour now walks through every page: Home, Plan, Start, Meals, Library, Stats and Settings, and what each one does.' },
+      { icon: 'info', text: 'Play it again any time from Settings > Help > Show the tour again.' },
+    ],
+  },
+  {
     version: '1.1.56',
     items: [
       { icon: 'play', text: 'After a workout, padel or a run, "Stretch what you trained" picks stretches for the muscles you just worked.' },

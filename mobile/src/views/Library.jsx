@@ -67,9 +67,9 @@ export default function Library() {
   return (
     <div className="page">
       <h1 className="page-title">Library</h1>
-      <input type="text" placeholder="Search exercises" value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('aria.searchExercises')} style={{ marginBottom: 12 }} />
+      <input type="text" placeholder="Search exercises" value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('aria.searchExercises')} style={{ marginBottom: 12 }} data-tour="library-search" />
       {/* Search and muscle chips first; the body map opens on request so the list starts on the first screen (UX-25). */}
-      <div ref={chips} className="chip-row scroll" role="group" aria-label={t('library.filter')}>
+      <div ref={chips} data-tour="library-chips" className="chip-row scroll" role="group" aria-label={t('library.filter')}>
         <button type="button" className={`chip-btn${!muscle ? ' on' : ''}`} aria-pressed={!muscle} onClick={() => setMuscle(null)}>{t('library.all')}</button>
         {GROUPS16.map((g) => (
           <button key={g.key} type="button" className={`chip-btn${muscle === g.key ? ' on' : ''}`} aria-pressed={muscle === g.key} onClick={() => setMuscle(muscle === g.key ? null : g.key)}>{g.label}</button>

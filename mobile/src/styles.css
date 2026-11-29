@@ -1328,6 +1328,7 @@ label.field input { transition: box-shadow 300ms ease; }
 .tour-spot { position: absolute; border: 2px solid var(--accent); border-radius: 18px; padding: 0; background: transparent; box-shadow: 0 0 0 200vmax var(--scrim); transition: top var(--dur-std) var(--ease-emph), left var(--dur-std) var(--ease-emph), width var(--dur-std) var(--ease-emph), height var(--dur-std) var(--ease-emph); animation: tour-pulse 1.6s ease-in-out 0.3s infinite; }
 @keyframes tour-pulse { 50% { border-color: color-mix(in srgb, var(--accent) 40%, transparent); } }
 .tour-card { position: absolute; left: 16px; right: 16px; max-width: 528px; margin: 0 auto; background: var(--sheet-bg); color: var(--text); border-radius: var(--radius-lg); padding: 16px 16px 12px; box-shadow: 0 12px 40px var(--deep-shadow); outline: none; animation: tour-card-in var(--dur-emph) var(--spring-soft); transition: top var(--dur-std) var(--ease-emph); }
+.tour-card.wait { visibility: hidden; }
 @keyframes tour-card-in { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
 .tour-count { color: var(--accent); font-size: calc(var(--fs-foot) * var(--ts)); font-weight: 600; }
 .tour-title { font-size: calc(var(--fs-t3) * var(--ts)); margin: 4px 0 6px; }

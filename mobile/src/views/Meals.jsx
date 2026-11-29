@@ -69,10 +69,10 @@ function Targets() {
     <div className="page">
       <div className="plan-head">
         <h1 className="page-title">{t('mealsSimple.title')}</h1>
-        <Link to="/shopping" className="chip big-chip"><Icon name="cart" className="icon" /> {t('meals.shopping')}</Link>
+        <Link to="/shopping" className="chip big-chip" data-tour="meals-shop"><Icon name="cart" className="icon" /> {t('meals.shopping')}</Link>
       </div>
       <p className="page-sub" style={{ marginTop: 4 }}>{t('mealsSimple.sub')}</p>
-      <section className="card">
+      <section className="card" data-tour="meals-macros">
         <div className="muted small">{t('mealsSimple.proteinLabel')}</div>
         <div className="row" style={{ alignItems: 'baseline', gap: 6, margin: '4px 0 6px' }}>
           <span className="hero-num">{target.protein}</span><span className="muted">{t('mealsSimple.gramsDay')}</span>
@@ -93,7 +93,7 @@ function Targets() {
       </section>
 
       <div className="section-head"><h2 className="section-title">{t('meals.todays')}</h2><span className="muted small">{t('meals.eatenOf', { done, all: N.meal_slots.length })}</span></div>
-      <div className="slot-ticks">
+      <div className="slot-ticks" data-tour="meals-card">
         {N.meal_slots.map((slot) => {
           const on = eatenSlots.has(slot);
           return (
@@ -215,7 +215,7 @@ function MealPlan() {
     <div className="page">
       <div className="plan-head">
         <h1 className="page-title">{t('tab.meals')}</h1>
-        <div className="row" style={{ gap: 6 }}>
+        <div className="row" style={{ gap: 6 }} data-tour="meals-shop">
           <Link to="/meals/library" className="chip big-chip"><Icon name="book" className="icon" /> {t('lib.open')}</Link>
           <Link to="/shopping" className="chip big-chip"><Icon name="cart" className="icon" /> {t('meals.shopping')}</Link>
         </div>
@@ -229,7 +229,7 @@ function MealPlan() {
         <button type="button" className="icon-btn" aria-label={t('meals.nextDay')} onClick={() => setDate(addDays(date, 1))}><Icon name="chev" /></button>
       </div>
 
-      <div className="tile-grid">
+      <div className="tile-grid" data-tour="meals-macros">
         {hideKcal ? null : <div className="stat-tile macro">
           <div className="stat-tile-label">{t('meals.kcalEaten')}</div>
           <div className="macro-value"><CountUp value={eaten.kcal} /></div>
@@ -276,13 +276,13 @@ function MealPlan() {
         : training && !trained ? <p className="muted small train-line"><Icon name="bolt" className="icon" /> <strong>{t('meals.trainingDay')}</strong> {N.pre_workout_note}</p> : null}
 
       <div className="section-head"><h2 className="section-title">{t(date === today ? 'meals.todays' : 'meals.thisDay')}</h2><span className="muted small">{t('meals.eatenOf', { done, all: N.meal_slots.length })}</span></div>
-      {day.meals.map((meal) => {
+      {day.meals.map((meal, mi) => {
         const log = D.mealLog(data, date, meal.slot);
         const pick = picks[meal.slot];
         const opt = shownOption(meal, pick);
         const planMeal = meal.options[0];
         return (
-          <section key={meal.slot} className={`card meal-card${log?.completed ? ' eaten' : ''}`}>
+          <section key={meal.slot} className={`card meal-card${log?.completed ? ' eaten' : ''}`} data-tour={mi === 0 ? 'meals-card' : undefined}>
             <div className="row between">
               <div className="grow">
                 <div className="session-name">{label(meal.slot)}</div>
