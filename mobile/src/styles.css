@@ -248,7 +248,7 @@ button.set-n::after { content: ''; position: absolute; inset: -8px; }
 .icon-btn:active { background: var(--surface2); }
 
 .ex-card { background: var(--surface); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; width: 100%; border: 0; text-align: start; color: var(--text); display: block; }
-.ex-card.current { box-shadow: inset 0 0 0 2px var(--accent); }
+/* No green ring: the open card is already the big one (29 Nov calm set list). */
 /* Auto-scroll lands the card under the status bar with room for the timer (E6-S5). */
 .ex-card { scroll-margin-top: calc(var(--sat) + 8px); scroll-margin-bottom: 220px; }
 .btn.danger-fill { background: var(--danger-fill); color: #fff; }
@@ -948,18 +948,20 @@ a.banner:active { transform: scale(0.99); background: var(--surface2); }
 .set-done { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--muted); text-align: start; font: inherit; font-variant-numeric: tabular-nums; }
 .set-done-tick { width: 20px; height: 20px; flex: none; color: var(--accent); }
 .set-chg { color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); }
-.set-next { background: var(--surface2); border-radius: 16px; padding: 12px; display: grid; gap: 10px; margin: 2px 0; }
-.set-next-head { display: flex; align-items: center; gap: 8px; min-height: 28px; }
-.set-next-head strong { flex: 1; }
+.set-next { background: var(--surface2); border-radius: 16px; padding: 6px 6px 4px; display: grid; gap: 2px; margin: 2px 0; }
+.set-next-head { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-inline-start: 6px; color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); }
+.set-next-head strong { color: var(--muted); font-weight: 500; }
+.set-next-head .muted { flex: 1; }
 .set-next .st-tick.next { background: var(--surface3); color: var(--text); box-shadow: none; }
-.set-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.set-steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; }
 .set-steps.one { grid-template-columns: 1fr; }
-.stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; background: var(--surface); border-radius: 12px; min-height: 64px; }
-.step-btn { width: 44px; height: 56px; border: 0; padding: 0; background: none; color: var(--text); display: grid; place-items: center; }
+.set-step { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; min-height: 60px; }
+.step-btn { width: 44px; height: 56px; border: 0; padding: 0; background: none; color: var(--muted); display: grid; place-items: center; border-radius: 12px; }
 .step-btn .icon { width: 22px; height: 22px; }
-.step-btn:active { transform: scale(0.92); }
-.step-val { min-height: 56px; border: 0; padding: 0; background: none; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; font: inherit; }
-.step-val b { font-size: calc(var(--fs-t2) * var(--ts)); font-variant-numeric: tabular-nums; }
+.step-btn:active { transform: scale(0.92); background: var(--surface3); color: var(--text); }
+.step-val { width: 100%; min-width: 44px; overflow: visible; min-height: 56px; border: 0; padding: 0; background: none; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; font: inherit; white-space: nowrap; }
+/* Capped by the screen width so "102.5" still fits at 360 px and 130% text. */
+.step-val b { font-size: min(calc(var(--fs-t2) * var(--ts)), 6vw); font-variant-numeric: tabular-nums; }
 .step-val span { font-size: calc(var(--fs-foot) * var(--ts)); color: var(--muted); }
 .set-later { min-height: 32px; display: flex; align-items: center; padding: 0 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .st-input { width: 100%; min-height: 44px; font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 600; text-align: center; background: var(--surface); color: var(--text); border: 0; border-radius: 10px; padding: 0 4px; font-variant-numeric: tabular-nums; }

@@ -815,11 +815,12 @@ export default function Workout() {
                     const type = setFields(s).set_type;
                     const isTime = setFields(s).track === 'time';
                     const chg = changeText(r.n ? prevWork[r.n - 1] : null, s);
+                    const line = t('sets.line', { set: TYPE_LETTER[type] ? t(`setType.${type}`) : t('picker.title', { n: r.n || s.set_number }), what: isTime ? setLabel(s) : t('sets.kgReps', { kg: s.weight_kg, reps: s.reps }) });
                     return (
                       <SwipeRow key={s.id} onLeft={() => removeSet(s)} onRight={() => logSet(s.weight_kg, s.reps)}>
-                        <button type="button" className="set-done" aria-label={t('workout.editSet', { n: s.set_number })} onClick={() => setTyping(s)}>
+                        <button type="button" className="set-done" aria-label={t('sets.editAria', { line: chg ? `${line} ${chg}` : line })} onClick={() => setTyping(s)}>
                           <Icon name="check" className="icon set-done-tick" />
-                          <span className="grow">{t('sets.line', { set: TYPE_LETTER[type] ? t(`setType.${type}`) : t('picker.title', { n: r.n || s.set_number }), what: isTime ? setLabel(s) : t('sets.kgReps', { kg: s.weight_kg, reps: s.reps }) })}</span>
+                          <span className="grow">{line}</span>
                           {chg ? <span className="set-chg">{chg}</span> : null}
                         </button>
                       </SwipeRow>
@@ -854,7 +855,6 @@ export default function Workout() {
               {barbell && weight > barKg ? <div className="plate-line">{t('workout.perSide', { plates: plateText(platesPerSide(weight, barKg, settings.plates).plates) })}{platesPerSide(weight, barKg, settings.plates).exact ? '' : ` (${t('workout.makes', { kg: platesPerSide(weight, barKg, settings.plates).loaded })})`}</div> : null}
               {noWeight(weight) ? <div className="muted small" style={{ textAlign: 'center' }}>{t('workout.needWeight')}</div> : null}
               {dropOn ? <div className="small drop-note" role="status">{t('drop.armed', { kg: weight })}</div> : null}
-              {settings.auto_rest && !noWeight(weight) && work < x.sets ? <div className="muted small" style={{ textAlign: 'center' }}>{t('workout.autoRestTick')}</div> : null}
               <div className="tool-row">
                 <button type="button" className="tbtn" aria-label={t('workout.restAria')} onClick={() => { unlockAudio(); timer.start(restFor(ex, settings, { mechanic: entry?.mechanic, override: restOverride[ex.name] }) || settings.rest_compound, ex.name, shadeLines({ setNo: sets.filter(D.isWorkSet).length + 1, setsPlanned: x.sets, weightKg: weight, reps, workout: day.label, done: totalDone, planned: totalTarget, warmup: barbell && !sets.some(D.isWorkSet) ? warmupSets(weight, barKg, settings.plates) : [] })); }}><Icon name="timer" /> {t('workout.rest')}</button>
                 <button type="button" className="tbtn" onClick={() => tweak((tw, n) => addExtraSet(tw, n, x.orig))}><Icon name="plus" /> {t('workout.addSet')}</button>
@@ -1029,9 +1029,9 @@ function changeText(prev, cur) {
  * buttons step by the exercise's weight step, one rep or five seconds. */
 function Stepper({ value, unit, label, pick, onPick, onStep }) {
   return (
-    <div className="stepper">
+    <div className="set-step">
       <button type="button" className="step-btn" aria-label={t('aria.less', { label })} onClick={() => onStep(-1)}><Icon name="minus" /></button>
-      <button type="button" className="step-val" aria-haspopup="dialog" aria-label={pick} onClick={onPick}><b>{value}</b><span>{unit}</span></button>
+      <button type="button" className="step-val" aria-haspopup="dialog" aria-label={pick} onClick={onPick}><b>{value}</b>{' '}<span>{unit}</span></button>
       <button type="button" className="step-btn" aria-label={t('aria.more', { label })} onClick={() => onStep(1)}><Icon name="plus" /></button>
     </div>
   );

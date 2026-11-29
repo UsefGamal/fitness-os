@@ -167,7 +167,7 @@ export const STATES = [
       await startSession(p);
       await fillSet(p, 20);
       await btnNamed(p, en['workout.logSet'].replace('{n}', 1)).click();
-      await btnNamed(p, en['workout.editSet'].replace('{n}', 1)).click();
+      await p.getByRole('button', { name: /^Set 1 · .*tap to edit/ }).click();
       await p.getByRole('button', { name: en['setEdit.delete'] }).waitFor({ timeout: 5000 });
     },
   },
@@ -246,10 +246,10 @@ export const STATES = [
       await startSession(p);
       await fillSet(p, 20);
       await btnNamed(p, en['workout.logSet'].replace('{n}', 1)).click();
-      await p.getByRole('button', { name: new RegExp(`^1: set 1, ${en['setType.work']}`) }).click();
+      await p.getByRole('button', { name: /^Set 1 · .*tap to edit/ }).click();
       // In the sheet: the workout's own Drop set button has the same words.
       await p.getByRole('dialog').getByRole('button', { name: new RegExp(en['setType.drop']) }).click();
-      await p.getByRole('button', { name: new RegExp(`^D: set 1, ${en['setType.drop']}`) }).click();
+      await p.getByRole('button', { name: new RegExp(`^${en['setType.drop']} · .*tap to edit`) }).click();
       await p.getByText(en['setType.failureNote']).waitFor({ timeout: 5000 });
     },
   },
