@@ -8,8 +8,8 @@ import { useData } from '../store/useData.js';
 import Icon from './Icon.jsx';
 
 // openGym's tab bar: Home / Plan / Start / Meals / Stats.
-// Each tab has its own tone (MOVE-1, colour 4): the sliding highlight takes
-// the colour of the tab it lands on.
+// Each tab has its own tone (MOVE-1, colour 4). X-style: no highlight behind
+// the icon; the open tab shows a bolder icon and its name in its tone.
 const TABS = [
   { to: '/', label: 'tab.home', icon: 'home', end: true, tone: 'var(--accent)' },
   { to: '/plan', label: 'tab.plan', icon: 'calendar', tone: 'var(--accent)' },
@@ -29,15 +29,13 @@ export default function TabBar() {
   const tabs = TABS.filter((tab) => (tab.module ? on(tab.module) : tab.onlyWhenOff ? !on(tab.onlyWhenOff) : true));
   const { pathname } = useLocation();
   const at = tabs.findIndex((tab) => isOn(tab, pathname));
-  // A swipe leaves the highlight one tab over (useSwipeTabs); the new page's
-  // index takes over in the same frame, so it doesn't jump.
+  // Clear what a swipe left behind (useSwipeTabs) once the new page is in.
   useLayoutEffect(() => {
     document.documentElement.style.setProperty('--swipe', '0');
     document.documentElement.classList.remove('swiping');
   }, [pathname]);
   return (
     <nav className="tabbar" data-tour="tabbar" aria-label={t('nav.main')} style={{ '--n': tabs.length }}>
-      {at >= 0 ? <span className="tab-ind" aria-hidden="true" style={{ '--i': at, '--tone': tabs[at].tone }} /> : null}
       {tabs.map((tab, i) => (
         <NavLink
           key={tab.to}

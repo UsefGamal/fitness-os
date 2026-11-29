@@ -1046,16 +1046,11 @@ p, .page-sub, .muted, .meta, .session-sub { text-wrap: pretty; }
 @keyframes pill-in { from { opacity: 0; transform: translate(-50%, 16px) scale(.9); } to { opacity: 1; transform: translateX(-50%); } }
 
 /* Tabs: the page slides in from the side of the tab you came from (the
-   swipe classes), the highlight slides under the icons in the tab's colour,
-   and the icon you pick hops once. */
+   swipe classes), and the icon you pick turns bolder and hops once. */
 .tabbar { position: fixed; }
 .tab { position: relative; z-index: 1; transition: color 200ms ease; }
 .tab.active { color: var(--tone, var(--accent)); }
-.tab-ind { --dir: 1; position: absolute; top: 6px; left: 0; width: calc(100% / var(--n)); height: 32px; pointer-events: none; z-index: 0;
-  transform: translateX(calc(100% * (var(--i) + var(--swipe, 0)) * var(--dir))); transition: transform var(--dur-emph) var(--spring); }
-:root.swiping .tab-ind { transition: none; }
-[dir="rtl"] .tab-ind { --dir: -1; left: auto; right: 0; }
-.tab-ind::before { content: ''; position: absolute; inset: 0 calc(50% - 30px); border-radius: 16px; background: color-mix(in srgb, var(--tone) 18%, transparent); transition: background-color 300ms ease; }
+.tab.active svg { stroke-width: 2.6; }
 .tab.active svg { animation: tab-hop var(--dur-emph) var(--spring); }
 @keyframes tab-hop { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-3px) scale(1.12); } 100% { transform: none; } }
 
@@ -1199,12 +1194,12 @@ label.field input { transition: box-shadow 300ms ease; }
 @media (prefers-reduced-motion: reduce) {
   .sheet, .toast, .fanfare, .timer-pill, .tab.active svg, .route .page > *, .check.on.pop, .st-tick.on, .set-done, .set-next,
   polygon.lit, .skel::after, input[aria-invalid="true"], .shake, .fanfare .medal, .ring.done { animation: none !important; }
-  .tab-ind, .roll-d, .compact-title, .progress > span { transition: none; }
+  .roll-d, .compact-title, .progress > span { transition: none; }
   .glow::before { display: none; }
 }
 /* reduce-motion mirror: Settings > Look > Reduce motion */
 :root[data-motion="reduce"] .sheet, :root[data-motion="reduce"] .toast, :root[data-motion="reduce"] .fanfare, :root[data-motion="reduce"] .timer-pill, :root[data-motion="reduce"] .tab.active svg, :root[data-motion="reduce"] .route .page > *, :root[data-motion="reduce"] .check.on.pop, :root[data-motion="reduce"] .st-tick.on, :root[data-motion="reduce"] .set-done, :root[data-motion="reduce"] .set-next, :root[data-motion="reduce"] polygon.lit, :root[data-motion="reduce"] .skel::after, :root[data-motion="reduce"] input[aria-invalid="true"], :root[data-motion="reduce"] .shake, :root[data-motion="reduce"] .fanfare .medal, :root[data-motion="reduce"] .ring.done { animation: none !important; }
-:root[data-motion="reduce"] .tab-ind, :root[data-motion="reduce"] .roll-d, :root[data-motion="reduce"] .compact-title, :root[data-motion="reduce"] .progress > span { transition: none; }
+:root[data-motion="reduce"] .roll-d, :root[data-motion="reduce"] .compact-title, :root[data-motion="reduce"] .progress > span { transition: none; }
 :root[data-motion="reduce"] .glow::before { display: none; }
 
 /* Body map (BeFit item 16): one figure under the muscles, then fine lines. */

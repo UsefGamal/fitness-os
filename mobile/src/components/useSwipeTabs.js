@@ -96,7 +96,7 @@ export default function useSwipeTabs(pathname, { rtl, tabs }) {
     const go = () => navigate(to, { state: { swipe: forward ? 'forward' : 'back' } });
     if (calm()) { go(); return; }
     // Slide the page the rest of the way out, then show the next one coming
-    // in; the highlight finishes its move to the new tab (TabBar resets --swipe).
+    // in; the top bar title finishes its move (TabBar resets --swipe).
     html().classList.remove('swiping');
     html().style.setProperty('--swipe', forward ? '1' : '-1');
     s.el.style.opacity = '0.4';
