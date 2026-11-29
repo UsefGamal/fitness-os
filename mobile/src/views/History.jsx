@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import Icon from '../components/Icon.jsx';
@@ -15,6 +15,8 @@ import { workoutSummary } from '../lib/summary.js';
 import { keptWeekBy } from '../lib/weekStats.js';
 import { useFinishBadges } from '../store/finishBadges.js';
 import { compareToLast, setsText } from '../lib/lastTime.js';
+import { cooldownLines, cooldownMinutes, workedMuscles } from '../lib/cooldown.js';
+import { MUSCLE } from '../lib/muscles.js';
 import { activePlan } from '../lib/plan.js';
 import { nextSessionAfter } from '../lib/schedule.js';
 import { content, useData } from '../store/useData.js';
@@ -77,6 +79,10 @@ export default function History() {
     : starterJustDone(data, w.id) ? t('starter.finished', { all: STARTER_SESSIONS })
       : starter && starter.done > 0 ? t('starter.done', { n: starter.done, all: starter.total }) : null;
 
+  // Stretch what this session worked (STR-1).
+  const worked = workedMuscles(w, data.exercises, content.training);
+  const stretches = cooldownLines(worked, content.training.cooldown);
+
   const remove = () => {
     if (activeWorkoutId === w.id) setActiveWorkout(null);
     update((d) => D.deleteWorkout(d, w.id));
@@ -137,6 +143,14 @@ export default function History() {
           <button type="button" className="btn ghost small" style={{ display: 'inline-flex', minHeight: 44, padding: '0 6px' }} onClick={() => setEditDate(true)}>Change date</button>
         </p>
       )}
+      {stretches.length ? (
+        <section className="card" aria-label={t('cooldown.title')}>
+          <strong>{t('cooldown.title')}</strong>
+          <div className="muted small">{t('cooldown.sub', { n: stretches.length, min: cooldownMinutes(stretches) })}</div>
+          {worked.main.length ? <p className="small" style={{ margin: '6px 0 0' }}>{t('cooldown.for', { muscles: worked.main.slice(0, 4).map((m) => MUSCLE[m]?.label || m).join(', ') })}</p> : null}
+          <Link className="btn secondary" style={{ marginTop: 10 }} to={`/follow?src=stretch:${w.id}`}><Icon name="play" /> {t('cooldown.start')}</Link>
+        </section>
+      ) : null}
       <div className="stat-grid">
         <div className="stat"><div className="label">Sets</div><div className="value">{w.sets.length}</div></div>
         <div className="stat"><div className="label">Volume</div><div className="value">{Math.round(volume).toLocaleString(LOCALE)}<span className="unit">kg</span></div></div>

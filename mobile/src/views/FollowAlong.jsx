@@ -6,6 +6,7 @@ import Icon from '../components/Icon.jsx';
 import { entryFor, photoSrc, thumbOf } from '../lib/catalogue.js';
 import { todayISO } from '../lib/dates.js';
 import * as D from '../lib/data.js';
+import { cooldownLines, workedMuscles } from '../lib/cooldown.js';
 import { amountOf, followSteps, startOf } from '../lib/followAlong.js';
 import { effectiveDay } from '../lib/planEdit.js';
 import { activePlan } from '../lib/plan.js';
@@ -18,7 +19,7 @@ import { content, useData } from '../store/useData.js';
 import { t } from '../lib/i18n.js';
 
 /** What to play for `src`: recovery | warmup:<day> | cooldown:<day> |
- * home-warmup:<i> | home-cooldown:<i>. */
+ * home-warmup:<i> | home-cooldown:<i> | stretch:<workout id> (STR-1). */
 function source(src, data) {
   const T = activePlan(data, content);
   const [kind, arg] = (src || 'recovery').split(':');
@@ -28,6 +29,11 @@ function source(src, data) {
     if (!day) return null;
     const lines = kind === 'warmup' ? day.warmup : day.cooldown || [];
     return { title: `${day.label} ${kind === 'warmup' ? 'warm-up' : 'cool-down'}`, lines };
+  }
+  if (kind === 'stretch') {
+    const w = data.workouts.find((x) => x.id === Number(arg));
+    const lines = w ? cooldownLines(workedMuscles(w, data.exercises, content.training), content.training.cooldown) : [];
+    return lines.length ? { title: t('cooldown.title'), lines } : null;
   }
   if (kind === 'home-warmup' || kind === 'home-cooldown') {
     const day = T.home_program[Number(arg)];
@@ -183,7 +189,7 @@ export default function FollowAlong() {
       <div className="list">
         {steps.map((s, i) => (
           <div key={`${s.label}-${i}`} className="list-row">
-            <div className="grow"><div>{s.name}{s.side ? <span className="meta"> · {s.side.toLowerCase()}</span> : null}</div><div className="meta">{s.label}</div></div>
+            <div className="grow"><div>{s.name}{s.side ? <span className="meta"> · {s.side.toLowerCase()}</span> : null}</div>{amountOf(s) ? <div className="meta">{amountOf(s)}</div> : null}</div>
             <span className="meta">{clock(s.seconds)}</span>
           </div>
         ))}

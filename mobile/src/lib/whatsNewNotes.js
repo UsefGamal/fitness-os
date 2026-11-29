@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.54',
+    items: [
+      { icon: 'play', text: 'After a workout, padel or a run, "Stretch what you trained" picks stretches for the muscles you just worked.' },
+      { icon: 'play', text: 'Tap Follow along and each stretch plays with a timer, standing ones first, then the floor.' },
+    ],
+  },
+  {
     version: '1.1.53',
     items: [
       { icon: 'check', text: 'Calmer sets: a done set is one line, and the next set has − and + for kg and reps right there.' },
