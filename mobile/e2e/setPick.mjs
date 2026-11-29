@@ -1,12 +1,12 @@
 // The next set's kg and reps open rulers in a sheet (SetPicker); tests type
 // into the big number there, as a person can, then close the sheet.
 
-/** The kg cell of the set table's next row (a button that opens the rulers). */
+/** The kg number of the next set's block (a button that opens the rulers). */
 export const kgCell = (page) => page.getByRole('button', { name: /^Set \d+: [\d.]+ kg\. Tap to change/ });
 
 /** The weight on the next row, read from its cell. */
 export async function nextKg(page) {
-  return Number((await kgCell(page).first().textContent()) || 'NaN');
+  return Number((await kgCell(page).first().locator('b').textContent()) || 'NaN');
 }
 
 /** Open the rulers, type `kg` (and `reps`), close the sheet. */

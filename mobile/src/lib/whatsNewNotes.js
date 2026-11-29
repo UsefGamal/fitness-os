@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.53',
+    items: [
+      { icon: 'check', text: 'Calmer sets: a done set is one line, and the next set has − and + for kg and reps right there.' },
+      { icon: 'check', text: 'Tap the kg or reps number for the ruler, as before.' },
+    ],
+  },
+  {
     version: '1.1.52',
     items: [
       { icon: 'check', text: 'Fixed: text no longer scrolls under the clock at the top or the buttons at the bottom of the screen.' },
