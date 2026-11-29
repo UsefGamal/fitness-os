@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { NavLink, useLocation } from 'react-router';
 
 import { moduleOn } from '../lib/data.js';
@@ -28,6 +29,12 @@ export default function TabBar() {
   const tabs = TABS.filter((tab) => (tab.module ? on(tab.module) : tab.onlyWhenOff ? !on(tab.onlyWhenOff) : true));
   const { pathname } = useLocation();
   const at = tabs.findIndex((tab) => isOn(tab, pathname));
+  // A swipe leaves the highlight one tab over (useSwipeTabs); the new page's
+  // index takes over in the same frame, so it doesn't jump.
+  useLayoutEffect(() => {
+    document.documentElement.style.setProperty('--swipe', '0');
+    document.documentElement.classList.remove('swiping');
+  }, [pathname]);
   return (
     <nav className="tabbar" aria-label={t('nav.main')} style={{ '--n': tabs.length }}>
       {at >= 0 ? <span className="tab-ind" aria-hidden="true" style={{ '--i': at, '--tone': tabs[at].tone }} /> : null}

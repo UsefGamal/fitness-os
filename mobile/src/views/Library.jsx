@@ -66,7 +66,7 @@ export default function Library() {
 
   return (
     <div className="page">
-      <h1 className="page-title">Library</h1>
+      <h1 className="page-title tab-title">Library</h1>
       <input type="text" placeholder="Search exercises" value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('aria.searchExercises')} style={{ marginBottom: 12 }} />
       {/* Search and muscle chips first; the body map opens on request so the list starts on the first screen (UX-25). */}
       <div ref={chips} className="chip-row scroll" role="group" aria-label={t('library.filter')}>
