@@ -48,8 +48,8 @@ export default function Catalogue({ q, muscle, onPick }) {
     const of = (stretch) => countByGroup(catalogue.exercises.filter((e) => isStretch(e) === stretch).map((e) => ({ main: musclesOf(e) })));
     return { train: of(false), stretch: of(true) };
   }, [catalogue]);
-  if (error) return <div className="card empty">The exercise photos aren't in this build.</div>;
-  if (!catalogue) return <div className="card empty">Loading exercises…</div>;
+  if (error) return <div className="card empty">{t('library.noPhotos')}</div>;
+  if (!catalogue) return <div className="card empty">{t('library.loading')}</div>;
   if (!muscle && !q.trim() && onPick) return <ByMuscle counts={counts} onPick={onPick} />;
   const kinds = [...new Set(catalogue.exercises.map((e) => e.equipment || 'other'))].sort();
   // A finer muscle only counts while its group is the one picked. A group

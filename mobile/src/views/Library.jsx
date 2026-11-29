@@ -5,7 +5,7 @@ import BodyMap from '../components/BodyMap.jsx';
 import Icon from '../components/Icon.jsx';
 import MuscleTags from '../components/MuscleTags.jsx';
 import { entryFor, thumbOf } from '../lib/catalogue.js';
-import { exerciseGroups, GROUP16, GROUPS16 } from '../lib/muscleGroups.js';
+import { exerciseGroups, GROUPS16 } from '../lib/muscleGroups.js';
 import * as D from '../lib/data.js';
 import { t } from '../lib/i18n.js';
 import { TAG_GROUPS } from '../lib/muscles.js';
@@ -17,8 +17,9 @@ import useViewState from '../components/useViewState.js';
 // The six groups an exercise you add yourself is saved with.
 export const MUSCLES = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core'];
 const LIT = { lit: 'color-mix(in srgb, var(--accent) 85%, transparent)' };
-// A muscle page's add form starts on the matching one of the six.
-const SIX = { chest: 'Chest', back: 'Back', traps: 'Back', lower_back: 'Back', shoulders: 'Shoulders', biceps: 'Arms', triceps: 'Arms', forearms: 'Arms', abs: 'Core', obliques: 'Core' };
+// A muscle page's add form starts on the one of the six that lists under
+// that muscle again (lib/muscleGroups.js OLD_GROUP); others start on Chest.
+const SIX = { chest: 'Chest', back: 'Back', shoulders: 'Shoulders', biceps: 'Arms', triceps: 'Arms', abs: 'Core', quads: 'Legs', hamstrings: 'Legs', glutes: 'Legs' };
 
 export default function Library() {
   const data = useData((s) => s.data);
@@ -36,8 +37,10 @@ export default function Library() {
     if (on && chips.current.scrollWidth > chips.current.clientWidth) chips.current.scrollLeft = Math.max(0, on.offsetLeft - chips.current.offsetLeft - 16);
   }, [muscle]);
   const [newName, setNewName] = useState('');
-  const [picked, setNewMuscle] = useState(null);
-  const newMuscle = picked || (muscle ? SIX[muscle] || 'Legs' : 'Chest');
+  // What you pick in the select holds only on the muscle it was picked on.
+  const [picked, setPicked] = useState(null);
+  const newMuscle = picked?.on === muscle ? picked.value : (muscle && SIX[muscle]) || 'Chest';
+  const setNewMuscle = (value) => setPicked({ on: muscle, value });
   const bests = useMemo(() => D.personalBests(data), [data]);
   // Your exercises by the 16 groups: the hand-checked muscles, else the
   // catalogue's, else the group you saved it with.
@@ -46,7 +49,11 @@ export default function Library() {
     for (const e of data.exercises) m.set(e.id, exerciseGroups(e, content.training, catalogue ? entryFor(e.name, content.training, catalogue.byId) : null).main);
     return m;
   }, [data.exercises, catalogue]);
+  // With no muscle or search, only the ones you added yourself show above
+  // the groups (or all of yours while the photos load or are missing).
+  const filtered = !!(muscle || query.trim());
   const list = data.exercises
+    .filter((e) => (filtered || !catalogue || e.custom))
     .filter((e) => (!muscle || mainOf.get(e.id)?.includes(muscle)) && e.name.toLowerCase().includes(query.trim().toLowerCase()))
     .sort((a, b) => a.name.localeCompare(b.name));
 
@@ -54,7 +61,7 @@ export default function Library() {
     e.preventDefault();
     update((d) => D.addCustomExercise(d, { name: newName, muscle_group: newMuscle }));
     setNewName('');
-    setNewMuscle(null);
+    setPicked(null);
   };
 
   return (
@@ -76,9 +83,9 @@ export default function Library() {
       ) : null}
       {/* One Library (Yusuf, 29 Nov): your own exercises sit at the top of
           each muscle and of a search, the photo catalogue under them. */}
-      {(muscle || query.trim()) && list.length ? (
+      {list.length ? (
       <>
-      <div className="section-label">{t('library.yours', { n: list.length })}</div>
+      <div className="section-label">{t(filtered || !catalogue ? 'library.yours' : 'library.yourOwn', { n: list.length })}</div>
       <div className="list" style={{ marginBottom: 12 }}>
         {list.map((e) => {
           const b = bests.get(e.id);
@@ -96,7 +103,7 @@ export default function Library() {
       ) : null}
       <Catalogue q={query} muscle={muscle} onPick={setMuscle} />
       <form className="card stack" onSubmit={add}>
-        <strong>{muscle ? t('library.addTo', { group: GROUP16[muscle].label }) : 'Add your own exercise'}</strong>
+        <strong>{t('library.add')}</strong>
         <input type="text" placeholder="Name" value={newName} onChange={(e) => setNewName(e.target.value)} aria-label={t('aria.newExercise')} />
         <select value={newMuscle} onChange={(e) => setNewMuscle(e.target.value)} aria-label={t('aria.muscleGroup')}>{MUSCLES.map((m) => <option key={m}>{m}</option>)}</select>
         <button type="submit" className="btn secondary" disabled={!newName.trim()}>Add</button>
