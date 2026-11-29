@@ -68,7 +68,7 @@ function Targets() {
   return (
     <div className="page">
       <div className="plan-head">
-        <h1 className="page-title">{t('mealsSimple.title')}</h1>
+        <h1 className="page-title tab-title">{t('mealsSimple.title')}</h1>
         <Link to="/shopping" className="chip big-chip"><Icon name="cart" className="icon" /> {t('meals.shopping')}</Link>
       </div>
       <p className="page-sub" style={{ marginTop: 4 }}>{t('mealsSimple.sub')}</p>
@@ -214,7 +214,7 @@ function MealPlan() {
   return (
     <div className="page">
       <div className="plan-head">
-        <h1 className="page-title">{t('tab.meals')}</h1>
+        <h1 className="page-title tab-title">{t('tab.meals')}</h1>
         <div className="row" style={{ gap: 6 }}>
           <Link to="/meals/library" className="chip big-chip"><Icon name="book" className="icon" /> {t('lib.open')}</Link>
           <Link to="/shopping" className="chip big-chip"><Icon name="cart" className="icon" /> {t('meals.shopping')}</Link>

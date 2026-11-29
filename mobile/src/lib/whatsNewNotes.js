@@ -5,12 +5,21 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.57',
+    version: '1.1.58',
     items: [
       { icon: 'dumbbell', text: 'Ten new ready-made plans on Plan > Routines: barbell 5x5, strength and size, three-tier strength.' },
       { icon: 'dumbbell', text: 'At home: pull-up bar and floor, and a 20-minute circuit with no equipment.' },
-      { icon: 'heart', text: 'Cardio: walk to a 5 km run in about 8 weeks, and a cardio fitness plan with easy days and intervals.' },
+      { icon: 'heart', text: 'Cardio: a plan from walking to a 5 km run, and a cardio fitness plan with easy days and intervals.' },
       { icon: 'trophy', text: 'For sport: padel player, football player and runner\'s strength, two short days a week.' },
+    ],
+  },
+  {
+    version: '1.1.57',
+    items: [
+      { icon: 'home', text: 'A new top bar on the main tabs: the Tafra mark, the page name and Settings. Tap the mark to jump back to the top.' },
+      { icon: 'check', text: 'Scroll down and both bars slide away so you see more; scroll up a little and they come back.' },
+      { icon: 'check', text: 'Swipe left or right between tabs and the tab highlight follows your finger.' },
+      { icon: 'check', text: 'The bottom bar is calmer: only the tab you are on shows its name.' },
     ],
   },
   {

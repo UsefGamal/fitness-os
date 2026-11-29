@@ -139,6 +139,9 @@ export const STATES = [
     },
   },
   { name: 'plan: another day picked', route: '/plan', act: (p) => p.locator('.week-day').nth(0).click() },
+  // X-style bars (AppBar.jsx): scrolled down both bars slide away; a scroll back up brings them back.
+  { name: 'bars: scrolled away', route: '/stats', act: async (p) => { await p.mouse.wheel(0, 700); await p.waitForFunction(() => document.documentElement.classList.contains('bars-hidden')); } },
+  { name: 'bars: scrolled back up', route: '/plan', act: async (p) => { await p.mouse.wheel(0, 700); await p.waitForTimeout(200); await p.mouse.wheel(0, -120); await p.waitForFunction(() => !document.documentElement.classList.contains('bars-hidden') && window.scrollY > 100); } },
   { name: 'stats: recovery by group', route: '/stats?tab=muscles', act: (p) => p.getByRole('button', { name: 'Recovery' }).click() },
   { name: 'stats: body', route: '/stats?tab=body' },
   { name: 'stats: badges', route: '/stats?tab=badges' },

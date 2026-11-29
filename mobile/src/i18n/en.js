@@ -35,6 +35,7 @@ export default {
   'tab.library': 'Library',
   'tab.stats': 'Stats',
   'nav.main': 'Main',
+  'appbar.top': 'Back to the top',
   'nav.back': 'Back',
 
   'crash.title': 'Something went wrong',
