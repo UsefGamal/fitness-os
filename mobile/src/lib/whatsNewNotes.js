@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.58',
+    items: [
+      { icon: 'dumbbell', text: 'Ten new ready-made plans on Plan > Routines: barbell 5x5, strength and size, three-tier strength.' },
+      { icon: 'dumbbell', text: 'At home: pull-up bar and floor, and a 20-minute circuit with no equipment.' },
+      { icon: 'heart', text: 'Cardio: a plan from walking to a 5 km run, and a cardio fitness plan with easy days and intervals.' },
+      { icon: 'trophy', text: 'For sport: padel player, football player and runner\'s strength, two short days a week.' },
+    ],
+  },
+  {
     version: '1.1.57',
     items: [
       { icon: 'home', text: 'A new top bar on the main tabs: the Tafra mark, the page name and Settings. Tap the mark to jump back to the top.' },

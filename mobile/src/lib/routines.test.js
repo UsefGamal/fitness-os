@@ -85,3 +85,14 @@ test('an unknown routine changes nothing', () => {
   const d = emptyData(content);
   assert.equal(startRoutine(d, content, 'nope', TODAY), d);
 });
+
+test('RT-2: a move the Library lacks is added with its kit when the routine starts', () => {
+  const before = emptyData(content);
+  assert.equal(exerciseByName(before, 'Goblet Squat'), null);
+  const after = startRoutine(before, content, 'padel-2', TODAY);
+  assert.equal(exerciseByName(after, 'Goblet Squat')?.equipment, 'Dumbbell');
+  assert.equal(exerciseByName(after, 'Cable Woodchop')?.equipment, 'Cable');
+  const run = startRoutine(before, content, 'walk-to-run-3', TODAY);
+  assert.equal(exerciseByName(run, 'Easy Run')?.equipment, 'Body Only');
+  assert.equal(before.exercises.length, emptyData(content).exercises.length, 'the seed list is unchanged');
+});

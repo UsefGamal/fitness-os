@@ -45,7 +45,7 @@ function withExercises(data, routine) {
   let out = data;
   for (const day of routine.program) {
     for (const ex of day.exercises) {
-      if (!exerciseByName(out, ex.name)) out = addCustomExercise(out, { name: ex.name, muscle_group: ex.group || 'Other', equipment: ex.bodyweight ? 'Body Only' : null });
+      if (!exerciseByName(out, ex.name)) out = addCustomExercise(out, { name: ex.name, muscle_group: ex.group || 'Other', equipment: ex.equipment || (ex.bodyweight ? 'Body Only' : null) });
     }
   }
   return out;
