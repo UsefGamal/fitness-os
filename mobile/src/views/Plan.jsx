@@ -241,14 +241,14 @@ export default function Plan() {
         </div>
       ) : null}
       {block ? null : (
-        <Link to="/plan/routines" className="card route-card">
+        <Link to="/plan/routines" className="card route-card" data-tour="plan-routines">
           <div className="session-icon"><Icon name="dumbbell" /></div>
           <div className="grow"><div className="session-name">{t('routines.open')}</div><div className="session-sub">{t('routines.openNote')}</div></div>
           <Icon name="chev" className="icon chev" />
         </Link>
       )}
 
-      <WeekStrip week={week} picked={picked.date} onPick={(d) => { setPicked(d); setEditing(false); }} />
+      <WeekStrip tour="plan-week" week={week} picked={picked.date} onPick={(d) => { setPicked(d); setEditing(false); }} />
 
       {day ? (
         <>
@@ -318,7 +318,7 @@ export default function Plan() {
         <Link to="/library" className="card-link"><Icon name="book" className="icon" /> {t('plan.library')}</Link>
       </div>
       <div className="list">
-        <Link to="/plan/mine" className="list-row"><Icon name="plus" /><div className="grow"><div>{t('my.open')}</div><div className="meta small">{t('my.openNote')}</div></div><Icon name="chev" className="icon chev" /></Link>
+        <Link to="/plan/mine" className="list-row" data-tour="plan-mine"><Icon name="plus" /><div className="grow"><div>{t('my.open')}</div><div className="meta small">{t('my.openNote')}</div></div><Icon name="chev" className="icon chev" /></Link>
       </div>
 
       {opt === 'move' && day ? (

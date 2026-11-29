@@ -170,7 +170,7 @@ function Picker({ onPick }) {
     <>
       <IntervalsLink />
       <div className="section-label">Pick a session</div>
-      <div className="list">
+      <div className="list" data-tour="start-pick">
         {activePlan(data, content).program.map((d) => (
           <button key={d.key} type="button" className="list-row" onClick={() => onPick(d.key)}>
             <div className="grow"><div>{d.label}</div><div className="meta">{d.focus}</div></div>
@@ -476,7 +476,7 @@ export default function Workout() {
             ) : null}
           </section>
         ) : null}
-        <button type="button" className="btn hero" onClick={start}><Icon name="play" /> Start {day.label}</button>
+        <button type="button" className="btn hero" onClick={start} data-tour="start-go"><Icon name="play" /> Start {day.label}</button>
         <div className="card" style={{ marginTop: 12 }}>
           <div className="row between"><strong>Warm up first</strong><Link to={`/follow?src=warmup:${day.key}`} className="small" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minHeight: 44 }}><Icon name="play" /> Follow along</Link></div>
           <div className="stack small muted" style={{ marginTop: 8 }}>{day.warmup.map((l) => <div key={l}>{l}</div>)}</div>

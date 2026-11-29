@@ -36,7 +36,7 @@ export default function TabBar() {
     document.documentElement.classList.remove('swiping');
   }, [pathname]);
   return (
-    <nav className="tabbar" aria-label={t('nav.main')} style={{ '--n': tabs.length }}>
+    <nav className="tabbar" data-tour="tabbar" aria-label={t('nav.main')} style={{ '--n': tabs.length }}>
       {at >= 0 ? <span className="tab-ind" aria-hidden="true" style={{ '--i': at, '--tone': tabs[at].tone }} /> : null}
       {tabs.map((tab, i) => (
         <NavLink

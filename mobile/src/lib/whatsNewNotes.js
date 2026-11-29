@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.59',
+    items: [
+      { icon: 'info', text: 'The tour now walks through every page: Home, Plan, Start, Meals, Library, Stats and Settings, and what each one does.' },
+      { icon: 'info', text: 'Play it again any time from Settings > Help > Show the tour again.' },
+    ],
+  },
+  {
     version: '1.1.58',
     items: [
       { icon: 'dumbbell', text: 'Ten new ready-made plans on Plan > Routines: barbell 5x5, strength and size, three-tier strength.' },

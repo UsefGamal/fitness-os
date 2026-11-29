@@ -125,6 +125,22 @@ export const STATES = [
   { name: 'settings: training all open', route: '/settings/training', act: async (p) => { for (const k of ['set.equipExp', 'set.soundsVib', 'set.advanced']) await p.getByRole('button', { name: en[k] }).click(); } },
   { name: 'sheet: rest time', route: '/settings/training', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['set.restBig']}`) }).click() },
   { name: 'sheet: export CSV', route: '/settings/data', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['set.exportCsv']}`) }).click() },
+  // The guided tour walks every page (29 Nov): replay it from Help, then
+  // Next until the stop on that page is lit.
+  ...[['tour: plan week', 'tour.planWeek.title'], ['tour: start', 'tour.startGo.title'], ['tour: meal tick', 'tour.mealsCard.title'], ['tour: stats views', 'tour.statsTabs.title'], ['tour: settings', 'tour.settingsSearch.title']].map(([name, key]) => ({
+    name,
+    route: '/settings/help',
+    act: async (p) => {
+      await btnNamed(p, new RegExp(`^${en['tour.replay']}`)).click();
+      for (let n = 0; n < 30; n += 1) {
+        const title = p.locator('.tour-card:not(.wait) .tour-title');
+        await title.waitFor({ timeout: 3000 });
+        if ((await title.textContent()) === en[key]) break;
+        await p.locator('.tour-card .tour-btn').last().click();
+      }
+      await p.waitForTimeout(450);
+    },
+  })),
   { name: 'library: one group', route: '/library', act: (p) => p.getByRole('button', { name: 'Shoulders', exact: true }).first().click() },
   { name: 'library: search', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('press') },
   // BeFit item 10: Swap by muscle (the chips work without the catalogue).

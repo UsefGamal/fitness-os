@@ -31,6 +31,7 @@ import { backupDue } from '../lib/durable.js';
 import { hardWeeksInARow, isRecoveryWeek, setRecoveryWeek } from '../lib/recovery.js';
 import { APP } from '../lib/version.js';
 import { markSeen, unseenNotes } from '../lib/whatsNew.js';
+import { tourDue } from '../lib/tour.js';
 import { WHATS_NEW } from '../lib/whatsNewNotes.js';
 import { starterProgress } from '../lib/starter.js';
 import { feedback } from '../store/feedback.js';
@@ -58,6 +59,7 @@ const QUICK = { home: ['dumbbell', 'accent'], recovery: ['heart', 'accent'], car
 
 export default function Today() {
   const data = useData((s) => s.data);
+  const activeId = useData((s) => s.activeWorkoutId);
   const update = useData((s) => s.update);
   const navigate = useNavigate();
   const today = useToday();
@@ -295,7 +297,8 @@ export default function Today() {
       </section>
       {weightFirst ? weightBlock : todayBlock}
       {weightFirst ? todayBlock : weightBlock}
-      {newsMode === 'sheet' || (newsOpen && news.length) ? <WhatsNewSheet notes={news} onClose={() => { setNewsOpen(false); update((d) => markSeen(d, APP.version)); }} /> : null}
+      {/* Not over the tour: What's new waits until it ends. */}
+      {(newsMode === 'sheet' && !tourDue(data, { workoutActive: Boolean(activeId) })) || (newsOpen && news.length) ? <WhatsNewSheet notes={news} onClose={() => { setNewsOpen(false); update((d) => markSeen(d, APP.version)); }} /> : null}
       {weighing ? <WeighInSheet data={data} update={update} today={today} onClose={() => setWeighing(false)} /> : null}
       {/* One thin line, not a card (UX-02). */}
       {line === 'news' ? (

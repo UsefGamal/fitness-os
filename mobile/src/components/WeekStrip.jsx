@@ -1,9 +1,9 @@
 /** The week as seven day tabs: weekday, session name, a tick when done.
  * With `onPick` each day is a tab button; `picked` (a date) is the open one
  * (BeFit item 9). */
-export default function WeekStrip({ week, doneDates = new Set(), onPick, picked = null }) {
+export default function WeekStrip({ week, doneDates = new Set(), onPick, picked = null, tour }) {
   return (
-    <div className={`week${picked ? ' pickable' : ''}`} role={onPick ? undefined : 'list'}>
+    <div className={`week${picked ? ' pickable' : ''}`} data-tour={tour} role={onPick ? undefined : 'list'}>
       {week.map((d) => {
         const cls = ['week-day', d.key === 'rest' && 'rest', d.isToday && 'today', doneDates.has(d.date) && 'done', onPick && picked === d.date && 'picked'].filter(Boolean).join(' ');
         const inner = (

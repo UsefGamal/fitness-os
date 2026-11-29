@@ -1,29 +1,61 @@
-// The guided tour (ONB-3, 19 Nov 2026): after first-time setup, Home dims
-// and a spotlight walks over the main controls, one tip at a time. Tap Next
+// The guided tour (ONB-3, 19 Nov 2026; every page since 29 Nov): after
+// first-time setup the screen dims and a spotlight walks page by page over
+// the main controls, one tip at a time. Tap Next
 // (or the lit control, or anywhere on the dim) to go on; Skip ends it. It
 // shows once, and Settings > Help can play it again. Pure; tour.test.js.
 
-/** The stops in order. `target` is the control's data-tour name; null is
- * a card in the middle with no spotlight. Text is i18n tour.<id>.title
- * and tour.<id>.body. A stop whose control isn't on screen (the Meals tab
- * with Meals off, the weight card with weight hidden) is left out. */
+/** The stops in order, page by page (Yusuf, 29 Nov: "takes you through
+ * each page and its functionality"). `page` is the route the tour opens
+ * first; `target` is the control's data-tour name (a list: the first one on
+ * screen), null is a card in the middle with no spotlight. Text is i18n
+ * tour.<id>.title and tour.<id>.body. `tab` stops name the page and light
+ * its tab; with no tab on screen they show in the middle. Other stops whose
+ * control isn't on screen are passed over. `when` leaves a stop out for a
+ * switched-off part of the app (Meals off, weight hidden). */
 export const TOUR = [
-  { id: 'hello', target: null },
-  { id: 'workout', target: 'workout' },
-  { id: 'today', target: 'today' },
-  { id: 'weight', target: 'weight' },
-  { id: 'plan', target: 'tab-plan' },
-  { id: 'start', target: 'tab-workout' },
-  { id: 'meals', target: 'tab-meals' },
-  { id: 'library', target: 'tab-library' },
-  { id: 'stats', target: 'tab-stats' },
-  { id: 'settings', target: 'settings' },
+  { id: 'hello', page: '/', target: null },
+  { id: 'appbar', page: '/', target: 'appbar' },
+  { id: 'settings', page: '/', target: 'settings' },
+  { id: 'tabbar', page: '/', target: 'tabbar' },
+  { id: 'workout', page: '/', target: 'workout' },
+  { id: 'today', page: '/', target: 'today' },
+  { id: 'weight', page: '/', target: 'weight', when: 'weight' },
+  { id: 'plan', page: '/plan', target: 'tab-plan', tab: true },
+  { id: 'planWeek', page: '/plan', target: 'plan-week' },
+  { id: 'planRoutines', page: '/plan', target: 'plan-routines' },
+  { id: 'planMine', page: '/plan', target: 'plan-mine' },
+  { id: 'start', page: '/workout', target: 'tab-workout', tab: true },
+  { id: 'startGo', page: '/workout', target: ['start-go', 'start-pick'] },
+  { id: 'meals', page: '/meals', target: 'tab-meals', tab: true, when: 'meals' },
+  { id: 'mealsMacros', page: '/meals', target: 'meals-macros', when: 'meals' },
+  { id: 'mealsCard', page: '/meals', target: 'meals-card', when: 'meals' },
+  { id: 'mealsShop', page: '/meals', target: 'meals-shop', when: 'meals' },
+  { id: 'library', page: '/library', target: ['tab-library', 'library-search'], tab: true },
+  { id: 'libraryChips', page: '/library', target: 'library-chips' },
+  { id: 'stats', page: '/stats', target: 'tab-stats', tab: true },
+  { id: 'statsTabs', page: '/stats', target: 'stats-tabs' },
+  { id: 'settingsSearch', page: '/settings', target: 'settings-search' },
+  { id: 'bye', page: '/', target: null },
 ];
 
-/** The stops whose control is on screen now (`present`: data-tour names). */
-export function tourStops(present) {
+/** The page each stop's name shows in the count ("Plan · 3 of 20"). */
+export const PAGE_NAME = { '/': 'tab.home', '/plan': 'tab.plan', '/workout': 'tab.start', '/meals': 'tab.meals', '/library': 'tab.library', '/stats': 'tab.stats', '/settings': 'settings.title' };
+
+/** The stops for this phone: Meals stops only with Meals on, the weight
+ * stop only when weight is shown. `on` { meals, weight } booleans. */
+export function tourStops(on = {}) {
+  return TOUR.filter((s) => !s.when || on[s.when] !== false);
+}
+
+/** Which of a stop's targets to light, from `present` (data-tour names on
+ * screen now). Returns the name, null for a middle card, or undefined when
+ * the stop has nothing to show and should be passed over. */
+export function stopTarget(stop, present) {
+  if (stop.target == null) return null;
   const on = new Set(present);
-  return TOUR.filter((s) => s.target == null || on.has(s.target));
+  const hit = [].concat(stop.target).find((n) => on.has(n));
+  if (hit) return hit;
+  return stop.tab ? null : undefined;
 }
 
 /** Should the tour play now? Only on a phone that went through setup

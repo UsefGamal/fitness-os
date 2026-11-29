@@ -55,7 +55,7 @@ export default function AppBar({ pathname, on }) {
   if (!on) return null;
   const toTop = () => window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
   return (
-    <header className="appbar">
+    <header className="appbar" data-tour="appbar">
       <button type="button" className="appbar-btn" onClick={toTop} aria-label={t('appbar.top')}>
         <LeapMark size={26} className="appbar-mark" />
       </button>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { TOUR, finishTour, placeTip, replayTour, tourDue, tourStops } from './tour.js';
+import { PAGE_NAME, TOUR, finishTour, placeTip, replayTour, stopTarget, tourDue, tourStops } from './tour.js';
 
 const fresh = { setup: { done_on: '2026-11-19' }, settings: {} };
 
@@ -25,13 +25,26 @@ test('Help plays it again, also on a phone that never ran setup', () => {
   assert.equal(old.settings.a, 1);
 });
 
-test('stops for missing controls are left out, the hello card stays', () => {
-  const all = TOUR.map((s) => s.target).filter(Boolean);
-  assert.equal(tourStops(all).length, TOUR.length);
-  const noMeals = tourStops(all.filter((x) => x !== 'tab-meals' && x !== 'weight'));
-  assert.ok(!noMeals.some((s) => s.id === 'meals' || s.id === 'weight'));
-  assert.equal(tourStops([])[0].id, 'hello');
+test('every page gets its stops; switched-off parts are left out', () => {
+  assert.equal(tourStops().length, TOUR.length);
   assert.equal(new Set(TOUR.map((s) => s.id)).size, TOUR.length, 'ids are unique');
+  const pages = new Set(TOUR.map((s) => s.page));
+  for (const p of ['/', '/plan', '/workout', '/meals', '/library', '/stats', '/settings']) assert.ok(pages.has(p), p);
+  assert.ok(TOUR.every((s) => PAGE_NAME[s.page]), 'every page has a name');
+  const off = tourStops({ meals: false, weight: false });
+  assert.ok(!off.some((s) => s.page === '/meals' || s.id === 'weight'));
+  assert.equal(off[0].id, 'hello');
+  assert.equal(off.at(-1).id, 'bye');
+});
+
+test('a stop lights the first control on screen, a tab stop falls back to the middle', () => {
+  const by = (id) => TOUR.find((s) => s.id === id);
+  assert.equal(stopTarget(by('hello'), []), null);
+  assert.equal(stopTarget(by('plan'), ['tab-plan']), 'tab-plan');
+  assert.equal(stopTarget(by('plan'), []), null, 'new tab bar without the tab: middle card');
+  assert.equal(stopTarget(by('planWeek'), []), undefined, 'missing control: passed over');
+  assert.equal(stopTarget(by('startGo'), ['start-pick']), 'start-pick', 'rest day: the session list');
+  assert.equal(stopTarget(by('library'), ['library-search']), 'library-search', 'Meals on: no Library tab');
 });
 
 test('the tip sits under the control, else above, else on screen', () => {

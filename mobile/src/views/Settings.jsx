@@ -563,13 +563,13 @@ function Hub({ navigate }) {
   return (
     <>
       {searching ? (
-        <div className="settings-search">
+        <div className="settings-search" data-tour="settings-search">
           <Icon name="search" />
           <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('settings.search')} aria-label={tr('settings.search')} />
           <button type="button" className="icon-btn" aria-label={tr('settings.searchClose')} onClick={() => { setSearching(false); setQ(''); }}><Icon name="x" /></button>
         </div>
       ) : (
-        <button type="button" className="settings-search-btn" onClick={() => setSearching(true)}><Icon name="search" /><span>{tr('settings.search')}</span></button>
+        <button type="button" className="settings-search-btn" data-tour="settings-search" onClick={() => setSearching(true)}><Icon name="search" /><span>{tr('settings.search')}</span></button>
       )}
       {q.trim() ? (
         hits.length ? (

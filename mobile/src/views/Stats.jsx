@@ -762,7 +762,7 @@ export default function Stats() {
     <div className="page">
       <PullRefresh enabled={pullOn} onRefresh={refresh} label={t('stats.refreshing')} />
       <h1 className="page-title tab-title">{t('tab.stats')}</h1>
-      <div className="seg stats-tabs" role="tablist" aria-label={t('tab.stats')}>
+      <div className="seg stats-tabs" data-tour="stats-tabs" role="tablist" aria-label={t('tab.stats')}>
         {tabs.map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(`stats.tab.${k}`)}</button>)}
       </div>
       {tab === 'overview' ? <Summary data={data} today={today} /> : null}
