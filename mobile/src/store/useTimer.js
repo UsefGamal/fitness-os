@@ -49,7 +49,7 @@ let owner = 'rest';
 export function setShadeOwner(who) {
   owner = who;
 }
-const restOwnsShade = () => owner === 'rest';
+export const restOwnsShade = () => owner === 'rest';
 
 /** The workout under way, for the shade: its name and the sets done so far
  * (the name is kept in `notes`), used when the caller sent no lines. */
@@ -76,9 +76,10 @@ async function toShade() {
       rest: t('shade.rest'), restTimer: t('shade.restTimer'), then: t('shade.then'), skip: t('shade.skip'),
       done: t('shade.done'), nextSet: t('shade.nextSet'), nextSetLabel: t('shade.nextSetLabel'),
       paused: t('shade.paused'), pause: t('shade.pause'), resume: t('shade.resume'), left: t('shade.left'), sets: t('shade.sets'),
-      next: t('shade.next'), go: t('shade.go'), moreRest: t('shade.moreRest'), openWorkout: t('shade.openWorkout'),
+      next: t('shade.next'), go: t('shade.go'), openWorkout: t('shade.openWorkout'),
       logSet: t('shade.logSet'), startSet: t('shade.startSet'), doneSet: t('shade.doneSet'), setGoing: t('shade.setGoing'),
-      kgLess: t('shade.kgLess'), kgMore: t('shade.kgMore'), repsLess: t('shade.repsLess'), repsMore: t('shade.repsMore'), rep: t('shade.rep'), repsWord: t('shade.repsWord'),
+      resting: t('shade.resting'), workoutPaused: t('shade.workoutPaused'), plus15: t('shade.plus15'), plus30: t('shade.plus30'),
+      skipRest: t('shade.skipRest'), logSetShort: t('shade.logSetShort'), open: t('shade.open'), pauseWorkout: t('shade.pauseWorkout'),
     };
     const w = currentWorkout();
     await RestTimer.start({
@@ -154,6 +155,21 @@ export const useTimer = create((set, get) => ({
     set({ endsAt, total: seconds, label, lines, logs: logs?.chain?.length ? logs : null, pausedLeft: null });
     feedback('restStart');
     toShade();
+  },
+  /** The workout changed during a rest (a set logged, edited or deleted,
+   * another exercise opened): the shade shows the new next set and count
+   * (the 8/15 vs 5/15 report). `logs` replaces what "Log set" can log when
+   * given. Nothing is sent when nothing changed. */
+  relabel(label, lines, logs) {
+    const s = get();
+    // Only a rest still running or paused: "Rest done" must not ring again.
+    if (s.pausedLeft == null && !(s.endsAt > Date.now())) return;
+    const nextLines = lines ? { ...lines, photo: lines.photo ?? s.lines?.photo } : s.lines;
+    const nextLogs = logs === undefined ? s.logs : logs?.chain?.length ? logs : null;
+    const same = label === s.label && JSON.stringify(nextLines) === JSON.stringify(s.lines) && JSON.stringify(nextLogs) === JSON.stringify(s.logs);
+    if (same) return;
+    set({ label, lines: nextLines, logs: nextLogs });
+    if (restOwnsShade()) toShade();
   },
   add(seconds) {
     const { endsAt, pausedLeft } = get();

@@ -46,6 +46,11 @@ public class RestTimerPlugin extends Plugin {
                     // Our own JSON: can't happen.
                 }
             }
+
+            @Override
+            public void onCard() {
+                notifyListeners("card", new JSObject(), true);
+            }
         };
     }
 
@@ -97,6 +102,33 @@ public class RestTimerPlugin extends Plugin {
         for (String s : RestTimerService.takePending(getContext())) a.put(s);
         JSObject o = new JSObject();
         o.put("logs", a);
+        call.resolve(o);
+    }
+
+    /**
+     * The workout card while no rest runs: { card: { workoutId, title,
+     * exercise, detail, progress, activeMs, paused, key } }, or { card: null }
+     * when no workout is going (it is removed).
+     */
+    @PluginMethod
+    public void card(PluginCall call) {
+        JSObject card = call.getObject("card", null);
+        // The card's words in the app's language (it can come before any rest).
+        RestTimerService.setTexts(call.getObject("texts"));
+        WorkoutCard.set(getContext(), card);
+        call.resolve();
+    }
+
+    /** { action: { w, paused, at } | null }: Pause or Resume tapped on the card since the last call (given once). */
+    @PluginMethod
+    public void takeCardAction(PluginCall call) {
+        String p = WorkoutCard.takeAction(getContext());
+        JSObject o = new JSObject();
+        try {
+            o.put("action", p.isEmpty() ? org.json.JSONObject.NULL : new JSObject(p));
+        } catch (org.json.JSONException e) {
+            o.put("action", org.json.JSONObject.NULL);
+        }
         call.resolve(o);
     }
 

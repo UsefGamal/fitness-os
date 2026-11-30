@@ -3,7 +3,7 @@
     <!-- A button in the rest timer notification (layout/notif_timer_big). -->
     <style name="NotifButton">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_height">44dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_marginEnd">8dp</item>
         <item name="android:background">@drawable/notif_btn</item>

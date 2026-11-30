@@ -1,0 +1,71 @@
+// The workout card in the notification shade while no rest runs, and the
+// one-pause rule (30 Nov 2026 redesign). The app sends the card every time
+// the workout changes, so the shade always shows what the screen shows: the
+// sets done, the exercise up next and its set, and whether it's paused.
+
+import { shadeLines } from './restTimer.js';
+
+/**
+ * The card for the shade, or null when there is no workout.
+ * `key` is everything the card says except the clock: when it is the same,
+ * nothing needs sending.
+ * @param {{ workoutId?: number, title?: string, exercise?: string, setNo?: number, setsPlanned?: number,
+ *   weightKg?: number, reps?: number, targetReps?: string | number, timed?: boolean, done?: number, planned?: number,
+ *   activeMs?: number, paused?: boolean, allDone?: string, setsWord?: string }} p
+ */
+export function cardFor({ workoutId, title = '', exercise = '', setNo = 0, setsPlanned = 0, weightKg = 0, reps = 0, targetReps = '', timed = false, done = 0, planned = 0, activeMs = 0, paused = false, allDone = '' } = {}) {
+  if (!(workoutId > 0)) return null;
+  const finished = planned > 0 && done >= planned;
+  const lines = finished ? { detail: '' } : shadeLines({ setNo, setsPlanned, ...(timed ? { targetReps: reps ? `${Math.round(reps)}s` : targetReps } : { weightKg, reps, targetReps }) });
+  const card = {
+    workoutId,
+    title: String(title).slice(0, 80),
+    exercise: String(finished ? allDone : exercise).slice(0, 80),
+    detail: timed && lines.detail ? lines.detail.replace(/ reps$/, '') : lines.detail,
+    progress: planned > 0 ? `${String(title).slice(0, 60)} · ${Math.max(0, done)}/${planned} sets` : String(title).slice(0, 60),
+    paused: Boolean(paused),
+  };
+  return { ...card, activeMs: Math.max(0, Math.round(activeMs) || 0), key: JSON.stringify(card) };
+}
+
+/**
+ * One pause for the workout and its rest: what to do after either changed.
+ * `prev` and `next` are { workoutPaused, restPaused, restOn } before and
+ * after. Returns 'pauseWorkout', 'resumeWorkout', 'pauseRest',
+ * 'resumeRest' or null. A rest that starts or stops changes nothing.
+ * @param {{ workoutPaused: boolean, restPaused: boolean, restOn: boolean }} prev
+ * @param {{ workoutPaused: boolean, restPaused: boolean, restOn: boolean }} next
+ */
+export function pauseLink(prev, next) {
+  if (!prev || !next) return null;
+  // The rest was paused or resumed (in the app's bar or in the shade).
+  if (prev.restOn && next.restOn && prev.restPaused !== next.restPaused) {
+    if (next.restPaused && !next.workoutPaused) return 'pauseWorkout';
+    if (!next.restPaused && next.workoutPaused) return 'resumeWorkout';
+    return null;
+  }
+  // The workout was paused or resumed (the header, the menu, the card).
+  if (prev.workoutPaused !== next.workoutPaused && next.restOn) {
+    if (next.workoutPaused && !next.restPaused) return 'pauseRest';
+    if (!next.workoutPaused && next.restPaused) return 'resumeRest';
+  }
+  return null;
+}
+
+/**
+ * A Pause or Resume tapped on the shade's card ({ w, paused, at }), checked:
+ * { workoutId, paused, at } for the workout under way, else null (an old
+ * card, a finished workout, a time in the future or long ago).
+ * @param {unknown} raw
+ * @param {number | null} activeId
+ * @param {number} [now]
+ */
+export function cardAction(raw, activeId, now = Date.now()) {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = /** @type {{ w?: unknown, paused?: unknown, at?: unknown }} */ (raw);
+  const w = Number(r.w);
+  const at = Number(r.at);
+  if (!(w > 0) || w !== activeId || typeof r.paused !== 'boolean') return null;
+  if (!Number.isFinite(at) || at > now + 60_000 || at < now - 24 * 60 * 60 * 1000) return null;
+  return { workoutId: w, paused: r.paused, at: Math.min(at, now) };
+}

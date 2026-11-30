@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The workout card, open: the folded row, the sets so far, and Open
+     workout / Pause workout (Resume / Open workout while paused). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <include layout="@layout/notif_card" />
+
+    <TextView
+        android:id="@+id/c_progress"
+        android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/c_main"
+            style="@style/NotifButton"
+            android:background="@drawable/notif_btn_go"
+            android:textColor="#000000" />
+
+        <TextView
+            android:id="@+id/c_other"
+            style="@style/NotifButton"
+            android:layout_marginEnd="0dp" />
+    </LinearLayout>
+</LinearLayout>

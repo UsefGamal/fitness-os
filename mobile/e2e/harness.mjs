@@ -230,6 +230,20 @@ export const STATES = [
       await p.locator('.log-bar').waitFor({ timeout: 5000 }).catch(() => {});
     },
   },
+  // 30 Nov redesign: one pause for the workout and its rest. The header
+  // says Paused with Resume, and the rest bar shows Paused with Resume.
+  {
+    name: 'workout: paused during a rest',
+    route: '/workout',
+    data: doneBefore,
+    act: async (p) => {
+      await startSession(p);
+      await btnNamed(p, en['workout.logSet'].replace('{n}', 1)).click();
+      await p.locator('.timer').first().waitFor({ timeout: 5000 });
+      await btnNamed(p, en['timer.pauseAria']).click();
+      await p.locator('.head-resume').waitFor({ timeout: 5000 });
+    },
+  },
   // The rest after a set, in gym mode (no tab bar, so the nav bar sits right
   // under the timer), as the bar and opened full screen.
   {

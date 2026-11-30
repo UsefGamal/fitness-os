@@ -5,6 +5,16 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.63',
+    items: [
+      { icon: 'info', text: 'The workout header is shorter: one line says if you are lifting, resting or paused.' },
+      { icon: 'info', text: 'Pause now pauses the workout and its rest together, from the app or the notification.' },
+      { icon: 'info', text: 'The notification always shows the same sets and next exercise as the screen.' },
+      { icon: 'info', text: 'Between rests it shows your workout clock, with Pause workout.' },
+      { icon: 'info', text: 'The rest buttons are simpler: +15 sec, Pause and Skip rest. Change weight and reps in the app.' },
+    ],
+  },
+  {
     version: '1.1.62',
     items: [
       { icon: 'info', text: 'The app icon now takes the colour you pick in Settings > Look > Colours.' },

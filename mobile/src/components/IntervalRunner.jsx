@@ -10,7 +10,7 @@ import { feedback } from '../store/feedback.js';
 import { followShadeOff, onFollowShade, stepToShade } from '../store/followShade.js';
 import { elapsedOf, positionOf, useIntervalRun } from '../store/intervalRun.js';
 
-const SHADE_TEXTS = { rest: 'Intervals', done: 'Next round', nextSet: 'Open the app for the next round' };
+const SHADE_TEXTS = { rest: 'Intervals', resting: 'Intervals', done: 'Next round', nextSet: 'Open the app for the next round' };
 const startOf = (steps, i) => steps.slice(0, Math.max(0, i)).reduce((n, s) => n + s.seconds, 0);
 
 /** Keeps the interval run going on every page: the clock, the sounds, the

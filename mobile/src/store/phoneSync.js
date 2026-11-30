@@ -14,6 +14,7 @@ import { openFromReminders, watchReminders } from './notify.js';
 import { Health, isNative, Widget } from './native.js';
 import { content, flushSave, useData } from './useData.js';
 import { useTimer } from './useTimer.js';
+import { takeCardAction } from './workoutShade.js';
 
 let widgetTimer = null;
 
@@ -136,6 +137,7 @@ export function startPhoneSync() {
     takeWidgetWater();
     pushWidget();
     useTimer.getState().sync();
+    takeCardAction();
     syncHealth().catch(() => {});
   });
   App.addListener('appUrlOpen', ({ url }) => openDeepLink(url));

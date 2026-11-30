@@ -15,14 +15,15 @@ const PRESETS = [45, 60, 90, 120, 180];
 const RING_R = 120;
 const RING_C = 2 * Math.PI * RING_R;
 
-/** The rest timer: a floating panel above the tab bar with big digits, a
- * progress bar and labelled controls (-15s, +15s, Pause/Resume, Skip), and a
+/** The rest timer: a floating panel above the tab bar with big digits,
+ * Resting (or Paused) and the next set, a progress bar and three controls
+ * (+15 sec, Pause/Resume, Skip rest; 30 Nov redesign), and a
  * full screen view (tap the time) with a ring and quick lengths. When the rest
  * is over it stays up with Restart and Close. Away from the workout
  * (`compact`) it is a small solid pill with the time and Skip (P14-16). */
 export default function RestTimer({ compact = false }) {
   const navigate = useNavigate();
-  const { endsAt, total, label, pausedLeft, shadeBlocked, allowShade, add, pause, resume, skip, stop, start } = useTimer();
+  const { endsAt, total, label, lines, pausedLeft, shadeBlocked, allowShade, add, pause, resume, skip, stop, start } = useTimer();
   const [now, setNow] = useState(Date.now());
   const [full, setFull] = useState(false);
   // One tip per rest; a new rest (or a new length) moves on (BeFit item 4).
@@ -92,13 +93,13 @@ export default function RestTimer({ compact = false }) {
       <button type="button" className="tbtn go" onClick={stop}><Icon name="check" /><span>Done</span></button>
     </div>
   ) : (
-    <div className="timer-ctl">
-      <button type="button" className="tbtn" onClick={() => add(-15)}><b>−15</b><span>sec</span></button>
+    <div className="timer-ctl three">
       <button type="button" className="tbtn" onClick={() => add(15)}><b>+15</b><span>sec</span></button>
-      <button type="button" className="tbtn" onClick={paused ? resume : pause} aria-label={paused ? 'Start the rest again' : 'Pause the rest'}>
-        <Icon name={paused ? 'play' : 'pause'} /><span>{paused ? 'Start' : 'Pause'}</span>
+      {/* One pause: the workout pauses with its rest (store/workoutShade.js). */}
+      <button type="button" className={`tbtn${paused ? ' go' : ''}`} onClick={paused ? resume : pause} aria-label={t(paused ? 'timer.resumeAria' : 'timer.pauseAria')}>
+        <Icon name={paused ? 'play' : 'pause'} /><span>{t(paused ? 'timer.resume' : 'timer.pause')}</span>
       </button>
-      <button type="button" className="tbtn" onClick={skip} aria-label={t('aria.skipRest')}><Icon name="skip" /><span>Skip</span></button>
+      <button type="button" className="tbtn" onClick={skip}><Icon name="skip" /><span>{t('timer.skipRest')}</span></button>
     </div>
   );
 
@@ -142,12 +143,13 @@ export default function RestTimer({ compact = false }) {
   }
 
   return (
-    <div className={`timer${done ? ' done' : ''}`} role="timer" aria-live="off">
+    <div className={`timer${done ? ' done' : paused ? ' paused' : ' resting'}`} role="timer" aria-live="off">
       <button type="button" className="timer-open" onClick={() => setFull(true)}>
         <div className="t">{done ? 'Go' : clock(left)}</div>
         <div className="grow">
-          <div className="timer-what">{done ? 'Rest done' : paused ? 'Paused' : 'Rest'}</div>
-          <div className="muted small">Next: {label}</div>
+          <div className={`timer-what${done ? '' : paused ? ' paused' : ' resting'}`}>{done ? 'Rest done' : t(paused ? 'timer.paused' : 'timer.resting')}</div>
+          <div className="muted small timer-next">{t('timer.next', { label })}</div>
+          {!done && lines?.detail ? <div className="muted small timer-next">{lines.detail}</div> : null}
         </div>
         <Icon name="chev" className="icon timer-expand" />
       </button>
