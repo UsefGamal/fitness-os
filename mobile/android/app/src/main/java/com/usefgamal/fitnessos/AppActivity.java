@@ -1,6 +1,7 @@
 package com.usefgamal.fitnessos;
 
 import android.os.Build;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -39,16 +40,28 @@ public class AppActivity extends BridgeActivity {
 
     /**
      * ICON-1: the launcher icon follows the colour palette only after the
-     * person leaves the app (Home or Recents, not a photo or file picker the
-     * app opened), and two seconds later, so the data mirror has written.
-     * Swapping it in front of them can close the app on some launchers.
+     * person leaves the app (Home or Recents), and two seconds later, so the
+     * data mirror has written. Android sends the same leave hint when the app
+     * opens a screen of its own (folder or photo picker, Health Connect
+     * permissions, share): those go through startActivityForResult, which
+     * marks it, and the swap waits for a real leave.
+     * Swapping it while the app is on screen can close it on some launchers.
      */
     private final Handler iconHandler = new Handler(Looper.getMainLooper());
     private final Runnable applyIcon = () -> AppIconPlugin.applyWanted(this);
 
+    private boolean openedOwnScreen = false;
+
+    @Override
+    public void startActivityForResult(Intent intent, int requestCode, Bundle options) {
+        openedOwnScreen = true;
+        super.startActivityForResult(intent, requestCode, options);
+    }
+
     @Override
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
+        if (openedOwnScreen) return;
         iconHandler.removeCallbacks(applyIcon);
         iconHandler.postDelayed(applyIcon, 2000);
     }
@@ -66,6 +79,7 @@ public class AppActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
+        openedOwnScreen = false;
         iconHandler.removeCallbacks(applyIcon);
     }
 

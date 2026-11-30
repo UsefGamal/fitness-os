@@ -35,7 +35,7 @@ import java.time.LocalTime;
  * every 30 minutes), the same way as nextMeal() in lib/widget.js.
  */
 public class TodayWidget extends AppWidgetProvider {
-    static final String PREFS = "fitness_os_widget";
+    public static final String PREFS = "fitness_os_widget";
     static final String KEY_DAYS = "days";
 
     private static final int[] WEEK = {
