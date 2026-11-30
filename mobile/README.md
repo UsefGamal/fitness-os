@@ -176,7 +176,7 @@ npm run build      # dist/
 - Plan content comes from `content/` through `scripts/export_content.py`. Never edit `src/content.json` by hand; it's generated and gitignored.
 - Decision logic lives in `src/lib/` as pure functions, each with a `*.test.js` beside it. `schedule.test.js` mirrors `tests/test_gym_program.py`, so change both together.
 - Exercise photos land in `public/exercise-db/` (gitignored). `npm run build:mobile` fetches them; install Pillow (`pip install pillow`) to get WebP at half the size.
-- The app's own Android plugins live in `android/app/src/main/java/com/usefgamal/fitnessos/` (`timer/`, `widget/`, `health/`, `backup/`, `crash/`, `photolock/` and more) and are registered in `MainActivity`. `src/store/native.js` is the JS side; in a browser they're no-ops.
+- The app's own Android plugins live in `android/app/src/main/java/com/usefgamal/fitnessos/` (`timer/`, `widget/`, `health/`, `backup/`, `crash/`, `photolock/` and more) and are registered in `AppActivity`. `src/store/native.js` is the JS side; in a browser they're no-ops.
 - `src/store/useData.js` is the one Zustand store. `src/store/mirror.js` keeps the file copy and `src/store/notify.js` handles local notifications.
 - The full list of checks, the version rule and PR rules are in [`CLAUDE.md`](../CLAUDE.md).
 - After changing `capacitor.config.json` or a Capacitor plugin, run `npx cap sync android` and commit the result.

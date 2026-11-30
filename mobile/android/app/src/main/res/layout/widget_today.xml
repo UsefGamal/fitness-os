@@ -28,7 +28,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Today"
-                android:textColor="#30D158"
+                android:textColor="#C6F432"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 

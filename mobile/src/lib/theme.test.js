@@ -94,3 +94,4 @@ test('palette: Electric lime by default, any listed palette when chosen', () => 
   for (const p of PALETTES) assert.equal(paletteChoice(setPalette({ settings: {} }, p)), p);
   assert.deepEqual(setPalette({ settings: { theme: 'light' } }, 'pink'), { settings: { theme: 'light' } });
 });
+

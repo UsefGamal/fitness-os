@@ -30,7 +30,7 @@
         android:layout_marginTop="12dp"
         android:max="100"
         android:progressBackgroundTint="#3a3a3c"
-        android:progressTint="#30d158" />
+        android:progressTint="#c6f432" />
 
     <TextView
         android:id="@+id/n_progress"

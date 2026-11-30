@@ -25,11 +25,11 @@ def test_no_plain_http():
 
 ANDROID = ROOT / "mobile" / "android" / "app" / "src" / "main"
 MANIFEST = (ANDROID / "AndroidManifest.xml").read_text(encoding="utf-8")
-MAIN = (ANDROID / "java" / "com" / "usefgamal" / "fitnessos" / "MainActivity.java").read_text(encoding="utf-8")
+MAIN = (ANDROID / "java" / "com" / "usefgamal" / "fitnessos" / "AppActivity.java").read_text(encoding="utf-8")
 
 
 def test_phase4_plugins_are_registered():
-    # Capacitor only finds an app's own plugins when MainActivity registers them.
+    # Capacitor only finds an app's own plugins when AppActivity registers them.
     for plugin in ("RestTimerPlugin", "WidgetPlugin", "HealthPlugin"):
         assert f"registerPlugin({plugin}.class)" in MAIN
 
@@ -169,7 +169,7 @@ def test_the_health_privacy_text_mentions_android_backup():
 
 
 def test_the_device_plugin_is_registered():
-    main = (ANDROID / "java" / "com" / "usefgamal" / "fitnessos" / "MainActivity.java").read_text(encoding="utf-8")
+    main = (ANDROID / "java" / "com" / "usefgamal" / "fitnessos" / "AppActivity.java").read_text(encoding="utf-8")
     assert "registerPlugin(DevicePlugin.class);" in main
 
 

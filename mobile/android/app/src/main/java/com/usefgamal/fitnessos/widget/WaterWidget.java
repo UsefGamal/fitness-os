@@ -10,7 +10,7 @@ import android.content.SharedPreferences;
 import android.view.View;
 import android.widget.RemoteViews;
 
-import com.usefgamal.fitnessos.MainActivity;
+import com.usefgamal.fitnessos.AppActivity;
 import com.usefgamal.fitnessos.R;
 
 import org.json.JSONArray;
@@ -103,7 +103,7 @@ public class WaterWidget extends AppWidgetProvider {
 
     /** Opens the app on Home, where the water card has undo. */
     private static PendingIntent open(Context context) {
-        Intent i = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent i = new Intent(context, AppActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         return PendingIntent.getActivity(context, 10, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 

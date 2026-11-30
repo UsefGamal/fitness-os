@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.62',
+    items: [
+      { icon: 'info', text: 'The app icon now takes the colour you pick in Settings > Look > Colours.' },
+      { icon: 'info', text: 'It changes after you leave Tafra. If it leaves your home screen, add it again from the apps list.' },
+      { icon: 'info', text: 'The widgets and the rest timer in the notification bar follow your colour too.' },
+    ],
+  },
+  {
     version: '1.1.61',
     items: [
       { icon: 'info', text: 'Tafra has a new look: Electric lime.' },

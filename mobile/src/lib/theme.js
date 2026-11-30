@@ -47,7 +47,7 @@ export function setTheme(data, choice) {
 // stay as they are, they are display sizes already.
 export const TEXT_SIZES = [100, 115, 130];
 
-// The WebView ignores Android's own font size (MainActivity sets its text
+// The WebView ignores Android's own font size (AppActivity sets its text
 // zoom to 100), so the two never multiply (design laws #12: system 130% x
 // app 130% was about 170%). Until someone picks a size here, the app starts
 // from the phone's size, capped at the largest step.

@@ -46,7 +46,7 @@ public class DevicePlugin extends Plugin {
 
     /** Android's font size (Settings > Display > Font size): 1 is the
      * default, 1.3 is large. The WebView's own text zoom is fixed at 100
-     * (MainActivity), so the app picks its starting text size from this. */
+     * (AppActivity), so the app picks its starting text size from this. */
     @PluginMethod
     public void fontScale(PluginCall call) {
         JSObject out = new JSObject();
