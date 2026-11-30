@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- State colours on the workout card, which sits on the system's own
      notification background: the light phone theme here, values-night/
-     for a dark phone. Resting = recovery blue (--nile), paused = caution
-     amber (--orange), as in the app. -->
+     for a dark phone. Resting = recovery blue (nile), paused = caution
+     amber (orange), as in the app. -->
 <resources>
     <color name="notif_resting">#1d5fc4</color>
     <color name="notif_paused">#a35200</color>

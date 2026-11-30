@@ -78,3 +78,20 @@ def test_remote_views_calls_use_typed_setters():
             if m.group(1) not in checked:
                 bad.append(f"{f.name}: {m.group(1)}")
     assert not bad, "unchecked reflective RemoteViews calls: " + ", ".join(bad)
+
+
+def test_every_android_resource_xml_parses():
+    """Android's resource merger is a strict XML parser: "--" inside a comment
+    fails the APK build (30 Nov 2026, a "--nile" in a colours comment)."""
+    res = LAYOUTS.parent
+    bad = []
+    for path in sorted(res.rglob("*.xml")):
+        text = path.read_text(encoding="utf-8")
+        for c in re.findall(r"<!--(.*?)-->", text, re.S):
+            if "--" in c:
+                bad.append(f"{path.relative_to(res)}: '--' in a comment")
+        try:
+            ET.fromstring(text)
+        except ET.ParseError as e:
+            bad.append(f"{path.relative_to(res)}: {e}")
+    assert not bad, "; ".join(bad)
