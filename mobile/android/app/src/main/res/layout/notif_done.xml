@@ -24,21 +24,21 @@
 
         <TextView
             android:id="@+id/d_title"
+            android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
             android:maxLines="1"
-            android:textColor="#ffffff"
             android:textSize="15sp" />
 
         <TextView
             android:id="@+id/d_detail"
+            android:textAppearance="@style/TextAppearance.Compat.Notification.Info"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="#aeaeb2"
             android:textSize="13sp" />
     </LinearLayout>
 </LinearLayout>

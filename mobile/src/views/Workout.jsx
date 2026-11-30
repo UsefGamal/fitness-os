@@ -39,6 +39,8 @@ import { content, useData } from '../store/useData.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { shadeLines, shadeLogChain } from '../lib/restTimer.js';
 import { useTimer } from '../store/useTimer.js';
+import { sendCard } from '../store/workoutShade.js';
+import { cardFor } from '../lib/workoutCard.js';
 import { howToSteps, showHowTo, starterProgress } from '../lib/starter.js';
 import MoreMenu from '../components/MoreMenu.jsx';
 import { t } from '../lib/i18n.js';
@@ -50,7 +52,7 @@ import SafetyChanges from '../components/SafetyChanges.jsx';
 import { setFields, setLabel, TYPE_LETTER, typeChoices, withType } from '../lib/sets.js';
 import { EFFORT, logBarMode, startMode } from '../lib/workoutFlow.js';
 import { useToday } from '../store/today.js';
-import { plannedSet, readNumber, setRows, stopwatch, workoutKcal, workoutVolume } from '../lib/liveStats.js';
+import { plannedSet, readNumber, setRows, stopwatch } from '../lib/liveStats.js';
 import { reducedMotion } from '../store/motionFx.js';
 
 // Long enough to notice and reach the button (E6-S2: at least 6 s).
@@ -96,9 +98,14 @@ function nextIndex(day, workout, data, current) {
   return open >= 0 ? open : current;
 }
 
-/** Time, volume and kcal at the top of a running workout (B2). It ticks
- * every second on its own, so the rest of the screen doesn't re-render. */
-function LiveStrip({ workout, bodyKg }) {
+/** The one line under the workout's name (30 Nov redesign): the state
+ * (a dot while lifting, Resting in blue, Paused in amber), the workout clock,
+ * the sets and the tempo. It ticks every second on its own, so the rest of
+ * the screen doesn't re-render. Volume and kcal are on the finished
+ * workout's summary. */
+const SEP = ' · ';
+
+function HeadLine({ workout, restEndsAt, done, all, tempo, lengthMin }) {
   const [now, setNow] = useState(Date.now());
   const paused = Boolean(workout.paused_at);
   useEffect(() => {
@@ -107,11 +114,16 @@ function LiveStrip({ workout, bodyKg }) {
     return () => clearInterval(id);
   }, [paused]);
   const ms = activeMs(workout, now);
+  const resting = Boolean(restEndsAt) && now < restEndsAt;
+  const state = paused ? 'paused' : resting ? 'resting' : 'lifting';
   return (
-    <div className="live-strip">
-      <div className="live-cell"><div className="live-val"><i className={`live-dot${paused ? ' off' : ''}`} aria-hidden="true" />{stopwatch(ms)}</div><div className="live-label">{t('workout.duration')}</div></div>
-      <div className="live-cell"><div className="live-val">{workoutVolume(workout.sets)}</div><div className="live-label">{t('workout.volumeKg')}</div></div>
-      <div className="live-cell"><div className="live-val">{workoutKcal(ms, bodyKg)}</div><div className="live-label">{t('workout.kcalAbout')}</div></div>
+    <div className="head-line" role="status" aria-live="off">
+      <i className={`live-dot ${state}`} aria-hidden="true" />
+      {state === 'lifting' ? null : <span className={`head-state ${state}`}>{t(paused ? 'workout.paused' : 'workout.resting')}</span>}
+      {state === 'lifting' ? null : <span aria-hidden="true">{SEP}</span>}
+      {paused ? null : <><span className="head-clock">{lengthMin ? `${elapsed(ms)} / ${lengthMin} min` : stopwatch(ms)}</span><span aria-hidden="true">{SEP}</span></>}
+      <span>{t('workout.setsOf', { done, all })}</span>
+      {tempo && !paused && !resting ? <><span aria-hidden="true">{SEP}</span><span>{t('plan.tempo', { tempo })}</span></> : null}
     </div>
   );
 }
@@ -301,16 +313,6 @@ export default function Workout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active?.id, ex?.name, exRow?.id, catalogue]);
 
-  // The weight or reps changed with -/+ in the notification: the set table
-  // shows the same numbers, so logging here logs what the shade showed.
-  const shadeAdj = useTimer((s) => s.adjusted);
-  useEffect(() => {
-    if (!shadeAdj || !active || !exRow || shadeAdj.workoutId !== active.id || shadeAdj.exerciseId !== exRow.id) return;
-    if (!holdRange(ex.reps)) setWeight(shadeAdj.weightKg);
-    setReps(shadeAdj.reps);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shadeAdj]);
-
   // Prefill weight and reps whenever the exercise changes: the last set of
   // today, else the progression target, else last time's first set.
   useEffect(() => {
@@ -357,6 +359,46 @@ export default function Workout() {
     }
     return out;
   }, [active, day, data]);
+
+  // Keep the notification in step with this screen (30 Nov, the 8/15 vs
+  // 5/15 report). During a rest it shows the next set and the count as they
+  // are now, even after a set logged with no rest after it, an edit, a
+  // delete or another exercise opened; with no rest, the workout card. A
+  // short wait lets the weight and reps of a newly opened exercise settle.
+  const restOn = Boolean(timer.endsAt) || timer.pausedLeft != null;
+  useEffect(() => {
+    if (!active || !day) return undefined;
+    const id = setTimeout(() => {
+      const planned = day.exercises.reduce((n, x) => n + x.sets, 0);
+      const done = Object.values(doneSets).reduce((n, list) => n + list.filter(plannedSet).length, 0);
+      const sets = ex ? doneSets[ex.name] || [] : [];
+      const work = sets.filter(D.isWorkSet).length;
+      const isTimed = Boolean(ex && holdRange(ex.reps));
+      if (restOn && ex) {
+        const lines = shadeLines({
+          setNo: work + 1, setsPlanned: ex.sets, targetReps: ex.reps, ...(isTimed ? {} : { weightKg: weight, reps }),
+          workout: day.label, done, planned, warmup: barbell && !work ? warmupSets(weight, barKg, settings.plates) : [],
+        });
+        const st = useTimer.getState();
+        const restS = st.logs?.restS || st.total;
+        // "Log set" on Rest over logs the numbers on this screen.
+        // Never a 0 kg set for a weighted lift (a fresh start has no weight yet).
+        const loadKnown = isTimed || weight > 0 || (entry ? isBodyweight(entry) : false);
+        const chain = exRow && !ex.pair && restS > 0 && loadKnown ? shadeLogChain({
+          workoutId: active.id, exerciseId: exRow.id, logged: sets.length, workDone: work, setsPlanned: ex.sets, reps, weightKg: weight,
+          timed: isTimed, workout: day.label, done, planned, step: stepFor(entry, { barbell }),
+        }) : [];
+        st.relabel(ex.name, { ...lines, photo: photoSrc(entry?.photos?.[0]) }, chain.length ? { restS, chain } : null);
+      }
+      sendCard(cardFor({
+        workoutId: active.id, title: day.label, exercise: ex?.name || '', setNo: work + 1, setsPlanned: ex?.sets || 0,
+        weightKg: weight, reps, targetReps: ex?.reps, timed: isTimed, done, planned,
+        activeMs: activeMs(active, Date.now()), paused: Boolean(active.paused_at), allDone: t('shade.allDone'),
+      }));
+    }, 300);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, day, doneSets, current, weight, reps, restOn]);
 
   // "last 22.5 kg" on each folded exercise (UX-12). Earlier workouts don't
   // change while this one runs, so it isn't worked out again on each set
@@ -694,7 +736,6 @@ export default function Workout() {
         <div className="row between" style={{ gap: 8 }}>
           <div className="grow" style={{ minWidth: 0 }}>
             <h1 className="section-title" style={{ margin: 0 }}>{day.label}</h1>
-            <div className="muted small" style={{ marginTop: 2 }}>{lengthTarget ? t('workout.lengthOf', { time: elapsed(ms), min: settings.target_min }) : null}{t('workout.setsOf', { done: totalDone, all: totalTarget })} · {t('plan.tempo', { tempo: T.trainer_plan.tempo })}</div>
           </div>
           <MoreMenu title={t('workout.more')} actions={[
             { key: 'pause', label: t(paused ? 'workout.resume' : 'workout.pause'), note: paused ? null : t('workout.pauseNote'), icon: paused ? 'play' : 'pause', onClick: () => update((d) => (paused ? resumeWorkout(d, active.id) : pauseWorkout(d, active.id))) },
@@ -702,15 +743,14 @@ export default function Workout() {
             { key: 'discard', label: t('workout.discard'), note: t('workout.discardNote', { sets: setsText(active.sets.length) }), icon: 'trash', danger: true, onClick: () => setSheet('discard') },
           ]} />
         </div>
-        <LiveStrip workout={active} bodyKg={D.latestWeight(data)?.weight_kg} />
+        <div className="row between head-row">
+          <HeadLine workout={active} restEndsAt={timer.endsAt} done={totalDone} all={totalTarget} tempo={T.trainer_plan.tempo} lengthMin={lengthTarget ? settings.target_min : 0} />
+          {paused && !timer.endsAt ? <button type="button" className="btn secondary small head-resume" onClick={() => update((d) => resumeWorkout(d, active.id))}><Icon name="play" /> {t('workout.resume')}</button> : null}
+        </div>
         {starter ? <div className="starter-line">{t('starter.session', { n: starter.next, all: starter.total })}</div> : null}
-        {lengthTarget ? <div className={`target-bar${lengthTarget.over ? ' over' : ''}`} style={{ margin: '10px 0 0' }} role="progressbar" aria-valuenow={Math.round(lengthTarget.fraction * 100)} aria-label={t('aria.workoutLength')}><span style={{ width: `${Math.min(100, lengthTarget.fraction * 100)}%` }} /></div> : null}
-        {paused ? (
-          <div className="row between" style={{ gap: 8, marginTop: 10 }}>
-            <span className="chip warn">{t('workout.paused')}</span>
-            <button type="button" className="btn secondary small" onClick={() => update((d) => resumeWorkout(d, active.id))}><Icon name="play" /> {t('workout.resume')}</button>
-          </div>
-        ) : null}
+        {lengthTarget
+          ? <div className={`target-bar${lengthTarget.over ? ' over' : ''}`} style={{ margin: '10px 0 0' }} role="progressbar" aria-valuenow={Math.round(lengthTarget.fraction * 100)} aria-label={t('aria.workoutLength')}><span style={{ width: `${Math.min(100, lengthTarget.fraction * 100)}%` }} /></div>
+          : <div className="target-bar" style={{ margin: '10px 0 0' }} role="progressbar" aria-valuenow={totalTarget ? Math.round((totalDone / totalTarget) * 100) : 0} aria-label={t('aria.workoutSets')}><span style={{ width: `${totalTarget ? Math.min(100, (totalDone / totalTarget) * 100) : 0}%` }} /></div>}
       </section>
 
       {finishing ? (

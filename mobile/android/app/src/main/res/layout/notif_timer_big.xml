@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Rest timer notification, open: the folded row, the next exercise's
-     photo (or, for another set of the same lift,
-     its weight and reps with -/+), a draining bar, the
-     workout so far, and -15s / Pause / +15s / Skip. -->
+     photo, a draining bar, the workout so far, and +15 sec / Pause /
+     Skip rest. Weight and reps are changed in the app, not here. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -19,8 +18,6 @@
         android:contentDescription="@null"
         android:scaleType="centerCrop"
         android:visibility="gone" />
-
-    <include layout="@layout/notif_adjust" />
 
     <ProgressBar
         android:id="@+id/n_bar"
@@ -49,20 +46,12 @@
         android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/n_less"
-            style="@style/NotifButton"
-            android:text="−15s" />
+            android:id="@+id/n_more"
+            style="@style/NotifButton" />
 
         <TextView
             android:id="@+id/n_pause"
-            style="@style/NotifButton"
-            android:background="@drawable/notif_btn_go"
-            android:textColor="#000000" />
-
-        <TextView
-            android:id="@+id/n_more"
-            style="@style/NotifButton"
-            android:text="+15s" />
+            style="@style/NotifButton" />
 
         <TextView
             android:id="@+id/n_skip"

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A set going, open: the folded row, the exercise photo, the workout so
-     far, the weight with -/+, and Open workout / Done set (logs it and
+     far, and Open workout / Done set (logs it and
      starts the rest). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -42,8 +42,6 @@
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
-
-    <include layout="@layout/notif_adjust" />
 
     <LinearLayout
         android:layout_width="match_parent"

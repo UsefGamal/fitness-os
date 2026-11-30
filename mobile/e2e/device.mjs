@@ -161,7 +161,7 @@ async function measureSetLog(browser) {
     // The session's "n/N sets" line: after a set in a superset, the card
     // moves on to the partner, so its own rows aren't a reliable signal.
     const rows = () => {
-      const line = [...document.querySelectorAll('.muted.small')].find((e) => /\d+\/\d+ sets/.test(e.textContent));
+      const line = [...document.querySelectorAll('.head-line, .muted.small')].find((e) => /\d+\/\d+ sets/.test(e.textContent));
       return line ? Number(line.textContent.match(/(\d+)\/\d+ sets/)[1]) : -1;
     };
     const before = rows();

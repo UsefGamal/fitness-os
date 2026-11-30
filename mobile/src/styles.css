@@ -279,6 +279,13 @@ button.set-n::after { content: ''; position: absolute; inset: -8px; }
 .timer-open .grow { min-width: 0; }
 .timer-what { font-size: calc(var(--fs-body) * var(--ts)); font-weight: 600; }
 .timer-open .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The rest's state in a word (30 Nov redesign): resting in recovery blue,
+   paused in caution amber, so the green stays for buttons and ticks. */
+.timer-what.resting { color: var(--nile); }
+.timer-what.paused { color: var(--orange); }
+.timer.paused .t { color: var(--muted); }
+.timer.resting .timer-bar i { background: var(--nile); }
+.timer.paused .timer-bar i { background: var(--orange); }
 .timer-expand { transform: rotate(-90deg); color: var(--muted); }
 .timer-bar { height: 4px; border-radius: 2px; background: var(--surface2); overflow: hidden; }
 .timer-bar i { display: block; height: 100%; background: var(--accent-stroke); transform-origin: left center; will-change: transform; }
@@ -926,12 +933,19 @@ a.banner:active { transform: scale(0.99); background: var(--surface2); }
 :root.gym .with-timer .log-btn { position: static; box-shadow: none; }
 
 /* BeFit ideas B1 + B2: live strip, exercise rows with a thumbnail, set table. */
-.live-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 12px; padding-top: 12px; border-top: var(--hair); text-align: center; }
-.live-val { font-size: calc(var(--fs-t2) * var(--ts)); font-weight: 600; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 6px; }
-.live-label { font-size: calc(var(--fs-foot) * var(--ts)); color: var(--muted); margin-top: 2px; }
 .live-dot { width: 8px; height: 8px; border-radius: 4px; background: var(--accent-stroke); display: inline-block; }
-.live-dot.off { background: var(--warn); }
-@media (prefers-reduced-motion: no-preference) { .live-dot:not(.off) { animation: live-pulse 2s ease-in-out infinite; } }
+.live-dot.paused { background: var(--orange); }
+.live-dot.resting { background: var(--nile); }
+/* The workout's one line under its name (30 Nov redesign). */
+.head-line { display: flex; align-items: center; flex-wrap: wrap; gap: 0 4px; margin-top: 2px; color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); font-variant-numeric: tabular-nums; }
+.head-line .live-dot { margin-inline-end: 4px; }
+.head-state { font-weight: 600; }
+.head-state.resting { color: var(--nile); }
+.head-state.paused { color: var(--orange); }
+.head-row { gap: 8px; margin-top: 2px; min-height: 24px; }
+.head-row .head-line { margin-top: 0; min-width: 0; }
+.head-resume { flex: none; }
+@media (prefers-reduced-motion: no-preference) { .live-dot.lifting { animation: live-pulse 2s ease-in-out infinite; } }
 :root[data-motion="reduce"] .live-dot { animation: none; }
 @keyframes live-pulse { 50% { opacity: 0.35; } }
 .ex-line { display: flex; align-items: center; gap: 12px; }

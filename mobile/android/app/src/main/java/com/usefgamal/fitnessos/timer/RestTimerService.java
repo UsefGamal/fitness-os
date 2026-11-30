@@ -58,22 +58,12 @@ public class RestTimerService extends Service {
     public static final String ACTION_MORE_REST = "com.usefgamal.fitnessos.timer.MORE_REST";
     /** "Log set & rest" on Rest done: log the set it shows and start the same rest again. */
     public static final String ACTION_LOG_SET = "com.usefgamal.fitnessos.timer.LOG_SET";
-    /** Rest done: change the weight of the sets still to log (EXTRA_KG_TENTHS, e.g. -25 = -2.5 kg). */
-    public static final String ACTION_KG = "com.usefgamal.fitnessos.timer.KG";
     /** Rest done: "Start set" puts a set clock in the shade with "Done set". */
     public static final String ACTION_START_SET = "com.usefgamal.fitnessos.timer.START_SET";
     /** "Done set": log the set (as "Log set & rest") and start the rest after it. */
     public static final String ACTION_DONE_SET = "com.usefgamal.fitnessos.timer.DONE_SET";
-    public static final String EXTRA_KG_TENTHS = "kgTenths";
-    /** Change the reps of the sets still to log (EXTRA_REPS, e.g. -1). */
-    public static final String ACTION_REPS = "com.usefgamal.fitnessos.timer.REPS";
-    public static final String EXTRA_REPS = "reps";
     public static final String EXTRA_PHOTO = "photo";
     private static final String SET_STARTED = "setStartedAt";
-    /** The weight step of the -/+ buttons, in tenths of a kg (2.5 kg, one small plate a side),
-     * when the app didn't send the exercise's own step. */
-    static final int KG_STEP_TENTHS = 25;
-    static final int MAX_REPS = 100;
     public static final String EXTRA_ENDS_AT = "endsAt";
     public static final String EXTRA_PAUSED_LEFT = "pausedLeft";
     public static final String EXTRA_TOTAL = "total";
@@ -110,6 +100,8 @@ public class RestTimerService extends Service {
         void onLogged();
         /** The weight or reps of the next set were changed in the shade: the set as JSON. */
         void onAdjusted(String setJson);
+        /** Pause or Resume was tapped on the workout card: the app takes it with takeCardAction(). */
+        void onCard();
     }
 
     static volatile Listener listener;
@@ -229,7 +221,7 @@ public class RestTimerService extends Service {
             photo = safePhoto(intent.getStringExtra(EXTRA_PHOTO));
             setStartedAt = 0;
             skipped = false;
-            nm().cancel(ID_DONE);
+            WorkoutCard.hide(this);
             save(this);
             show(true);
         } else if (ACTION_ADD.equals(action) && active()) {
@@ -261,17 +253,20 @@ public class RestTimerService extends Service {
             pausedLeft = 0;
             totalMs = 30_000L;
             skipped = false;
-            nm().cancel(ID_DONE);
+            WorkoutCard.hide(this);
             save(this);
             show(true);
             changed();
         } else if (ACTION_LOG_SET.equals(action) || ACTION_DONE_SET.equals(action)) {
             setStartedAt = 0;
             logFromShade(now);
-        } else if (ACTION_KG.equals(action)) {
-            adjust(intent.getIntExtra(EXTRA_KG_TENTHS, 0), 0);
-        } else if (ACTION_REPS.equals(action)) {
-            adjust(0, intent.getIntExtra(EXTRA_REPS, 0));
+        } else if (WorkoutCard.ACTION_PAUSE.equals(action) || WorkoutCard.ACTION_RESUME.equals(action)) {
+            // Pause or Resume on the workout card: the card changes now, the
+            // app applies it to the workout (now if it runs, else on return).
+            boolean tapped = WorkoutCard.tap(this, WorkoutCard.ACTION_PAUSE.equals(action), intent.getLongExtra(WorkoutCard.EXTRA_WORKOUT_ID, 0));
+            Listener ls = listener;
+            if (tapped && ls != null) ls.onCard();
+            if (!active() && setStartedAt == 0) stopSelf(startId);
         } else if (ACTION_START_SET.equals(action)) {
             startSet(now);
         } else if (ACTION_STOP.equals(action)) {
@@ -282,11 +277,13 @@ public class RestTimerService extends Service {
             Listener ls = listener;
             if (fromShade && ls != null) ls.onStopped(false);
         } else if (action == null && !active() && restoreSet(this)) {
-            // Killed mid-set: the set clock comes back.
+            // Killed mid-set: the set clock comes back (not the workout card).
+            WorkoutCard.hide(this);
             showSet(true);
         } else if (action == null && restore(this) && (pausedLeft > 0 || endsAt > now)) {
             // The phone killed the app mid-rest and Android restarted the
-            // service: carry on with the saved rest.
+            // service: carry on with the saved rest (not the workout card).
+            WorkoutCard.hide(this);
             show(true);
         } else if (!active()) {
             // Restarted by the system with no timer to show.
@@ -305,7 +302,7 @@ public class RestTimerService extends Service {
     private void logFromShade(long now) {
         if (!active()) restoreLast(this); // a new process after Rest done: the lines are on disk
         org.json.JSONArray chain = parse(logs);
-        nm().cancel(ID_DONE);
+        WorkoutCard.hide(this);
         org.json.JSONObject head = chain.optJSONObject(0);
         if (head == null || head.optJSONObject("set") == null) {
             if (!active()) {
@@ -328,6 +325,7 @@ public class RestTimerService extends Service {
             totalMs = logRestMs;
             skipped = false;
             save(this);
+            WorkoutCard.hide(this); // again now the rest is on: a card sent meanwhile goes
             show(true);
             changed();
         } else {
@@ -339,71 +337,10 @@ public class RestTimerService extends Service {
         if (ls != null) ls.onLogged();
     }
 
-    /**
-     * The -/+ weight and reps buttons (rest running, Rest done, set going):
-     * every set still to log moves by `tenths` (tenths of a kg, never below
-     * 0) and `reps` (1 to MAX_REPS), and its line is rewritten ("Set 2 of 3 ·
-     * 62.5 kg × 8"). The card is posted again quietly and the app is told,
-     * so the workout screen shows the same numbers.
-     */
-    private void adjust(int tenths, int reps) {
-        // A new process: a set clock that was going comes back, else the last card's sets.
-        if (!active() && setStartedAt == 0 && !restoreSet(this)) restoreLast(this);
-        org.json.JSONArray chain = parse(logs);
-        org.json.JSONObject head = chain.optJSONObject(0);
-        if (head == null || head.optJSONObject("set") == null || head.optBoolean("timed", false) || (tenths == 0 && reps == 0)) {
-            if (head != null) refreshCard();
-            else if (!active() && setStartedAt == 0) stopSelf();
-            return;
-        }
-        try {
-            for (int i = 0; i < chain.length(); i++) {
-                org.json.JSONObject e = chain.optJSONObject(i);
-                org.json.JSONObject set = e == null ? null : e.optJSONObject("set");
-                if (set == null || e.optBoolean("timed", false)) continue;
-                double kg = Math.round(Math.max(0, Math.min(1000, set.optDouble("kg", 0) + tenths / 10.0)) * 100) / 100.0;
-                int r = Math.max(1, Math.min(MAX_REPS, set.optInt("r", 1) + reps));
-                set.put("kg", kg);
-                set.put("r", r);
-                String h = e.optString("head", "");
-                if (!h.isEmpty()) e.put("detail", kg > 0 ? h + " · " + kgText(kg) + " kg × " + r : h + " · " + r + " reps");
-            }
-        } catch (org.json.JSONException ignored) {
-            // A key we just read: can't happen.
-        }
-        logs = chain.toString();
-        org.json.JSONObject first = chain.optJSONObject(0);
-        if (first != null && !first.optString("detail", "").isEmpty()) detail = first.optString("detail", "");
-        save(this);
-        refreshCard();
-        Listener ls = listener;
-        if (ls != null && first != null && first.optJSONObject("set") != null) ls.onAdjusted(first.optJSONObject("set").toString());
-    }
-
-    /** Post the card that is showing again, with the new numbers. */
-    private void refreshCard() {
-        if (setStartedAt > 0) {
-            showSet(false);
-        } else if (active()) {
-            show(false);
-        } else {
-            postDone(false, true);
-            stopSelf(); // only the card changed: nothing to keep running for
-        }
-    }
-
-    /** "62.5", "60": the weight without trailing zeros. */
-    static String kgText(double kg) {
-        if (kg == Math.floor(kg)) return String.valueOf((long) kg);
-        String s = String.format(java.util.Locale.US, "%.2f", kg);
-        while (s.endsWith("0")) s = s.substring(0, s.length() - 1);
-        return s;
-    }
-
     /** "Start set" on Rest done: a set clock in the shade until "Done set". */
     private void startSet(long now) {
         if (!active()) restoreLast(this);
-        nm().cancel(ID_DONE);
+        WorkoutCard.hide(this);
         if (parse(logs).optJSONObject(0) == null) {
             startForegroundWith(placeholder()); // nothing to log: just close
             end();
@@ -416,6 +353,7 @@ public class RestTimerService extends Service {
         pausedLeft = 0;
         setStartedAt = now;
         save(this);
+        WorkoutCard.hide(this); // again now the set clock is on
         showSet(true);
     }
 
@@ -437,7 +375,6 @@ public class RestTimerService extends Service {
         setPhoto(big, R.id.s_photo);
         big.setTextViewText(R.id.s_progress, workout);
         big.setViewVisibility(R.id.s_progress, workout.isEmpty() ? View.GONE : View.VISIBLE);
-        adjustRows(big, 20);
         big.setTextViewText(R.id.s_open, tx("openWorkout", "Open workout"));
         big.setTextViewText(R.id.s_done, tx("doneSet", "Done set"));
         paint(big, R.id.s_done, a);
@@ -463,46 +400,6 @@ public class RestTimerService extends Service {
             .build();
         if (first) startForegroundWith(n);
         else nm().notify(ID_RUNNING, n);
-    }
-
-    /**
-     * The weight row ("−2.5 · 60 kg · +2.5") and the reps row ("−1 · 8 reps ·
-     * +1") for the next set to log. Both hide for a timed hold or when there
-     * is no set to log; the weight row also hides for a set with no weight
-     * (bodyweight). The views are notif_adjust.xml's; request codes are
-     * codeBase to codeBase + 3. True when the row shows.
-     */
-    private boolean adjustRows(RemoteViews v, int codeBase) {
-        int[] ids = {R.id.a_kg_row, R.id.a_kg_less, R.id.a_kg, R.id.a_kg_more, R.id.a_reps_row, R.id.a_reps_less, R.id.a_reps, R.id.a_reps_more};
-        org.json.JSONObject head = parse(logs).optJSONObject(0);
-        org.json.JSONObject set = head == null ? null : head.optJSONObject("set");
-        boolean can = set != null && !head.optBoolean("timed", false) && set.optInt("r", 0) > 0;
-        double kg = set == null ? 0 : set.optDouble("kg", 0);
-        boolean showKg = can && kg > 0;
-        v.setViewVisibility(R.id.a_row, can ? View.VISIBLE : View.GONE);
-        v.setViewVisibility(ids[0], showKg ? View.VISIBLE : View.GONE);
-        if (!can) return false;
-        if (showKg) {
-            double stepKg = head.optDouble("step", KG_STEP_TENTHS / 10.0);
-            int tenths = (int) Math.round(Math.max(0.5, Math.min(10, stepKg)) * 10);
-            String step = kgText(tenths / 10.0);
-            v.setTextViewText(ids[1], "−" + step);
-            v.setTextViewText(ids[3], "+" + step);
-            v.setContentDescription(ids[1], tx("kgLess", "Less weight") + " " + step + " kg");
-            v.setContentDescription(ids[3], tx("kgMore", "More weight") + " " + step + " kg");
-            v.setTextViewText(ids[2], kgText(kg) + " kg");
-            v.setOnClickPendingIntent(ids[1], self(ACTION_KG, codeBase).putExtra(EXTRA_KG_TENTHS, -tenths).let());
-            v.setOnClickPendingIntent(ids[3], self(ACTION_KG, codeBase + 1).putExtra(EXTRA_KG_TENTHS, tenths).let());
-        }
-        int r = set.optInt("r", 0);
-        v.setTextViewText(ids[5], "−1");
-        v.setTextViewText(ids[7], "+1");
-        v.setContentDescription(ids[5], tx("repsLess", "One rep less"));
-        v.setContentDescription(ids[7], tx("repsMore", "One rep more"));
-        v.setTextViewText(ids[6], r + " " + (r == 1 ? tx("rep", "rep") : tx("repsWord", "reps")));
-        v.setOnClickPendingIntent(ids[5], self(ACTION_REPS, codeBase + 2).putExtra(EXTRA_REPS, -1).let());
-        v.setOnClickPendingIntent(ids[7], self(ACTION_REPS, codeBase + 3).putExtra(EXTRA_REPS, 1).let());
-        return true;
     }
 
     /** The exercise photo, if it was sent and is in the app's files. */
@@ -604,16 +501,18 @@ public class RestTimerService extends Service {
             finish();
             return;
         }
-        String rest = paused ? tx("paused", "Paused") : tx("rest", "Rest");
-        String title = label.isEmpty() ? rest : tx("next", "Next: {label}").replace("{label}", label);
-        String sub = !detail.isEmpty() ? detail : (paused ? rest : tx("restTimer", "Rest timer"));
+        // One pause for the workout and its rest (30 Nov redesign): paused
+        // here means the whole workout is paused.
+        String state = paused ? tx("workoutPaused", "Workout paused") : tx("resting", "Resting");
+        String title = label.isEmpty() ? tx("restTimer", "Rest timer") : tx("next", "Next: {label}").replace("{label}", label);
+        String sub = detail;
         long whole = Math.max(totalMs, left);
         int max = (int) Math.max(1, Math.min(Integer.MAX_VALUE, (whole + 999) / 1000));
         int leftS = (int) Math.max(0, Math.min(max, (left + 999) / 1000));
 
-        // Our own dark layout: a big countdown, the next exercise and set, a
-        // bar that drains, and -15s / Pause / +15s / Skip (Yusuf, 9 Nov: the
-        // system look was too plain). The colour fills the card because the
+        // Our own dark layout: a big countdown, Resting or Workout paused, the
+        // next exercise and set, a bar that drains, and +15 sec / Pause /
+        // Skip rest (30 Nov redesign: no weight or reps steppers here). The colour fills the card because the
         // notification belongs to a foreground service (setColorized).
         RemoteViews small = new RemoteViews(getPackageName(), R.layout.notif_timer);
         RemoteViews big = new RemoteViews(getPackageName(), R.layout.notif_timer_big);
@@ -630,22 +529,24 @@ public class RestTimerService extends Service {
                 v.setChronometer(R.id.n_clock, SystemClock.elapsedRealtime() + left, null, true);
                 if (Build.VERSION.SDK_INT >= 24) v.setChronometerCountDown(R.id.n_clock, true);
             }
+            v.setTextViewText(R.id.n_state, state);
+            v.setTextColor(R.id.n_state, paused ? PAUSED_COLOR : RESTING_COLOR);
             v.setTextViewText(R.id.n_title, title);
             v.setTextViewText(R.id.n_detail, sub);
+            v.setViewVisibility(R.id.n_detail, sub.isEmpty() ? View.GONE : View.VISIBLE);
         }
         big.setProgressBar(R.id.n_bar, max, leftS, false);
         if (Build.VERSION.SDK_INT >= 31) big.setColorStateList(R.id.n_bar, "setProgressTintList", ColorStateList.valueOf(a.text));
-        paint(big, R.id.n_pause, a);
+        // Resume is the one main button while paused; nothing is filled while resting.
+        if (paused) paint(big, R.id.n_pause, a);
+        else plain(big, R.id.n_pause);
         String prog = workout.isEmpty() ? "" : workout;
         big.setTextViewText(R.id.n_progress, prog);
         big.setViewVisibility(R.id.n_progress, prog.isEmpty() ? View.GONE : View.VISIBLE);
-        // Another set of the same lift: its weight and reps can be changed
-        // while resting, in place of the photo (the card has no room for both).
-        if (adjustRows(big, 30)) big.setViewVisibility(R.id.n_photo, View.GONE);
-        else setPhoto(big, R.id.n_photo);
+        setPhoto(big, R.id.n_photo);
         big.setTextViewText(R.id.n_pause, paused ? tx("resume", "Resume") : tx("pause", "Pause"));
-        big.setTextViewText(R.id.n_skip, tx("skip", "Skip"));
-        big.setOnClickPendingIntent(R.id.n_less, self(ACTION_ADD, 4).putExtra(EXTRA_SECONDS, -15).let());
+        big.setTextViewText(R.id.n_more, tx("plus15", "+15 sec"));
+        big.setTextViewText(R.id.n_skip, tx("skipRest", "Skip rest"));
         big.setOnClickPendingIntent(R.id.n_pause, self(paused ? ACTION_RESUME : ACTION_PAUSE, 3).let());
         big.setOnClickPendingIntent(R.id.n_more, self(ACTION_ADD, 1).putExtra(EXTRA_SECONDS, 15).let());
         big.setOnClickPendingIntent(R.id.n_skip, self(ACTION_STOP, 2).putExtra("fromShade", true).let());
@@ -687,6 +588,16 @@ public class RestTimerService extends Service {
         v.setInt(id, "setBackgroundResource", a.buttonRes);
         v.setTextColor(id, a.onFill);
     }
+
+    /** A plain grey button (a RemoteViews keeps the last background set, so it is set every time). */
+    private static void plain(RemoteViews v, int id) {
+        v.setInt(id, "setBackgroundResource", R.drawable.notif_btn);
+        v.setTextColor(id, Color.WHITE);
+    }
+
+    /** The state line on the (always dark) rest card: recovery blue and caution amber, as in the app. */
+    private static final int RESTING_COLOR = Color.parseColor("#60a5fa");
+    private static final int PAUSED_COLOR = Color.parseColor("#ffb340");
 
     private Notification placeholder() {
         return new NotificationCompat.Builder(this, CHANNEL_RUNNING)
@@ -761,21 +672,23 @@ public class RestTimerService extends Service {
         }
         dBig.setTextViewText(R.id.d_progress, workout);
         dBig.setViewVisibility(R.id.d_progress, workout.isEmpty() ? View.GONE : View.VISIBLE);
-        dBig.setTextViewText(R.id.d_more, tx("moreRest", "+30s rest"));
-        dBig.setTextViewText(R.id.d_open, tx("openWorkout", "Open workout"));
+        dBig.setTextViewText(R.id.d_more, tx("plus30", "+30 sec"));
         dBig.setOnClickPendingIntent(R.id.d_more, self(ACTION_MORE_REST, 5).let());
         dBig.setOnClickPendingIntent(R.id.d_open, openApp());
         setPhoto(dBig, R.id.d_photo);
-        // Start set (then Done set logs it) when the app sent the set to log;
-        // the card itself still opens the workout.
-        boolean canLog = parse(logs).optJSONObject(0) != null;
+        // Log set logs the set it shows (at the weight and reps the app sent)
+        // and starts the next rest; a timed hold gets Start set, a set clock
+        // with Done set. Weight and reps are changed in the app.
+        org.json.JSONObject head = parse(logs).optJSONObject(0);
+        boolean canLog = head != null && head.optJSONObject("set") != null;
+        boolean timed = canLog && head.optBoolean("timed", false);
         dBig.setViewVisibility(R.id.d_log, canLog ? View.VISIBLE : View.GONE);
-        dBig.setViewVisibility(R.id.d_open, canLog ? View.GONE : View.VISIBLE);
-        dBig.setTextViewText(R.id.d_log, tx("startSet", "Start set"));
+        dBig.setTextViewText(R.id.d_log, timed ? tx("startSet", "Start set") : tx("logSetShort", "Log set"));
         paint(dBig, R.id.d_log, a);
-        paint(dBig, R.id.d_open, a);
-        dBig.setOnClickPendingIntent(R.id.d_log, self(ACTION_START_SET, 6).let());
-        adjustRows(dBig, 40);
+        dBig.setOnClickPendingIntent(R.id.d_log, timed ? self(ACTION_START_SET, 6).let() : self(ACTION_LOG_SET, 7).let());
+        dBig.setTextViewText(R.id.d_open, canLog ? tx("open", "Open") : tx("openWorkout", "Open workout"));
+        if (canLog) plain(dBig, R.id.d_open);
+        else paint(dBig, R.id.d_open, a);
         Notification done = new NotificationCompat.Builder(this, sound && loud ? CHANNEL_DONE : CHANNEL_DONE_SILENT)
             .setSmallIcon(R.drawable.ic_stat_bolt)
             .setColor(Accent.of(this).fill)
@@ -789,12 +702,15 @@ public class RestTimerService extends Service {
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVibrate(new long[] {0, 300, 150, 300})
             .setAutoCancel(true)
-            .setTimeoutAfter(5 * 60 * 1000L)
+            // It stays until the workout changes (the app sends the workout
+            // card, which takes its place) or for three hours at most.
+            .setTimeoutAfter(3L * 60L * 60L * 1000L)
             .setOnlyAlertOnce(again)
             .setSilent(again)
             .setContentIntent(openApp())
             .build();
         nm().notify(ID_DONE, done);
+        WorkoutCard.donePosted(this);
     }
 
     private void end() {
@@ -806,6 +722,8 @@ public class RestTimerService extends Service {
         save(this);
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
         nm().cancel(ID_RUNNING);
+        // No rest now: the workout card comes back (unless Rest over has its place).
+        WorkoutCard.postIfIdle(this);
         stopSelf();
     }
 
@@ -844,6 +762,23 @@ public class RestTimerService extends Service {
             logRestMs = Math.min(Math.max(0, p.getLong(EXTRA_LOG_REST, 0)), MAX_REST_MS);
             photo = safePhoto(p.getString(EXTRA_PHOTO, ""));
             return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** A rest or set clock is saved on disk but not loaded (a new process that
+     * hasn't brought it back yet): the workout card must not show over it. */
+    static boolean savedOn(Context c) {
+        try {
+            SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            long now = System.currentTimeMillis();
+            long ends = p.getLong(EXTRA_ENDS_AT, 0);
+            // The same limits restore() keeps: never a rest over an hour ahead.
+            if (ends > now + MAX_REST_MS) return false;
+            if (p.getLong(EXTRA_PAUSED_LEFT, 0) > 0 || ends > now) return true;
+            long at = p.getLong(SET_STARTED, 0);
+            return at > 0 && at <= now && now - at <= 30 * 60 * 1000L;
         } catch (RuntimeException e) {
             return false;
         }
@@ -893,8 +828,14 @@ public class RestTimerService extends Service {
     }
 
     private void ensureChannels() {
+        ensureChannels(this);
+    }
+
+    /** The notification channels, made once (also for the workout card, which can come before any rest). */
+    static void ensureChannels(Context ctx) {
         if (Build.VERSION.SDK_INT < 26) return;
-        NotificationManager m = nm();
+        NotificationManager m = (NotificationManager) ctx.getSystemService(NOTIFICATION_SERVICE);
+        if (m == null) return;
         if (m.getNotificationChannel(CHANNEL_RUNNING_OLD) != null) m.deleteNotificationChannel(CHANNEL_RUNNING_OLD);
         if (m.getNotificationChannel(CHANNEL_RUNNING) == null) {
             // Default importance so it sits with the other notifications and

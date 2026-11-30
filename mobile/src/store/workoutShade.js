@@ -1,0 +1,100 @@
+// The workout and the notification shade kept in step (30 Nov 2026 redesign,
+// the 8/15 vs 5/15 report):
+// - one pause: pausing the workout pauses its rest, and pausing the rest (in
+//   the app's bar or in the shade) pauses the workout; resuming does both;
+// - the workout card (lib/workoutCard.js) goes to the shade each time what it
+//   says changes, and is removed when the workout is finished or discarded;
+// - Pause or Resume tapped on the card reaches the workout, with the time it
+//   was tapped, even when the app was closed then.
+import { t } from '../lib/i18n.js';
+import { cardAction, pauseLink } from '../lib/workoutCard.js';
+import { pauseWorkout, resumeWorkout } from '../lib/training.js';
+import { isNative, RestTimer } from './native.js';
+import { useData } from './useData.js';
+import { restOwnsShade, useTimer } from './useTimer.js';
+
+let lastKey = null;
+
+const texts = () => ({
+  openWorkout: t('shade.openWorkout'), pauseWorkout: t('shade.pauseWorkout'), resume: t('shade.resume'), workoutPaused: t('shade.workoutPaused'),
+});
+
+/** Send the workout card to the shade (a lib/workoutCard.js cardFor result), if it changed. */
+export function sendCard(card) {
+  if (!card || card.key === lastKey) return;
+  lastKey = card.key;
+  if (!isNative()) return;
+  const { key, ...rest } = card;
+  RestTimer.card({ card: { ...rest, key }, texts: texts() }).catch(() => {});
+}
+
+/** No workout under way: the card goes. */
+export function clearCard() {
+  if (lastKey === '') return;
+  lastKey = '';
+  if (isNative()) RestTimer.card({ card: null }).catch(() => {});
+}
+
+function activeWorkout() {
+  const { data, activeWorkoutId } = useData.getState();
+  return (data?.workouts || []).find((w) => w.id === activeWorkoutId && !w.finished_at) || null;
+}
+
+function snapshot() {
+  const { endsAt, pausedLeft } = useTimer.getState();
+  const w = activeWorkout();
+  // A rest that is over ("Rest done" still up) isn't on: pausing then must not restart it.
+  const restOn = restOwnsShade() && (pausedLeft != null || (endsAt != null && endsAt > Date.now()));
+  return { workoutPaused: Boolean(w?.paused_at), restPaused: pausedLeft != null, restOn, id: w?.id ?? null };
+}
+
+let prev = null;
+/** After the workout or the rest changed: keep the one pause. */
+function link() {
+  const next = snapshot();
+  const before = prev;
+  prev = next;
+  if (!before || before.id !== next.id || next.id == null) return;
+  const act = pauseLink(before, next);
+  if (act === 'pauseWorkout') useData.getState().update((d) => pauseWorkout(d, next.id));
+  else if (act === 'resumeWorkout') useData.getState().update((d) => resumeWorkout(d, next.id));
+  else if (act === 'pauseRest') useTimer.getState().pause();
+  else if (act === 'resumeRest') useTimer.getState().resume();
+}
+
+/** Pause or Resume tapped on the shade's card: apply it to the workout. */
+export async function takeCardAction() {
+  if (!isNative() || !useData.getState().ready) return;
+  let got;
+  try {
+    got = await RestTimer.takeCardAction();
+  } catch {
+    return; // An older APK without the card.
+  }
+  // Every tap in order (Pause then Resume while the app was closed), each at its own time.
+  const list = (Array.isArray(got?.actions) ? got.actions : []).map((x) => cardAction(x, useData.getState().activeWorkoutId)).filter(Boolean);
+  if (!list.length) return;
+  useData.getState().update((d) => list.reduce((acc, a) => (a.paused ? pauseWorkout(acc, a.workoutId, a.at) : resumeWorkout(acc, a.workoutId, a.at)), d));
+}
+
+let started = false;
+/** Start keeping them in step (once, from App). */
+export function startWorkoutShade() {
+  if (started) return;
+  started = true;
+  prev = snapshot();
+  // A cold start with no workout: an old card from before goes.
+  if (useData.getState().ready && !activeWorkout()) clearCard();
+  useTimer.subscribe((s, p) => {
+    if (s.pausedLeft !== p.pausedLeft || s.endsAt !== p.endsAt) link();
+  });
+  useData.subscribe((s, p) => {
+    if (s.data === p.data && s.activeWorkoutId === p.activeWorkoutId) return;
+    link();
+    if (s.ready && !activeWorkout()) clearCard();
+  });
+  if (isNative()) {
+    RestTimer.addListener('card', () => { takeCardAction(); });
+    takeCardAction();
+  }
+}

@@ -18,7 +18,9 @@ const SLACK_MS = 1000;
 
 const TEXTS = {
   next: '{label}', rest: 'Follow along', restTimer: 'Rest timer', paused: 'Paused', pause: 'Pause', resume: 'Resume',
-  skip: 'Next', done: 'Time to move on', go: 'GO', openWorkout: 'Open app', moreRest: '+30s', nextSet: 'Open the app for the next move',
+  skip: 'Next', done: 'Time to move on', go: 'GO', openWorkout: 'Open app', nextSet: 'Open the app for the next move',
+  // The rest card's own words (30 Nov redesign), for a follow-along move.
+  resting: 'Follow along', workoutPaused: 'Paused', skipRest: 'Next', plus15: '+15 sec', plus30: '+30 sec', open: 'Open app',
 };
 
 /** Show move `index` of `steps` with `leftMs` to go (paused or running). */

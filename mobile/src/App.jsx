@@ -42,6 +42,7 @@ import { sessionAt } from './lib/times.js';
 import { APP } from './lib/version.js';
 import { catchErrors, collectNativeCrashes } from './store/errors.js';
 import { startPhoneSync } from './store/phoneSync.js';
+import { startWorkoutShade } from './store/workoutShade.js';
 import { syncAppColours } from './store/native.js';
 import { content, useData } from './store/useData.js';
 import Meals from './views/Meals.jsx';
@@ -301,6 +302,7 @@ export default function App() {
       setPerms(askPermissionsOnOpen({ native: Capacitor.isNativePlatform(), data: useData.getState().data }));
       // Reminders are queued once per start by startPhoneSync (watchReminders).
       startPhoneSync();
+      startWorkoutShade();
       listenBackButton();
     }).catch((err) => {
       // Never a black screen (TL-03): anything that throws while starting
