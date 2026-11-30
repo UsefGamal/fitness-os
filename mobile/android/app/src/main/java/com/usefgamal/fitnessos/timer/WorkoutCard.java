@@ -135,6 +135,7 @@ final class WorkoutCard {
         if (doneUp && doneShowing(c)) return;
         if (!RestTimerService.active() && RestTimerService.savedOn(c)) return; // a rest coming back after a restart
         doneUp = false;
+        save(c);
         post(c);
     }
 

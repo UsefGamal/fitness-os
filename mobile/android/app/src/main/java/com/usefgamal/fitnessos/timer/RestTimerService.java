@@ -325,6 +325,7 @@ public class RestTimerService extends Service {
             totalMs = logRestMs;
             skipped = false;
             save(this);
+            WorkoutCard.hide(this); // again now the rest is on: a card sent meanwhile goes
             show(true);
             changed();
         } else {
@@ -352,6 +353,7 @@ public class RestTimerService extends Service {
         pausedLeft = 0;
         setStartedAt = now;
         save(this);
+        WorkoutCard.hide(this); // again now the set clock is on
         showSet(true);
     }
 
@@ -771,7 +773,10 @@ public class RestTimerService extends Service {
         try {
             SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             long now = System.currentTimeMillis();
-            if (p.getLong(EXTRA_PAUSED_LEFT, 0) > 0 || p.getLong(EXTRA_ENDS_AT, 0) > now) return true;
+            long ends = p.getLong(EXTRA_ENDS_AT, 0);
+            // The same limits restore() keeps: never a rest over an hour ahead.
+            if (ends > now + MAX_REST_MS) return false;
+            if (p.getLong(EXTRA_PAUSED_LEFT, 0) > 0 || ends > now) return true;
             long at = p.getLong(SET_STARTED, 0);
             return at > 0 && at <= now && now - at <= 30 * 60 * 1000L;
         } catch (RuntimeException e) {
