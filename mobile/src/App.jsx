@@ -42,6 +42,7 @@ import { sessionAt } from './lib/times.js';
 import { APP } from './lib/version.js';
 import { catchErrors, collectNativeCrashes } from './store/errors.js';
 import { startPhoneSync } from './store/phoneSync.js';
+import { syncAppColours } from './store/native.js';
 import { content, useData } from './store/useData.js';
 import Meals from './views/Meals.jsx';
 import Plan from './views/Plan.jsx';
@@ -269,6 +270,10 @@ export default function App() {
   const theme = useData((s) => themeChoice(s.data));
   const palette = useData((s) => paletteChoice(s.data));
   useLayoutEffect(() => { applyTheme(theme, palette); return followPhone(theme, palette); }, [theme, palette]);
+  // ICON-1: the launcher icon, widgets and rest timer notification take the
+  // palette too; only once the real data has loaded.
+  const dataReady = useData((s) => s.ready && !s.startError && !s.loadError);
+  useEffect(() => { if (dataReady) syncAppColours(palette); }, [dataReady, palette]);
   // Text size (UIUX-2): one variable every font size reads.
   const fontScale = useFontScale((s) => s.scale);
   useEffect(() => { loadFontScale(); }, []);

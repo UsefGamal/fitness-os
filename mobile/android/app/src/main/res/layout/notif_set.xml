@@ -12,7 +12,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="sans-serif-black"
         android:includeFontPadding="false"
-        android:textColor="#30d158"
+        android:textColor="#c6f432"
         android:textSize="30sp" />
 
     <LinearLayout

@@ -1,6 +1,6 @@
 // Which screens a tap from outside the app may open. A widget tap arrives
 // as fitnessos://open/<name>, and a reminder tap carries its route in the
-// notification's extras. Any app on the phone can send MainActivity an
+// notification's extras. Any app on the phone can send AppActivity an
 // intent shaped like either (pentest AND-02, JS-04), so both are matched
 // against fixed lists, never used as they come.
 

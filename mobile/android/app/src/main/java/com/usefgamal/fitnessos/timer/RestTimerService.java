@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.graphics.Color;
@@ -24,7 +25,8 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.ServiceCompat;
 
-import com.usefgamal.fitnessos.MainActivity;
+import com.usefgamal.fitnessos.AppActivity;
+import com.usefgamal.fitnessos.appicon.Accent;
 import com.usefgamal.fitnessos.R;
 
 /**
@@ -425,7 +427,9 @@ public class RestTimerService extends Service {
         long since = Math.max(0, System.currentTimeMillis() - setStartedAt);
         RemoteViews small = new RemoteViews(getPackageName(), R.layout.notif_set);
         RemoteViews big = new RemoteViews(getPackageName(), R.layout.notif_set_big);
+        Accent a = Accent.of(this);
         for (RemoteViews v : new RemoteViews[] {small, big}) {
+            v.setTextColor(R.id.s_clock, a.text);
             v.setChronometer(R.id.s_clock, SystemClock.elapsedRealtime() - since, null, true);
             v.setTextViewText(R.id.s_title, title);
             v.setTextViewText(R.id.s_detail, sub);
@@ -436,6 +440,7 @@ public class RestTimerService extends Service {
         adjustRows(big, 20);
         big.setTextViewText(R.id.s_open, tx("openWorkout", "Open workout"));
         big.setTextViewText(R.id.s_done, tx("doneSet", "Done set"));
+        paint(big, R.id.s_done, a);
         big.setOnClickPendingIntent(R.id.s_open, openApp());
         big.setOnClickPendingIntent(R.id.s_done, self(ACTION_DONE_SET, 9).let());
         Notification n = new NotificationCompat.Builder(this, CHANNEL_RUNNING)
@@ -612,7 +617,9 @@ public class RestTimerService extends Service {
         // notification belongs to a foreground service (setColorized).
         RemoteViews small = new RemoteViews(getPackageName(), R.layout.notif_timer);
         RemoteViews big = new RemoteViews(getPackageName(), R.layout.notif_timer_big);
+        Accent a = Accent.of(this);
         for (RemoteViews v : new RemoteViews[] {small, big}) {
+            v.setTextColor(R.id.n_clock, a.text);
             if (paused) {
                 v.setViewVisibility(R.id.n_clock, View.GONE);
                 v.setViewVisibility(R.id.n_clock_paused, View.VISIBLE);
@@ -627,6 +634,8 @@ public class RestTimerService extends Service {
             v.setTextViewText(R.id.n_detail, sub);
         }
         big.setProgressBar(R.id.n_bar, max, leftS, false);
+        if (Build.VERSION.SDK_INT >= 31) big.setColorStateList(R.id.n_bar, "setProgressTintList", ColorStateList.valueOf(a.text));
+        paint(big, R.id.n_pause, a);
         String prog = workout.isEmpty() ? "" : workout;
         big.setTextViewText(R.id.n_progress, prog);
         big.setViewVisibility(R.id.n_progress, prog.isEmpty() ? View.GONE : View.VISIBLE);
@@ -673,10 +682,16 @@ public class RestTimerService extends Service {
         handler.postDelayed(tick, Math.min(1000L, left));
     }
 
+    /** A main button in the chosen palette's fill (ICON-1, appicon/Accent). */
+    private static void paint(RemoteViews v, int id, Accent a) {
+        v.setInt(id, "setBackgroundResource", a.buttonRes);
+        v.setTextColor(id, a.onFill);
+    }
+
     private Notification placeholder() {
         return new NotificationCompat.Builder(this, CHANNEL_RUNNING)
             .setSmallIcon(R.drawable.ic_stat_bolt)
-            .setColor(Color.parseColor("#30d158"))
+            .setColor(Accent.of(this).fill)
             .setContentTitle(tx("rest", "Rest"))
             .setSilent(true)
             .build();
@@ -737,7 +752,9 @@ public class RestTimerService extends Service {
         String doneSub = !detail.isEmpty() ? detail : (label.isEmpty() ? tx("nextSet", "Time for your next set") : tx("done", "Rest done"));
         RemoteViews dSmall = new RemoteViews(getPackageName(), R.layout.notif_done);
         RemoteViews dBig = new RemoteViews(getPackageName(), R.layout.notif_done_big);
+        Accent a = Accent.of(this);
         for (RemoteViews v : new RemoteViews[] {dSmall, dBig}) {
+            v.setTextColor(R.id.d_go, a.text);
             v.setTextViewText(R.id.d_go, tx("go", "GO"));
             v.setTextViewText(R.id.d_title, doneTitle);
             v.setTextViewText(R.id.d_detail, doneSub);
@@ -755,11 +772,13 @@ public class RestTimerService extends Service {
         dBig.setViewVisibility(R.id.d_log, canLog ? View.VISIBLE : View.GONE);
         dBig.setViewVisibility(R.id.d_open, canLog ? View.GONE : View.VISIBLE);
         dBig.setTextViewText(R.id.d_log, tx("startSet", "Start set"));
+        paint(dBig, R.id.d_log, a);
+        paint(dBig, R.id.d_open, a);
         dBig.setOnClickPendingIntent(R.id.d_log, self(ACTION_START_SET, 6).let());
         adjustRows(dBig, 40);
         Notification done = new NotificationCompat.Builder(this, sound && loud ? CHANNEL_DONE : CHANNEL_DONE_SILENT)
             .setSmallIcon(R.drawable.ic_stat_bolt)
-            .setColor(Color.parseColor("#30d158"))
+            .setColor(Accent.of(this).fill)
             .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
             .setCustomContentView(dSmall)
             .setCustomBigContentView(dBig)
@@ -937,7 +956,7 @@ public class RestTimerService extends Service {
 
     private PendingIntent openApp() {
         // Straight to the workout (the app's fitnessos://open/<route> link).
-        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("fitnessos://open/workout"), this, MainActivity.class)
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("fitnessos://open/workout"), this, AppActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         return PendingIntent.getActivity(this, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }

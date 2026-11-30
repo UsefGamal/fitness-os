@@ -263,6 +263,7 @@ export default {
   'theme.label': 'Theme',
   'theme.textSize': 'Text size',
   'theme.reduceMotion': 'Reduce motion',
+  'theme.paletteNote': 'The app icon, widgets and rest timer take your colour too. The icon changes after you leave Tafra, and your phone may take it off the home screen: add it again from the apps list.',
   'theme.reduceMotionNote': 'Pages, sheets and rewards appear without moving. Also follows your phone setting.',
   'theme.textPct': '{n}%',
   'theme.dark': 'Dark',

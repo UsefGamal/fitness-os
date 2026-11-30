@@ -69,7 +69,9 @@ def test_remote_views_calls_use_typed_setters():
     (setTextViewText, setViewVisibility, ...) or add the method here once it
     has been checked against the Android docs."""
     java = Path(__file__).resolve().parent.parent / "mobile/android/app/src/main/java"
-    checked = {"setBackgroundResource", "setColorFilter", "setImageResource", "setTextColor", "setAlpha"}
+    # setProgressTintList: @RemotableViewMethod on ProgressBar from API 31,
+    # the reason RemoteViews.setColorStateList exists; only called behind SDK_INT >= 31.
+    checked = {"setBackgroundResource", "setColorFilter", "setImageResource", "setTextColor", "setAlpha", "setProgressTintList"}
     bad = []
     for f in java.rglob("*.java"):
         for m in re.finditer(r"\.set(?:Int|Float|Boolean|String|Long|Uri|Bitmap|CharSequence|ColorStateList|Icon)\([^,]+,\s*\"(\w+)\"", f.read_text()):

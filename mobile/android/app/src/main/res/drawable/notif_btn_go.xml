@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Rest timer notification: the main button (Pause / Resume), app green. -->
+<!-- Rest timer notification: the main button (Pause / Resume), default lime palette (appicon/Accent.java). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#30d158" />
+    <solid android:color="#c6f432" />
     <corners android:radius="20dp" />
 </shape>

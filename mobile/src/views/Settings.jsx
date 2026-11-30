@@ -448,6 +448,7 @@ export default function Settings() {
         <Choice label={tr('theme.textSize')} value={textSize(data, fontScale)} onChange={(v) => update((d) => setTextSize(d, Number(v)))} options={TEXT_SIZES.map((k) => [k, tr('theme.textPct', { n: k })])} />
         <Toggle on={reduceMotion(data)} onClick={() => update((d) => setReduceMotion(d, !reduceMotion(d)))} title={tr('theme.reduceMotion')} note={tr('theme.reduceMotionNote')} />
       </div>
+      <p className="muted small" style={{ margin: '8px 16px 0' }}>{tr('theme.paletteNote')}</p>
       <div className="list" style={{ marginTop: 16 }}>
         {['modules', 'safety', 'health'].map((k) => (
           <button key={k} type="button" className="list-row" onClick={() => navigate(`/settings/${k}`)}>

@@ -10,6 +10,15 @@ export const RestTimer = registerPlugin('RestTimer');
 export const Widget = registerPlugin('Widget');
 export const Health = registerPlugin('Health');
 export const AppInfo = registerPlugin('AppInfo');
+export const AppIcon = registerPlugin('AppIcon');
+
+/** ICON-1: hands the palette to the widgets, the rest timer notification
+ * and the launcher icon (which the app swaps when the person leaves it).
+ * Silent in a browser or an older APK. */
+export function syncAppColours(palette) {
+  if (!isNative()) return;
+  AppIcon.set({ palette }).catch(() => {});
+}
 
 /** The 8-character signing code About shows ("AB12-CD34"), or null in a
  * browser or an older APK. P14-08. */

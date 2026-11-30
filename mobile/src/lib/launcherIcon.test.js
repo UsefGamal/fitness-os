@@ -23,8 +23,31 @@ test('launcher icon: both adaptive icons use the Tafra layers', () => {
     assert.match(xml, /monochrome android:drawable="@drawable\/ic_launcher_monochrome"/);
   }
   const fg = readFileSync(new URL('drawable/ic_launcher_foreground.xml', RES), 'utf8');
-  assert.match(fg, /#FF30D158/, 'the mark is green');
+  assert.match(fg, /#FFC6F432/i, 'the mark is Electric lime, the default palette');
   assert.ok(existsSync(new URL('mipmap-xxxhdpi/ic_launcher.png', RES)));
+});
+
+// ICON-1: one launcher icon per colour palette, each an activity-alias, and
+// only the default one enabled at install. The default keeps the old
+// ".MainActivity" name so home-screen icons from before survive the update.
+test('launcher icon: one icon and alias per palette, the mark in its colour', async () => {
+  const { PALETTES } = await import('./theme.js');
+  const manifest = readFileSync(new URL('../AndroidManifest.xml', RES), 'utf8');
+  const css = readFileSync(new URL('../../../../../src/styles.css', RES), 'utf8');
+  const aliases = [...manifest.matchAll(/<activity-alias([\s\S]*?)<\/activity-alias>/g)].map((m) => m[1]).filter((a) => a.includes('category.LAUNCHER'));
+  assert.equal(aliases.length, PALETTES.length);
+  assert.equal(aliases.filter((a) => a.includes('android:enabled="true"')).length, 1);
+  assert.ok(aliases.some((a) => a.includes('android:name=".MainActivity"') && a.includes('@mipmap/ic_launcher"') && a.includes('android:enabled="true"')));
+  assert.doesNotMatch(manifest.split('<activity-alias')[0], /category\.LAUNCHER/, 'only aliases are in the apps list');
+  for (const p of PALETTES.filter((k) => k !== 'lime')) {
+    const name = `.Icon${p[0].toUpperCase()}${p.slice(1)}`;
+    assert.ok(aliases.some((a) => a.includes(`android:name="${name}"`) && a.includes(`@mipmap/ic_launcher_${p}"`)), name);
+    const icon = readFileSync(new URL(`mipmap-anydpi-v26/ic_launcher_${p}.xml`, RES), 'utf8');
+    assert.match(icon, new RegExp(`@drawable/ic_launcher_foreground_${p}"`));
+    const fill = css.match(new RegExp(`:root\\[data-palette="${p}"\\] \\{[^}]*--accent-fill: (#[0-9a-f]{6})`, 'i'))[1];
+    const fg = readFileSync(new URL(`drawable/ic_launcher_foreground_${p}.xml`, RES), 'utf8');
+    assert.match(fg, new RegExp(`#FF${fill.slice(1)}`, 'i'), `${p} mark is ${fill}`);
+  }
 });
 
 // Samsung's "Add to Home screen?" sheet showed "Couldn't add widget" over a
@@ -51,5 +74,19 @@ test('notifications: reminders and native notifications all use ic_stat_bolt', a
   for (const f of files) {
     const src = readFileSync(new URL(String(f), JAVA), 'utf8');
     for (const m of src.matchAll(/setSmallIcon\(([^)]*)\)/g)) assert.equal(m[1], 'R.drawable.ic_stat_bolt', `${f} uses the Tafra status icon`);
+  }
+});
+
+// ICON-1: widgets and the rest timer notification draw the palette from
+// appicon/Accent.java, which must match the dark-theme tokens in styles.css.
+test('native accent colours match each palette', async () => {
+  const { PALETTES } = await import('./theme.js');
+  const css = readFileSync(new URL('../../../../../src/styles.css', RES), 'utf8');
+  const java = readFileSync(new URL('../java/com/usefgamal/fitnessos/appicon/Accent.java', RES), 'utf8');
+  for (const p of PALETTES) {
+    const block = p === 'lime' ? css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {'))) : css.match(new RegExp(`:root\\[data-palette="${p}"\\] \\{[^}]*`))[0];
+    const tok = (n) => block.match(new RegExp(`--${n}: (#[0-9a-f]{3,6})`, 'i'))[1].toLowerCase();
+    const line = java.split('\n').find((l) => (p === 'lime' ? l.includes('default:') : l.includes(`case "${p}"`)));
+    assert.ok(line.includes(`"${tok('accent')}"`) && line.includes(`"${tok('accent-fill')}"`), `${p}: ${line}`);
   }
 });

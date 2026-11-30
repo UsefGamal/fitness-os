@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tafra mark (the letter ط stretched into a forward strike), palette colour on the black
+     background. Kept inside the 66dp safe circle so no launcher mask
+     clips the swoosh. Same path as ic_stat_bolt and the intro. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="26.4" android:translateY="26.4" android:scaleX="2.3" android:scaleY="2.3">
+        <path
+            android:fillColor="#FFF2F2F2"
+            android:fillType="evenOdd"
+            android:pathData="M1 20.97L12.66 4.62L17.7 3.03L13.1 11.43C14.87 10.28 16.73 9.39 18.58 9.39C21.32 9.39 23 11.16 23 13.81C23 17.26 20.53 19.2 16.99 19.69C14.34 20.04 9.04 20.44 4.62 20.84C9.92 18.58 16.29 15.76 19.2 14.69C19.38 13.28 17.52 12.4 14.34 13.9L1.35 20.79Z" />
+    </group>
+</vector>

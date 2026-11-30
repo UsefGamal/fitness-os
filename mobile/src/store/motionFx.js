@@ -132,7 +132,7 @@ export function morphLanded(routeEl) {
   done();
 }
 
-/** Predictive back (Android 14+): MainActivity sends the swipe's progress;
+/** Predictive back (Android 14+): AppActivity sends the swipe's progress;
  * the page shrinks towards the edge it is swiped from, with rounded corners,
  * and springs back if the swipe is let go early. */
 function predictiveBack(phase, progress = 0, edge = 0) {

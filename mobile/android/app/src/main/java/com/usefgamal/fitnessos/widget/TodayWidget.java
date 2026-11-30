@@ -17,7 +17,8 @@ import android.text.style.StyleSpan;
 import android.view.View;
 import android.widget.RemoteViews;
 
-import com.usefgamal.fitnessos.MainActivity;
+import com.usefgamal.fitnessos.AppActivity;
+import com.usefgamal.fitnessos.appicon.Accent;
 import com.usefgamal.fitnessos.R;
 
 import org.json.JSONArray;
@@ -40,7 +41,6 @@ public class TodayWidget extends AppWidgetProvider {
     private static final int[] WEEK = {
         R.id.widget_w0, R.id.widget_w1, R.id.widget_w2, R.id.widget_w3, R.id.widget_w4, R.id.widget_w5, R.id.widget_w6,
     };
-    private static final int GREEN = Color.parseColor("#30D158");
     private static final int ORANGE = Color.parseColor("#FF9F0A");
     private static final int GREY = Color.parseColor("#636366");
     private static final int MUTED = Color.parseColor("#8E8E93");
@@ -59,6 +59,8 @@ public class TodayWidget extends AppWidgetProvider {
     static RemoteViews views(Context context) {
         RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.widget_today);
         JSONObject day = today(context);
+        int accent = Accent.of(context).text;
+        v.setTextColor(R.id.widget_kicker, accent);
         String route = "";
         if (day != null) {
             v.setTextViewText(R.id.widget_kicker, day.optString("kicker", "Today"));
@@ -71,7 +73,7 @@ public class TodayWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.widget_tonight, tonight.isEmpty() ? View.GONE : View.VISIBLE);
             meal(v, day.optJSONArray("meals"));
             v.setTextViewText(R.id.widget_stats, day.optString("stats", ""));
-            week(v, day.optJSONArray("week"));
+            week(v, day.optJSONArray("week"), accent);
             route = day.optString("route", "workout");
         } else {
             v.setViewVisibility(R.id.widget_meal, View.GONE);
@@ -120,8 +122,8 @@ public class TodayWidget extends AppWidgetProvider {
         }
     }
 
-    /** Weekday letter over a dot: green done, white planned, orange missed, grey rest. */
-    private static void week(RemoteViews v, JSONArray week) {
+    /** Weekday letter over a dot: palette colour done, white planned, orange missed, grey rest. */
+    private static void week(RemoteViews v, JSONArray week, int done) {
         for (int i = 0; i < WEEK.length; i++) {
             JSONObject d = week == null ? null : week.optJSONObject(i);
             if (d == null) {
@@ -140,7 +142,7 @@ public class TodayWidget extends AppWidgetProvider {
             int from = b.length();
             int color;
             switch (s) {
-                case "done": b.append("●"); color = GREEN; break;
+                case "done": b.append("●"); color = done; break;
                 case "missed": b.append("○"); color = ORANGE; break;
                 case "rest": b.append("·"); color = GREY; break;
                 default: b.append("○"); color = today ? Color.WHITE : MUTED; break;
@@ -152,7 +154,7 @@ public class TodayWidget extends AppWidgetProvider {
 
     /** Opens the app on a screen: fitnessos://open/<route>, read by openDeepLink() in store/phoneSync.js. */
     private static PendingIntent open(Context context, String route, int code) {
-        Intent i = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent i = new Intent(context, AppActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         if (!route.isEmpty()) {
             i.setAction(Intent.ACTION_VIEW);
             i.setData(Uri.parse("fitnessos://open/" + route));
