@@ -43,7 +43,8 @@ function activeWorkout() {
 function snapshot() {
   const { endsAt, pausedLeft } = useTimer.getState();
   const w = activeWorkout();
-  const restOn = restOwnsShade() && (endsAt != null || pausedLeft != null);
+  // A rest that is over ("Rest done" still up) isn't on: pausing then must not restart it.
+  const restOn = restOwnsShade() && (pausedLeft != null || (endsAt != null && endsAt > Date.now()));
   return { workoutPaused: Boolean(w?.paused_at), restPaused: pausedLeft != null, restOn, id: w?.id ?? null };
 }
 
@@ -70,9 +71,10 @@ export async function takeCardAction() {
   } catch {
     return; // An older APK without the card.
   }
-  const a = cardAction(got?.action, useData.getState().activeWorkoutId);
-  if (!a) return;
-  useData.getState().update((d) => (a.paused ? pauseWorkout(d, a.workoutId, a.at) : resumeWorkout(d, a.workoutId, a.at)));
+  // Every tap in order (Pause then Resume while the app was closed), each at its own time.
+  const list = (Array.isArray(got?.actions) ? got.actions : []).map((x) => cardAction(x, useData.getState().activeWorkoutId)).filter(Boolean);
+  if (!list.length) return;
+  useData.getState().update((d) => list.reduce((acc, a) => (a.paused ? pauseWorkout(acc, a.workoutId, a.at) : resumeWorkout(acc, a.workoutId, a.at)), d));
 }
 
 let started = false;
@@ -81,6 +83,8 @@ export function startWorkoutShade() {
   if (started) return;
   started = true;
   prev = snapshot();
+  // A cold start with no workout: an old card from before goes.
+  if (useData.getState().ready && !activeWorkout()) clearCard();
   useTimer.subscribe((s, p) => {
     if (s.pausedLeft !== p.pausedLeft || s.endsAt !== p.endsAt) link();
   });

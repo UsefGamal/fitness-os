@@ -76,7 +76,7 @@ export function pauseWorkout(data, id, now = Date.now()) {
 }
 
 export function resumeWorkout(data, id, now = Date.now()) {
-  return mapWorkout(data, id, (w) => (w.paused_at ? { ...w, paused_ms: (w.paused_ms || 0) + (now - w.paused_at), paused_at: null } : w));
+  return mapWorkout(data, id, (w) => (w.paused_at ? { ...w, paused_ms: (w.paused_ms || 0) + Math.max(0, now - w.paused_at), paused_at: null } : w));
 }
 
 function mapWorkout(data, id, fn) {

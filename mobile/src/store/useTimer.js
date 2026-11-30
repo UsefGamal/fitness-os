@@ -190,7 +190,7 @@ export const useTimer = create((set, get) => ({
   /** Pause: the shade shows "Paused" with the time left and Resume. */
   pause() {
     const { endsAt } = get();
-    if (!endsAt) return;
+    if (!endsAt || endsAt <= Date.now()) return; // over: nothing to pause
     set({ pausedLeft: Math.max(1000, endsAt - Date.now()) });
     toShade();
   },

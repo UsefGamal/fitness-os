@@ -16,7 +16,7 @@ import { shadeLines } from './restTimer.js';
 export function cardFor({ workoutId, title = '', exercise = '', setNo = 0, setsPlanned = 0, weightKg = 0, reps = 0, targetReps = '', timed = false, done = 0, planned = 0, activeMs = 0, paused = false, allDone = '' } = {}) {
   if (!(workoutId > 0)) return null;
   const finished = planned > 0 && done >= planned;
-  const lines = finished ? { detail: '' } : shadeLines({ setNo, setsPlanned, ...(timed ? { targetReps: reps ? `${Math.round(reps)}s` : targetReps } : { weightKg, reps, targetReps }) });
+  const lines = finished || (setsPlanned > 0 && setNo > setsPlanned) ? { detail: '' } : shadeLines({ setNo, setsPlanned, ...(timed ? { targetReps: reps ? `${Math.round(reps)}s` : targetReps } : { weightKg, reps, targetReps }) });
   const card = {
     workoutId,
     title: String(title).slice(0, 80),

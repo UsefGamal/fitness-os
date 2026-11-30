@@ -382,7 +382,9 @@ export default function Workout() {
         const st = useTimer.getState();
         const restS = st.logs?.restS || st.total;
         // "Log set" on Rest over logs the numbers on this screen.
-        const chain = exRow && !ex.pair && restS > 0 ? shadeLogChain({
+        // Never a 0 kg set for a weighted lift (a fresh start has no weight yet).
+        const loadKnown = isTimed || weight > 0 || (entry ? isBodyweight(entry) : false);
+        const chain = exRow && !ex.pair && restS > 0 && loadKnown ? shadeLogChain({
           workoutId: active.id, exerciseId: exRow.id, logged: sets.length, workDone: work, setsPlanned: ex.sets, reps, weightKg: weight,
           timed: isTimed, workout: day.label, done, planned, step: stepFor(entry, { barbell }),
         }) : [];
@@ -743,7 +745,7 @@ export default function Workout() {
         </div>
         <div className="row between head-row">
           <HeadLine workout={active} restEndsAt={timer.endsAt} done={totalDone} all={totalTarget} tempo={T.trainer_plan.tempo} lengthMin={lengthTarget ? settings.target_min : 0} />
-          {paused ? <button type="button" className="btn secondary small head-resume" onClick={() => update((d) => resumeWorkout(d, active.id))}><Icon name="play" /> {t('workout.resume')}</button> : null}
+          {paused && !timer.endsAt ? <button type="button" className="btn secondary small head-resume" onClick={() => update((d) => resumeWorkout(d, active.id))}><Icon name="play" /> {t('workout.resume')}</button> : null}
         </div>
         {starter ? <div className="starter-line">{t('starter.session', { n: starter.next, all: starter.total })}</div> : null}
         {lengthTarget

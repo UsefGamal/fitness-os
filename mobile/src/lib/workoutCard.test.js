@@ -79,3 +79,8 @@ test('cardAction: only a tap for the workout under way, at a sane time', () => {
   assert.equal(cardAction(null, 7, now), null);
   assert.equal(cardAction({ w: 7, paused: false, at: now + 30_000 }, 7, now).at, now); // a clock a little ahead
 });
+
+test('cardFor: a finished exercise opened again shows no "Set 4 of 3"', () => {
+  const c = cardFor({ ...base, setNo: 4, setsPlanned: 3 });
+  assert.equal(c.detail, '');
+});

@@ -119,15 +119,15 @@ public class RestTimerPlugin extends Plugin {
         call.resolve();
     }
 
-    /** { action: { w, paused, at } | null }: Pause or Resume tapped on the card since the last call (given once). */
+    /** { actions: [{ w, paused, at }...] }: Pauses and Resumes tapped on the card since the last call, oldest first (each given once). */
     @PluginMethod
     public void takeCardAction(PluginCall call) {
         String p = WorkoutCard.takeAction(getContext());
         JSObject o = new JSObject();
         try {
-            o.put("action", p.isEmpty() ? org.json.JSONObject.NULL : new JSObject(p));
+            o.put("actions", p.isEmpty() ? new com.getcapacitor.JSArray() : new com.getcapacitor.JSArray(p));
         } catch (org.json.JSONException e) {
-            o.put("action", org.json.JSONObject.NULL);
+            o.put("actions", new com.getcapacitor.JSArray());
         }
         call.resolve(o);
     }
@@ -218,6 +218,8 @@ public class RestTimerPlugin extends Plugin {
     @Override
     protected void handleOnResume() {
         RestTimerService.foreground = true;
+        // A Rest over that was tapped or swiped away: the workout card comes back.
+        WorkoutCard.postIfIdle(getContext());
     }
 
     @Override

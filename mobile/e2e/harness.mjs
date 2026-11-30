@@ -241,7 +241,7 @@ export const STATES = [
       await btnNamed(p, en['workout.logSet'].replace('{n}', 1)).click();
       await p.locator('.timer').first().waitFor({ timeout: 5000 });
       await btnNamed(p, en['timer.pauseAria']).click();
-      await p.locator('.head-resume').waitFor({ timeout: 5000 });
+      await p.locator('.head-state.paused').waitFor({ timeout: 5000 });
     },
   },
   // The rest after a set, in gym mode (no tab bar, so the nav bar sits right

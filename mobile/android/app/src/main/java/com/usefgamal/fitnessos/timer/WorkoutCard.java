@@ -55,7 +55,7 @@ final class WorkoutCard {
     /** Rest over is showing in the card's place, for this key. */
     static volatile boolean doneUp = false;
     static volatile String doneKey = "";
-    /** A Pause or Resume tapped here, not yet taken by the app: {"w","paused","at"} or "". */
+    /** Pauses and Resumes tapped here, not yet taken by the app, oldest first: [{"w","paused","at"}...] or "". */
     static volatile String pending = "";
 
     private static String cut(String s, int max) {
@@ -86,8 +86,13 @@ final class WorkoutCard {
         at = now;
         paused = o.optBoolean("paused", false);
         String k = cut(o.optString("key", ""), 300);
-        boolean keepDone = doneUp && k.equals(doneKey);
+        boolean keepDone = doneUp && k.equals(doneKey) && doneShowing(c);
         key = k;
+        if (!keepDone) {
+            // The workout moved on: the card takes Rest over's place.
+            doneUp = false;
+            doneKey = "";
+        }
         save(c);
         if (!keepDone) postIfIdle(c);
     }
@@ -100,17 +105,36 @@ final class WorkoutCard {
         save(c);
     }
 
-    /** Rest over went (a rest or a set clock took the place, or a set was logged from it). */
-    static synchronized void doneCleared(Context c) {
+    /** A rest or a set clock takes the place (or a set was logged from Rest
+     * over): the card and Rest over go. Called after the rest's own state is
+     * set, under the card's lock, so a card sent at the same moment can't
+     * show during the rest. */
+    static synchronized void hide(Context c) {
         load(c);
         doneUp = false;
         save(c);
+        nm(c).cancel(RestTimerService.ID_DONE);
+    }
+
+    /** Is Rest over still in the shade? (Tapped, swiped or timed out, it isn't.) */
+    private static boolean doneShowing(Context c) {
+        try {
+            for (android.service.notification.StatusBarNotification n : nm(c).getActiveNotifications()) {
+                if (n.getId() == RestTimerService.ID_DONE) return true;
+            }
+            return false;
+        } catch (RuntimeException e) {
+            return true; // can't tell: leave it
+        }
     }
 
     /** Show the card if there is one and nothing else (a rest, a set clock, Rest over) has its place. */
     static synchronized void postIfIdle(Context c) {
         load(c);
-        if (workoutId <= 0 || RestTimerService.active() || RestTimerService.setStartedAt > 0 || doneUp) return;
+        if (workoutId <= 0 || RestTimerService.active() || RestTimerService.setStartedAt > 0) return;
+        if (doneUp && doneShowing(c)) return;
+        if (!RestTimerService.active() && RestTimerService.savedOn(c)) return; // a rest coming back after a restart
+        doneUp = false;
         post(c);
     }
 
@@ -123,20 +147,25 @@ final class WorkoutCard {
         at = now;
         paused = pause;
         try {
+            // Every tap is kept (Pause then Resume while the app is closed
+            // must both reach the workout), at most the last 20.
+            org.json.JSONArray list = pending.isEmpty() ? new org.json.JSONArray() : new org.json.JSONArray(pending);
             org.json.JSONObject p = new org.json.JSONObject();
             p.put("w", w);
             p.put("paused", pause);
             p.put("at", now);
-            pending = p.toString();
+            list.put(p);
+            while (list.length() > 20) list.remove(0);
+            pending = list.toString();
         } catch (org.json.JSONException ignored) {
             pending = "";
         }
         save(c);
-        post(c);
+        postIfIdle(c);
         return true;
     }
 
-    /** The Pause or Resume tapped here since the app last asked (given once), or "". */
+    /** The Pauses and Resumes tapped here since the app last asked (each given once), as a JSON array, or "". */
     static synchronized String takeAction(Context c) {
         load(c);
         String p = pending;

@@ -945,7 +945,7 @@ a.banner:active { transform: scale(0.99); background: var(--surface2); }
 .head-row { gap: 8px; margin-top: 2px; min-height: 24px; }
 .head-row .head-line { margin-top: 0; min-width: 0; }
 .head-resume { flex: none; }
-@media (prefers-reduced-motion: no-preference) { .live-dot:not(.off) { animation: live-pulse 2s ease-in-out infinite; } }
+@media (prefers-reduced-motion: no-preference) { .live-dot.lifting { animation: live-pulse 2s ease-in-out infinite; } }
 :root[data-motion="reduce"] .live-dot { animation: none; }
 @keyframes live-pulse { 50% { opacity: 0.35; } }
 .ex-line { display: flex; align-items: center; gap: 12px; }

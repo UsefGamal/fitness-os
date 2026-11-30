@@ -131,3 +131,9 @@ test('UX-1: a workout left open on an earlier day is finished at start, not reop
   const late = { workouts: [{ id: 1, log_date: '2026-11-26', started_at: now - 3600000, finished_at: null, sets }] };
   assert.equal(closeStaleWorkouts(late, '2026-11-27', now), late);
 });
+
+test('resumeWorkout: a resume stamped before the pause never takes time off', async () => {
+  const { resumeWorkout: resume } = await import('./training.js');
+  const d = { workouts: [{ id: 1, paused_at: 10_000, paused_ms: 500 }] };
+  assert.equal(resume(d, 1, 9_000).workouts[0].paused_ms, 500);
+});

@@ -221,8 +221,7 @@ public class RestTimerService extends Service {
             photo = safePhoto(intent.getStringExtra(EXTRA_PHOTO));
             setStartedAt = 0;
             skipped = false;
-            nm().cancel(ID_DONE);
-            WorkoutCard.doneCleared(this);
+            WorkoutCard.hide(this);
             save(this);
             show(true);
         } else if (ACTION_ADD.equals(action) && active()) {
@@ -254,8 +253,7 @@ public class RestTimerService extends Service {
             pausedLeft = 0;
             totalMs = 30_000L;
             skipped = false;
-            nm().cancel(ID_DONE);
-            WorkoutCard.doneCleared(this);
+            WorkoutCard.hide(this);
             save(this);
             show(true);
             changed();
@@ -268,7 +266,7 @@ public class RestTimerService extends Service {
             boolean tapped = WorkoutCard.tap(this, WorkoutCard.ACTION_PAUSE.equals(action), intent.getLongExtra(WorkoutCard.EXTRA_WORKOUT_ID, 0));
             Listener ls = listener;
             if (tapped && ls != null) ls.onCard();
-            if (!active() && setStartedAt == 0) stopSelf();
+            if (!active() && setStartedAt == 0) stopSelf(startId);
         } else if (ACTION_START_SET.equals(action)) {
             startSet(now);
         } else if (ACTION_STOP.equals(action)) {
@@ -279,11 +277,13 @@ public class RestTimerService extends Service {
             Listener ls = listener;
             if (fromShade && ls != null) ls.onStopped(false);
         } else if (action == null && !active() && restoreSet(this)) {
-            // Killed mid-set: the set clock comes back.
+            // Killed mid-set: the set clock comes back (not the workout card).
+            WorkoutCard.hide(this);
             showSet(true);
         } else if (action == null && restore(this) && (pausedLeft > 0 || endsAt > now)) {
             // The phone killed the app mid-rest and Android restarted the
-            // service: carry on with the saved rest.
+            // service: carry on with the saved rest (not the workout card).
+            WorkoutCard.hide(this);
             show(true);
         } else if (!active()) {
             // Restarted by the system with no timer to show.
@@ -302,8 +302,7 @@ public class RestTimerService extends Service {
     private void logFromShade(long now) {
         if (!active()) restoreLast(this); // a new process after Rest done: the lines are on disk
         org.json.JSONArray chain = parse(logs);
-        nm().cancel(ID_DONE);
-        WorkoutCard.doneCleared(this);
+        WorkoutCard.hide(this);
         org.json.JSONObject head = chain.optJSONObject(0);
         if (head == null || head.optJSONObject("set") == null) {
             if (!active()) {
@@ -340,8 +339,7 @@ public class RestTimerService extends Service {
     /** "Start set" on Rest done: a set clock in the shade until "Done set". */
     private void startSet(long now) {
         if (!active()) restoreLast(this);
-        nm().cancel(ID_DONE);
-        WorkoutCard.doneCleared(this);
+        WorkoutCard.hide(this);
         if (parse(logs).optJSONObject(0) == null) {
             startForegroundWith(placeholder()); // nothing to log: just close
             end();
@@ -762,6 +760,20 @@ public class RestTimerService extends Service {
             logRestMs = Math.min(Math.max(0, p.getLong(EXTRA_LOG_REST, 0)), MAX_REST_MS);
             photo = safePhoto(p.getString(EXTRA_PHOTO, ""));
             return true;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** A rest or set clock is saved on disk but not loaded (a new process that
+     * hasn't brought it back yet): the workout card must not show over it. */
+    static boolean savedOn(Context c) {
+        try {
+            SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            long now = System.currentTimeMillis();
+            if (p.getLong(EXTRA_PAUSED_LEFT, 0) > 0 || p.getLong(EXTRA_ENDS_AT, 0) > now) return true;
+            long at = p.getLong(SET_STARTED, 0);
+            return at > 0 && at <= now && now - at <= 30 * 60 * 1000L;
         } catch (RuntimeException e) {
             return false;
         }
