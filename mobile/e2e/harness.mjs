@@ -103,6 +103,13 @@ const toFullMeals = async (page) => {
   if (await full.count()) await full.click();
 };
 
+/** Three picked habits (lib/habits.js): mobility ticked most days, a walk missed yesterday. */
+const withHabits = (d) => ({
+  ...d,
+  settings: { ...d.settings, habits: [{ key: 'mobility', anchor: 'after_workout', added_on: '2026-10-20' }, { key: 'extra_walk', anchor: 'after_dinner', added_on: '2026-10-20' }, { key: 'hydration', anchor: 'all_day', added_on: '2026-10-20' }] },
+  bonus_logs: [...(d.bonus_logs || []), ...['2026-11-01', '2026-11-02', '2026-11-04'].map((log_date, i) => ({ id: 9100 + i, log_date, task_key: 'mobility', points: 5 })), { id: 9110, log_date: '2026-11-04', task_key: 'extra_walk', points: 10 }],
+});
+
 /** Start today's session on /workout (or the first one on a rest day). */
 const startSession = async (p) => {
   // A rest day (the starting plan rests on this Friday) asks for a session first.
@@ -289,6 +296,10 @@ export const STATES = [
   { name: 'wrap-up card on Home', route: '/', now: SUNDAY, data: trainedFriday, check: (p) => p.getByRole('button', { name: new RegExp(en['wrap.open']) }).waitFor() },
   { name: 'sheet: your week', route: '/', now: SUNDAY, data: trainedFriday, act: (p) => p.getByRole('button', { name: new RegExp(en['wrap.open']) }).click() },
   { name: 'beginner: session 1 of 6', route: '/', data: (d) => ({ ...d, workouts: [], settings: { ...d.settings, training: { ...d.settings?.training, level: 'beginner' } } }) },
+  // Habits (discipline plan): training first, three picked, one missed yesterday; the Home line; the Add sheet.
+  { name: 'habits: quests with three', route: '/quests', data: withHabits },
+  { name: 'habits: Home line', route: '/', data: withHabits, check: (p) => p.locator('.habit-line').waitFor() },
+  { name: 'sheet: add a habit', route: '/quests', act: (p) => btnNamed(p, en['habit.add']).click() },
   { name: 'quests off: Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings?.modules, quests: false } } }) },
   { name: 'safety limits on: Home', route: '/', data: gated },
   {

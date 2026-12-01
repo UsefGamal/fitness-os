@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.64',
+    items: [
+      { icon: 'info', text: 'Quests now starts with Your habits. Training is always first and ticks itself when you finish a session.' },
+      { icon: 'info', text: 'Add up to 3 more habits and tie each one to something you already do, like "After my workout: 10 min mobility".' },
+      { icon: 'info', text: 'Each habit counts per week, with one free day. A missed day never breaks anything: the next day gets you back on track.' },
+      { icon: 'info', text: 'Home shows your next habit under the workout, with a tick. Habits keep their Quest points.' },
+    ],
+  },
+  {
     version: '1.1.63',
     items: [
       { icon: 'info', text: 'The workout header is shorter: one line says if you are lifting, resting or paused.' },

@@ -46,6 +46,8 @@ import { comeback, hideBack, missedYesterday, showBack, skipMissed, skipToday, s
 import { dismissWrap, weekShortLine, weekStats, wrapWeek } from '../lib/weekStats.js';
 import { WrapCard, WrapSheet } from '../components/WrapUp.jsx';
 import FirstWeekCard from '../components/FirstWeekCard.jsx';
+import { HabitLine } from '../components/Habits.jsx';
+import { homeHabit, syncHabits } from '../lib/habits.js';
 import GoalReachedCard from '../components/GoalReachedCard.jsx';
 import { hideGoalReached, showGoalReached, startMaintenance } from '../lib/maintenance.js';
 import { currentGoal, macroTargets, MIN_KCAL, profileOf } from '../lib/macros.js';
@@ -131,6 +133,12 @@ export default function Today() {
   // "Still time today?" two hours after the session time (BACK-1 part D).
   const nowMin = (() => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); })();
   const moveTo = moveTargets(today, T, moves)[0] || null;
+  // The next habit not done today (lib/habits.js), when Quests are on.
+  const habit = questsOn(data) ? homeHabit(data, today) : null;
+  // Water picked as a habit ticks itself once the goal is reached.
+  useEffect(() => {
+    if (questsOn(data) && syncHabits(data, today, content.quests) !== data) update((d) => syncHabits(d, today, content.quests));
+  }, [data, today, update]);
   const still = stillTime({ data, today, nowMinutes: nowMin, sessionTime: sessionAt(times), scheduled: sessionKeyOn(today, T, moves), recovery: isRecoveryWeek(data, today), moveTo });
   // "Missed yesterday? Do it today" on a free day (audit DEC-5).
   const missed = missedYesterday({ data, today, training: T, moves, recovery: isRecoveryWeek(data, today) });
@@ -259,6 +267,7 @@ export default function Today() {
           <button type="button" className="icon-btn" aria-label={t('back.hide')} onClick={() => update((d) => hideBack(d, today))}><Icon name="x" /></button>
         </div>
       ) : null}
+      {habit && !still && !missed ? <HabitLine habit={habit} today={today} quests={content.quests} update={update} /> : null}
       {card === 'goal' ? (
         <GoalReachedCard targets={targets} showKcal={!kcalHidden(data) && targets?.source !== 'plan'} onStart={beginMaintenance} onLater={() => update(hideGoalReached)} />
       ) : null}

@@ -1,9 +1,12 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
 
+import { HabitsSection } from '../components/Habits.jsx';
 import Icon from '../components/Icon.jsx';
 import { startsMonday } from '../lib/dates.js';
+import { pickedHabits, syncHabits } from '../lib/habits.js';
 import { t } from '../lib/i18n.js';
+import { activePlan } from '../lib/plan.js';
 import { badgeProgress, doneKeys, questList, syncQuests, toggleDaily, totalPoints } from '../lib/quests.js';
 import { content, useData } from '../store/useData.js';
 import { useToday } from '../store/today.js';
@@ -21,17 +24,21 @@ export default function Quests() {
   const navigate = useNavigate();
   const today = useToday();
   useEffect(() => {
+    if (syncHabits(data, today, Q) !== data) update((d) => syncHabits(d, today, Q));
     if (syncQuests(data, today, Q) !== data) update((d) => syncQuests(d, today, Q));
   }, [data, today, update]);
   const done = doneKeys(data, today, Q);
   const list = questList(data, Q, today);
   const points = totalPoints(data);
   const badge = badgeProgress(points, Q);
+  // A picked habit shows under Your habits, so not twice.
+  const picked = new Set(pickedHabits(data).map((h) => h.key));
 
   return (
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
       <h1 className="page-title" style={{ marginTop: 4 }}>Quests</h1>
+      <HabitsSection data={data} today={today} training={activePlan(data, content)} quests={Q} update={update} />
       <section className="card">
         <div className="row between">
           <div>
@@ -51,7 +58,7 @@ export default function Quests() {
         <div key={g.key}>
           <div className="section-label">{g.label}</div>
           <div className="list">
-            {list.filter((t) => t.frequency === g.key).map((t) => {
+            {list.filter((t) => t.frequency === g.key && !picked.has(t.key)).map((t) => {
               const on = done.has(t.key);
               const inner = (
                 <>
