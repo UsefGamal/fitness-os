@@ -28,7 +28,7 @@ export function ChallengeEntry({ ch, st, today }) {
       <div className="list">
         {ch ? (
           <Link to="/challenge" className="list-row">
-            <ChallengeRing n={st.dayNumber} days={st.days} />
+            <ChallengeRing n={ch.start > today ? 0 : st.dayNumber} days={st.days} />
             <div className="grow">
               <div className="habit-name">{ch.def.name}</div>
               <div className="muted small">{ch.start > today ? t('chal.notYet', { date: formatDate(ch.start) }) : t('chal.dayOf', { n: st.dayNumber, days: st.days })}</div>

@@ -16,6 +16,8 @@ import { ramadanActive } from './ramadan.js';
 import { sessionKeyOn } from './schedule.js';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
+/** Habits a "pick one" challenge can ask for: no food rules. */
+export const PICKS = Object.keys(HABIT_ANCHOR).filter((k) => k !== 'no_processed');
 const defs = (content) => (Array.isArray(content?.challenges) ? content.challenges : []);
 
 /** The challenges a person can start today: Ramadan ones only in Ramadan mode. */
@@ -29,18 +31,19 @@ export function activeChallenge(data, content) {
   if (!s || typeof s !== 'object' || typeof s.start !== 'string' || !ISO.test(s.start)) return null;
   const def = defs(content).find((c) => c.id === s.id);
   if (!def) return null;
-  const pick = typeof s.pick === 'string' && s.pick in HABIT_ANCHOR ? s.pick : null;
+  const pick = typeof s.pick === 'string' && PICKS.includes(s.pick) ? s.pick : null;
   if (def.pick && !pick) return null;
   return { def, start: s.start, pick, end: addDays(s.start, def.days - 1) };
 }
 
 /** Start a challenge (no change while another runs). `pick` is the habit
  * for a "pick one" challenge. */
-export function startChallenge(data, content, id, start, pick = null) {
+export function startChallenge(data, content, id, start, pick = null, today = start) {
   if (activeChallenge(data, content)) return data;
   const def = defs(content).find((c) => c.id === id);
   if (!def || !ISO.test(start || '')) return data;
-  if (def.pick && !(pick in HABIT_ANCHOR)) return data;
+  if (def.pick && !PICKS.includes(pick)) return data;
+  if (def.ramadan_only && start !== today) return data;
   return { ...data, settings: { ...data.settings, challenge: { id, start, ...(def.pick ? { pick } : {}) } } };
 }
 
@@ -104,10 +107,10 @@ export function noteFor(ch, dayNumber) {
  * challenges_done with its kept days, and nothing else changes. */
 export function endChallenge(data, content, today, training) {
   const ch = activeChallenge(data, content);
-  if (!ch) return { ...data, settings: { ...data.settings, challenge: null } };
+  if (!ch || today < ch.start) return { ...data, settings: { ...data.settings, challenge: null } };
   const st = challengeState(data, ch, today, training);
   const end = today < ch.end ? today : ch.end;
-  const row = { id: ch.def.id, start: ch.start, end, kept: st.kept, days: ch.def.days };
+  const row = { id: ch.def.id, start: ch.start, end, kept: st.kept, days: ch.def.days, ...(st.ended ? {} : { stopped: true }) };
   const done = Array.isArray(data.settings?.challenges_done) ? data.settings.challenges_done : [];
   return { ...data, settings: { ...data.settings, challenge: null, challenges_done: [...done, row] } };
 }
@@ -115,5 +118,5 @@ export function endChallenge(data, content, today, training) {
 /** Hand-ticked habits a finished challenge can leave behind as habits. */
 export function keepableHabits(ch) {
   const all = new Set((ch.def.asks || []).flat().map((a) => (a === 'pick' ? ch.pick : a)));
-  return [...all].filter((a) => a && a in HABIT_ANCHOR);
+  return [...all].filter((a) => a && Object.hasOwn(HABIT_ANCHOR, a));
 }

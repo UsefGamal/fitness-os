@@ -61,7 +61,7 @@ export default function Challenge() {
                     <div className="muted small">{sub}</div>
                   </div>
                   {auto ? (
-                    <span className={`check big-check auto${on ? ' on' : ''}`} aria-hidden="true">{on ? <Icon name="check" /> : null}</span>
+                    <span className={`check big-check auto${on ? ' on' : ''}`} aria-hidden="true">{on || done === null ? <Icon name={on ? 'check' : 'moon'} /> : null}</span>
                   ) : (
                     <button type="button" className={`check big-check${on ? ' on' : ''}`} aria-pressed={on} aria-label={t('habit.tickAria', { name: askName(a), state: t(on ? 'habit.stateDone' : 'habit.stateOpen'), week: '' })} onClick={() => tickHabit(update, today, a, content.quests, on)}>{on ? <Icon name="check" /> : null}</button>
                   )}

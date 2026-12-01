@@ -1757,7 +1757,7 @@ details.warm-more[open] { padding-bottom: 16px; }
 .chal-dots li.d-kept { background: var(--accent-fill); }
 .chal-dots li.d-rest { background: transparent; box-shadow: inset 0 0 0 2px var(--accent-stroke); }
 .chal-dots li.d-free { background: transparent; border: 2px dashed var(--faint); }
-.chal-dots li.d-missed { background: transparent; box-shadow: inset 0 0 0 2px var(--surface3); }
+.chal-dots li.d-missed { background: transparent; box-shadow: inset 0 0 0 2px var(--faint); opacity: 0.5; }
 .chal-dots li.d-open { background: transparent; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent-stroke); }
 .chal-dots li.d-future { background: var(--surface2); }
 .chal-note { margin: 0 4px; padding-inline-start: 12px; border-inline-start: 3px solid var(--nile); color: var(--text-body, var(--text)); }
@@ -1765,6 +1765,6 @@ details.warm-more[open] { padding-bottom: 16px; }
 .chal-asks .chip { margin-inline-end: 6px; }
 .chal-ring { flex: none; }
 .chal-done { text-align: center; padding: 24px 8px 16px; }
-.chal-done-num { font-size: calc(var(--fs-hero) * 1); font-weight: 700; color: var(--accent); }
+.chal-done-num { font-size: calc(var(--fs-hero) * var(--ts)); font-weight: 700; color: var(--accent); }
 .challenge-line { color: inherit; text-decoration: none; }
 .challenge-line .chev { color: var(--faint); }

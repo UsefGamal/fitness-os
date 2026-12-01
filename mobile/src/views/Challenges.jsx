@@ -5,9 +5,8 @@ import { askName, ChallengeRing } from '../components/ChallengeBits.jsx';
 import Icon from '../components/Icon.jsx';
 import Sheet, { useCloseSheet } from '../components/Sheet.jsx';
 import { announce } from '../lib/announce.js';
-import { activeChallenge, challengeList, challengeState, startChallenge } from '../lib/challenges.js';
+import { activeChallenge, challengeList, challengeState, PICKS, startChallenge } from '../lib/challenges.js';
 import { addDays, formatDate, weekStart } from '../lib/dates.js';
-import { HABIT_ANCHOR } from '../lib/habits.js';
 import { t } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
 import { content, useData } from '../store/useData.js';
@@ -34,7 +33,7 @@ export default function Challenges() {
           <div className="section-label">{t('chal.running')}</div>
           <div className="list">
             <Link to="/challenge" className="list-row">
-              <ChallengeRing n={st.dayNumber} days={st.days} />
+              <ChallengeRing n={active.start > today ? 0 : st.dayNumber} days={st.days} />
               <div className="grow">
                 <div className="habit-name">{active.def.name}</div>
                 <div className="muted small">{active.start > today ? t('chal.notYet', { date: formatDate(active.start) }) : t('chal.dayOf', { n: st.dayNumber, days: st.days })}</div>
@@ -63,7 +62,7 @@ export default function Challenges() {
           today={today}
           nextWeek={addDays(weekStart(today, data), 7)}
           onStart={(start, pick) => {
-            update((d) => startChallenge(d, content, open.id, start, pick));
+            update((d) => startChallenge(d, content, open.id, start, pick, today));
             announce(start === today ? t('chal.started', { name: open.name }) : t('chal.startsOn', { name: open.name, date: formatDate(start) }));
             navigate('/challenge');
           }}
@@ -105,14 +104,14 @@ function StartForm({ def, today, nextWeek, onStart, onClose }) {
         <>
           <div className="section-label" id="chal-pick">{t('chal.pickWhat')}</div>
           <div className="chip-row wrap" role="group" aria-labelledby="chal-pick">
-            {Object.keys(HABIT_ANCHOR).map((k) => <button key={k} type="button" className="chip" aria-pressed={k === pick} onClick={() => setPick(k)}>{askName(k)}</button>)}
+            {PICKS.map((k) => <button key={k} type="button" className="chip" aria-pressed={k === pick} onClick={() => setPick(k)}>{askName(k)}</button>)}
           </div>
         </>
       ) : null}
       <div className="section-label" id="chal-when">{t('chal.startWhen')}</div>
       <div className="chip-row wrap" role="group" aria-labelledby="chal-when">
         <button type="button" className="chip" aria-pressed={start === today} onClick={() => setStart(today)}>{t('chal.today')}</button>
-        <button type="button" className="chip" aria-pressed={start === nextWeek} onClick={() => setStart(nextWeek)}>{t('chal.nextWeek', { date: formatDate(nextWeek) })}</button>
+        {def.ramadan_only ? null : <button type="button" className="chip" aria-pressed={start === nextWeek} onClick={() => setStart(nextWeek)}>{t('chal.nextWeek', { date: formatDate(nextWeek) })}</button>}
       </div>
       <p className="muted small" style={{ margin: '12px 0 14px' }}>{t('chal.rule')}</p>
       <button type="button" className="btn" onClick={() => { onStart(start, pick); close(); }}>{t('chal.start')}</button>

@@ -313,7 +313,7 @@ export const STATES = [
   // Challenges: the list, the Start sheet, day 6 of First Thing (a free miss), its finish, and the Home line.
   { name: 'sheet: start a challenge', route: '/challenges', act: (p) => p.locator('.list-row').first().click() },
   { name: 'challenge: running', route: '/challenge', data: withChallenge('2026-11-01') },
-  { name: 'challenge: finished', route: '/challenge', data: withChallenge('2026-10-14') },
+  { name: 'challenge: finished', route: '/challenge', data: withChallenge('2026-10-14'), check: (p) => p.locator('.chal-done').waitFor() },
   { name: 'challenge: Home line', route: '/', data: withChallenge('2026-11-01'), check: (p) => p.locator('.challenge-line').waitFor() },
   { name: 'quests off: Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings?.modules, quests: false } } }) },
   { name: 'safety limits on: Home', route: '/', data: gated },

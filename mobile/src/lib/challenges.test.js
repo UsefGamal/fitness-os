@@ -82,7 +82,7 @@ test('ending records the kept days and frees the slot', () => {
   d = tickDays(d, 'day_review', [0, 1, 2]);
   d = endChallenge(d, content, day(2), null);
   assert.equal(activeChallenge(d, content), null);
-  assert.deepEqual(d.settings.challenges_done, [{ id: 'evening_ledger', start: START, end: day(2), kept: 3, days: 21 }]);
+  assert.deepEqual(d.settings.challenges_done, [{ id: 'evening_ledger', start: START, end: day(2), kept: 3, days: 21, stopped: true }]);
   assert.ok(startChallenge(d, content, 'senecas_week', day(3), null).settings.challenge);
 });
 
@@ -91,4 +91,19 @@ test('a finished challenge offers its hand-ticked asks as habits', () => {
   assert.deepEqual(keepableHabits(ch), ['make_bed']);
   const pick = activeChallenge(startChallenge(base(), content, 'thirty_of_one', START, 'sleep'), content);
   assert.deepEqual(keepableHabits(pick), ['sleep']);
+});
+
+test('stopping before the start date leaves no record', () => {
+  let d = startChallenge(base(), content, 'senecas_week', day(7), null, START);
+  d = endChallenge(d, content, START, null);
+  assert.equal(activeChallenge(d, content), null);
+  assert.equal(d.settings.challenges_done, undefined);
+});
+
+test('a stopped challenge says so; a pick must be a real habit, not a food rule', () => {
+  let d = startChallenge(base(), content, 'evening_ledger', START);
+  d = endChallenge(d, content, day(1), null);
+  assert.equal(d.settings.challenges_done[0].stopped, true);
+  assert.equal(activeChallenge(startChallenge(base(), content, 'thirty_of_one', START, 'constructor'), content), null);
+  assert.equal(activeChallenge(startChallenge(base(), content, 'thirty_of_one', START, 'no_processed'), content), null);
 });
