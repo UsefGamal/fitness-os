@@ -17,6 +17,10 @@ BONUS_TASKS = [
     {"key": "hydration", "label": "Hit your water goal", "points": 5, "icon": "droplet", "frequency": "daily"},
     {"key": "sleep", "label": "7-8 hours sleep last night", "points": 5, "icon": "moon-stars", "frequency": "daily"},
     {"key": "no_processed", "label": "Ate planned meals, no takeaway today", "points": 10, "icon": "salad", "frequency": "daily"},
+    # Daily quests the challenges ask for (content/challenges.py); also habits.
+    {"key": "make_bed", "label": "Made my bed this morning", "points": 5, "icon": "sunrise", "frequency": "daily"},
+    {"key": "day_review", "label": "Evening review: one win, one slip, one plan", "points": 5, "icon": "book", "frequency": "daily"},
+    {"key": "small_discomfort", "label": "One small discomfort (stairs, walk, phone away)", "points": 5, "icon": "bolt", "frequency": "daily"},
     {"key": "meal_prep_week", "label": "Meal-prep the whole week ahead", "points": 20, "icon": "lunchbox", "frequency": "weekly"},
     {"key": "three_sessions_week", "label": "3+ training sessions this week", "points": 25, "icon": "dumbbell", "frequency": "weekly"},
     {"key": "no_missed_week", "label": "Ticked a habit 6 days this week", "points": 15, "icon": "calendar", "frequency": "weekly"},

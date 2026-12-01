@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from content import (  # noqa: E402
     bonus_tasks,
     cardio_program,
+    challenges,
     cooldown_stretches,
     eating_out_guide,
     exercise_photos,
@@ -137,6 +138,7 @@ def build_content() -> dict:
                 "tdee": {"genders": GENDERS, "activity_levels": ACTIVITY_LEVELS, "multipliers": ACTIVITY_MULTIPLIERS},
             },
             "quests": {"bonus_tasks": bonus_tasks.BONUS_TASKS, "milestones": milestones.MILESTONES},
+            "challenges": challenges.CHALLENGES,
         }
     )
 

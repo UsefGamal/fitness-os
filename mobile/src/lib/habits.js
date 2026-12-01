@@ -22,12 +22,15 @@ export const HABIT_ANCHOR = {
   hydration: 'all_day',
   sleep: 'morning',
   no_processed: 'all_day',
+  make_bed: 'morning',
+  day_review: 'evening',
+  small_discomfort: 'all_day',
 };
 export const ANCHORS = ['after_workout', 'after_breakfast', 'after_dinner', 'evening', 'morning', 'all_day'];
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const rawHabits = (data) => (Array.isArray(data?.settings?.habits) ? data.settings.habits : []);
-const valid = (h) => h && typeof h.key === 'string' && h.key in HABIT_ANCHOR && !RETIRED_QUESTS.includes(h.key);
+const valid = (h) => h && typeof h.key === 'string' && Object.hasOwn(HABIT_ANCHOR, h.key) && !RETIRED_QUESTS.includes(h.key);
 
 /** The habits this person picked, oldest first, at most MAX_HABITS. */
 export function pickedHabits(data) {
@@ -58,7 +61,7 @@ function setHabits(data, habits) {
  * are kept as they are. */
 export function addHabit(data, key, anchor, today) {
   const now = pickedHabits(data);
-  if (!(key in HABIT_ANCHOR) || now.length >= MAX_HABITS || now.some((h) => h.key === key)) return data;
+  if (!Object.hasOwn(HABIT_ANCHOR, key) || now.length >= MAX_HABITS || now.some((h) => h.key === key)) return data;
   return setHabits(data, [...rawHabits(data), { key, anchor: ANCHORS.includes(anchor) ? anchor : HABIT_ANCHOR[key], added_on: today }]);
 }
 

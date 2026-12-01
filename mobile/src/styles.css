@@ -1747,3 +1747,28 @@ details.warm-more[open] { padding-bottom: 16px; }
 .habit-plan { margin: 12px 0 2px; font-size: calc(var(--fs-sub) * var(--ts)); }
 .habit-line { padding-block: 6px; padding-inline-end: 6px; gap: 10px; }
 .habit-line-text { display: flex; flex-direction: column; min-width: 0; }
+
+/* Challenges (discipline plan): a dot per day, 7 to a row; the ring marks
+   today, a dashed dot the week's free miss. Calm: one accent, no boxes. */
+.chal-day { font-size: calc(var(--fs-display) * var(--ts)); font-weight: 700; margin: 0 4px 2px; }
+.chal-day + .muted { margin: 0 4px; }
+.chal-dots { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 14px 4px 8px; padding: 0; max-width: 360px; }
+.chal-dots li { aspect-ratio: 1; border-radius: 50%; background: var(--surface3); }
+.chal-dots li.d-kept { background: var(--accent-fill); }
+.chal-dots li.d-rest { background: transparent; box-shadow: inset 0 0 0 2px var(--accent-stroke); }
+.chal-dots li.d-free { background: transparent; border: 2px dashed var(--faint); }
+.chal-dots li.d-missed { background: transparent; box-shadow: inset 0 0 0 2px var(--faint); opacity: 0.5; }
+.chal-dots li.d-open { background: transparent; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent-stroke); }
+.chal-dots li.d-future { background: var(--surface2); }
+.chal-note { margin: 0 4px; padding-inline-start: 12px; border-inline-start: 3px solid var(--nile); color: var(--text-body, var(--text)); }
+.chal-asks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.chal-asks .chip { margin-inline-end: 6px; }
+.chal-ring { flex: none; }
+.chal-done { text-align: center; padding: 24px 8px 16px; }
+.chal-done-num { font-size: calc(var(--fs-display) * var(--ts)); font-weight: 700; color: var(--text); }
+.challenge-line { color: inherit; }
+.challenge-link { display: flex; align-items: center; gap: 10px; min-width: 0; color: inherit; text-decoration: none; min-height: 44px; }
+.chal-done-ring { position: relative; display: inline-grid; place-items: center; }
+.chal-done-ring .chal-done-num { position: absolute; }
+.chal-done-ring .chal-ring circle { stroke-width: 8; }
+.challenge-line .chev { color: var(--faint); }
