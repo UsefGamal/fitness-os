@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import ConfirmSheet from './ConfirmSheet.jsx';
 import Icon from './Icon.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 import { announce } from '../lib/announce.js';
@@ -29,10 +30,14 @@ export function tickHabit(update, today, key, quests, wasOn) {
 /** "Your habits" on Quests: training first, then the picked ones. */
 export function HabitsSection({ data, today, training, quests, update }) {
   const [adding, setAdding] = useState(false);
+  const [stopping, setStopping] = useState(null);
   const picked = pickedHabits(data);
   const tr = trainingHabit(data, today, training);
-  const trWeek = tr.planned ? t('habit.trainingWeek', { done: tr.done, planned: tr.planned }) : null;
+  const trWeek = tr.planned ? t('habit.trainingWeek', { done: Math.min(tr.done, tr.planned), planned: tr.planned }) : null;
   const trSub = [trWeek, tr.weeks > 0 ? t('habit.trainingWeeks', { n: tr.weeks }) : null].filter(Boolean).join(' · ');
+  let trMark = null;
+  if (tr.doneToday) trMark = 'check';
+  else if (tr.restToday) trMark = 'moon';
   const trState = t(tr.doneToday ? 'habit.stateDone' : tr.restToday ? 'habit.stateRest' : 'habit.stateOpen');
   return (
     <>
@@ -45,17 +50,17 @@ export function HabitsSection({ data, today, training, quests, update }) {
             <div className="muted small">{tr.restToday ? t('habit.trainingRest') : t('habit.trainingAuto')}</div>
             {trSub ? <div className="small tone-accent habit-count">{trSub}</div> : null}
           </div>
-          <span className={`check big-check${tr.doneToday ? ' on' : ''}`} aria-hidden="true">{tr.doneToday ? <Icon name="check" /> : null}</span>
+          <span className={`check big-check auto${tr.doneToday ? ' on' : ''}`} aria-hidden="true">{trMark ? <Icon name={trMark} /> : null}</span>
         </div>
         {picked.map((h) => {
           const on = habitDone(data, h.key, today);
           const auto = fromLog(data, h.key, today);
           const week = habitWeek(data, h, today);
           const miss = missNote(data, h, today);
-          const weekText = t('habit.week', { done: week.done, need: week.need });
+          const weekText = t('habit.week', { done: Math.min(week.done, week.need), need: week.need });
           return (
             <div key={h.key} className="list-row habit-row">
-              <button type="button" className="icon-btn habit-remove" aria-label={t('habit.remove', { name: nameOf(h.key) })} onClick={() => { update((d) => removeHabit(d, h.key)); announce(t('habit.removed', { name: nameOf(h.key) })); }}><Icon name="x" /></button>
+              <button type="button" className="icon-btn habit-remove" aria-label={t('habit.remove', { name: nameOf(h.key) })} onClick={() => setStopping(h.key)}><Icon name="x" /></button>
               <div className="grow">
                 <div className="habit-name">{nameOf(h.key)}</div>
                 <div className="muted small">{auto ? t('habit.fromLog') : t(`habit.anchor.${h.anchor}`)}</div>
@@ -65,7 +70,7 @@ export function HabitsSection({ data, today, training, quests, update }) {
               </div>
               <button
                 type="button"
-                className={`check big-check${on ? ' on' : ''}`}
+                className={`check big-check${auto ? ' auto' : ''}${on ? ' on' : ''}`}
                 aria-pressed={on}
                 disabled={auto}
                 aria-label={t('habit.tickAria', { name: nameOf(h.key), state: t(on ? 'habit.stateDone' : 'habit.stateOpen'), week: weekText })}
@@ -77,6 +82,16 @@ export function HabitsSection({ data, today, training, quests, update }) {
       </div>
       {picked.length < MAX_HABITS ? (
         <button type="button" className="btn secondary" style={{ margin: '4px 0 8px' }} onClick={() => setAdding(true)}><Icon name="plus" /> {t('habit.add')}</button>
+      ) : null}
+      {stopping ? (
+        <ConfirmSheet
+          title={t('habit.remove', { name: nameOf(stopping) })}
+          body={t('habit.stopBody')}
+          action={t('habit.stop')}
+          danger={false}
+          onConfirm={() => { update((d) => removeHabit(d, stopping)); announce(t('habit.removed', { name: nameOf(stopping) })); setStopping(null); }}
+          onClose={() => setStopping(null)}
+        />
       ) : null}
       {adding ? <AddHabitSheet data={data} onAdd={(key, anchor) => update((d) => addHabit(d, key, anchor, today))} onClose={() => setAdding(false)} /> : null}
     </>
@@ -116,7 +131,7 @@ function AddHabitForm({ choices, onAdd, onClose }) {
 /** Home: one line under the workout card for the next habit not done. */
 export function HabitLine({ habit, today, quests, update }) {
   const name = nameOf(habit.key);
-  const week = t('habit.week', { done: habit.week.done, need: habit.week.need });
+  const week = t('habit.week', { done: Math.min(habit.week.done, habit.week.need), need: habit.week.need });
   return (
     <div className="backup-line habit-line" role="group" aria-label={t('habit.home', { name })}>
       <span className="grow habit-line-text">

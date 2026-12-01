@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { emptyData, setWaterGoal } from './data.js';
-import { addHabit, habitChoices, habitDone, habitWeek, homeHabit, MAX_HABITS, missNote, pickedHabits, removeHabit, trainingHabit } from './habits.js';
-import { toggleDaily, totalPoints } from './quests.js';
+import { addHabit, syncHabits, habitChoices, habitDone, habitWeek, homeHabit, MAX_HABITS, missNote, pickedHabits, removeHabit, trainingHabit } from './habits.js';
+import { doneKeys, syncQuests, toggleDaily, totalPoints } from './quests.js';
 import { content } from './testContent.js';
 
 const Q = content.quests;
@@ -32,8 +32,41 @@ test('a broken settings value reads as no habits', () => {
   const d = base();
   d.settings = { ...d.settings, habits: 'oops' };
   assert.deepEqual(pickedHabits(d), []);
-  d.settings.habits = [null, { key: 7 }, { key: 'mobility' }, { key: 'mobility' }];
+  d.settings.habits = [null, { key: 7 }, { key: 'mobility', added_on: 'x' }, { key: 'mobility' }];
   assert.deepEqual(pickedHabits(d).map((h) => h.key), ['mobility']);
+  assert.equal(pickedHabits(d)[0].added_on, null, 'a bad date is dropped, not used');
+  const w = habitWeek(d, pickedHabits(d)[0], SUN);
+  assert.equal(w.need, 6);
+});
+
+test('entries this build does not know are kept through add and remove', () => {
+  let d = base();
+  d.settings = { ...d.settings, habits: [{ key: 'future_habit', anchor: 'x' }] };
+  d = addHabit(d, 'mobility', 'after_workout', SUN);
+  d = addHabit(d, 'sleep', 'morning', SUN);
+  d = removeHabit(d, 'mobility');
+  assert.deepEqual(d.settings.habits.map((h) => h.key), ['future_habit', 'sleep']);
+});
+
+test('water picked as a habit writes its Quest tick once the goal is reached', () => {
+  let d = addHabit(setWaterGoal(base(), 2000), 'hydration', 'all_day', SUN);
+  assert.equal(syncHabits(d, SUN, Q), d, 'nothing before the goal');
+  d.hydration_logs = [{ id: 1, log_date: SUN, ml: 2000 }];
+  d = syncHabits(d, SUN, Q);
+  assert.equal(totalPoints(d), 5, 'the water quest keeps its points');
+  assert.ok(doneKeys(d, SUN, Q).has('hydration'));
+  assert.equal(syncHabits(d, SUN, Q), d, 'written once');
+});
+
+test('auto water days count for the six-days-a-week quest', () => {
+  let d = addHabit(setWaterGoal(base(), 1000), 'hydration', 'all_day', '2026-11-01');
+  for (let i = 0; i < 7; i += 1) {
+    const day = `2026-11-0${1 + i}`;
+    d.hydration_logs = [...d.hydration_logs, { id: i + 1, log_date: day, ml: 1000 }];
+    if (i < 6) d = syncHabits(d, day, Q);
+  }
+  d = syncQuests(d, '2026-11-07', Q);
+  assert.ok(doneKeys(d, '2026-11-07', Q).has('no_missed_week'));
 });
 
 test('a habit tick is the Quest tick, so it keeps its points', () => {

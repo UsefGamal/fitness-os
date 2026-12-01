@@ -9,7 +9,7 @@
 import { addDays, daysBetween, weekStart } from './dates.js';
 import { waterGoal, waterOn } from './data.js';
 import { weekStreaks } from './insights.js';
-import { RETIRED_QUESTS } from './quests.js';
+import { RETIRED_QUESTS, toggleDaily } from './quests.js';
 import { sessionKeyOn } from './schedule.js';
 
 export const MAX_HABITS = 3;
@@ -25,17 +25,19 @@ export const HABIT_ANCHOR = {
 };
 export const ANCHORS = ['after_workout', 'after_breakfast', 'after_dinner', 'evening', 'morning', 'all_day'];
 
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const rawHabits = (data) => (Array.isArray(data?.settings?.habits) ? data.settings.habits : []);
 const valid = (h) => h && typeof h.key === 'string' && h.key in HABIT_ANCHOR && !RETIRED_QUESTS.includes(h.key);
 
 /** The habits this person picked, oldest first, at most MAX_HABITS. */
 export function pickedHabits(data) {
-  const list = Array.isArray(data?.settings?.habits) ? data.settings.habits : [];
+  const list = rawHabits(data);
   const seen = new Set();
   const out = [];
   for (const h of list) {
     if (!valid(h) || seen.has(h.key)) continue;
     seen.add(h.key);
-    out.push({ key: h.key, anchor: ANCHORS.includes(h.anchor) ? h.anchor : HABIT_ANCHOR[h.key], added_on: typeof h.added_on === 'string' ? h.added_on : null });
+    out.push({ key: h.key, anchor: ANCHORS.includes(h.anchor) ? h.anchor : HABIT_ANCHOR[h.key], added_on: typeof h.added_on === 'string' && ISO.test(h.added_on) ? h.added_on : null });
     if (out.length === MAX_HABITS) break;
   }
   return out;
@@ -51,23 +53,33 @@ function setHabits(data, habits) {
   return { ...data, settings: { ...data.settings, habits } };
 }
 
-/** Pick a habit (no change when it is already picked or three are). */
+/** Pick a habit (no change when it is already picked or three are).
+ * Entries this build doesn't know (a newer build's keys, extra fields)
+ * are kept as they are. */
 export function addHabit(data, key, anchor, today) {
   const now = pickedHabits(data);
   if (!(key in HABIT_ANCHOR) || now.length >= MAX_HABITS || now.some((h) => h.key === key)) return data;
-  return setHabits(data, [...now, { key, anchor: ANCHORS.includes(anchor) ? anchor : HABIT_ANCHOR[key], added_on: today }]);
+  return setHabits(data, [...rawHabits(data), { key, anchor: ANCHORS.includes(anchor) ? anchor : HABIT_ANCHOR[key], added_on: today }]);
 }
 
 /** Stop a habit. Its ticks and points stay, as Quest ticks. */
 export function removeHabit(data, key) {
-  const now = pickedHabits(data);
-  if (!now.some((h) => h.key === key)) return data;
-  return setHabits(data, now.filter((h) => h.key !== key));
+  if (!pickedHabits(data).some((h) => h.key === key)) return data;
+  return setHabits(data, rawHabits(data).filter((h) => !(h && h.key === key)));
 }
 
 /** Water ticks itself once the day's log reaches the goal. */
 export function fromLog(data, key, day) {
   return key === 'hydration' && waterOn(data, day) >= waterGoal(data);
+}
+
+/** Water picked as a habit ticks itself: once today's log reaches the goal,
+ * the Quest tick (and its points, and the day for "a habit 6 days this
+ * week") is written for it. Returns the same object when nothing changed. */
+export function syncHabits(data, today, quests) {
+  if (!pickedHabits(data).some((h) => h.key === 'hydration') || !fromLog(data, 'hydration', today)) return data;
+  if ((data.bonus_logs || []).some((b) => b.task_key === 'hydration' && b.log_date === today)) return data;
+  return toggleDaily(data, today, 'hydration', quests);
 }
 
 /** Was the habit done on a day: its Quest tick, or the log for water. */
@@ -107,7 +119,9 @@ export function missNote(data, habit, today) {
 
 /** Training as a habit: ticks itself when a session is finished, counts
  * against the plan with the weekly streak's free skip (insights.js), and
- * says how many weeks in a row it has been kept ("week 7 of showing up"). */
+ * says how many weeks in a row it has been kept ("week 7 of showing up").
+ * Today's tick waits for a gym session to be finished; the week count is
+ * the streak's, which counts a session from its start. */
 export function trainingHabit(data, today, training) {
   const doneToday = (data.workouts || []).some((w) => w.log_date === today && ((w.workout_type || 'gym') !== 'gym' || w.finished_at));
   const restToday = !doneToday && training ? sessionKeyOn(today, training, data.session_moves || []) === 'rest' : false;

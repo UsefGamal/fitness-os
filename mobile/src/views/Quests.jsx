@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import { HabitsSection } from '../components/Habits.jsx';
 import Icon from '../components/Icon.jsx';
 import { startsMonday } from '../lib/dates.js';
-import { pickedHabits } from '../lib/habits.js';
+import { pickedHabits, syncHabits } from '../lib/habits.js';
 import { t } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
 import { badgeProgress, doneKeys, questList, syncQuests, toggleDaily, totalPoints } from '../lib/quests.js';
@@ -24,6 +24,7 @@ export default function Quests() {
   const navigate = useNavigate();
   const today = useToday();
   useEffect(() => {
+    if (syncHabits(data, today, Q) !== data) update((d) => syncHabits(d, today, Q));
     if (syncQuests(data, today, Q) !== data) update((d) => syncQuests(d, today, Q));
   }, [data, today, update]);
   const done = doneKeys(data, today, Q);
