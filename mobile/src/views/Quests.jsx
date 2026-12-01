@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
 
+import { ChallengeEntry } from '../components/ChallengeBits.jsx';
 import { HabitsSection } from '../components/Habits.jsx';
 import Icon from '../components/Icon.jsx';
 import { startsMonday } from '../lib/dates.js';
+import { activeChallenge, challengeState } from '../lib/challenges.js';
 import { pickedHabits, syncHabits } from '../lib/habits.js';
 import { t } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
@@ -31,6 +33,9 @@ export default function Quests() {
   const list = questList(data, Q, today);
   const points = totalPoints(data);
   const badge = badgeProgress(points, Q);
+  const training = activePlan(data, content);
+  const ch = activeChallenge(data, content);
+  const chState = ch ? challengeState(data, ch, today, training) : null;
   // A picked habit shows under Your habits, so not twice.
   const picked = new Set(pickedHabits(data).map((h) => h.key));
 
@@ -38,7 +43,8 @@ export default function Quests() {
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
       <h1 className="page-title" style={{ marginTop: 4 }}>Quests</h1>
-      <HabitsSection data={data} today={today} training={activePlan(data, content)} quests={Q} update={update} />
+      <HabitsSection data={data} today={today} training={training} quests={Q} update={update} />
+      <ChallengeEntry ch={ch} st={chState} today={today} />
       <section className="card">
         <div className="row between">
           <div>

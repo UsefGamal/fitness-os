@@ -22,6 +22,9 @@ export const HABIT_ANCHOR = {
   hydration: 'all_day',
   sleep: 'morning',
   no_processed: 'all_day',
+  make_bed: 'morning',
+  day_review: 'evening',
+  small_discomfort: 'all_day',
 };
 export const ANCHORS = ['after_workout', 'after_breakfast', 'after_dinner', 'evening', 'morning', 'all_day'];
 

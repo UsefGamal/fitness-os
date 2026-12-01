@@ -40,7 +40,7 @@ const SUNDAY = new Date('2026-11-08T07:00:00Z');
 const AFTERNOON = new Date('2026-11-06T12:00:00Z');
 const PORT = 4179;
 
-export const ROUTES = ['/', '/plan', '/plan/routines', '/plan/mine', '/workout', '/meals', '/stats', '/history', '/library', '/settings', '/settings/data', '/settings/training', '/settings/times', '/settings/prefs', '/settings/about', '/settings/install', '/settings/help', '/settings/privacy', '/shopping', '/quests', '/profile', '/snapshots', '/photos', '/intervals', '/session/home', '/session/recovery'];
+export const ROUTES = ['/', '/plan', '/plan/routines', '/plan/mine', '/workout', '/meals', '/stats', '/history', '/library', '/settings', '/settings/data', '/settings/training', '/settings/times', '/settings/prefs', '/settings/about', '/settings/install', '/settings/help', '/settings/privacy', '/shopping', '/quests', '/challenges', '/profile', '/snapshots', '/photos', '/intervals', '/session/home', '/session/recovery'];
 export const WIDTHS = [360, 390, 412];
 export const DIRS = ['ltr', 'rtl'];
 export const MIN_TAP = 44;
@@ -109,6 +109,16 @@ const withHabits = (d) => ({
   settings: { ...d.settings, habits: [{ key: 'mobility', anchor: 'after_workout', added_on: '2026-10-20' }, { key: 'extra_walk', anchor: 'after_dinner', added_on: '2026-10-20' }, { key: 'hydration', anchor: 'all_day', added_on: '2026-10-20' }] },
   bonus_logs: [...(d.bonus_logs || []), ...['2026-11-01', '2026-11-02', '2026-11-04'].map((log_date, i) => ({ id: 9100 + i, log_date, task_key: 'mobility', points: 5 })), { id: 9110, log_date: '2026-11-04', task_key: 'extra_walk', points: 10 }],
 });
+
+/** First Thing started on `start`: bed made most days, one miss. */
+const withChallenge = (start) => (d) => {
+  const days = Array.from({ length: 21 }, (_, i) => { const x = new Date(`${start}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + i); return x.toISOString().slice(0, 10); }).filter((x) => x < '2026-11-06');
+  return {
+    ...d,
+    settings: { ...d.settings, challenge: { id: 'first_thing', start } },
+    bonus_logs: [...(d.bonus_logs || []), ...days.filter((_, i) => i !== 2).map((log_date, i) => ({ id: 9200 + i, log_date, task_key: 'make_bed', points: 5 }))],
+  };
+};
 
 /** Start today's session on /workout (or the first one on a rest day). */
 const startSession = async (p) => {
@@ -300,6 +310,11 @@ export const STATES = [
   { name: 'habits: quests with three', route: '/quests', data: withHabits },
   { name: 'habits: Home line', route: '/', data: withHabits, check: (p) => p.locator('.habit-line').waitFor() },
   { name: 'sheet: add a habit', route: '/quests', act: (p) => btnNamed(p, en['habit.add']).click() },
+  // Challenges: the list, the Start sheet, day 6 of First Thing (a free miss), its finish, and the Home line.
+  { name: 'sheet: start a challenge', route: '/challenges', act: (p) => p.locator('.list-row').first().click() },
+  { name: 'challenge: running', route: '/challenge', data: withChallenge('2026-11-01') },
+  { name: 'challenge: finished', route: '/challenge', data: withChallenge('2026-10-14') },
+  { name: 'challenge: Home line', route: '/', data: withChallenge('2026-11-01'), check: (p) => p.locator('.challenge-line').waitFor() },
   { name: 'quests off: Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings?.modules, quests: false } } }) },
   { name: 'safety limits on: Home', route: '/', data: gated },
   {

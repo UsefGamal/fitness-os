@@ -5,6 +5,16 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.65',
+    items: [
+      { icon: 'info', text: 'Challenges in Quests: 7 to 30 days, one at a time, like First Thing or Show Up.' },
+      { icon: 'info', text: 'Fast and Strong shows up during Ramadan mode.' },
+      { icon: 'info', text: 'Each week has one free miss, and a miss never sends you back to day 1.' },
+      { icon: 'info', text: 'A short note on the first, middle and last day. At the end, keep its habit.' },
+      { icon: 'info', text: 'New daily quests: make your bed, an evening review, one small discomfort.' },
+    ],
+  },
+  {
     version: '1.1.64',
     items: [
       { icon: 'info', text: 'Quests now starts with Your habits. Training is always first and ticks itself when you finish a session.' },
