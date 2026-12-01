@@ -16,8 +16,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from content import (  # noqa: E402
     bonus_tasks,
-    challenges,
     cardio_program,
+    challenges,
     cooldown_stretches,
     eating_out_guide,
     exercise_photos,
