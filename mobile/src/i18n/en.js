@@ -1633,6 +1633,7 @@ export default {
   'chal.day.open': 'day {n}: today',
   'chal.day.future': 'day {n}: to come',
   'chal.home': '{name} · day {n} of {days}',
+  'chal.open': 'Open {name}',
   'chal.homeOpen': 'Still to do: {asks}',
   'habit.section': 'Your habits',
   'habit.intro': 'Training comes first. Add up to 3 more, each tied to something you already do.',

@@ -273,7 +273,7 @@ export default function Today() {
           <button type="button" className="icon-btn" aria-label={t('back.hide')} onClick={() => update((d) => hideBack(d, today))}><Icon name="x" /></button>
         </div>
       ) : null}
-      {!still && !missed && chalOpen ? <ChallengeLine data={data} ch={chal} st={chalState} today={today} training={T} /> : null}
+      {!still && !missed && chalOpen ? <ChallengeLine data={data} ch={chal} st={chalState} today={today} training={T} quests={content.quests} update={update} /> : null}
       {!still && !missed && !chalOpen && habit ? <HabitLine habit={habit} today={today} quests={content.quests} update={update} /> : null}
       {card === 'goal' ? (
         <GoalReachedCard targets={targets} showKcal={!kcalHidden(data) && targets?.source !== 'plan'} onStart={beginMaintenance} onLater={() => update(hideGoalReached)} />

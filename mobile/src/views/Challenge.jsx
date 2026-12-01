@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 
-import { askName } from '../components/ChallengeBits.jsx';
+import { askName, DoneRing } from '../components/ChallengeBits.jsx';
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import { tickHabit } from '../components/Habits.jsx';
 import Icon from '../components/Icon.jsx';
@@ -101,7 +101,7 @@ function Finished({ data, ch, st, today, training, update, navigate, back }) {
     <div className="page">
       {back}
       <div className="chal-done">
-        <div className="chal-done-num">{st.kept}</div>
+        <DoneRing kept={st.kept} days={st.days} />
         <h1 className="page-title" style={{ margin: '8px 0 4px' }}>{t('chal.doneTitle')}</h1>
         <div className="muted">{t('chal.doneCount', { kept: st.kept, days: st.days })} · {ch.def.name}</div>
         <p style={{ margin: '10px 0 0' }}>{t('chal.doneLine')}</p>
