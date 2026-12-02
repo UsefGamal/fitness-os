@@ -20,7 +20,7 @@ import { chromium } from 'playwright';
 import en from '../src/i18n/en.js';
 import { SCREENED } from './bigFixture.mjs';
 import { harnessPerson } from './harnessPerson.mjs';
-import { addExercise, createSession } from '../src/lib/myRoutine.js';
+import { addExercise, createSession, setDays } from '../src/lib/myRoutine.js';
 import { startRoutine } from '../src/lib/routines.js';
 import { fillSet, kgCell } from './setPick.mjs';
 
@@ -192,6 +192,18 @@ export const STATES = [
   { name: 'routine: padel player, plan', route: '/plan', data: onRoutine('padel-2') },
   { name: 'stats: weigh-in history', route: '/stats/body/weigh-ins' },
   { name: 'stats: body measurements', route: '/stats/body/measurements' },
+  // Friend feedback (Dec 2026): a changed plan is saved when switching away, and Add to a workout on an exercise page.
+  {
+    name: 'routines: your plans',
+    route: '/plan/routines',
+    data: (d) => {
+      const made = createSession(d, 'Arms');
+      const mine = setDays(addExercise(made.data, made.key, { name: 'Hammer Curl', group: 'Arms' }), made.key, ['saturday']);
+      return startRoutine(mine, CONTENT, 'ppl-3', '2026-11-05');
+    },
+    act: (p) => p.locator('.list-row[aria-expanded]').first().click(),
+  },
+  { name: 'sheet: add to a workout', route: '/library/1', act: (p) => btnNamed(p, en['addTo.button']).click() },
   { name: 'sheet: more menu', route: '/plan', act: (p) => btnNamed(p, en['more.label']).first().click() },
   {
     name: 'sheet: swap similar',

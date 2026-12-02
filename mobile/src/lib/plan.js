@@ -20,7 +20,8 @@ export function activePlan(data, content) {
   if (!block) return T;
   // The ready-made routine the block came from gives its name, tempo and
   // glossary (one app for everyone: the starting plan's would be wrong).
-  const routine = block.template_id && block.template_id !== T.trainer_plan.id ? (T.routines || []).find((r) => r.id === block.template_id) : null;
+  const tid = block.based_on || block.template_id; // a saved plan: the routine it came from
+  const routine = tid && tid !== T.trainer_plan.id ? (T.routines || []).find((r) => r.id === tid) : null;
   return {
     ...T,
     program: block.sessions || T.program,
@@ -60,6 +61,7 @@ export function withPlanOverrides(data, overrides) {
  * (content.training.routines), else the build's own plan. */
 export function templateSchedule(block, content) {
   const T = content.training;
+  if (block?.base_schedule) return block.base_schedule; // a saved plan's own week
   const routine = block && (T.routines || []).find((r) => r.id === block.template_id);
   return routine ? routine.schedule : T.trainer_plan.schedule;
 }

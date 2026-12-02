@@ -1,5 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router';
 
+import AddToWorkout from '../components/AddToWorkout.jsx';
 import Alternatives from '../components/Alternatives.jsx';
 import BodyMap from '../components/BodyMap.jsx';
 import ExercisePhotos from '../components/ExercisePhotos.jsx';
@@ -55,6 +56,7 @@ export default function ExerciseDetail() {
         map={target ? <BodyMap primary={target.main} secondary={target.helpers} focus={target.angle} label={t('muscles.mapLabel', { muscles: labels(target.main) })} /> : <BodyMap hit={new Set([ex.muscle_group])} label={t('muscles.mapLabel', { muscles: ex.muscle_group })} />}
         others={<Alternatives key={ex.id} entry={photo} group={ex.muscle_group} catalogue={catalogue} />}
       />
+      <AddToWorkout name={ex.name} group={ex.muscle_group} equipment={ex.equipment} />
       <div className="stat-grid">
         <div className="stat"><div className="label">Best set</div><div className="value">{best ? `${best.weight_kg}×${best.reps}` : '–'}</div></div>
         <div className="stat"><div className="label">Est. 1RM</div><div className="value">{best ? Math.round(best.score) : '–'}<span className="unit">kg</span></div></div>

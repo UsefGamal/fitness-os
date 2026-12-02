@@ -6,6 +6,7 @@
 import { addCustomExercise, exerciseByName } from './data.js';
 import { addDays } from './dates.js';
 import { activeBlock } from './plan.js';
+import { saveOnLeave, savedAsRoutine, withOwn } from './savedRoutines.js';
 
 /** The plans someone can switch to: the build's own plan first, then the
  * ready-made routines (without a duplicate of the build's plan). */
@@ -54,10 +55,15 @@ function withExercises(data, routine) {
 /** Switch to routine `id` from `today` on. The running block ends
  * yesterday (or is replaced when it started today and has no workouts),
  * one-off day changes from today on are dropped, and older blocks stay so
- * history keeps its labels. Returns `data` unchanged for an unknown id. */
+ * history keeps its labels. `id` can be a saved plan's (saved_N). Returns
+ * `data` unchanged for an unknown id. */
 export function startRoutine(data, content, id, today) {
-  const routine = routineById(content, id);
+  const routine = routineById(content, id) || savedAsRoutine(data, id);
   if (!routine) return data;
+  // The plan being left is saved first when the person made it their own,
+  // and the workouts they built come along (lib/savedRoutines.js).
+  const own = withOwn(data, routine.program);
+  data = saveOnLeave(data, content, today);
   const blocks = data.program?.blocks || [];
   const current = activeBlock(data);
   const untouched = current && current.started_on === today && !data.workouts.some((w) => w.block_id === current.id);
@@ -73,16 +79,25 @@ export function startRoutine(data, content, id, today) {
     started_on: today,
     ended_on: null,
     schedule: routine.schedule.map((d) => ({ ...d })),
-    sessions: structuredClone(routine.program),
-    // Back to a plan followed before: its exercise edits come back too.
-    overrides: structuredClone([...blocks].reverse().find((b) => b.template_id === routine.id)?.overrides || {}),
+    sessions: own.sessions,
+    // Back to a plan followed before: its exercise edits come back too
+    // (a saved plan has them in its sessions already).
+    overrides: routine.saved ? {} : structuredClone([...blocks].reverse().find((b) => b.template_id === routine.id)?.overrides || {}),
     deload_weeks: [],
   };
+  if (routine.saved) {
+    block.base_schedule = routine.schedule.map((d) => ({ ...d }));
+    if (routine.from) block.based_on = routine.from; // its tempo and glossary (lib/plan.js)
+  }
   return withExercises({
     ...data,
     // Past one-off changes stay as history, but only if the new plan has
     // that session; the rest would point at a session that no longer exists.
-    session_moves: (data.session_moves || []).filter((m) => m.to < today && (m.key === 'rest' || routine.program.some((d) => d.key === m.key))),
+    // A built workout that came along keeps its past moves, under its new key.
+    session_moves: (data.session_moves || [])
+      .filter((m) => m.to < today)
+      .map((m) => (own.keys[m.key] ? { ...m, key: own.keys[m.key] } : m))
+      .filter((m) => m.key === 'rest' || block.sessions.some((d) => d.key === m.key)),
     program: { ...(data.program || { schedule_mode: 'weekdays' }), active_block: block.id, blocks: [...kept, block] },
   }, routine);
 }

@@ -1,5 +1,6 @@
 import { Link, useNavigate, useParams } from 'react-router';
 
+import AddToWorkout from '../components/AddToWorkout.jsx';
 import Alternatives from '../components/Alternatives.jsx';
 import BodyMap from '../components/BodyMap.jsx';
 import ExercisePhotos from '../components/ExercisePhotos.jsx';
@@ -91,6 +92,7 @@ export default function CatalogueDetail() {
         map={<BodyMap primary={musclesOf(entry)} secondary={helpersOf(entry)} focus={angleOf(entry)} label={t('muscles.mapLabel', { muscles: labels(musclesOf(entry)) })} />}
         others={<Alternatives key={entry.id} entry={entry} catalogue={catalogue} />}
       />
+      <AddToWorkout name={entry.name} group={groupOf(entry)} equipment={entry.equipment} />
       {mine ? (
         <Link to={`/library/${mine.id}`} className="btn secondary"><Icon name="book" /> In your Library</Link>
       ) : (
