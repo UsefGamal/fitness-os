@@ -4,7 +4,8 @@
 // helpers; myRoutine.test.js holds the cases.
 
 import { addCustomExercise, exerciseByName } from './data.js';
-import { activeBlock } from './plan.js';
+import { activeBlock, activePlan } from './plan.js';
+import { addExercise as addPlanExercise, effectiveDay } from './planEdit.js';
 import { repsForSwap } from './holds.js';
 import { pairWithNext, unpair } from './superset.js';
 
@@ -190,4 +191,27 @@ export function setsByGroup(data, exercises) {
     out.set(g, (out.get(g) || 0) + (Number(x.sets) || 0));
   }
   return [...out].sort((a, b) => b[1] - a[1]);
+}
+
+/** Add an exercise to any workout of the running plan, from the exercise
+ * page (friend feedback, Dec 2026): a workout the person built goes
+ * through addExercise(); a plan workout gets it as an edit (planEdit), and
+ * the exercise joins the Library so it can be logged. */
+export function addToWorkout(data, content, key, { name, group = 'Other', equipment = null }) {
+  const clean = String(name || '').trim();
+  if (!clean) return data;
+  if (mySession(data, key)) return addExercise(data, key, { name: clean, group, equipment });
+  const T = activePlan(data, content);
+  if (!effectiveDay(key, T, data)) return data;
+  const withLib = exerciseByName(data, clean) ? data : addCustomExercise(data, { name: clean, muscle_group: group, equipment });
+  return addPlanExercise(withLib, key, T, clean);
+}
+
+/** The running plan's workouts with whether `name` is in each already. */
+export function workoutsFor(data, content, name) {
+  const T = activePlan(data, content);
+  return (T.program || []).map((d) => {
+    const day = effectiveDay(d.key, T, data);
+    return { key: d.key, label: d.label, custom: Boolean(d.custom), has: day.exercises.some((x) => x.name === name), days: daysOf(data, d.key) };
+  });
 }

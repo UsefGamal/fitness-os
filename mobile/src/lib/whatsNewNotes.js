@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.66',
+    items: [
+      { icon: 'info', text: 'Add to a workout: on any exercise page, see it first, then add it to one or more workouts.' },
+      { icon: 'info', text: 'Workouts you build now come along when you switch plans.' },
+      { icon: 'info', text: 'A plan you changed is saved by itself when you switch away. Find it under Your plans in Routines.' },
+    ],
+  },
+  {
     version: '1.1.65',
     items: [
       { icon: 'info', text: 'Challenges in Quests: 7 to 30 days, one at a time, like First Thing or Show Up.' },
