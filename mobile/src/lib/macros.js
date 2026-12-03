@@ -114,7 +114,9 @@ export function maxDeficit(tdeeKcal, weightKg, share = MAX_DEFICIT_SHARE) {
 /** Daily kcal for a goal direction, with the reasons it isn't the plain
  * pace maths: { kcal, deficit, reasons }. Reasons: 'capped' (the pace asked
  * for needs more than the safe deficit), 'floor' (held up at the minimum),
- * 'no_pace' (losing, but no goal date or start weight to set a pace). */
+ * 'no_pace' (losing, but no goal date or start weight to set a pace: the
+ * safe pace is used). macroTargets adds 'date_passed' for a goal date that
+ * is today or gone. */
 export function energyTarget({ tdee: t, rate, weight, mode = 'lose', gender, share = MAX_DEFICIT_SHARE }) {
   if (mode === 'maintain') return { kcal: pyRound(t), deficit: 0, reasons: [] };
   if (mode === 'gain') return { kcal: pyRound(t + GAIN_SURPLUS), deficit: -GAIN_SURPLUS, reasons: [] };
@@ -127,9 +129,11 @@ export function energyTarget({ tdee: t, rate, weight, mode = 'lose', gender, sha
     if (kcalR < floorR) { kcalR = floorR; reasons.push('floor'); }
     return { kcal: kcalR, deficit: Math.max(0, pyRound(t) - kcalR), reasons };
   }
-  if (rate == null) reasons.push('no_pace');
-  const asked = rate > 0 ? (rate * KCAL_PER_KG_FAT) / 7 : 0;
   const cap = maxDeficit(t, weight, share);
+  // No pace to aim for (no goal date, or it has passed): cut at the safe
+  // pace, the 25% cap (decided 3 Dec 2026), and the screens ask for a date.
+  if (rate == null) reasons.push('no_pace');
+  const asked = rate == null ? cap : rate > 0 ? (rate * KCAL_PER_KG_FAT) / 7 : 0;
   if (asked > cap) reasons.push('capped');
   const floor = MIN_KCAL[gender] ?? MIN_KCAL.female;
   let kcal = pyRound(t - Math.min(asked, cap));
@@ -197,7 +201,13 @@ export function macroTargets(data, nutrition, today) {
   }
   const hasGoal = p.goal_weight_low_kg != null && p.goal_weight_high_kg != null && p.goal_date;
   const goalMid = hasGoal ? (p.goal_weight_low_kg + p.goal_weight_high_kg) / 2 : null;
-  const rate = start != null && hasGoal ? targetRate(start, goalMid, planStartOf(data, nutrition), p.goal_date) : null;
+  // The pace is counted from the day this goal was set (logic test A4), not
+  // from setup day. A goal date that has passed gives no pace: the safe one.
+  const datePassed = Boolean(hasGoal && p.goal_date <= today);
+  const goalStart = currentGoal(data)?.set_on || planStartOf(data, nutrition);
+  const reached = goalMid != null && weight <= goalMid;
+  // With no goal saved at all there is nothing to cut towards: maintenance.
+  const rate = !currentGoal(data) && !hasGoal ? 0 : start != null && hasGoal && !datePassed ? targetRate(start, goalMid, goalStart, p.goal_date) : reached ? 0 : null;
   const b = bmr(weight, p.height_cm, age, p.gender);
   const activeAvg = data.settings?.health?.adaptive === true ? activeKcalAverage(data.health_daily, today) : null;
   const t = activeAvg != null ? watchTdee(b, activeAvg) : tdee(b, p.activity_level);
@@ -206,7 +216,8 @@ export function macroTargets(data, nutrition, today) {
   const mode = safeMode(data, asked, today);
   // Ramadan: at most 15% of TDEE, none with the no_fasting_deficit gate.
   const share = deficitShare(data, today, nutrition.max_deficit_share ?? MAX_DEFICIT_SHARE);
-  const plain = energyTarget({ tdee: t, rate, weight, mode, gender: p.gender, share });
+  const plain0 = energyTarget({ tdee: t, rate, weight, mode, gender: p.gender, share });
+  const plain = datePassed && plain0.reasons.includes('no_pace') ? { ...plain0, reasons: plain0.reasons.map((r) => (r === 'no_pace' ? 'date_passed' : r)) } : plain0;
   // After a reached goal (MAINT-1): maintenance comes in weekly steps.
   // Not while a gate asks for no deficit at all (audit NUT-1): then it is
   // maintenance from today, not a step-up from the cut's kcal.
@@ -219,7 +230,9 @@ export function macroTargets(data, nutrition, today) {
   const adjust = mode === 'lose' || mode === 'recomp' ? adjustTotal(data) : 0;
   if (adjust) {
     const floor = MIN_KCAL[p.gender] ?? MIN_KCAL.female;
-    const limit = pyRound(t - maxDeficit(t, weight, share));
+    // Recomp keeps its own ceiling (15% of TDEE), a cut the 25% cap.
+    const most = mode === 'recomp' ? Math.min(maxDeficit(t, weight, share), t * RECOMP_DEFICIT.high) : maxDeficit(t, weight, share);
+    const limit = pyRound(t - most);
     const wanted = plain.kcal + adjust;
     const kcal = Math.max(floor, limit, wanted);
     const held = kcal > wanted && kcal === limit && limit > floor;
