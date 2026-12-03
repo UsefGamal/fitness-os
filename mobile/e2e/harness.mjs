@@ -85,6 +85,12 @@ const flatWeeks = (d) => {
   // A slower goal than the fixture's own, so the target is under the 25% cap and a cut can still be offered.
   return { ...d, body_logs: logs, meal_logs: meals, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, set_on: '2026-09-01', target_date: '2028-06-01' })) };
 };
+// Two-way check-in: about 1.4 kg a week lost over 4 weeks.
+const fastWeeks = (d) => {
+  const day = (i) => new Date(Date.UTC(2026, 10, 6 - i)).toISOString().slice(0, 10);
+  const logs = Array.from({ length: 28 }, (_, i) => ({ id: 9000 + i, log_date: day(i), weight_kg: Math.round((95 + i * 0.2) * 10) / 10 }));
+  return { ...flatWeeks(d), body_logs: logs };
+};
 const adjusted = (d) => ({ ...d, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, kcal_adjust: [{ on: '2026-11-01', kcal: -150 }] })) });
 // RT-2: run one of the newer ready-made routines from the fixture's start.
 const CONTENT = JSON.parse(readFileSync(new URL('../src/content.json', import.meta.url), 'utf8'));
@@ -423,6 +429,7 @@ export const STATES = [
   { name: 'goal reached on Home', route: '/', data: goalReached, check: (p) => p.getByText(en['maint.title']).waitFor() },
   { name: 'maintenance week on Meals', route: '/meals', data: maintaining, act: toFullMeals },
   { name: 'target check on Home', route: '/', data: flatWeeks, check: (p) => p.getByText(en['tcheck.title']).waitFor() },
+  { name: 'target check: eat more', route: '/', data: fastWeeks, check: (p) => p.getByText(en['tcheck.titleUp']).waitFor() },
   { name: 'adjusted target on Meals', route: '/meals', data: adjusted, act: toFullMeals, check: (p) => p.getByRole('button', { name: en['tcheck.undo'] }).waitFor() },
   // UIUX-2: the app's own 130% text size (Settings > Look).
   { name: 'text 130%: Home', route: '/', data: bigText },

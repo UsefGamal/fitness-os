@@ -290,7 +290,7 @@ function MealPlan() {
       {target.mode === 'lose' && !kcalHidden(data) && (target.reasons || []).some((r) => r === 'no_pace' || r === 'date_passed') ? <div className="row muted small" role="note" style={{ gap: 8, margin: '0 0 12px' }}><span className="grow">{t(target.reasons.includes('date_passed') ? 'meals.datePassed' : 'meals.noDate')}</span><Link to="/profile" className="mini-btn">{t('meals.pickDate')}</Link></div> : null}
       {target.adjust && !kcalHidden(data) ? (
         <div className="row muted small" role="note" style={{ gap: 8, margin: '0 0 12px' }}>
-          <span className="grow">{t('tcheck.note', { kcal: Math.abs(target.adjust) })}</span>
+          <span className="grow">{t(target.adjust > 0 ? 'tcheck.noteUp' : 'tcheck.note', { kcal: Math.abs(target.adjust) })}</span>
           <button type="button" className="mini-btn" onClick={() => update(clearAdjustments)}>{t('tcheck.undo')}</button>
         </div>
       ) : null}
