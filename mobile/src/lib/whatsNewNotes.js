@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.76',
+    items: [
+      { icon: 'info', text: 'Exercise charts: switch between 1RM, top set, volume and reps, over 3 months, 6 months, a year or all.' },
+      { icon: 'info', text: 'Library: filter by equipment, for your own exercises and the photo list together.' },
+    ],
+  },
+  {
     version: '1.1.75',
     items: [
       { icon: 'moon', text: 'Ramadan: Home shows a ring counting down to iftar, then to suhoor through the night.' },

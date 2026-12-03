@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import BodyMap from '../components/BodyMap.jsx';
 import Icon from '../components/Icon.jsx';
 import MuscleTags from '../components/MuscleTags.jsx';
-import { entryFor, thumbOf } from '../lib/catalogue.js';
+import { capitalize, entryFor, thumbOf } from '../lib/catalogue.js';
 import { exerciseGroups, GROUPS16 } from '../lib/muscleGroups.js';
 import * as D from '../lib/data.js';
 import { t } from '../lib/i18n.js';
@@ -27,6 +27,8 @@ export default function Library() {
   // The search, muscle and map come back as they were (Yusuf, 27 Nov).
   const [q, setQ] = useViewState('q', '');
   const [muscle, setMuscle] = useViewState('muscle', null);
+  // Equipment (UX compare item 15): filters your exercises and the photo catalogue together.
+  const [equipment, setEquipment] = useViewState('cat-equipment', '');
   const query = useDeferredValue(q); // typing stays instant while the list catches up
   const [showMap, setShowMap] = useViewState('map', false);
   const { catalogue } = useCatalogue();
@@ -51,10 +53,14 @@ export default function Library() {
   }, [data.exercises, catalogue]);
   // With no muscle or search, only the ones you added yourself show above
   // the groups (or all of yours while the photos load or are missing).
-  const filtered = !!(muscle || query.trim());
+  const filtered = !!(muscle || query.trim() || equipment);
+  // The catalogue's kinds, or your own exercises' while the photos are missing.
+  const kinds = useMemo(() => [...new Set((catalogue ? catalogue.exercises : data.exercises).map((e) => (e.equipment || 'other').toLowerCase()))].sort(), [catalogue, data.exercises]);
+  const gear = (e) => (catalogue ? entryFor(e.name, content.training, catalogue.byId)?.equipment : null) || (e.equipment || 'other').toLowerCase();
   const list = data.exercises
     .filter((e) => (filtered || !catalogue || e.custom))
     .filter((e) => (!muscle || mainOf.get(e.id)?.includes(muscle)) && e.name.toLowerCase().includes(query.trim().toLowerCase()))
+    .filter((e) => !equipment || gear(e) === equipment)
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const add = (e) => {
@@ -75,6 +81,12 @@ export default function Library() {
           <button key={g.key} type="button" className={`chip-btn${muscle === g.key ? ' on' : ''}`} aria-pressed={muscle === g.key} onClick={() => setMuscle(muscle === g.key ? null : g.key)}>{g.label}</button>
         ))}
       </div>
+      {kinds.length ? (
+        <select value={equipment} onChange={(e) => setEquipment(e.target.value)} aria-label={t('aria.equipment')} style={{ margin: '12px 0 4px' }}>
+          <option value="">{t('library.anyEquipment')}</option>
+          {kinds.map((k) => <option key={k} value={k}>{capitalize(k)}</option>)}
+        </select>
+      ) : null}
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 4, marginBottom: 8 }} aria-expanded={showMap} onClick={() => setShowMap(!showMap)}><Icon name="person" /> {t(showMap ? 'library.hideMap' : 'library.showMap')}</button>
       {showMap ? (
         <section className="card">
@@ -101,7 +113,7 @@ export default function Library() {
       </div>
       </>
       ) : null}
-      <Catalogue q={query} muscle={muscle} onPick={setMuscle} />
+      <Catalogue q={query} muscle={muscle} equipment={equipment} onPick={setMuscle} />
       <form className="card stack" onSubmit={add}>
         <strong>{t('library.add')}</strong>
         <input type="text" placeholder="Name" value={newName} onChange={(e) => setNewName(e.target.value)} aria-label={t('aria.newExercise')} />

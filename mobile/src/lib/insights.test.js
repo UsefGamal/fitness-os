@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { e1rmSeries, lastTrained, monthLabels, recoveryState, setsByGroup, plannedPerWeek, strengthMove, totalVolume, weightVs, trackedExercises, volumeLevel, weekNeed, weekStreaks, yearGrid } from './insights.js';
+import { e1rmSeries, exerciseSeries, inRange, lastTrained, monthLabels, recoveryState, setsByGroup, plannedPerWeek, strengthMove, totalVolume, weightVs, trackedExercises, volumeLevel, weekNeed, weekStreaks, yearGrid } from './insights.js';
 
 const exercises = [{ id: 1, name: 'Bench', muscle_group: 'Chest' }, { id: 2, name: 'Squat', muscle_group: 'Legs' }];
 const w = (id, log_date, sets) => ({ id, log_date, workout_type: 'gym', sets: sets.map(([exercise_id, weight_kg, reps], i) => ({ id: id * 10 + i, exercise_id, weight_kg, reps })) });
@@ -117,4 +117,21 @@ test('weightVs compares the latest weigh-in with one about four weeks back', () 
   assert.equal(weightVs({ body_logs: [b('2026-11-18', 102)] }, '2026-11-19'), null);
   assert.equal(weightVs({ body_logs: [b('2026-11-01', 103), b('2026-11-18', 102)] }, '2026-11-19'), null, 'nothing four weeks back');
   assert.equal(weightVs({ body_logs: [b('2026-09-01', 110), b('2026-11-18', 102)] }, '2026-11-19'), null, 'too old to compare');
+});
+
+test('exercise charts: heaviest set, volume and reps per day, and a date range', () => {
+  const set = (exercise_id, weight_kg, reps, extra = {}) => ({ exercise_id, weight_kg, reps, ...extra });
+  const data = { workouts: [
+    { log_date: '2026-11-01', sets: [set(1, 60, 8), set(1, 70, 5), set(1, 40, 10, { is_warmup: true })] },
+    { log_date: '2026-11-08', sets: [set(1, 72.5, 5), set(1, 0, 12), set(2, 100, 5)] },
+    { log_date: '2026-05-01', sets: [set(1, 50, 8)] },
+  ] };
+  assert.deepEqual(exerciseSeries(data, 1, 'top'), [{ date: '2026-05-01', value: 50 }, { date: '2026-11-01', value: 70 }, { date: '2026-11-08', value: 72.5 }]);
+  assert.deepEqual(exerciseSeries(data, 1, 'volume').map((p) => p.value), [400, 830, 362.5]);
+  assert.deepEqual(exerciseSeries(data, 1, 'reps').map((p) => p.value), [8, 8, 12]);
+  assert.deepEqual(exerciseSeries(data, 1, 'e1rm'), e1rmSeries(data, 1));
+  const all = exerciseSeries(data, 1, 'top');
+  assert.equal(inRange(all, '2026-11-10', '3m').length, 2);
+  assert.equal(inRange(all, '2026-11-10', '1y').length, 3);
+  assert.equal(inRange(all, '2026-11-10', 'all'), all);
 });

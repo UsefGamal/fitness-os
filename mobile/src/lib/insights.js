@@ -178,6 +178,38 @@ export function e1rmSeries(data, exerciseId) {
   return [...best].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, value]) => ({ date, value: Math.round(value * 10) / 10 }));
 }
 
+/** What an exercise chart can show (UX compare item 15). */
+export const CHART_METRICS = ['e1rm', 'top', 'volume', 'reps'];
+export const CHART_RANGES = ['3m', '6m', '1y', 'all'];
+const RANGE_DAYS = { '3m': 91, '6m': 182, '1y': 365 };
+
+/** One point per day for an exercise: estimated 1RM, the heaviest set, the
+ * day's volume (kg x reps) or the most reps in a set. Warm-ups, holds and
+ * distances don't count (isLoadSet); reps also count bodyweight sets.
+ * @returns {{ date: string, value: number }[]} */
+export function exerciseSeries(data, exerciseId, metric = 'e1rm') {
+  if (metric === 'e1rm') return e1rmSeries(data, exerciseId);
+  const byDay = new Map();
+  for (const w of data.workouts) {
+    for (const s of w.sets) {
+      if (s.exercise_id !== exerciseId) continue;
+      if (metric === 'reps' ? !isWorkSet(s) || !(s.reps > 0) : !isLoadSet(s) || !(s.weight_kg > 0)) continue;
+      const v = metric === 'top' ? s.weight_kg : metric === 'reps' ? s.reps : s.weight_kg * (s.reps || 0);
+      const was = byDay.get(w.log_date) || 0;
+      byDay.set(w.log_date, metric === 'volume' ? was + v : Math.max(was, v));
+    }
+  }
+  return [...byDay].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, value]) => ({ date, value: Math.round(value * 10) / 10 }));
+}
+
+/** Points in the last 3 months, 6 months or year up to `today`, or all. */
+export function inRange(points, today, range) {
+  const days = RANGE_DAYS[range];
+  if (!days) return points;
+  const from = addDays(today, -(days - 1));
+  return points.filter((p) => p.date >= from && p.date <= today);
+}
+
 /** Exercises with logged weight, most-trained first.
  * @param {import('../types').Data} data
  * @returns {{ id: number, name: string, sessions: number }[]} */
