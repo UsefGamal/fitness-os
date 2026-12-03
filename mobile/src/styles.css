@@ -247,7 +247,7 @@ button.set-n::after { content: ''; position: absolute; inset: -8px; }
 .set-n.t-failure { background: color-mix(in srgb, var(--orange) 22%, transparent); color: var(--orange); }
 .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--muted); border-radius: 22px; }
 .icon-btn:active { background: var(--surface2); }
-.sheet-x { flex-shrink: 0; } /* the close button keeps its 44px beside a long title */
+.sheet-x { flex: none; margin-block: -8px; margin-inline-end: -10px; color: var(--text); }
 
 .ex-card { background: var(--surface); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; width: 100%; border: 0; text-align: start; color: var(--text); display: block; }
 /* No green ring: the open card is already the big one (29 Nov calm set list). */
@@ -1785,3 +1785,6 @@ details.warm-more[open] { padding-bottom: 16px; }
 .add-food-btn { margin-top: 4px; }
 .add-food-btn.inline { margin-top: 0; }
 .repeat-btn { margin: 0 0 10px; }
+
+/* Do this again on a past workout (UX-14). */
+.again-btn { margin: 0 0 12px; }

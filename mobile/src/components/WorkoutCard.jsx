@@ -62,7 +62,8 @@ export default function WorkoutCard({ next, day, time, todays, changed, ready, r
       <div className="session-row">
         <div className="session-icon"><Icon name="dumbbell" /></div>
         <div className="grow">
-          <div className="session-name">{next.label}</div>
+          {/* Done something else today (UX-14 Do this again, or a picked session): name what was done. */}
+          <div className="session-name">{todays?.finished_at && todays.session_key && todays.session_key !== next.key ? todays.notes || next.label : next.label}</div>
           {size ? <div className="session-sub">{size}</div> : null}
           {starter && !todays?.finished_at ? <div className="starter-line">{t('starter.session', { n: starter.next, all: starter.total })}</div> : null}
         </div>
