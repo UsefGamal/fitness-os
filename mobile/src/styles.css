@@ -1772,3 +1772,8 @@ details.warm-more[open] { padding-bottom: 16px; }
 .chal-done-ring .chal-done-num { position: absolute; }
 .chal-done-ring .chal-ring circle { stroke-width: 8; }
 .challenge-line .chev { color: var(--faint); }
+
+/* Pause week row under the Stats tiles (UX-12). */
+.pause-row { margin: 8px 2px 4px; gap: 8px; }
+.pause-row > span { flex: 1; min-width: 0; }
+.pause-row > .btn { white-space: nowrap; flex-shrink: 0; }
