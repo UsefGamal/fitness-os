@@ -18,6 +18,7 @@ import { addDays, longWeekday, shortWeekday } from './dates.js';
 import * as D from './data.js';
 import { eveningDone, eveningOn } from './evening.js';
 import { weekStreaks } from './insights.js';
+import { pauseHolds } from './streakPause.js';
 import { macroTargets } from './macros.js';
 import { activePlan } from './plan.js';
 import { slotLabel } from './meals.js';
@@ -57,7 +58,8 @@ export function widgetDays(data, content, today) {
   const times = effectiveTimes(data, content, today);
   // Weeks in a row, the same streak as Home and Stats (REW-1).
   // Back after a gap: no streak at all, so nothing says one ended (BACK-1).
-  const streak = comeback(data, today) ? 0 : weekStreaks(data, today).current;
+  // A paused week holds the streak through the gap (UX-12).
+  const streak = comeback(data, today) && !pauseHolds(data, today) ? 0 : weekStreaks(data, today).current;
   // SEC-11: the widget is on the home screen for anyone to see; this hides
   // protein, water and what the next meal is.
   const hide = widgetPrivate(data);

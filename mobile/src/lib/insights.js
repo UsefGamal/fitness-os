@@ -4,6 +4,7 @@
 // insights.test.js.
 import { addDays, daysBetween, fromISO, LOCALE, weekStart } from './dates.js';
 import { e1rm, isLoadSet, isWorkSet } from './data.js';
+import { pausedWeeks } from './streakPause.js';
 
 export const GROUPS = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core'];
 export const RECOVER_DAYS = 2; // a group trained in the last 48 h is still recovering
@@ -139,20 +140,25 @@ export function weekStreaks(data, today, min) {
   const week = { done: done(thisWeek), need: need(thisWeek), planned: weekPlanned(data)(thisWeek) };
   if (!days.size) return { current: 0, longest: 0, week };
   const hit = (k) => done(k) >= need(k);
+  // A paused week (streakPause.js) is skipped: kept, it still counts; missed, the run carries on through it.
+  const paused = pausedWeeks(data);
+  const skip = (k) => paused.has(k) && !hit(k);
   let longest = 0;
   let run = 0;
   const firstWeek = [...days.keys()].sort()[0];
   for (let k = firstWeek; k <= thisWeek; k = addDays(k, 7)) {
+    if (skip(k)) continue;
     run = hit(k) ? run + 1 : 0;
     longest = Math.max(longest, run);
   }
   let current = 0;
   let k = thisWeek;
   if (!hit(k)) k = addDays(k, -7);
-  while (hit(k)) {
-    current += 1;
+  while (k >= firstWeek && (hit(k) || skip(k))) {
+    if (hit(k)) current += 1;
     k = addDays(k, -7);
   }
+  if (paused.has(thisWeek)) week.paused = true;
   return { current, longest, week };
 }
 

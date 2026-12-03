@@ -7,6 +7,7 @@ import WeightPace from '../components/WeightPace.jsx';
 import { goalProgress } from '../lib/progress.js';
 import EmptyState from '../components/EmptyState.jsx';
 import Sheet from '../components/Sheet.jsx';
+import PauseSheet from '../components/PauseSheet.jsx';
 import Icon from '../components/Icon.jsx';
 import LineChart from '../components/LineChart.jsx';
 import { KeptChart, WeeksChart } from '../components/OverviewCharts.jsx';
@@ -60,7 +61,8 @@ function FitnessTestRow({ data, today }) {
 
 /** The shared header: two numbers, consistency with the calendar folded
  * away, and the two links. */
-function Summary({ data, today }) {
+function Summary({ data, update, today }) {
+  const [pausing, setPausing] = useState(false);
   const grid = useMemo(() => yearGrid(data, today), [data, today]);
   const weeks = weekStreaks(data, today);
   const days = activeDays(data.workouts, today);
@@ -72,6 +74,13 @@ function Summary({ data, today }) {
         <div className="stat-tile macro"><div className="stat-tile-label">{t('stats.sessions7')}</div><div className="macro-value">{sessionsLast7(data.workouts, today)}</div></div>
         <div className="stat-tile macro"><div className="stat-tile-label">{t('stats.streak')}</div><div className="macro-value">{t('stats.weeks', { n: weeks.current })}</div></div>
       </div>
+      {weeks.current > 0 || weeks.week.paused ? (
+        <div className="row between pause-row">
+          <span className="muted small">{t(!weeks.week.paused ? 'pause.hint' : weeks.week.done >= weeks.week.need ? 'pause.keptNow' : 'pause.pausedNow')}</span>
+          <button type="button" className="btn ghost small" onClick={() => setPausing(true)}>{t('pause.open')}</button>
+        </div>
+      ) : null}
+      {pausing ? <PauseSheet data={data} update={update} today={today} onClose={() => setPausing(false)} /> : null}
       <Readiness data={data} today={today} />
       <section className="card">
         <div className="row between"><strong>{t('ov.weeksTitle')}</strong><span className="muted small">{t('ov.weeksSub')}</span></div>
@@ -765,7 +774,7 @@ export default function Stats() {
       <div className="seg stats-tabs" data-tour="stats-tabs" role="tablist" aria-label={t('tab.stats')}>
         {tabs.map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(`stats.tab.${k}`)}</button>)}
       </div>
-      {tab === 'overview' ? <Summary data={data} today={today} /> : null}
+      {tab === 'overview' ? <Summary data={data} update={update} today={today} /> : null}
       {tab === 'muscles' ? <Muscles data={data} today={today} /> : null}
       {tab === 'strength' ? <Strength data={data} today={today} /> : null}
       {tab === 'body' && weightOn ? <Body data={data} update={update} today={today} /> : null}

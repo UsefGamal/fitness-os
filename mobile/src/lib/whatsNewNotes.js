@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.71',
+    items: [
+      { icon: 'info', text: 'Sick or away? Pause a week from Stats and your streak waits for you. 4 pauses a year.' },
+    ],
+  },
+  {
     version: '1.1.70',
     items: [
       { icon: 'info', text: 'The first tour is six stops now, one per page. Help > Show the tour again still walks through everything.' },
