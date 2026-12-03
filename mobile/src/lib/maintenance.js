@@ -41,8 +41,10 @@ function trendOn(series, date) {
 
 /** Where the reverse stands today. Each finished week since the start adds
  * one step unless the trend rose more than CLIMB_KG in it (a week with too
- * few weigh-ins to tell still steps: the steps are small). After `weeks`
- * finished weeks, or when the steps reach maintenance, it is done.
+ * few weigh-ins to tell still steps: the steps are small). A held week is
+ * added to the end, so every step is still taken (decided 3 Dec 2026), up
+ * to MAX_WEEKS extra weeks. It is done once `weeks` steps are taken, the
+ * steps reach maintenance, or the extra weeks run out.
  * @returns {{ kcal: number, week: number, weeks: number, steps: number, held: number, done: boolean, heldLast: boolean, next_on: string | null }} */
 export function reverseStatus(reverse, logs, tdeeKcal, today) {
   const { from_kcal: from, started_on: start } = reverse;
@@ -54,7 +56,8 @@ export function reverseStatus(reverse, logs, tdeeKcal, today) {
   let steps = 0;
   let held = 0;
   let heldLast = false;
-  for (let w = 0; w < Math.min(finished, weeks); w += 1) {
+  let w = 0;
+  for (; w < finished && steps < weeks && held < MAX_WEEKS; w += 1) {
     const a = trendOn(series, addDays(start, w * 7));
     const b = trendOn(series, addDays(start, (w + 1) * 7));
     const climbed = a != null && b != null && b - a > CLIMB_KG;
@@ -62,11 +65,12 @@ export function reverseStatus(reverse, logs, tdeeKcal, today) {
     else steps += 1;
     heldLast = climbed;
   }
-  const done = finished >= weeks || from + steps * step >= tdeeKcal;
+  const total = weeks + held;
+  const done = steps >= weeks || held >= MAX_WEEKS || from + steps * step >= tdeeKcal;
   const kcal = done ? Math.round(tdeeKcal) : Math.round(from + steps * step);
   return {
-    kcal, week: Math.min(finished + 1, weeks), weeks, steps, held, done, heldLast,
-    next_on: done ? null : addDays(start, (finished + 1) * 7),
+    kcal, week: Math.min(w + 1, total), weeks: total, steps, held, done, heldLast,
+    next_on: done ? null : addDays(start, (w + 1) * 7),
   };
 }
 

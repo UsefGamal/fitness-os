@@ -68,6 +68,19 @@ export const BACKUP_OLD_DAYS = 14;
  *   backup: days since the last backup, null if never (ok under 14)
  * @param {import('../types').Data} data @param {any} training
  * @param {string[]} slots @param {string} today @param {number} [now] ms */
+/** Days of use before the checks show (FLOW-5): on day 1 every row reads
+ * "worth a look" (0% of meals, 1 weigh-in), which only nags. */
+export const HEALTH_AFTER_DAYS = 7;
+
+/** Is there a week of use to judge? From setup's date, else the first log;
+ * an install with no date at all (older phones) shows them. */
+export function healthReady(data, today) {
+  const dates = [data?.setup?.done_on, ...(data?.body_logs || []).map((l) => l.log_date), ...(data?.workouts || []).map((w) => w.log_date)].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d || ''));
+  if (!dates.length) return true;
+  const first = dates.sort()[0];
+  return addDays(first, HEALTH_AFTER_DAYS) <= today;
+}
+
 export function dataHealth(data, training, slots, today, now = Date.now()) {
   const from = addDays(today, -(HEALTH_DAYS - 1));
   const weighins = new Set((data.body_logs || []).filter((l) => l.weight_kg > 0 && l.log_date >= from && l.log_date <= today).map((l) => l.log_date)).size;

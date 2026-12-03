@@ -17,34 +17,35 @@ export const TOUR = [
   { id: 'appbar', page: '/', target: 'appbar' },
   { id: 'settings', page: '/', target: 'settings' },
   { id: 'tabbar', page: '/', target: 'tabbar' },
-  { id: 'workout', page: '/', target: 'workout' },
+  { id: 'workout', page: '/', target: 'workout', short: true },
   { id: 'today', page: '/', target: 'today' },
   { id: 'weight', page: '/', target: 'weight', when: 'weight' },
-  { id: 'plan', page: '/plan', target: 'tab-plan', tab: true },
+  { id: 'plan', page: '/plan', target: 'tab-plan', tab: true, short: true },
   { id: 'planWeek', page: '/plan', target: 'plan-week' },
   { id: 'planRoutines', page: '/plan', target: 'plan-routines' },
   { id: 'planMine', page: '/plan', target: 'plan-mine' },
-  { id: 'start', page: '/workout', target: 'tab-workout', tab: true },
+  { id: 'start', page: '/workout', target: 'tab-workout', tab: true, short: true },
   { id: 'startGo', page: '/workout', target: ['start-go', 'start-pick'] },
-  { id: 'meals', page: '/meals', target: 'tab-meals', tab: true, when: 'meals' },
+  { id: 'meals', page: '/meals', target: 'tab-meals', tab: true, when: 'meals', short: true },
   { id: 'mealsMacros', page: '/meals', target: 'meals-macros', when: 'meals' },
   { id: 'mealsCard', page: '/meals', target: 'meals-card', when: 'meals' },
   { id: 'mealsShop', page: '/meals', target: 'meals-shop', when: 'meals' },
   { id: 'library', page: '/library', target: ['tab-library', 'library-search'], tab: true },
   { id: 'libraryChips', page: '/library', target: 'library-chips' },
-  { id: 'stats', page: '/stats', target: 'tab-stats', tab: true },
+  { id: 'stats', page: '/stats', target: 'tab-stats', tab: true, short: true },
   { id: 'statsTabs', page: '/stats', target: 'stats-tabs' },
-  { id: 'settingsSearch', page: '/settings', target: 'settings-search' },
+  { id: 'settingsSearch', page: '/settings', target: 'settings-search', short: true },
   { id: 'bye', page: '/', target: null },
 ];
 
 /** The page each stop's name shows in the count ("Plan · 3 of 20"). */
 export const PAGE_NAME = { '/': 'tab.home', '/plan': 'tab.plan', '/workout': 'tab.start', '/meals': 'tab.meals', '/library': 'tab.library', '/stats': 'tab.stats', '/settings': 'settings.title' };
 
-/** The stops for this phone: Meals stops only with Meals on, the weight
- * stop only when weight is shown. `on` { meals, weight } booleans. */
-export function tourStops(on = {}) {
-  return TOUR.filter((s) => !s.when || on[s.when] !== false);
+/** The stops for this phone: the six `short` ones after setup, every stop
+ * with `full` (Help > Show the tour again). Meals stops only with Meals on,
+ * the weight stop only when weight is shown. `on` { meals, weight } booleans. */
+export function tourStops(on = {}, { full = false } = {}) {
+  return TOUR.filter((s) => (full || s.short) && (!s.when || on[s.when] !== false));
 }
 
 /** Which of a stop's targets to light, from `present` (data-tour names on
@@ -74,7 +75,7 @@ export function finishTour(data, today, { skipped = false } = {}) {
  * install) gets a setup stamp too, so the tour can play there. */
 export function replayTour(data, today) {
   const setup = data.setup?.done_on ? data.setup : { ...(data.setup || {}), done_on: today };
-  return { ...data, setup, settings: { ...data.settings, tour: {} } };
+  return { ...data, setup, settings: { ...data.settings, tour: { full: true } } };
 }
 
 const GAP = 12; // between the lit control and the tip
