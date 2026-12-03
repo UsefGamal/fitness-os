@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.89',
+    items: [
+      { icon: 'bell', text: 'New Bedtime reminder under Settings > reminders: 10 PM before a 7 AM session. Off until you turn it on.' },
+    ],
+  },
+  {
     version: '1.1.87',
     items: [
       { icon: 'cart', text: 'Shopping list: mark what you always have at home, like salt or oil, and it leaves the list every week.' },
