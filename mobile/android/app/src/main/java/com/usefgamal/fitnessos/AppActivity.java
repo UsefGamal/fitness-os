@@ -10,6 +10,7 @@ import androidx.activity.BackEventCompat;
 import androidx.activity.OnBackPressedCallback;
 
 import com.getcapacitor.BridgeActivity;
+import com.usefgamal.fitnessos.speech.SpeechPlugin;
 import com.usefgamal.fitnessos.appicon.AppIconPlugin;
 import com.usefgamal.fitnessos.appinfo.AppInfoPlugin;
 import com.usefgamal.fitnessos.backup.BackupFolderPlugin;
@@ -33,6 +34,7 @@ public class AppActivity extends BridgeActivity {
         registerPlugin(CrashPlugin.class);
         registerPlugin(BackupFolderPlugin.class);
         registerPlugin(AppIconPlugin.class);
+        registerPlugin(SpeechPlugin.class);
         super.onCreate(savedInstanceState);
         fixTextZoom();
         addPredictiveBack();

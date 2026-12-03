@@ -694,6 +694,7 @@ function TrainingSettings({ data, update }) {
           <Toggle icon="sound" on={t.sounds} onClick={() => set({ sounds: !t.sounds })} title={tr('set.sounds')} />
           {t.sounds ? (
             <>
+              <Toggle icon="waves" on={t.voice !== false} onClick={() => set({ voice: t.voice === false })} title={tr('set.voice')} note={tr('set.voiceSub')} />
               <Choice label={tr('set.volume')} value={t.volume} onChange={(v) => set({ volume: v })} options={Object.keys(VOLUMES).map((k) => [k, k[0].toUpperCase() + k.slice(1)])} />
               <Choice label={tr('set.soundSet')} value={t.sound_set} onChange={(v) => set({ sound_set: v })} options={Object.entries(SOUND_SETS)} />
               <button type="button" className="list-row" onClick={() => { unlockAudio(); feedback('test', { force: true }); }}><Icon name="play" /><div className="grow">{tr('set.testSound')}</div></button>

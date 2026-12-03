@@ -56,6 +56,7 @@ export const SETTINGS_INDEX = [
   { label: 'levels.title', to: '/settings/training', words: 'level experience beginner intermediate experienced' },
   { label: 'set.equipment', to: '/settings/training', words: 'equipment gym home dumbbell barbell cable machine' },
   { label: 'set.sounds', to: '/settings/training', words: 'sound volume beep chime' },
+  { label: 'set.voice', to: '/settings/training', words: 'voice speak spoken talk cue read aloud tts' },
   { label: 'settings.vibration', to: '/settings/training', words: 'vibrate haptics buzz' },
   { label: 'gym.title', to: '/settings/training', words: 'gym mode big buttons' },
   { label: 'set.barPlates', to: '/settings/training', words: 'bar plates barbell warm-up' },

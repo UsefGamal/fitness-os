@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.75',
+    items: [
+      { icon: 'info', text: 'Spoken cues: intervals and stretches now say each move, rest and what comes next out loud, so your phone can stay on the floor.' },
+      { icon: 'info', text: 'It uses your phone\'s own voice and works offline. Turn it off in Settings > Training > Sounds.' },
+    ],
+  },
+  {
     version: '1.1.74',
     items: [
       { icon: 'info', text: 'New "Tafra week" widget: your week, sessions done and your streak, on the home screen.' },
