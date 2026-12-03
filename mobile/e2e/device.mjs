@@ -200,7 +200,7 @@ async function wrapUp(browser) {
   await page.goto(`${URL0}#/`);
   await page.addStyleTag({ content: '.fanfare,.intro,.toast{display:none!important}' });
   // What's new opens first on a new version: close it.
-  const news = page.getByRole('dialog').getByRole('button', { name: 'Done', exact: true });
+  const news = page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true });
   if (await news.isVisible({ timeout: 3000 }).catch(() => false)) { await news.click(); await page.waitForTimeout(600); }
   const open = page.getByRole('button', { name: /See your week/ });
   const shown = await open.isVisible({ timeout: 8000 }).catch(() => false);
@@ -237,7 +237,7 @@ async function comebackDay(browser) {
   const { ctx, page, errors } = await context(browser, { store: { [KEY]: JSON.stringify({ ...base, exercises, workouts }) } });
   await page.goto(`${URL0}#/`);
   await page.addStyleTag({ content: '.fanfare,.intro,.toast{display:none!important}' });
-  const news = page.getByRole('dialog').getByRole('button', { name: 'Done', exact: true });
+  const news = page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true });
   if (await news.isVisible({ timeout: 3000 }).catch(() => false)) { await news.click(); await page.waitForTimeout(600); }
   const welcome = await page.getByText('Welcome back', { exact: true }).isVisible({ timeout: 8000 }).catch(() => false);
   const chip = await page.getByText(/-week streak/).count();

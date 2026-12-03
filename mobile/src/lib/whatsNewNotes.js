@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.67',
+    items: [
+      { icon: 'info', text: 'Pop-ups close with an X in the corner. Done no longer sits on the Finish workout sheet, where it looked like Save.' },
+      { icon: 'info', text: 'With TalkBack on, swiping stays inside the open pop-up or the tour, not on the page behind it.' },
+    ],
+  },
+  {
     version: '1.1.66',
     items: [
       { icon: 'info', text: 'Add to a workout: on any exercise page, see it first, then add it to one or more workouts.' },
