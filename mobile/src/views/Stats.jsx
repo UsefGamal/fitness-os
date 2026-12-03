@@ -5,6 +5,8 @@ import BodyMap from '../components/BodyMap.jsx';
 import WeighInSheet from '../components/WeighInSheet.jsx';
 import WeightPace from '../components/WeightPace.jsx';
 import { goalProgress } from '../lib/progress.js';
+import { milestones } from '../lib/milestones.js';
+import { celebratesWeightLoss } from '../lib/safety.js';
 import EmptyState from '../components/EmptyState.jsx';
 import Sheet from '../components/Sheet.jsx';
 import PauseSheet from '../components/PauseSheet.jsx';
@@ -734,7 +736,7 @@ function Body({ data, update, today }) {
             </div>
             {vs ? <p className="vs-line" style={{ margin: '10px 0 0' }}><Icon name="trend" className="icon" /> {t(vs.kg < 0 ? 'stats.vsWeightDown' : vs.kg > 0 ? 'stats.vsWeightUp' : 'stats.vsWeightSame', { kg: Math.abs(vs.kg), date: formatDate(vs.date), from: vs.from, now: vs.now })}</p> : null}
             {prog ? <WeightPace data={data} goal={goal} p={prog} today={today} /> : null}
-            <WeightChart logs={data.body_logs} today={today} goalLow={goalLow} goalHigh={goalHigh} />
+            <WeightChart logs={data.body_logs} today={today} goalLow={goalLow} goalHigh={goalHigh} marks={milestones(prog, today, { since: goal?.set_on, celebrate: celebratesWeightLoss(data, today) })?.marks} />
           </>
         )}
       </section>

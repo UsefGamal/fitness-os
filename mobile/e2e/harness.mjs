@@ -153,6 +153,9 @@ export const STATES = [
   { name: 'sheet: same as yesterday', route: '/meals', data: withExtras, act: async (p) => { await toFullMeals(p); await btnNamed(p, en['repeat.open']).first().click(); } },
   { name: 'meals: cooked twice', route: '/meals', act: async (p) => { await toFullMeals(p); await btnNamed(p, en['cook.open']).first().click(); await p.getByText(en['cook.undo'], { exact: true }).first().waitFor(); } },
   { name: 'meals: leftover day', route: '/meals', act: async (p) => { await toFullMeals(p); await btnNamed(p, en['cook.open']).first().click(); await p.getByRole('button', { name: en['meals.nextDay'] }).click(); await p.getByText(/^Leftovers from/).first().waitFor(); } },
+  { name: 'meals: supplements', route: '/meals', data: (d) => ({ ...d, supplements: { list: ['Creatine 5 g', 'Vitamin D', 'Fish oil'], days: { '2026-11-06': ['Creatine 5 g'] } } }), act: async (p) => { await toFullMeals(p); await p.getByRole('button', { name: /Vitamin D/ }).scrollIntoViewIfNeeded(); } },
+  { name: 'meals: supplements edit', route: '/meals', data: (d) => ({ ...d, supplements: { list: ['Creatine 5 g', 'Vitamin D'], days: {} } }), act: async (p) => { await toFullMeals(p); await btnNamed(p, en['supp.edit']).click(); } },
+  { name: 'sheet: food found by barcode', route: '/meals', data: (d) => ({ ...d, my_foods: (d.my_foods || []).map((f, i) => (i === 0 ? { ...f, barcode: '6221234567891' } : f)) }), act: async (p) => { await toFullMeals(p); await btnNamed(p, en['other.open']).first().click(); await p.getByRole('textbox', { name: en['barcode.label'] }).fill('6221234567891'); await p.getByText(/^Found: /).waitFor(); } },
   { name: 'sheet: ate something else', route: '/meals', act: async (p) => { await toFullMeals(p); await btnNamed(p, en['other.open']).first().click(); } },
   { name: "sheet: what's new", route: '/settings/about', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['whatsNew.title']}`) }).first().click() },
   { name: 'settings: search', route: '/settings', act: async (p) => { await p.getByRole('button', { name: en['settings.search'] }).click(); await p.getByRole('searchbox').fill('rest'); } },
@@ -176,6 +179,8 @@ export const STATES = [
     },
   })),
   { name: 'library: one group', route: '/library', act: (p) => p.getByRole('button', { name: 'Shoulders', exact: true }).first().click() },
+  { name: 'library: equipment filter', route: '/library', act: async (p) => { const s = p.getByRole('combobox', { name: 'Equipment' }); await s.waitFor(); await s.selectOption('dumbbell'); } },
+  { name: 'exercise: chart top set, 3 months', route: '/library/1', act: async (p) => { await p.getByRole('button', { name: en['chart.m.top'], exact: true }).click(); await p.getByRole('button', { name: en['chart.r.3m'], exact: true }).click(); } },
   { name: 'library: search', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('press') },
   // BeFit item 10: Swap by muscle (the chips work without the catalogue).
   {
@@ -199,6 +204,7 @@ export const STATES = [
     await p.locator('input[type=file]').setInputFiles({ name: 'new.png', mimeType: 'image/png', buffer: png });
     await p.getByRole('dialog', { name: en['photos.checkTitle'] }).waitFor();
   } },
+  { name: 'stats: weight milestones', route: '/stats?tab=body', check: (p) => p.getByText(/^Milestones \d+ of \d+$/).first().waitFor() },
   { name: 'stats: recovery counts hard sets', route: '/stats?tab=muscles', data: (d) => { for (const w of d.workouts) if (w.id === 3) { w.log_date = '2026-11-05'; w.sets = [...w.sets, ...w.sets, ...w.sets, ...w.sets, ...w.sets].map((s, i) => ({ ...s, id: 9000 + i })); } return d; }, act: (p) => p.getByRole('button', { name: 'Recovery' }).click() },
   { name: 'stats: body', route: '/stats?tab=body' },
   { name: 'stats: badges', route: '/stats?tab=badges' },

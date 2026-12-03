@@ -8,6 +8,8 @@ import { paceRange } from '../lib/pace.js';
 import { adviceKey, changeGood, goalProgress } from '../lib/progress.js';
 import Icon from './Icon.jsx';
 import RollNumber from './RollNumber.jsx';
+import { milestones } from '../lib/milestones.js';
+import { celebratesWeightLoss } from '../lib/safety.js';
 
 const W = 120;
 const H = 48;
@@ -35,6 +37,7 @@ export default function WeightCard({ data, today, onLog }) {
   const good = change && changeGood(p.mode, change.kg, status);
   const leftText = status === 'reached' ? t('body.inGoal') : p.mode !== 'maintain' ? t('body.toGo', { kg: p.left_kg }) : null;
   const share = Math.round((p.share_done ?? 0) * 100);
+  const ms = status === 'reached' ? null : milestones(p, today, { since: goal?.set_on, celebrate: celebratesWeightLoss(data, today) });
   return (
     <section className="card hero-card" data-tour="weight">
       <div className="card-head">
@@ -70,6 +73,12 @@ export default function WeightCard({ data, today, onLog }) {
             <span className="muted">{t('home.goalKg', { kg: p.target })}</span>
             {leftText ? <span className="muted">{leftText}</span> : null}
           </div>
+          {ms && (ms.fresh || ms.next) ? (
+            <div className={`small milestone-line${ms.fresh ? ' fresh' : ''}`}>
+              <Icon name="medal" className="icon" />
+              <span>{ms.fresh ? t('milestone.fresh', { kg: ms.fresh.kg }) : ms.next ? t('milestone.next', { kg: ms.next.kg, left: Math.round(Math.abs(p.trend - ms.next.kg) * 10) / 10, done: ms.done, all: ms.marks.length }) : null}</span>
+            </div>
+          ) : null}
         </>
       ) : null}
       <button type="button" className="btn outline hero-log" onClick={onLog}><Icon name="plus" /> {t('home.weightLog')}</button>
