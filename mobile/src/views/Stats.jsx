@@ -26,7 +26,7 @@ import { keptWhileCutting, weeklyDays } from '../lib/overview.js';
 import * as D from '../lib/data.js';
 import { e1rmSeries, trackedExercises, weekStreaks, weightVs, yearGrid } from '../lib/insights.js';
 import { entryFor } from '../lib/catalogue.js';
-import { trainedGroups, GROUP16, GROUPS16, groupsOfTarget, groupStats, recoveryOf } from '../lib/muscleGroups.js';
+import { trainedGroups, GROUP16, GROUPS16, groupsOfTarget, groupStats, recoverDays, recoveryOf } from '../lib/muscleGroups.js';
 import { CARDIO_GUIDE_MIN, cardioMinutes, sessionLoads, WORKED_LOAD } from '../lib/sessionLoad.js';
 import { readiness, recoveryExtraDays, TREND_DAYS, watchTrends } from '../lib/activity.js';
 import { useCatalogue } from '../store/catalogue.js';
@@ -159,7 +159,7 @@ function Muscles({ data, today }) {
   }, [data, today, catalogue]);
   const GROUPS = GROUPS16.map((g) => g.key);
   const last = Object.fromEntries(GROUPS.map((g) => [g, stats[g].last]));
-  const status = Object.fromEntries(GROUPS.map((g) => [g, groupStatus(recoveryOf(last[g], today, extra), last[g])]));
+  const status = Object.fromEntries(GROUPS.map((g) => [g, groupStatus(recoveryOf(last[g], today, extra, stats[g].lastSets), last[g])]));
   const fill = Object.fromEntries(GROUPS.map((g) => [g, mode === 'volume' ? BAND_FILL[vol.groups[g].band]
     : mode === 'recovery' ? STATUS_FILL[status[g]] : status[g] === 'untrained' || status[g] === 'none' ? STATUS_FILL.untrained : null]));
   const pick = (g) => setGroup(group === g ? null : g);
@@ -187,7 +187,7 @@ function Muscles({ data, today }) {
               return (
                 <button key={g} type="button" className={`list-row${group === g ? ' on' : ''}`} onClick={() => pick(g)} aria-expanded={group === g}>
                   <span className={`status-dot st-${status[g]}`}><Icon name={STATUS_ICON[status[g]]} className="icon" /></span>
-                  <div className="grow"><div>{GROUP16[g].label}</div><div className="meta">{t(`stats.st.${status[g]}`)}</div></div>
+                  <div className="grow"><div>{GROUP16[g].label}</div><div className="meta">{status[g] === 'recovering' ? t(Math.round(stats[g].lastSets) === 1 ? 'stats.recoveringSet' : 'stats.recoveringSets', { n: Math.round(stats[g].lastSets), d: Math.max(1, recoverDays(stats[g].lastSets) + extra - (daysSince(last[g], today) || 0)) }) : t(`stats.st.${status[g]}`)}</div></div>
                   <span className="muted small">{ago == null ? t('stats.never') : ago === 0 ? t('stats.todayShort') : t('stats.daysAgo', { n: ago })}</span>
                 </button>
               );

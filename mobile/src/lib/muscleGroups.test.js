@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { FRONT, BACK } from '../components/muscleShapes.js';
-import { countByGroup, exerciseGroups, GROUP_OF_OUTLINE, GROUP16, GROUPS16, groupOfMuscle, groupStats, groupsOfTarget, inGroup, musclesOfGroup, outlinesOf, recoveryOf, trainedGroups } from './muscleGroups.js';
+import { countByGroup, exerciseGroups, GROUP_OF_OUTLINE, GROUP16, GROUPS16, groupOfMuscle, groupStats, groupsOfTarget, inGroup, musclesOfGroup, outlinesOf, recoverDays, recoveryOf, trainedGroups } from './muscleGroups.js';
 import { MUSCLES, musclesOf } from './muscles.js';
 import { smoothPath } from './muscleMap.js';
 
@@ -66,9 +66,9 @@ test('sets this week and last trained per group, from every logged set', () => {
   let calls = 0;
   const of = (id) => { calls += 1; return id === 1 ? { main: ['chest'], helpers: ['triceps'] } : { main: ['quads'], helpers: [] }; };
   const s = groupStats(data, of, '2026-11-19');
-  assert.deepEqual(s.chest, { sets: 2, last: '2026-11-18' });
-  assert.deepEqual(s.triceps, { sets: 1, last: null });
-  assert.deepEqual(s.quads, { sets: 0, last: '2026-11-01' });
+  assert.deepEqual(s.chest, { sets: 2, last: '2026-11-18', lastSets: 2 });
+  assert.deepEqual(s.triceps, { sets: 1, last: null, lastSets: 0 });
+  assert.deepEqual(s.quads, { sets: 0, last: '2026-11-01', lastSets: 1 });
   assert.ok(calls <= 2, 'each exercise looked up once');
 });
 
@@ -111,15 +111,39 @@ test('sessions without sets add light sets, and mark a group worked from enough 
     ? [{ groups: { main: ['quads', 'calves'], helpers: ['forearms'] }, sets: 3 }]
     : [{ groups: { main: ['quads'], helpers: [] }, sets: 1 }]);
   const s = groupStats(data, () => ({ main: [], helpers: [] }), '2026-11-19', 7, loadsOf, 1.5);
-  assert.deepEqual(s.quads, { sets: 4, last: '2026-11-18' });
-  assert.deepEqual(s.forearms, { sets: 1.5, last: null });
+  assert.deepEqual(s.quads, { sets: 4, last: '2026-11-18', lastSets: 3 });
+  assert.deepEqual(s.forearms, { sets: 1.5, last: null, lastSets: 0 });
   // A light session alone doesn't mark the group worked.
   const light = groupStats({ workouts: [data.workouts[1]] }, () => ({ main: [], helpers: [] }), '2026-11-19', 7, loadsOf, 1.5);
-  assert.deepEqual(light.quads, { sets: 1, last: null });
+  assert.deepEqual(light.quads, { sets: 1, last: null, lastSets: 0 });
 });
 
 test('a poor night keeps muscles recovering a day longer', () => {
   assert.equal(recoveryOf('2026-11-17', '2026-11-19'), 'ready');
   assert.equal(recoveryOf('2026-11-17', '2026-11-19', 1), 'recovering');
   assert.equal(recoveryOf('2026-11-16', '2026-11-19', 1), 'ready');
+});
+
+test('recovery grows with the hard sets done that day', () => {
+  assert.deepEqual([undefined, 1, 2, 3, 9, 10, 16].map(recoverDays), [2, 1, 1, 2, 2, 3, 3]);
+  // 2 sets yesterday: ready today; 8 sets: still recovering; 12 sets two days ago: recovering.
+  assert.equal(recoveryOf('2026-11-18', '2026-11-19', 0, 2), 'ready');
+  assert.equal(recoveryOf('2026-11-18', '2026-11-19', 0, 8), 'recovering');
+  assert.equal(recoveryOf('2026-11-17', '2026-11-19', 0, 12), 'recovering');
+  assert.equal(recoveryOf('2026-11-16', '2026-11-19', 0, 12), 'ready');
+  // A drop set counts half: 2.5 sets round to 3, the same number the row shows.
+  assert.equal(recoverDays(2.5), 2);
+  assert.equal(recoverDays(9.5), 3);
+  // A poor night still adds a day.
+  assert.equal(recoveryOf('2026-11-18', '2026-11-19', 1, 2), 'recovering');
+});
+
+test('the last day adds up every session that day', () => {
+  const data = { workouts: [
+    { log_date: '2026-11-18', sets: [{ exercise_id: 1 }, { exercise_id: 1 }] },
+    { log_date: '2026-11-18', sets: [{ exercise_id: 1 }] },
+    { log_date: '2026-11-17', sets: [{ exercise_id: 1 }, { exercise_id: 1 }, { exercise_id: 1 }] },
+  ] };
+  const s = groupStats(data, () => ({ main: ['chest'], helpers: [] }), '2026-11-19');
+  assert.equal(s.chest.lastSets, 3);
 });

@@ -104,6 +104,13 @@ export function countByGroup(targets) {
 }
 
 export const RECOVER_DAYS = 2;
+/** Recovery grows with the work done that day (UX compare item 10): a few
+ * hard sets (1-2) need a day, a usual session two, a big one (10+) three. */
+export function recoverDays(sets) {
+  if (sets == null) return RECOVER_DAYS;
+  sets = Math.round(sets); // drop sets and light sessions count in parts
+  return sets < 3 ? 1 : sets >= 10 ? 3 : RECOVER_DAYS;
+}
 export const UNTRAINED_DAYS = 7;
 export const HELPER_SHARE = 0.5;
 
@@ -120,18 +127,20 @@ export const HELPER_SHARE = 0.5;
  * @param {number} [days]
  * @param {(w: any) => { groups: { main: string[], helpers: string[] }, sets: number }[]} [loadsOf]
  * @param {number} [worked]
- * @returns {Record<string, { sets: number, last: string | null }>}
+ * @returns {Record<string, { sets: number, last: string | null, lastSets: number }>}
  */
 export function groupStats(data, groupsOf, today, days = 7, loadsOf = () => [], worked = 1.5) {
   const from = addDays(today, -(days - 1));
-  const out = Object.fromEntries(GROUPS16.map((g) => [g.key, { sets: 0, last: null }]));
+  const out = Object.fromEntries(GROUPS16.map((g) => [g.key, { sets: 0, last: null, lastSets: 0 }]));
   const seen = new Map();
   const of = (id) => {
     if (!seen.has(id)) seen.set(id, groupsOf(id));
     return seen.get(id);
   };
-  const mark = (k, date) => {
-    if (!out[k].last || date > out[k].last) out[k].last = date;
+  // `lastSets`: main hard sets on the last day, every session that day.
+  const mark = (k, date, v) => {
+    if (!out[k].last || date > out[k].last) { out[k].last = date; out[k].lastSets = 0; }
+    if (date === out[k].last) out[k].lastSets += v;
   };
   for (const w of data.workouts) {
     if (w.log_date > today) continue;
@@ -143,7 +152,7 @@ export function groupStats(data, groupsOf, today, days = 7, loadsOf = () => [], 
       for (const k of g.main) {
         if (!out[k]) continue;
         if (recent) out[k].sets += v;
-        mark(k, w.log_date);
+        mark(k, w.log_date, v);
       }
       if (recent) for (const k of g.helpers) if (out[k]) out[k].sets += v * HELPER_SHARE;
     }
@@ -155,18 +164,20 @@ export function groupStats(data, groupsOf, today, days = 7, loadsOf = () => [], 
     }
     for (const [k, sets] of Object.entries(load)) {
       if (recent) out[k].sets += sets;
-      if (sets >= worked) mark(k, w.log_date);
+      if (sets >= worked) mark(k, w.log_date, sets);
     }
   }
   return out;
 }
 
-/** 'recovering' (main muscle in the last 48 h, or `extraDays` more after a
- * poor night), 'ready', or 'untrained' (a week or more, or never). */
-export function recoveryOf(last, today, extraDays = 0) {
+/** 'recovering' (main muscle in the last 1-3 days, by `sets` that day,
+ * see recoverDays; `extraDays` more after a poor night), 'ready', or
+ * 'untrained' (a week or more, or never). Without `sets`, 48 h.
+ * @param {string | null} last @param {string} today @param {number} [extraDays] @param {number} [sets] */
+export function recoveryOf(last, today, extraDays = 0, sets = undefined) {
   if (!last) return 'untrained';
   const ago = daysBetween(last, today);
-  return ago < RECOVER_DAYS + extraDays ? 'recovering' : ago >= UNTRAINED_DAYS ? 'untrained' : 'ready';
+  return ago < recoverDays(sets) + extraDays ? 'recovering' : ago >= UNTRAINED_DAYS ? 'untrained' : 'ready';
 }
 
 /** The finer muscles of a group that have their own label, for chips. */
