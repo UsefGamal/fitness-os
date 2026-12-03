@@ -1,5 +1,5 @@
 // The harness's person (TEST-1 part B): today's data shape, not a v1 file.
-// Built from the Yusuf-like fixture through the real upgrade, then given
+// Built from the sample fixture through the real upgrade, then given
 // what newer screens read: saved foods, a water goal, safety answers and a
 // week of ticked meals (one of them "something else"). Synthetic: no real
 // person's numbers. v1-sample.json itself stays for the goldens.

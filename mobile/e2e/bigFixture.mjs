@@ -1,4 +1,4 @@
-// A 3-year data file (P14-17): Yusuf's fixture plus three years of history
+// A 3-year data file (P14-17): the sample fixture plus three years of history
 // ending on the harness's day, so Home's speed can be checked on a phone
 // that has used the app for a long time. Deterministic: no randomness.
 import { readFileSync } from 'node:fs';
