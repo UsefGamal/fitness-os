@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.88',
+    items: [
+      { icon: 'heart', text: 'Health Connect: after Delete everything or a new install, new workouts no longer replace old ones there.' },
+      { icon: 'heart', text: 'Workouts shared before are written again once, with only the session type and name as the title.' },
+    ],
+  },
+  {
     version: '1.1.87',
     items: [
       { icon: 'cart', text: 'Shopping list: mark what you always have at home, like salt or oil, and it leaves the list every week.' },

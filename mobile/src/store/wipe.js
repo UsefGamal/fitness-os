@@ -4,6 +4,7 @@
 // share copies are wherever the person put them; the Privacy page says so.
 import { Directory, Filesystem } from '@capacitor/filesystem';
 
+import { healthRecordId } from '../lib/health.js';
 import { healthIdsToDelete } from '../lib/privacy.js';
 import { turnOffBackup } from './autoBackup.js';
 import { mirrorIdle } from './mirror.js';
@@ -33,7 +34,7 @@ export async function deleteEverything({ health = false, backups = true } = {}) 
   // First what needs the data to know what to remove.
   if (isNative() && health && data.settings?.health?.enabled) {
     const ids = healthIdsToDelete(data);
-    if (ids.length) await Health.deleteWorkouts({ ids }).catch(() => {});
+    if (ids.length) await Health.deleteWorkouts({ ids, keys: ids.map((id) => healthRecordId(data, id)) }).catch(() => {});
   }
   if (data.settings?.auto_backup?.on) await turnOffBackup({ keepFiles: !backups }).catch(() => {});
   // Nothing may write a copy back from here on.

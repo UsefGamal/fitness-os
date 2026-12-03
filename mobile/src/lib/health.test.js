@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import * as D from './data.js';
-import { clearHealthDeletes, healthTitle, healthWorkouts, mergeWeighIns, pendingHealthDeletes } from './health.js';
+import { clearHealthDeletes, healthRecordId, healthTitle, healthWorkouts, mergeWeighIns, pendingHealthDeletes, RECORD_GEN, recordKeyFor } from './health.js';
 import { content } from './testContent.js';
 
 const at = (iso, h) => new Date(`${iso}T${String(h).padStart(2, '0')}:00:00`).getTime();
@@ -93,6 +93,28 @@ test('a session moved off the session time gets a higher version, so a resync re
   const am = Date.parse('2026-12-02T07:00:00');
   const W = (id, extra) => ({ id, log_date: '2026-12-02', workout_type: 'cardio', sets: [], checklist_items: [], started_at: null, finished_at: 5000, duration_min: 30, ...extra });
   const [, moved] = healthWorkouts({ workouts: [W(1, { workout_type: 'gym', started_at: am, finished_at: am + 3600000 }), W(2)] }, '07:00', '20:00');
-  assert.equal(moved.version, 5001);
-  assert.equal(healthWorkouts({ workouts: [W(3)] }, '07:00', '20:00')[0].version, 5000);
+  assert.equal(moved.version, 5001 + RECORD_GEN);
+  assert.equal(healthWorkouts({ workouts: [W(3)] }, '07:00', '20:00')[0].version, 5000 + RECORD_GEN);
+});
+
+test('each data set keys its Health Connect records, so a fresh start never overwrites old ones (AND-3)', () => {
+  // A copy that already shared workouts keeps the old ids.
+  assert.equal(recordKeyFor({ enabled: true, workouts_since: 0 }, () => 'new'), '');
+  assert.equal(recordKeyFor({ enabled: false, workouts_since: 5 }, () => 'new'), '');
+  // A new or wiped copy gets its own key; a set key is kept.
+  assert.equal(recordKeyFor({}, () => 'abc123'), 'abc123');
+  assert.equal(recordKeyFor({ record_key: 'k9', enabled: true }, () => 'new'), 'k9');
+  assert.equal(recordKeyFor({ record_key: 'BAD KEY!' }, () => 'new'), 'new');
+  assert.match(recordKeyFor({}), /^[a-z0-9]{12}$/);
+  assert.notEqual(recordKeyFor({}), recordKeyFor({}));
+  const keyed = { settings: { health: { record_key: 'k9' } } };
+  assert.equal(healthRecordId(keyed, 3), 'fitness-os-workout-k9-3');
+  assert.equal(healthRecordId({ settings: { health: { record_key: '' } } }, 3), 'fitness-os-workout-3');
+  assert.equal(healthRecordId({}, 3), 'fitness-os-workout-3');
+  const w = { id: 3, log_date: '2026-11-02', workout_type: 'gym', notes: 'Upper', sets: [{ id: 1 }], checklist_items: [], started_at: null, finished_at: 5000 };
+  assert.equal(healthWorkouts({ ...keyed, workouts: [w] })[0].key, 'fitness-os-workout-k9-3');
+});
+
+test('records written before the current generation are replaced by a higher version (AND-04)', () => {
+  assert.ok(RECORD_GEN >= 2);
 });

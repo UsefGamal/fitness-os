@@ -12,6 +12,7 @@ import PrivacyPage from '../components/PrivacyPage.jsx';
 import AutoBackup from '../components/AutoBackup.jsx';
 import { DataHealth } from '../components/DataHealth.jsx';
 import { dateRange } from '../lib/autoBackup.js';
+import { recordKeyFor } from '../lib/health.js';
 import { longDate, todayISO } from '../lib/dates.js';
 import * as D from '../lib/data.js';
 import { MODULES } from '../lib/data.js';
@@ -115,7 +116,8 @@ export default function Settings() {
         setMsg('Health Connect needs both permissions: read weight and write exercise.');
         return;
       }
-      setHealth({ enabled: true, weights_since: 0, workouts_since: 0 });
+      // Its key is picked before workouts_since is reset (lib/health.js, AND-3).
+      setHealth({ enabled: true, record_key: recordKeyFor(health), weights_since: 0, workouts_since: 0 });
       const r = await syncHealth({ all: true });
       setMsg(r ? `Health Connect on. Added ${n(r.weighIns, 'weigh-in')} and shared ${n(r.workouts, 'workout')}.` : 'Health Connect on.');
     } catch (err) {
