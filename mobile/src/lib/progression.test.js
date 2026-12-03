@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { holdRange, isBodyweight, jumpFor, progressionTarget, repRange, stepFor } from './progression.js';
+import { fixedStep, holdRange, isBodyweight, jumpFor, progressionTarget, repRange, stepFor } from './progression.js';
 
 const S = (kg, ...reps) => reps.map((r) => ({ weight_kg: kg, reps: r }));
 
@@ -43,10 +43,11 @@ test('warm-up sets at lighter weights are ignored', () => {
 });
 
 // TRAIN-1: right numbers on day one.
-test('the step fits the move: 1 kg isolation, 2 kg dumbbells, 2.5 kg barbells and machines', () => {
-  assert.equal(stepFor({ mechanic: 'isolation', equipment: 'dumbbell' }), 1);
-  assert.equal(stepFor({ mechanic: 'compound', equipment: 'dumbbell' }), 2);
-  assert.equal(stepFor({ mechanic: 'compound', equipment: 'kettlebells' }), 2);
+test('the step fits the move: 1 kg isolation, 2.5 kg dumbbells, barbells and machines', () => {
+  assert.equal(stepFor({ mechanic: 'isolation', equipment: 'cable' }), 1);
+  assert.equal(stepFor({ mechanic: 'isolation', equipment: 'dumbbell' }), 2.5, 'dumbbells come in 2.5 kg pairs (3 Dec 2026)');
+  assert.equal(stepFor({ mechanic: 'compound', equipment: 'dumbbell' }), 2.5);
+  assert.equal(stepFor({ mechanic: 'compound', equipment: 'kettlebells' }), 2.5);
   assert.equal(stepFor({ mechanic: 'compound', equipment: 'barbell' }), 2.5);
   assert.equal(stepFor({ mechanic: 'compound', equipment: 'machine' }), 2.5);
   // No library entry: as before.
@@ -130,9 +131,28 @@ test('TRN-3: per side, per leg and each arm are understood', () => {
 test('TRN-5: a barbell or EZ-bar move steps by 2.5 kg, isolation or not', () => {
   assert.equal(stepFor({ mechanic: 'isolation', equipment: 'barbell' }), 2.5);
   assert.equal(stepFor({ mechanic: 'isolation', equipment: 'e-z curl bar' }), 2.5);
-  assert.equal(stepFor({ mechanic: 'isolation', equipment: 'dumbbell' }), 1);
   const top = Array(3).fill({ weight_kg: 30, reps: 12 });
   assert.equal(progressionTarget('8-12', 3, [top], { step: 2.5, bar: true }).weightKg, 32.5);
   const ez = Array(3).fill({ weight_kg: 15, reps: 12 });
   assert.equal(progressionTarget('8-12', 3, [ez], { step: 2.5, bar: true }).weightKg, 17.5);
+});
+
+test('logic test fixes (3 Dec 2026): dumbbells, double deload, nothing lighter', () => {
+  const S = (kg, reps, n = 3) => Array.from({ length: n }, () => ({ weight_kg: kg, reps }));
+  const db = { mechanic: 'compound', equipment: 'dumbbell' };
+  // A 12 kg dumbbell at the top of the range goes to the next pair, 14.5 kg.
+  assert.equal(progressionTarget('8-10', 3, [S(12, 10)], { step: stepFor(db), bar: fixedStep(db) }).weightKg, 14.5);
+  assert.equal(fixedStep(db), true);
+  assert.equal(fixedStep({ equipment: 'machine' }), false);
+  assert.equal(fixedStep(null, { barbell: true }), true);
+  // Dropped last time (60 -> 55) and missed once at 55: build back up, no second drop.
+  const after = progressionTarget('8-10', 3, [S(55, 7), S(60, 7)], { step: 2.5 });
+  assert.equal(after.kind, 'repeat');
+  assert.equal(after.weightKg, 55);
+  // Two misses at 55: that is a deload again.
+  assert.equal(progressionTarget('8-10', 3, [S(55, 7), S(55, 7)], { step: 2.5 }).kind, 'deload');
+  // A 2 kg dumbbell can't drop: hold it, never 0 kg.
+  const light = progressionTarget('8-10', 3, [S(2, 6), S(2, 6)], { step: 2.5 });
+  assert.equal(light.weightKg, 2);
+  assert.equal(light.kind, 'repeat');
 });

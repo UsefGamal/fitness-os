@@ -1596,7 +1596,7 @@ export default {
   'stats.earned': 'Earned',
   'shop.range': '{from} to {to}, for the option you picked at each meal (A unless you chose B).',
   'shop.change': 'Change picks in Meals',
-  'shop.resetNote': 'Ticks reset every {day}.',
+  'shop.resetNote': 'Ticks stay with this list for its 7 days, then a new list starts.',
   'quests.weeklyNote': 'Earned from what you log. They reset every {day}.',
   'chal.section': 'Challenge',
   'chal.try': 'Try a challenge',

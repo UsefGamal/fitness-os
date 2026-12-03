@@ -55,21 +55,39 @@ export function mergeWeighIns(data, weights) {
 }
 
 /** Finished workouts as Health Connect exercise sessions. */
-export function healthWorkouts(data, sessionTime = '07:00') {
-  const [h, m] = sessionTime.split(':').map(Number);
-  return data.workouts
+export function healthWorkouts(data, sessionTime = '07:00', eveningTime = '20:00') {
+  const at = (iso, hm) => {
+    const [h, m] = String(hm).split(':').map(Number);
+    const d = fromISO(iso);
+    d.setHours(h || 0, m || 0, 0, 0);
+    return d.getTime();
+  };
+  const durationOf = (w) => (w.duration_min || 60) * 60000;
+  const kept = data.workouts
     // Imported history (Strong, Hevy) came from apps that write their own.
-    .filter((w) => !w.imported && (w.finished_at || w.sets.length || w.checklist_items?.length || w.duration_min))
+    .filter((w) => !w.imported && (w.finished_at || w.sets.length || w.checklist_items?.length || w.duration_min));
+  // Sessions with real times hold their place; a logged one without a start
+  // goes at the session time, else the evening time, else after the day's
+  // last one, so two sessions of a day never overlap (logic test H1).
+  const taken = new Map();
+  const hold = (iso, start, end) => taken.set(iso, [...(taken.get(iso) || []), [start, end]]);
+  const free = (iso, start, end) => (taken.get(iso) || []).every(([a, b]) => end <= a || start >= b);
+  for (const w of kept) if (w.started_at) hold(w.log_date, w.started_at, w.finished_at > w.started_at ? w.finished_at : w.started_at + durationOf(w));
+  const startOf = new Map();
+  for (const w of kept) {
+    if (w.started_at) continue;
+    const len = durationOf(w);
+    let start = [at(w.log_date, sessionTime), at(w.log_date, eveningTime)].find((s) => free(w.log_date, s, s + len));
+    if (start == null) start = Math.max(...(taken.get(w.log_date) || []).map(([, b]) => b));
+    hold(w.log_date, start, start + len);
+    startOf.set(w.id, start);
+  }
+  return kept
     .map((w) => {
-      let start = w.started_at;
-      if (!start) {
-        const d = fromISO(w.log_date);
-        d.setHours(h, m, 0, 0);
-        start = d.getTime();
-      }
+      const start = w.started_at || startOf.get(w.id);
       // Only a guided workout has real start and end times; a logged session's
       // finished_at is when it was saved, so it gets its duration instead.
-      const end = w.started_at && w.finished_at > start ? w.finished_at : start + (w.duration_min || 60) * 60000;
+      const end = w.started_at && w.finished_at > start ? w.finished_at : start + durationOf(w);
       const n = w.sets.length;
       const sets = n ? `${n} set${n === 1 ? '' : 's'}` : '';
       return { id: w.id, start, end, title: healthTitle(w), kind: KIND[w.workout_type] || 'other', notes: sets, version: w.finished_at || end };

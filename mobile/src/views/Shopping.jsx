@@ -2,13 +2,13 @@ import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import Icon from '../components/Icon.jsx';
-import { addDays, formatDate, startsMonday, weekStart } from '../lib/dates.js';
+import { addDays, formatDate } from '../lib/dates.js';
 import * as D from '../lib/data.js';
 import { t } from '../lib/i18n.js';
 import { mealStart } from '../lib/meals.js';
 import { dayFor } from '../lib/mealLibrary.js';
 import { planFit } from '../lib/portions.js';
-import { picksFrom, shoppingList } from '../lib/shopping.js';
+import { picksFrom, shoppingList, shoppingStart } from '../lib/shopping.js';
 import { content, useData } from '../store/useData.js';
 import { useToday } from '../store/today.js';
 
@@ -17,7 +17,8 @@ export default function Shopping() {
   const update = useData((s) => s.update);
   const navigate = useNavigate();
   const today = useToday();
-  const week = weekStart(today, data);
+  // The list's first day: its ticks stay with it (lib/shopping.js).
+  const week = shoppingStart(data.shopping, today);
   // Only the option picked for each meal, A when nothing is picked (UX-18).
   const planStart = mealStart(data, content.nutrition);
   // Portions fitted to the person's target (FIT-1), so the list buys what the Meals page shows.
@@ -25,8 +26,8 @@ export default function Shopping() {
     const fit = planFit(data, content.nutrition, today);
     // Swaps from the meal library count too (lib/mealLibrary.js).
     const dayOf = (date) => dayFor(date, data, content.nutrition, today, fit).day;
-    return shoppingList(today, content.nutrition, 7, picksFrom(data.meal_logs), planStart, dayOf);
-  }, [today, data, planStart]);
+    return shoppingList(week, content.nutrition, 7, picksFrom(data.meal_logs), planStart, dayOf);
+  }, [today, week, data, planStart]);
   const checked = D.shoppingChecked(data, week);
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   const got = groups.reduce((n, g) => n + g.items.filter((i) => checked.has(i.key)).length, 0);
@@ -35,7 +36,7 @@ export default function Shopping() {
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
       <h1 className="page-title" style={{ marginTop: 4 }}>Shopping list</h1>
-      <p className="page-sub">{t('shop.range', { from: formatDate(today), to: formatDate(addDays(today, 6)) })} <Link to="/meals" style={{ textDecoration: 'underline' }}>{t('shop.change')}</Link></p>
+      <p className="page-sub">{t('shop.range', { from: formatDate(week), to: formatDate(addDays(week, 6)) })} <Link to="/meals" style={{ textDecoration: 'underline' }}>{t('shop.change')}</Link></p>
       <section className="card">
         <div className="row between" style={{ marginBottom: 10 }}>
           <strong>{got} of {total} in the basket</strong>
@@ -60,7 +61,7 @@ export default function Shopping() {
           </div>
         </div>
       ))}
-      <p className="muted small" style={{ margin: '0 16px' }}>{t('shop.resetNote', { day: t(startsMonday(data) ? 'week.monday' : 'week.sunday') })}</p>
+      <p className="muted small" style={{ margin: '0 16px' }}>{t('shop.resetNote')}</p>
     </div>
   );
 }

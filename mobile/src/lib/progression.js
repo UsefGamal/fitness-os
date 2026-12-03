@@ -37,16 +37,24 @@ const fmt = (sets) => {
 const roundTo = (kg, step) => Math.round(kg / step) * step;
 
 /** The usual weight jump for a move (TRAIN-1): 1 kg for isolation moves,
- * 2 kg for dumbbells and kettlebells (the next pair up), 2.5 kg for
+ * 2.5 kg for dumbbells and kettlebells (the next pair up, 3 Dec 2026),
  * barbells and machines. A barbell or EZ bar is 2.5 kg even for an
  * isolation move: with 1.25 kg plates it can't change by less (audit TRN-5). `entry` is the exercise library's entry; without
  * one, `barbell` decides as before (2.5 kg for a barbell, else 1 kg). */
 export function stepFor(entry, { barbell = false } = {}) {
   if (!entry) return barbell ? 2.5 : 1;
-  if (entry.equipment === 'barbell' || entry.equipment === 'e-z curl bar') return 2.5;
+  if (fixedStep(entry)) return 2.5;
   if (entry.mechanic === 'isolation') return 1;
-  if (entry.equipment === 'dumbbell' || entry.equipment === 'kettlebells') return 2;
   return 2.5;
+}
+
+/** Loads that only come in fixed jumps: a barbell or EZ bar (a pair of the
+ * smallest plates) and dumbbells or kettlebells (2.5 kg a pair, decided
+ * 3 Dec 2026: a 13 kg dumbbell isn't on most racks). Their jump is always
+ * the step, never 10% of the load. */
+export function fixedStep(entry, { barbell = false } = {}) {
+  if (barbell) return true;
+  return ['barbell', 'e-z curl bar', 'dumbbell', 'kettlebells'].includes(entry?.equipment);
 }
 
 /** Is this a bodyweight move (push-up, plank, pull-up without a belt)? */
@@ -94,9 +102,14 @@ export function progressionTarget(planReps, plannedSets, sessions, { step = 2.5,
     const t = Math.max(...sets.map(kgOf));
     return sets.filter((s) => kgOf(s) === t).some((s) => s.reps < lo);
   };
-  if (top > 0 && missed(sessions[0]) && missed(sessions[1])) {
+  // Two misses in a row at the same weight. A miss at a heavier weight
+  // before it (the last deload) doesn't count again (logic test P5).
+  const topOf = (sets) => Math.max(...sets.map(kgOf));
+  if (top > 0 && missed(sessions[0]) && missed(sessions[1]) && topOf(sessions[1]) === top) {
     // At least one step down, so a light weight drops too (audit TRN-2).
     const kg = Math.max(0, Math.min(roundTo(top * 0.9, step), top - step));
+    // Nothing lighter to drop to (a 2 kg dumbbell): hold the weight (logic test P1).
+    if (kg <= 0) return { weightKg: top, reps: lo, kind: 'repeat', reason: `Missed ${lo} reps two sessions running: stay at ${top} kg and aim for ${lo} clean reps.` };
     return { weightKg: kg, reps: hi, kind: 'deload', reason: `Missed ${lo} reps two sessions running: drop 10% to ${kg} kg and build back up.` };
   }
   if (atTop.length >= plannedSets && atTop.every((s) => s.reps >= hi)) {
