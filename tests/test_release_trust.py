@@ -88,3 +88,11 @@ def test_a_tag_must_match_the_app_version(tmp_path):
     bad = subprocess.run([script, "1.0.1"], capture_output=True, text=True, env={"PACKAGE_JSON": str(pkg), "PATH": "/usr/bin:/bin"})
     assert bad.returncode != 0
     assert "mobile/package.json says 1.1.44" in bad.stderr
+
+
+def test_gradle_wrapper_download_is_checked():
+    """PT-06: Gradle refuses a wrapper download whose SHA-256 doesn't match.
+    The value is the "Complete (-all) ZIP" one on gradle.org/release-checksums
+    for the version in distributionUrl; update both together."""
+    props = (Path(__file__).resolve().parent.parent / "mobile/android/gradle/wrapper/gradle-wrapper.properties").read_text()
+    assert re.search(r"^distributionSha256Sum=[0-9a-f]{64}$", props, re.M), "add distributionSha256Sum"
