@@ -107,6 +107,11 @@ public class TodayWidget extends AppWidgetProvider {
         LocalTime now = LocalTime.now();
         int sec = now.toSecondOfDay();
         boolean fasting = sec >= suhoor * 60 && sec < iftar * 60;
+        // After the last iftar there is no suhoor to wait for (Eid morning).
+        if (!fasting && fast.optBoolean("last") && sec >= iftar * 60) {
+            v.setViewVisibility(R.id.widget_fast, View.GONE);
+            return;
+        }
         int target = (fasting ? iftar : suhoor) * 60;
         long left = (((target - sec) % 86400) + 86400) % 86400;
         if (left == 0) left = 86400;

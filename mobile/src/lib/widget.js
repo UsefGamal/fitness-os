@@ -116,7 +116,7 @@ export function widgetDays(data, content, today) {
       weekLine: weekLine(data, date),
       weekStreak: weekStreakOn(data, date),
       // Ramadan (UX compare item 14): the widget counts down to iftar or suhoor itself.
-      fast: ramadanActive(data, date) ? { iftar: ramadanOf(data).iftar, suhoor: ramadanOf(data).suhoor } : null,
+      fast: ramadanActive(data, date) ? { iftar: ramadanOf(data).iftar, suhoor: ramadanOf(data).suhoor, last: date === ramadanOf(data).to } : null,
     };
     out.push(
       !next

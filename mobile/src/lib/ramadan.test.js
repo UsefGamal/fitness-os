@@ -216,4 +216,8 @@ test('the fast countdown: to iftar while fasting, to suhoor through the night', 
   const early = fastCountdown(r, '03:15');
   assert.equal(early.to, 'suhoor');
   assert.equal(early.left, 60);
+  // The last day: iftar, then nothing to count down to.
+  assert.equal(fastCountdown(r, '12:00', true).to, 'iftar');
+  assert.equal(fastCountdown(r, '18:00', true), null);
+  assert.equal(fastCountdown({ suhoor: '18:00', iftar: '17:00' }, '12:00'), null);
 });

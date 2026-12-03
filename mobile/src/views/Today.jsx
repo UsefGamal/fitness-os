@@ -225,7 +225,7 @@ export default function Today() {
         </Link>
       ) : null}
       {ramadanActive(data, today) ? (
-        <RamadanRing data={data} note={t('ramadan.homeNote', { time: times.session_time })} />
+        <RamadanRing data={data} today={today} note={t('ramadan.homeNote', { time: times.session_time })} />
       ) : null}
       {afterRamadan(data, today) ? (
         <div className="card small banner" role="note"><span className="chip accent">{t('ramadan.afterChip')}</span> <span className="muted">{t('ramadan.afterEid')}</span></div>
