@@ -25,6 +25,10 @@ test('Take a look turns Quests on, so the card gives way to the Quests tile', ()
   assert.deepEqual(Object.keys(on.settings.modules).sort(), Object.keys({ ...fresh.settings.modules, quests: 1 }).sort());
 });
 
+test('someone who turned Quests off themselves never sees it', () => {
+  assert.equal(showHabitsInvite({ settings: { modules: { quests: false } } }), false);
+});
+
 test('someone with Quests on never sees it', () => {
   assert.equal(showHabitsInvite({ settings: {} }), false);
 });

@@ -8,7 +8,7 @@ export const WHATS_NEW = [
     version: '1.1.68',
     items: [
       { icon: 'info', text: 'The first tour is six stops now, one per page. Help > Show the tour again still walks through everything.' },
-      { icon: 'info', text: 'Habits and challenges have a card on Home. Tap Take a look, or the X to hide it.' },
+      { icon: 'info', text: 'New here? Home has a card for habits and challenges. Tap Take a look, or the X to hide it.' },
       { icon: 'info', text: 'Data & backups waits a week before it checks your weigh-ins and meals.' },
       { icon: 'info', text: 'Small fixes: "1 weigh-in", the backup help points to the right menu, and Undo water only shows once there is some.' },
     ],

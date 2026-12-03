@@ -194,9 +194,9 @@ export default function Today() {
         {waterOn ? (
           <StatTile wide icon="drop" tone="water" value={water} of={`${D.waterGoal(data)} ml`} label={t('home.water')}>
             <div className="row" style={{ gap: 8 }}>
-              <button type="button" className="mini-btn" aria-label={t('home.addWater', { ml: 250 })} onClick={() => addWater(250)}>{t('home.add250')}</button>
+              <button type="button" className="mini-btn water-add" aria-label={t('home.addWater', { ml: 250 })} onClick={() => addWater(250)}>{t('home.add250')}</button>
               <button type="button" className="mini-btn" aria-label={t('home.addWater', { ml: 500 })} onClick={() => addWater(500)}>{t('home.add500')}</button>
-              {water > 0 ? <button type="button" className="mini-btn" aria-label={t('home.undoWater')} onClick={() => update((d) => D.addWater(d, today, -250))}><Icon name="undo" className="icon" /></button> : null}
+              {water > 0 ? <button type="button" className="mini-btn" aria-label={t('home.undoWater')} onClick={(e) => { if (water <= 250) e.currentTarget.closest('.row')?.querySelector('.water-add')?.focus(); update((d) => D.addWater(d, today, -250)); }}><Icon name="undo" className="icon" /></button> : null}
             </div>
           </StatTile>
         ) : null}
@@ -315,7 +315,7 @@ export default function Today() {
       </section>
       {weightFirst ? weightBlock : todayBlock}
       {weightFirst ? todayBlock : weightBlock}
-      {showHabitsInvite(data) ? <HabitsInviteCard onOpen={() => { update(openHabits); navigate('/quests'); }} onHide={() => { update(hideHabitsInvite); announce(t('invite.hidden')); }} /> : null}
+      {showHabitsInvite(data) ? <HabitsInviteCard onOpen={() => { update(openHabits); announce(t('invite.on')); navigate('/quests'); }} onHide={() => { update(hideHabitsInvite); announce(t('invite.hidden')); document.querySelector('.home-customize')?.focus({ preventScroll: true }); }} /> : null}
       {/* Not over the tour: What's new waits until it ends. */}
       {(newsMode === 'sheet' && !tourDue(data, { workoutActive: Boolean(activeId) })) || (newsOpen && news.length) ? <WhatsNewSheet notes={news} onClose={() => { setNewsOpen(false); update((d) => markSeen(d, APP.version)); }} /> : null}
       {weighing ? <WeighInSheet data={data} update={update} today={today} onClose={() => setWeighing(false)} /> : null}

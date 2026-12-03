@@ -3,9 +3,11 @@
 // Home shows one quiet card instead: open them, or hide the card for good.
 import { questsOn } from './quests.js';
 
-/** The card shows while Quests is off and it was never hidden. */
+/** The card shows while Quests is off by default (questsOffForNew stamps
+ * habits_invite) and it was never hidden. */
 export function showHabitsInvite(data) {
-  return !questsOn(data) && !data?.settings?.habits_invite?.hidden;
+  const inv = data?.settings?.habits_invite;
+  return !questsOn(data) && Boolean(inv) && !inv.hidden;
 }
 
 /** "Hide": gone from Home; Quests stays in Settings. */

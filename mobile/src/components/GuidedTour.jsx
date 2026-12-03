@@ -139,7 +139,7 @@ export default function GuidedTour() {
           {last ? <span /> : <button type="button" className="btn ghost small tour-skip" onClick={() => end(true)}>{t('tour.skip')}</button>}
           <div className="row" style={{ gap: 8 }}>
             {i > 0 ? <button type="button" className="btn secondary small tour-btn" onClick={back}>{t('setup.back')}</button> : null}
-            <button type="button" className="btn small tour-btn" onClick={next}>{last ? t('tour.done') : i === 0 ? t('tour.go') : t('setup.next')}</button>
+            <button type="button" className="btn small tour-btn" onClick={next}>{last ? t('tour.done') : i === 0 && stop.id === 'hello' ? t('tour.go') : t('setup.next')}</button>
           </div>
         </div>
       </div>
