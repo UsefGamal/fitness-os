@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { formatShoppingQty, parseShoppingUnit, picksFrom, shoppingList } from './shopping.js';
+import { formatShoppingQty, parseShoppingUnit, picksFrom, shoppingList, shoppingStart } from './shopping.js';
 import { applySwaps } from './mealLibrary.js';
 import { mealDayFor } from './meals.js';
 import { content } from './testContent.js';
@@ -62,4 +62,13 @@ test('the list buys the picked meal of each slot: the plan meal, or a library sw
   assert.ok(swapped.flatMap((g) => g.items).some((i) => i.key === 'shrimp|g'));
   // A pick the day doesn't have falls back to the plan meal.
   assert.deepEqual(shoppingList(day, N, 1, () => 'option_zzz'), plain);
+});
+
+test('the list starts where its ticks were made, and a new one after 7 days (3 Dec 2026)', () => {
+  assert.equal(shoppingStart(null, '2026-12-03'), '2026-12-03');
+  assert.equal(shoppingStart({ week: '2026-11-29', checked: [] }, '2026-12-03'), '2026-12-03', 'no ticks: from today');
+  assert.equal(shoppingStart({ week: '2026-11-30', checked: ['egg'] }, '2026-12-03'), '2026-11-30', 'ticks keep their list');
+  assert.equal(shoppingStart({ week: '2026-11-30', checked: ['egg'] }, '2026-12-06'), '2026-11-30', 'the 7th day');
+  assert.equal(shoppingStart({ week: '2026-11-30', checked: ['egg'] }, '2026-12-07'), '2026-12-07', 'over: a new list');
+  assert.equal(shoppingStart({ week: 'junk', checked: ['egg'] }, '2026-12-03'), '2026-12-03');
 });

@@ -145,3 +145,10 @@ test('missed yesterday: offered on a free day after a skipped session', () => {
   assert.ok(missedYesterday({ ...base, moves: [{ from: '2026-11-17', to: addDays(TODAY, -1), key: 'lower' }] }));
   assert.equal(missedYesterday({ ...base, moves: [{ from: addDays(TODAY, -1), to: addDays(TODAY, 3), key: 'upper' }] }), null);
 });
+
+test('back after a gap on a 2 kg dumbbell: keep 2 kg, never 0 (3 Dec 2026)', () => {
+  const sessions = [Array(3).fill({ weight_kg: 2, reps: 10 })];
+  const t = comebackTarget({ weightKg: 2, reps: 10, kind: 'repeat' }, 'easy80', { planReps: '8-10', sessions, step: 2.5 });
+  assert.equal(t.weightKg, 2);
+  assert.equal(t.reps, 8);
+});

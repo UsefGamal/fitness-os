@@ -5,6 +5,17 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.69',
+    items: [
+      { icon: 'info', text: 'Dumbbells and kettlebells go up 2.5 kg at a time, so the next weight is one you can find on the rack.' },
+      { icon: 'info', text: 'After a deload, one miss at the lighter weight no longer drops it again.' },
+      { icon: 'info', text: 'A very light weight is held instead of dropping to 0 kg.' },
+      { icon: 'info', text: 'Your last recovery week is remembered after you switch plans.' },
+      { icon: 'info', text: 'Shopping ticks stay with the list you ticked them on.' },
+      { icon: 'info', text: 'A session logged later in the day goes into Health Connect at your evening time, not on top of the morning one.' },
+    ],
+  },
+  {
     version: '1.1.68',
     items: [
       { icon: 'info', text: 'A cut with no goal date, or one that has passed, now uses the safe pace instead of maintenance. Meals asks you to pick a date.' },

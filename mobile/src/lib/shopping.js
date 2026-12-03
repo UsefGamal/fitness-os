@@ -5,7 +5,7 @@
 // With `pickOf` the list holds only the option picked for each meal (the
 // first one when nothing is picked), so it buys what will be eaten (UX-18).
 // Without it, every option of every meal.
-import { addDays } from './dates.js';
+import { addDays, daysBetween } from './dates.js';
 import { mealDayFor } from './meals.js';
 
 const UNIT_RE = /^(.+)_(\d+(?:\.\d+)?)(g|tbsp|pc|slices?)$/;
@@ -52,6 +52,19 @@ function unitsOf(option) {
  * `pickOf(date, slot)` -> option key or null; leave it out for both options.
  * `dayOf(date)` -> the meal day fitted to the person (FIT-1's planDayFor);
  * left out, the plan's own day. */
+/** The first day of the shopping list (logic test, 3 Dec 2026). The list
+ * covers 7 days from it and its ticks are kept under it, so they stay with
+ * the list they were ticked on. A list with ticks keeps its start for its 7
+ * days; with no ticks, or once its days are over, a new list starts today.
+ * Ticks saved by older builds under the week's first day carry on the same way. */
+export function shoppingStart(shopping, today) {
+  const start = shopping?.week;
+  const ticked = Array.isArray(shopping?.checked) && shopping.checked.length > 0;
+  if (!ticked || typeof start !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(start)) return today;
+  const age = daysBetween(start, today);
+  return age >= 0 && age <= 6 ? start : today;
+}
+
 export function shoppingList(startIso, nutrition, days = 7, pickOf = null, planStart = nutrition.plan_start_date, dayOf = null) {
   const totals = new Map();
   const category = new Map();
