@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.87',
+    items: [
+      { icon: 'cart', text: 'Shopping list: mark what you always have at home, like salt or oil, and it leaves the list every week.' },
+      { icon: 'cart', text: 'Share the list as a message, with only what is still to buy.' },
+    ],
+  },
+  {
     version: '1.1.86',
     items: [
       { icon: 'timer', text: 'The rest timer has −15 sec next to +15 sec, in the app and in the notification.' },

@@ -459,6 +459,9 @@ export const STATES = [
   { name: 'gym mode: logging a set', route: '/workout', data: gymOn, act: startSession, check: async (p) => { if (await p.locator('.tabbar').isVisible()) throw new Error('tab bar still shown in gym mode'); } },
   { name: 'goal reached on Home', route: '/', data: goalReached, check: (p) => p.getByText(en['maint.title']).waitFor() },
   { name: 'maintenance week on Meals', route: '/meals', data: maintaining, act: toFullMeals },
+  // UX compare: staples always at home leave the list (lib/pantry.js).
+  { name: 'shopping: marking staples', route: '/shopping', act: async (p) => { await p.getByRole('button', { name: en['shop.staples'] }).click(); await p.locator('.list .list-row').first().click(); await p.locator('.list .list-row[aria-pressed="true"]').first().waitFor(); } },
+  { name: 'shopping: staples at home', route: '/shopping', act: async (p) => { await p.getByRole('button', { name: en['shop.staples'] }).click(); await p.locator('.list .list-row').first().click(); await p.getByRole('button', { name: en['shop.staplesDone'] }).click(); await p.getByText(en['shop.atHome']).waitFor(); } },
   { name: 'target check on Home', route: '/', data: flatWeeks, check: (p) => p.getByText(en['tcheck.title']).waitFor() },
   { name: 'target check: eat more', route: '/', data: fastWeeks, check: (p) => p.getByText(en['tcheck.titleUp']).waitFor() },
   { name: 'adjusted target on Meals', route: '/meals', data: adjusted, act: toFullMeals, check: (p) => p.getByRole('button', { name: en['tcheck.undo'] }).waitFor() },
