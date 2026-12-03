@@ -5,7 +5,7 @@ import BodyMap from '../components/BodyMap.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import Icon from '../components/Icon.jsx';
 import MuscleTags from '../components/MuscleTags.jsx';
-import { capitalize, filterCatalogue, isStretch, thumbOf } from '../lib/catalogue.js';
+import { filterCatalogue, isStretch, thumbOf } from '../lib/catalogue.js';
 import { t } from '../lib/i18n.js';
 import { countByGroup, GROUP16, GROUPS16, musclesOfGroup } from '../lib/muscleGroups.js';
 import { MUSCLE, anglesOf, musclesOf, targetText } from '../lib/muscles.js';
@@ -33,11 +33,10 @@ export function ByMuscle({ counts, onPick }) {
 /** The whole bundled catalogue, with photos. Rendered inside Library.
  * `muscle` is one of the 16 groups; with none picked and nothing typed,
  * the groups come first. */
-export default function Catalogue({ q, muscle, onPick }) {
+export default function Catalogue({ q, muscle, equipment = '', onPick }) {
   const { catalogue, error } = useCatalogue();
   // Kept for coming back from an exercise (lib/viewMemory.js), with how far
   // the list was opened, so the scroll lands on the same row.
-  const [equipment, setEquipment] = useViewState('cat-equipment', '');
   const [limit, setLimit] = useViewState('cat-limit', PAGE);
   const [pickedMuscle, setPickedMuscle] = useViewState('cat-muscle', null);
   const [pickedAngle, setPickedAngle] = useViewState('cat-angle', null);
@@ -50,8 +49,7 @@ export default function Catalogue({ q, muscle, onPick }) {
   }, [catalogue]);
   if (error) return <div className="card empty">{t('library.noPhotos')}</div>;
   if (!catalogue) return <div className="card empty">{t('library.loading')}</div>;
-  if (!muscle && !q.trim() && onPick) return <ByMuscle counts={counts} onPick={onPick} />;
-  const kinds = [...new Set(catalogue.exercises.map((e) => e.equipment || 'other'))].sort();
+  if (!muscle && !q.trim() && !equipment && onPick) return <ByMuscle counts={counts} onPick={onPick} />;
   // A finer muscle only counts while its group is the one picked. A group
   // with one muscle (Chest, Biceps) goes straight to its angles.
   const inGroup = muscle ? musclesOfGroup(muscle).map((k) => MUSCLE[k]) : [];
@@ -69,10 +67,6 @@ export default function Catalogue({ q, muscle, onPick }) {
   );
   return (
     <>
-      <select value={equipment} onChange={(e) => { setEquipment(e.target.value); setLimit(PAGE); }} aria-label={t('aria.equipment')} style={{ marginBottom: 12 }}>
-        <option value="">Any equipment</option>
-        {kinds.map((k) => <option key={k} value={k}>{capitalize(k)}</option>)}
-      </select>
       <div className="seg" role="group" aria-label={t('kind.label')} style={{ marginBottom: 12 }}>
         {[['train', both.length - stretches], ['stretch', stretches]].map(([k, n]) => (
           <button key={k} type="button" className={shownKind === k ? 'on' : ''} aria-pressed={shownKind === k} onClick={() => { setKind(k); setLimit(PAGE); }}>{t(`kind.${k}`, { n })}</button>
