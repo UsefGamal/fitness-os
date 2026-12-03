@@ -366,6 +366,8 @@ export const STATES = [
       await p.getByRole('textbox').fill('DELETE');
     },
   },
+  // FLOW-3: Quests off (new installs) shows one card to habits and challenges.
+  { name: 'habits invite on Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...(d.settings?.modules || {}), quests: false }, habits_invite: {} } }), check: (p) => p.getByText(en['invite.title']).waitFor() },
   { name: 'first week on Home', route: '/', data: firstWeek, check: (p) => p.getByText(en['first.title']).waitFor() },
   { name: 'sheet: add the widget', route: '/', data: firstWeek, act: (p) => btnNamed(p, en['first.widget']).click() },
   { name: 'text 130%: Plan', route: '/plan', data: bigText },
@@ -375,6 +377,9 @@ export const STATES = [
   { name: 'light: Plan', route: '/plan', data: lightTheme },
   { name: 'light: Workout', route: '/workout', data: lightTheme },
   { name: 'light: Meals', route: '/meals', data: lightTheme },
+  // Logic test A5 (3 Dec 2026): a passed goal date uses the safe pace, and Meals asks for a new date.
+  { name: 'meals: goal date passed', route: '/meals', data: (d) => ({ ...d, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, target_date: '2026-10-01' })) }), act: (p) => toFullMeals(p), check: (p) => p.getByText(en['meals.datePassed']).waitFor() },
+  { name: 'light: meals goal date passed', route: '/meals', data: (d) => lightTheme({ ...d, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, target_date: '2026-10-01' })) }), act: (p) => toFullMeals(p), check: (p) => p.getByText(en['meals.datePassed']).waitFor() },
   { name: 'light: Stats', route: '/stats', data: lightTheme },
   { name: 'light: Settings', route: '/settings/modules', data: lightTheme },
   { name: 'light: History', route: '/history', data: lightTheme },
