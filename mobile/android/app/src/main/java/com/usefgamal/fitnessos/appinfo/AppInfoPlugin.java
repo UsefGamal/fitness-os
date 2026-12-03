@@ -22,6 +22,15 @@ import java.security.MessageDigest;
  */
 @CapacitorPlugin(name = "AppInfo")
 public class AppInfoPlugin extends Plugin {
+    /** Delete everything, the native half (NativeWipe, audit DATA-5). */
+    @PluginMethod
+    public void wipe(PluginCall call) {
+        int cleared = NativeWipe.wipe(getContext().getApplicationContext());
+        JSObject res = new JSObject();
+        res.put("cleared", cleared);
+        call.resolve(res);
+    }
+
     @PluginMethod
     public void signing(PluginCall call) {
         try {

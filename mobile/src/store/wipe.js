@@ -8,7 +8,7 @@ import { healthRecordId } from '../lib/health.js';
 import { healthIdsToDelete } from '../lib/privacy.js';
 import { turnOffBackup } from './autoBackup.js';
 import { mirrorIdle } from './mirror.js';
-import { isNative, Health, RestTimer } from './native.js';
+import { AppInfo, isNative, Health, RestTimer } from './native.js';
 import { scheduleReminders } from './notify.js';
 import { content, stopSaving, useData } from './useData.js';
 import { forgetViews } from '../lib/viewMemory.js';
@@ -48,6 +48,9 @@ export async function deleteEverything({ health = false, backups = true } = {}) 
     await RestTimer.takeLogs().catch(() => {}); // sets logged in the shade, not yet added
     await emptyDir(Directory.Data); // data file, mirror, snapshots, photos
     await emptyDir(Directory.Cache); // share and export copies waiting to be sent
+    // Android's own settings: last rest's exercise and kg, the shade card,
+    // crash lines, widgets, colours, the backup folder (audit DATA-5).
+    await AppInfo.wipe().catch(() => {});
   }
   forgetViews();
   try { localStorage.clear(); } catch { /* blocked: nothing kept there */ }

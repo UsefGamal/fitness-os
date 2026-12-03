@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.89',
+    items: [
+      { icon: 'info', text: 'Delete everything now also clears what Android keeps for Tafra: the last rest, widgets and crash notes.' },
+    ],
+  },
+  {
     version: '1.1.88',
     items: [
       { icon: 'heart', text: 'Health Connect: after Delete everything or a new install, new workouts no longer replace old ones there.' },
