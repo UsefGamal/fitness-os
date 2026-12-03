@@ -5,6 +5,17 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.68',
+    items: [
+      { icon: 'info', text: 'A cut with no goal date, or one that has passed, now uses the safe pace instead of maintenance. Meals asks you to pick a date.' },
+      { icon: 'info', text: 'A new goal counts its pace from the day you set it.' },
+      { icon: 'info', text: 'Recomp stays within 15% of maintenance, even after weekly cuts.' },
+      { icon: 'info', text: 'After a goal, a held week in the step back up is added to the end instead of skipped.' },
+      { icon: 'info', text: 'Meals logged as Other food no longer count toward the weekly calorie check.' },
+      { icon: 'info', text: 'Watch calories only count days with 5,000 steps or more.' },
+    ],
+  },
+  {
     version: '1.1.67',
     items: [
       { icon: 'info', text: 'Pop-ups close with an X in the corner. Done no longer sits on the Finish workout sheet, where it looked like Save.' },
