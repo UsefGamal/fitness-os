@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.92',
+    items: [
+      { icon: 'check', text: 'Every choice you pick now looks the same: a soft fill with a thin edge, on chips, rest times, equipment and more.' },
+      { icon: 'info', text: 'Corners match across the app, so cards, buttons and sheets feel like one set.' },
+    ],
+  },
+  {
     version: '1.1.91',
     items: [
       { icon: 'heart', text: 'Where it hurts: tap the body map or the chips under it. Both stay in step, and picked areas show in amber.' },

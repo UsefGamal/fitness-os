@@ -104,8 +104,8 @@ export default function BodyMap({ hit = null, primary = [], secondary = [], grou
       </svg>
       {showKey ? (
         <figcaption className="row muted small" style={{ justifyContent: 'center', gap: 14, marginTop: 6 }}>
-          <span className="row" style={{ gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: FILL.primary }} />Main</span>
-          <span className="row" style={{ gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: FILL.secondary }} />Helps</span>
+          <span className="row" style={{ gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 'var(--r-xs)', background: FILL.primary }} />Main</span>
+          <span className="row" style={{ gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 'var(--r-xs)', background: FILL.secondary }} />Helps</span>
         </figcaption>
       ) : null}
     </figure>
