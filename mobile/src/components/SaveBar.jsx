@@ -9,7 +9,7 @@ export default function SaveBar() {
   const retry = useData((s) => s.retrySave);
   if (!failing) return null;
   return (
-    <div className="save-bar" role="alert">
+    <div className="save-bar" role="alert" data-modal-keep="">
       <div className="grow">
         <strong>{t('save.failedTitle')}</strong>
         <div className="small">{t('save.failedNote')}</div>

@@ -6,7 +6,8 @@ import { holdModal, modalCount, outside } from './modal.js';
 /** A tiny element tree: enough of the DOM for outside() and holdModal(). */
 function el(name, kids = []) {
   const n = { name, attrs: {}, parentElement: null, children: kids, ownerDocument: null,
-    setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }, hasAttribute(k) { return k in this.attrs; } };
+    setAttribute(k, v) { this.attrs[k] = v; },
+    querySelector(sel) { const k = sel.slice(1, -1); const walk = (x) => x.children.some((c) => k in c.attrs || walk(c)); return walk(this) ? {} : null; }, removeAttribute(k) { delete this.attrs[k]; }, hasAttribute(k) { return k in this.attrs; } };
   for (const k of kids) k.parentElement = n;
   return n;
 }
@@ -60,4 +61,18 @@ test('something already inert stays inert after the pop-up closes', () => {
   const release = holdModal(sheet, body);
   release();
   assert.ok(card.hasAttribute('inert'));
+});
+
+test('live regions and the save bar stay reachable behind a pop-up', () => {
+  const { body, sheet, tabbar, rootDiv } = page();
+  const live = el('live'); live.setAttribute('data-modal-keep', '');
+  const other = el('other');
+  const layout = el('layout', [other, live]);
+  rootDiv.children.push(layout); layout.parentElement = rootDiv;
+  const release = holdModal(sheet, body);
+  assert.ok(!live.hasAttribute('inert'));
+  assert.ok(!layout.hasAttribute('inert'), 'the box holding it is opened up, not hidden');
+  assert.ok(other.hasAttribute('inert'));
+  assert.ok(tabbar.hasAttribute('inert'));
+  release();
 });

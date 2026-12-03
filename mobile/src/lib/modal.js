@@ -8,13 +8,24 @@ const stack = [];
 let marked = [];
 let watcher = null;
 
+const KEEP = 'data-modal-keep';
+const kept = (n) => n.hasAttribute(KEEP);
+const holdsKept = (n) => Boolean(n.querySelector?.(`[${KEEP}]`));
+
 /** Every element outside `el`'s branch below `root`: the siblings of `el`
- * and of each of its ancestors up to, but not past, `root`. */
+ * and of each of its ancestors up to, but not past, `root`. Anything with
+ * data-modal-keep stays reachable (the announcer's live regions, the
+ * save-failure bar), so a sibling holding one is opened up instead. */
 export function outside(el, root) {
   const out = [];
+  const add = (n) => {
+    if (kept(n)) return;
+    if (holdsKept(n)) { for (const c of n.children) add(c); return; }
+    out.push(n);
+  };
   let node = el;
   while (node && node !== root && node.parentElement) {
-    for (const sib of node.parentElement.children) if (sib !== node) out.push(sib);
+    for (const sib of node.parentElement.children) if (sib !== node) add(sib);
     node = node.parentElement;
   }
   return out;
