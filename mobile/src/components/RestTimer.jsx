@@ -16,8 +16,8 @@ const RING_R = 120;
 const RING_C = 2 * Math.PI * RING_R;
 
 /** The rest timer: a floating panel above the tab bar with big digits,
- * Resting (or Paused) and the next set, a progress bar and three controls
- * (+15 sec, Pause/Resume, Skip rest; 30 Nov redesign), and a
+ * Resting (or Paused) and the next set, a progress bar and four controls
+ * (-15 sec, +15 sec, Pause/Resume, Skip rest; 30 Nov redesign, -15 Dec 2026), and a
  * full screen view (tap the time) with a ring and quick lengths. When the rest
  * is over it stays up with Restart and Close. Away from the workout
  * (`compact`) it is a small solid pill with the time and Skip (P14-16). */
@@ -93,8 +93,9 @@ export default function RestTimer({ compact = false }) {
       <button type="button" className="tbtn go" onClick={stop}><Icon name="check" /><span>Done</span></button>
     </div>
   ) : (
-    <div className="timer-ctl three">
-      <button type="button" className="tbtn" onClick={() => add(15)}><b>+15</b><span>sec</span></button>
+    <div className="timer-ctl four">
+      <button type="button" className="tbtn" onClick={() => add(-15)}><b>{t('timer.minus15n')}</b><span>{t('timer.sec')}</span></button>
+      <button type="button" className="tbtn" onClick={() => add(15)}><b>{t('timer.plus15n')}</b><span>{t('timer.sec')}</span></button>
       {/* One pause: the workout pauses with its rest (store/workoutShade.js). */}
       <button type="button" className={`tbtn${paused ? ' go' : ''}`} onClick={paused ? resume : pause} aria-label={t(paused ? 'timer.resumeAria' : 'timer.pauseAria')}>
         <Icon name={paused ? 'play' : 'pause'} /><span>{t(paused ? 'timer.resume' : 'timer.pause')}</span>

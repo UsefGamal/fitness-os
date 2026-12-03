@@ -30,7 +30,7 @@ import { pairedWithNext, pairWithNext, roundDone, roundRest, unpair } from '../l
 import { firstForMuscles, warmupPlan } from '../lib/warmup.js';
 import { addExtraSet, applyTweaks, emptyTweaks, exerciseNote, moveBy, pairsFrom, setExerciseNote, setTweaks, skipToEnd, swapFor } from '../lib/tweaks.js';
 import { buildSession, buildSwaps, ownedKinds } from '../lib/equipment.js';
-import { activeMs, clock, pauseWorkout, restFor, restoreSet, resumeWorkout, targetProgress, trainingSettings } from '../lib/training.js';
+import { activeMs, clock, pauseWorkout, rememberedRest, rememberRest, restFor, restoreSet, resumeWorkout, targetProgress, trainingSettings } from '../lib/training.js';
 import { againSwaps } from '../lib/doAgain.js';
 import { formatDate } from '../lib/dates.js';
 import { programDayFor, sessionKeyOn } from '../lib/schedule.js';
@@ -247,7 +247,8 @@ export default function Workout() {
   const [rpe, setRpe] = useState('');
   const [pain, setPain] = useState('');
   const [now, setNow] = useState(Date.now());
-  const [restOverride, setRestOverride] = useState({}); // exercise name -> seconds for this session
+  // The rest picked for an exercise is kept for next time (settings.rest_by_exercise).
+  const restPicked = (name) => rememberedRest(data.settings, name);
   const [undo, setUndo] = useState(null); // { set, label } after a delete
   const [sheet, setSheet] = useState(null); // 'warmups' | 'swap' | 'note' | null
   const [swapGroup, setSwapGroup] = useState(null); // one of the 16 groups, or null for the closest matches
@@ -590,7 +591,7 @@ export default function Workout() {
     const restOf = (j) => {
       const x = day.exercises[j];
       const mech = j === current ? entry?.mechanic : entryOf(x.name)?.mechanic;
-      return restFor(x, settings, { mechanic: mech, override: restOverride[x.name] });
+      return restFor(x, settings, { mechanic: mech, override: restPicked(x.name) });
     };
     const rest = roundDone(day.exercises, done, current) ? roundRest(day.exercises, current, restOf) : 0;
     const resting = settings.auto_rest && rest > 0;
@@ -923,7 +924,7 @@ export default function Workout() {
               {noWeight(weight) ? <div className="muted small" style={{ textAlign: 'center' }}>{t('workout.needWeight')}</div> : null}
               {dropOn ? <div className="small drop-note" role="status">{t('drop.armed', { kg: weight })}</div> : null}
               <div className="tool-row">
-                <button type="button" className="tbtn" aria-label={t('workout.restAria')} onClick={() => { unlockAudio(); timer.start(restFor(ex, settings, { mechanic: entry?.mechanic, override: restOverride[ex.name] }) || settings.rest_compound, ex.name, shadeLines({ setNo: sets.filter(D.isWorkSet).length + 1, setsPlanned: x.sets, weightKg: weight, reps, workout: day.label, done: totalDone, planned: totalTarget, warmup: barbell && !sets.some(D.isWorkSet) ? warmupSets(weight, barKg, settings.plates) : [] })); }}><Icon name="timer" /> {t('workout.rest')}</button>
+                <button type="button" className="tbtn" aria-label={t('workout.restAria')} onClick={() => { unlockAudio(); timer.start(restFor(ex, settings, { mechanic: entry?.mechanic, override: restPicked(ex.name) }) || settings.rest_compound, ex.name, shadeLines({ setNo: sets.filter(D.isWorkSet).length + 1, setsPlanned: x.sets, weightKg: weight, reps, workout: day.label, done: totalDone, planned: totalTarget, warmup: barbell && !sets.some(D.isWorkSet) ? warmupSets(weight, barKg, settings.plates) : [] })); }}><Icon name="timer" /> {t('workout.rest')}</button>
                 <button type="button" className="tbtn" onClick={() => tweak((tw, n) => addExtraSet(tw, n, x.orig))}><Icon name="plus" /> {t('workout.addSet')}</button>
                 {work > 0 && !timed && weight > 0 ? <button type="button" className={`tbtn${dropOn ? ' on' : ''}`} aria-pressed={dropOn} aria-label={dropOn ? t('drop.cancel') : t('drop.aria')} onClick={toggleDrop}><Icon name="drop" /> {t('drop.button')}</button> : null}
                 <button type="button" className="tbtn" aria-haspopup="dialog" onClick={() => setSheet('exmore')}><span className="more-dots" aria-hidden="true">⋯</span> {t('workout.moreShort')}</button>
@@ -1022,7 +1023,7 @@ export default function Workout() {
           </div>
           <label className="field" style={{ marginTop: 12 }}>
             <span>{t('workout.restAfter')}</span>
-            <select value={restOverride[ex.name] ?? ''} onChange={(e) => setRestOverride({ ...restOverride, [ex.name]: e.target.value === '' ? undefined : Number(e.target.value) })}>
+            <select value={restPicked(ex.name) ?? ''} onChange={(e) => { const v = e.target.value === '' ? undefined : Number(e.target.value); update((d) => rememberRest(d, ex.name, v)); }}>
               <option value="">{ex.rest_sec ? t('workout.restPlan', { rest: clock(ex.rest_sec) }) : t('workout.restDefault')}</option>
               {REST_STEPS.map((sec) => <option key={sec} value={sec}>{clock(sec)}</option>)}
               <option value="0">{t('workout.noTimer')}</option>
