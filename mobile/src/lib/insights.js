@@ -159,6 +159,7 @@ export function weekStreaks(data, today, min) {
     if (hit(k)) current += 1;
     k = addDays(k, -7);
   }
+  if (paused.has(thisWeek)) week.paused = true;
   return { current, longest, week };
 }
 

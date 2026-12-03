@@ -76,3 +76,31 @@ test('reached a cut goal: the card, Not now, and starting maintenance', () => {
   assert.equal(noGap.goals[1].target_low_kg, null);
   assert.equal(hideGoalReached({ goals: [] }).settings, undefined);
 });
+
+test('a held week is added to the end: every step is still taken (3 Dec 2026)', () => {
+  const rev = { from_kcal: 2440, started_on: '2027-03-01', step: 125, weeks: 4 };
+  // A climb in week 1, then flat.
+  const kgs = [...Array(9).fill(80), ...Array.from({ length: 7 }, (_, i) => 80 + (i + 1) * 0.8), ...Array(60).fill(85.6)];
+  const logs = logsFrom('2027-02-20', kgs);
+  // The smoothed trend climbs for four weeks: four held steps.
+  const w4 = reverseStatus(rev, logs, 2940, '2027-03-29');
+  assert.equal(w4.done, false, 'the old rule ended here at full maintenance');
+  assert.equal(w4.held, 4);
+  assert.equal(w4.kcal, 2440);
+  assert.equal(w4.weeks, 8);
+  const w6 = reverseStatus(rev, logs, 2940, '2027-04-12');
+  assert.equal(w6.steps, 2);
+  assert.equal(w6.kcal, 2690);
+  assert.equal(w6.next_on, '2027-04-19');
+  const end = reverseStatus(rev, logs, 2940, '2027-04-26');
+  assert.equal(end.done, true);
+  assert.equal(end.kcal, 2940);
+});
+
+test('held weeks stop adding after six, so the reverse always ends', () => {
+  const rev = { from_kcal: 2000, started_on: '2027-03-01', step: 120, weeks: 5 };
+  const logs = logsFrom('2027-03-01', Array.from({ length: 120 }, (_, i) => 80 + i * 0.06)); // climbs every week
+  const s = reverseStatus(rev, logs, 2600, '2027-06-01');
+  assert.equal(s.held, 6);
+  assert.equal(s.done, true);
+});
