@@ -24,6 +24,8 @@ test('ticks per day, untick, and a removed one stops showing', () => {
   d = removeSupplement(d, 'Creatine');
   assert.deepEqual(takenOn(d, '2026-12-03'), []);
   assert.equal(toggleTaken(d, '2026-12-03', 'Creatine'), d);
+  d = addSupplement(d, 'creatine');
+  assert.deepEqual(takenOn(d, '2026-12-03'), ['creatine']);
 });
 
 test('whatever an imported file holds is read safely', () => {

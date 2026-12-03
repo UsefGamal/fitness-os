@@ -29,14 +29,15 @@ export default function SupplementCard({ data, update, date }) {
       <div className="chip-row wrap" role="group" aria-label={t('supp.title')}>
         {list.map((n) => (
           editing
-            ? <button key={n} type="button" className="chip-btn" aria-label={t('supp.remove', { name: n })} onClick={() => update((d) => removeSupplement(d, n))}>{n} <Icon name="x" className="icon" /></button>
-            : <button key={n} type="button" className={`chip-btn${taken.has(n) ? ' on' : ''}`} aria-pressed={taken.has(n)} onClick={() => update((d) => toggleTaken(d, date, n))}>{taken.has(n) ? <Icon name="check" className="icon" /> : null} {n}</button>
+            ? <button key={n} type="button" className="chip-btn" aria-label={t('supp.remove', { name: n })} onClick={() => update((d) => removeSupplement(d, n))}><span>{n}</span><Icon name="x" className="icon" /></button>
+            : <button key={n} type="button" className={`chip-btn${taken.has(n) ? ' on' : ''}`} aria-pressed={taken.has(n)} onClick={() => update((d) => toggleTaken(d, date, n))}>{taken.has(n) ? <Icon name="check" className="icon" /> : null}<span>{n}</span></button>
         ))}
       </div>
       {editing ? (
         <form className="row" style={{ gap: 8 }} onSubmit={add}>
           {list.length < MAX_SUPPLEMENTS ? <input type="text" className="grow" value={name} maxLength={MAX_SUPP_NAME} placeholder={t('supp.placeholder')} aria-label={t('supp.name')} onChange={(e) => setName(e.target.value)} /> : null}
           {list.length < MAX_SUPPLEMENTS ? <button type="submit" className="btn secondary small" disabled={!name.trim()}>{t('supp.add')}</button> : null}
+          {MAX_SUPPLEMENTS <= list.length ? <span className="muted small grow">{t('supp.full')}</span> : null}
           <button type="button" className="btn small" onClick={() => setEditing(false)}>{t('supp.done')}</button>
         </form>
       ) : <button type="button" className="btn ghost small" onClick={() => setEditing(true)}>{t('supp.edit')}</button>}

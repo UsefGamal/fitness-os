@@ -42,7 +42,9 @@ export function addSupplement(data, name) {
   const n = clean(name);
   const list = supplementList(data);
   if (!n || list.length >= MAX_SUPPLEMENTS || list.some((x) => x.toLowerCase() === n.toLowerCase())) return data;
-  return write(data, [...list, n], daysOf(data));
+  // Re-added after a remove, in any case: its old ticks come back under the new spelling.
+  const days = Object.fromEntries(Object.entries(daysOf(data)).map(([k, v]) => [k, Array.isArray(v) ? v.map((x) => (typeof x === 'string' && x.toLowerCase() === n.toLowerCase() ? n : x)) : v]));
+  return write(data, [...list, n], days);
 }
 
 /** Off the list; past ticks of it stay in the file but no longer show. */

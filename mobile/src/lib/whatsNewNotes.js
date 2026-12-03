@@ -7,7 +7,7 @@ export const WHATS_NEW = [
   {
     version: '1.1.78',
     items: [
-      { icon: 'check', text: 'Supplements: add your own (creatine, vitamin D…) on Meals and tick them off each day.' },
+      { icon: 'check', text: 'Supplements: add your own on Meals and tick them off each day.' },
     ],
   },
   {
