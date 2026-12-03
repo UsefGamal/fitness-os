@@ -123,7 +123,7 @@ test('exercise charts: heaviest set, volume and reps per day, and a date range',
   const set = (exercise_id, weight_kg, reps, extra = {}) => ({ exercise_id, weight_kg, reps, ...extra });
   const data = { workouts: [
     { log_date: '2026-11-01', sets: [set(1, 60, 8), set(1, 70, 5), set(1, 40, 10, { is_warmup: true })] },
-    { log_date: '2026-11-08', sets: [set(1, 72.5, 5), set(1, 0, 12), set(2, 100, 5)] },
+    { log_date: '2026-11-08', sets: [set(1, 72.5, 5), set(1, 0, 12), set(1, 0, 60, { track: 'time' }), set(2, 100, 5)] },
     { log_date: '2026-05-01', sets: [set(1, 50, 8)] },
   ] };
   assert.deepEqual(exerciseSeries(data, 1, 'top'), [{ date: '2026-05-01', value: 50 }, { date: '2026-11-01', value: 70 }, { date: '2026-11-08', value: 72.5 }]);

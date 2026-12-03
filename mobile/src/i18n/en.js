@@ -482,6 +482,7 @@ export default {
   'chart.long.reps': 'most reps in a set',
   'chart.label': '{name}, {what}',
   'chart.reps': 'reps',
+  'chart.fewInRange': 'Fewer than two sessions here. Try a longer range or another measure.',
   'chart.r.3m': '3 mo',
   'chart.r.6m': '6 mo',
   'chart.r.1y': '1 yr',

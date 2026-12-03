@@ -137,7 +137,7 @@ function ExerciseChart({ data, ex }) {
       <div className="seg" role="group" aria-label={t('chart.metric')}>
         {CHART_METRICS.map((k) => <button key={k} type="button" className={m === k ? 'on' : ''} aria-pressed={m === k} onClick={() => setMetric(k)}>{t(`chart.m.${k}`)}</button>)}
       </div>
-      <LineChart points={points} unit={m === 'reps' ? t('chart.reps') : 'kg'} label={t('chart.label', { name: ex.name, what: t(`chart.long.${m}`) })} />
+      {points.length < 2 ? <div className="empty small">{t('chart.fewInRange')}</div> : <LineChart points={points} unit={m === 'reps' ? t('chart.reps') : 'kg'} label={t('chart.label', { name: ex.name, what: t(`chart.long.${m}`) })} />}
       <div className="seg" role="group" aria-label={t('chart.range')}>
         {CHART_RANGES.map((k) => <button key={k} type="button" className={r === k ? 'on' : ''} aria-pressed={r === k} onClick={() => setRange(k)}>{t(`chart.r.${k}`)}</button>)}
       </div>

@@ -56,7 +56,10 @@ export default function Library() {
   const filtered = !!(muscle || query.trim() || equipment);
   // The catalogue's kinds, or your own exercises' while the photos are missing.
   const kinds = useMemo(() => [...new Set((catalogue ? catalogue.exercises : data.exercises).map((e) => (e.equipment || 'other').toLowerCase()))].sort(), [catalogue, data.exercises]);
-  const gear = (e) => (catalogue ? entryFor(e.name, content.training, catalogue.byId)?.equipment : null) || (e.equipment || 'other').toLowerCase();
+  // Your own exercises say "Bodyweight", the photo catalogue "body only".
+  const ALIAS = catalogue ? { bodyweight: 'body only', kettlebell: 'kettlebells', band: 'bands' } : {};
+  const own = (e) => { const k = (e.equipment || 'other').toLowerCase(); return ALIAS[k] || k; };
+  const gear = (e) => (catalogue ? entryFor(e.name, content.training, catalogue.byId)?.equipment : null) || own(e);
   const list = data.exercises
     .filter((e) => (filtered || !catalogue || e.custom))
     .filter((e) => (!muscle || mainOf.get(e.id)?.includes(muscle)) && e.name.toLowerCase().includes(query.trim().toLowerCase()))
