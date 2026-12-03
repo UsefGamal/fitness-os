@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { addDays } from './dates.js';
-import { adjustTotal, clearAdjustments, keepTarget, lowerTarget, mealsShare, stepFor, targetCheckDue, trendFlat } from './targetCheck.js';
+import { adjustTotal, clearAdjustments, undoAdjustment, extrasPerDay, keepTarget, lowerTarget, mealsShare, raiseTarget, stepFor, targetCheckDue, trendFlat, weeklyLoss } from './targetCheck.js';
 
 const SLOTS = ['breakfast', 'lunch', 'dinner'];
 const TODAY = '2027-01-31';
@@ -23,9 +23,9 @@ const targets = { source: 'profile', mode: 'lose', kcal: 2000, tdee: 2900 };
 const due = (d, t = targets) => targetCheckDue(d, { targets: t, slots: SLOTS, minKcal: 1500, today: TODAY });
 
 test('three flat weeks with the meals ticked: offer 150 kcal less', () => {
-  assert.deepEqual(due(base()), { step: 150 });
+  assert.deepEqual(due(base()), { dir: 'down', step: 150 });
   assert.equal(stepFor(2400), 100);
-  assert.deepEqual(due(base(), { ...targets, tdee: 2300 }), { step: 100 });
+  assert.deepEqual(due(base(), { ...targets, tdee: 2300 }), { dir: 'down', step: 100 });
 });
 
 test('a trend still moving, too few weigh-ins or too few meals: no offer', () => {
@@ -54,7 +54,7 @@ test('at most once every three weeks: after a new goal, an adjustment or Keep as
   assert.equal(adjustTotal(lowered), -150);
   assert.equal(due(lowered), null);
   assert.equal(due(keepTarget(base(), '2027-01-25')), null);
-  assert.deepEqual(due(keepTarget(base(), '2027-01-10')), { step: 150 });
+  assert.deepEqual(due(keepTarget(base(), '2027-01-10')), { dir: 'down', step: 150 });
   assert.equal(adjustTotal(lowerTarget(lowered, 100, '2027-02-20')), -250);
 });
 
@@ -74,7 +74,7 @@ test('undo clears the adjustments', () => {
 });
 
 test('already at the 25% cap: no cut is offered, since it would do nothing (audit NUT-4)', () => {
-  assert.deepEqual(due(base()), { step: 150 });
+  assert.deepEqual(due(base()), { dir: 'down', step: 150 });
   assert.equal(due(base(), { ...targets, reasons: ['capped'] }), null);
 });
 
@@ -88,3 +88,47 @@ test('no goal date: the target is at the safe pace already, so no cut is offered
   assert.equal(due(base(), { ...targets, reasons: ['no_pace'] }), null);
   assert.equal(due(base(), { ...targets, reasons: ['date_passed'] }), null);
 });
+
+// Two-way check-in (UX compare, Dec 2026).
+const fastLogs = (perDay) => days(28, (d, i) => ({ log_date: d, weight_kg: 85 + i * perDay })).reverse();
+const cut = { ...targets, deficit: 900, weight: 85 };
+
+test('losing faster than 1% a week: offer to eat more, even with few meals ticked', () => {
+  const logs = fastLogs(0.2); // about 1.4 kg a week at 85 kg
+  assert.ok(weeklyLoss(logs, TODAY) > 0.85);
+  assert.deepEqual(due(base({ body_logs: logs, meal_logs: [] }), cut), { dir: 'up', step: 150, kg: Math.round(weeklyLoss(logs, TODAY) * 10) / 10 });
+  // Within 1% a week: no raise.
+  assert.equal(due(base({ body_logs: fastLogs(0.08) }), cut), null);
+  // Never past maintenance: the raise is what is left of the deficit.
+  assert.equal(due(base({ body_logs: logs }), { ...cut, deficit: 100 }).step, 100);
+  assert.equal(due(base({ body_logs: logs }), { ...cut, deficit: 20 }), null);
+  // A recomp raises from 0.5% a week.
+  const recomp = base({ body_logs: fastLogs(0.1), goals: [{ id: 'g1', set_on: '2026-11-01', direction: 'recomp', ended_on: null }] });
+  assert.equal(due(recomp, { ...cut, mode: 'recomp' }).dir, 'up');
+  // Still at most once every three weeks.
+  const raised = raiseTarget(base({ body_logs: logs }), 150, '2027-01-25');
+  assert.equal(adjustTotal(raised), 150);
+  assert.equal(due(raised, cut), null);
+});
+
+test('no raise in a cut\'s first four weeks (water), and Undo drops only the newest change', () => {
+  const logs = fastLogs(0.2);
+  const fresh = base({ body_logs: logs, goals: [{ id: 'g1', set_on: '2027-01-08', direction: 'lose', ended_on: null }] });
+  assert.equal(due(fresh, cut), null);
+  let d = lowerTarget(lowerTarget(base(), 150, '2026-12-01'), 150, '2026-12-22');
+  d = raiseTarget(d, 150, '2027-01-12');
+  d = undoAdjustment(d, '2027-01-20');
+  assert.equal(adjustTotal(d), -300);
+  assert.equal(d.goals[0].kcal_check_kept_on, '2027-01-20');
+  assert.equal(due(d, cut), null);
+  d = undoAdjustment(undoAdjustment(d, TODAY), TODAY);
+  assert.equal(d.goals[0].kcal_adjust, undefined);
+});
+
+test('extras on top of the plan stop a cut', () => {
+  const extras = days(21, (d, i) => ({ id: i + 1, log_date: d, meal_slot: 'extra', name: 'Snack', kcal: 300, protein: 5 }));
+  assert.equal(Math.round(extrasPerDay({ food_extras: extras }, TODAY)), 300);
+  assert.equal(due(base({ food_extras: extras })), null);
+  assert.deepEqual(due(base({ food_extras: extras.slice(0, 5) })), { dir: 'down', step: 150 });
+});
+
