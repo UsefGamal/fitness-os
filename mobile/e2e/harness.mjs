@@ -270,6 +270,19 @@ export const STATES = [
       await p.getByRole('button', { name: en['setEdit.delete'] }).waitFor({ timeout: 5000 });
     },
   },
+  // UX compare: how hard a set was, picked in the set sheet ("All out" holds the weight).
+  {
+    name: 'sheet: set marked all out',
+    route: '/workout',
+    act: async (p) => {
+      await startSession(p);
+      await fillSet(p, 20);
+      await btnNamed(p, en['workout.logSet'].replace('{n}', 1)).click();
+      await doneLine(p, en['picker.title'].replace('{n}', 1)).click();
+      await p.getByRole('button', { name: en['rpe.max'] }).click();
+      await p.getByRole('button', { name: en['rpe.max'], pressed: true }).waitFor({ timeout: 5000 });
+    },
+  },
   // The next set's weight and reps as rulers (SetPicker).
   {
     name: 'sheet: set rulers',
