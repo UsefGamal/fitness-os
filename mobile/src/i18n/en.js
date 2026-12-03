@@ -1304,6 +1304,8 @@ export default {
   'extra.remove': 'Remove {name}',
   'extra.slot': 'Extra',
   'extra.slotNote': 'Snacks, drinks and anything outside your meals.',
+  'set.voice': 'Spoken cues',
+  'set.voiceSub': 'Says each move and rest aloud in intervals and stretches',
   'again.open': 'Do this again today',
   'again.from': 'Like {date}',
   'again.swap': '{from} swapped for {to}',

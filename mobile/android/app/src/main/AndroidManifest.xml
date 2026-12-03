@@ -201,5 +201,9 @@
     <!-- Lets the app see whether the Health Connect app is installed. -->
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <!-- Spoken cues (UX-16): Android 11+ hides the text-to-speech engine without this. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 </manifest>
