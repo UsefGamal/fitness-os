@@ -1,5 +1,6 @@
 package com.usefgamal.fitnessos.widget;
 
+import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -10,6 +11,7 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
+import android.os.SystemClock;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
@@ -71,17 +73,61 @@ public class TodayWidget extends AppWidgetProvider {
             String tonight = day.optString("tonight", "");
             v.setTextViewText(R.id.widget_tonight, tonight);
             v.setViewVisibility(R.id.widget_tonight, tonight.isEmpty() ? View.GONE : View.VISIBLE);
+            fast(context, v, day.optJSONObject("fast"), accent);
             meal(v, day.optJSONArray("meals"));
             v.setTextViewText(R.id.widget_stats, day.optString("stats", ""));
             week(v, day.optJSONArray("week"), accent);
             route = day.optString("route", "workout");
         } else {
             v.setViewVisibility(R.id.widget_meal, View.GONE);
+            v.setViewVisibility(R.id.widget_fast, View.GONE);
         }
         v.setOnClickPendingIntent(R.id.widget_root, open(context, "", 1));
         v.setOnClickPendingIntent(R.id.widget_top, open(context, route, 2));
         v.setOnClickPendingIntent(R.id.widget_meal, open(context, "meals", 3));
         return v;
+    }
+
+    /**
+     * Ramadan: a countdown the launcher ticks by itself, to iftar while
+     * fasting and to suhoor through the night. An alarm just after that
+     * moment redraws the widget so the count never runs below zero for long.
+     */
+    private static void fast(Context context, RemoteViews v, JSONObject fast, int accent) {
+        if (fast == null) {
+            v.setViewVisibility(R.id.widget_fast, View.GONE);
+            return;
+        }
+        int suhoor = minutes(fast.optString("suhoor"));
+        int iftar = minutes(fast.optString("iftar"));
+        if (suhoor < 0 || iftar < 0 || suhoor >= iftar) {
+            v.setViewVisibility(R.id.widget_fast, View.GONE);
+            return;
+        }
+        LocalTime now = LocalTime.now();
+        int sec = now.toSecondOfDay();
+        boolean fasting = sec >= suhoor * 60 && sec < iftar * 60;
+        // After the last iftar there is no suhoor to wait for (Eid morning).
+        if (!fasting && fast.optBoolean("last") && sec >= iftar * 60) {
+            v.setViewVisibility(R.id.widget_fast, View.GONE);
+            return;
+        }
+        int target = (fasting ? iftar : suhoor) * 60;
+        long left = (((target - sec) % 86400) + 86400) % 86400;
+        if (left == 0) left = 86400;
+        long leftMs = left * 1000L;
+        String label = fasting ? "Iftar " + fast.optString("iftar") + " · in %s" : "Suhoor " + fast.optString("suhoor") + " · in %s";
+        v.setChronometer(R.id.widget_fast, SystemClock.elapsedRealtime() + leftMs, label, true);
+        v.setChronometerCountDown(R.id.widget_fast, true);
+        v.setTextColor(R.id.widget_fast, accent);
+        v.setViewVisibility(R.id.widget_fast, View.VISIBLE);
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) {
+            Intent i = new Intent(context, TodayWidget.class).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+            i.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, AppWidgetManager.getInstance(context).getAppWidgetIds(new ComponentName(context, TodayWidget.class)));
+            PendingIntent pi = PendingIntent.getBroadcast(context, 21, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            am.set(AlarmManager.RTC, System.currentTimeMillis() + leftMs + 5000, pi);
+        }
     }
 
     /** The first meal not eaten whose time hasn't passed by more than an hour. */

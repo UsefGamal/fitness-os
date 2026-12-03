@@ -84,6 +84,27 @@ export function isFasting(r, hhmm) {
   return t >= mins(r.suhoor) && t < mins(r.iftar);
 }
 
+/** The countdown on Home and the widget (UX compare item 14): while fasting,
+ * to iftar; after iftar and through the night, to suhoor. `left` is whole
+ * minutes, `progress` 0..1 of the fast or of the night. Null after iftar on
+ * the last day (no suhoor on Eid morning) and for times that make no fast.
+ * @returns {{ to: 'iftar' | 'suhoor', at: string, left: number, progress: number } | null} */
+export function fastCountdown(r, hhmm, last = false) {
+  const now = mins(hhmm);
+  const s = mins(r.suhoor);
+  const f = mins(r.iftar);
+  const day = 24 * 60;
+  if (!(s < f)) return null;
+  if (isFasting(r, hhmm)) {
+    const len = f - s;
+    return { to: 'iftar', at: r.iftar, left: f - now, progress: len > 0 ? (now - s) / len : 0 };
+  }
+  if (last && now >= f) return null;
+  const night = (s - f + day) % day || day;
+  const since = (now - f + day) % day;
+  return { to: 'suhoor', at: r.suhoor, left: night - since, progress: since / night };
+}
+
 /** Which Ramadan meal each plan slot belongs to. */
 export const RAMADAN_MEAL = { breakfast: 'suhoor', snack1: 'iftar', lunch: 'iftar', snack2: 'late', dinner: 'late' };
 

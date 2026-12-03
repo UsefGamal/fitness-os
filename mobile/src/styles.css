@@ -1796,3 +1796,10 @@ details.warm-more[open] { padding-bottom: 16px; }
 
 /* Cook twice (UX compare item 12): one quiet line under the meal. */
 .cook-line { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--muted); }
+
+/* Ramadan ring on Home (UX compare item 14). */
+.ramadan-ring { display: flex; gap: 14px; align-items: flex-start; }
+.ramadan-ring svg { flex: none; }
+.rr-track { fill: none; stroke: var(--surface3); stroke-width: 6; }
+.rr-fill { fill: none; stroke: var(--accent-stroke); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.6s; }
+.rr-left { font-size: calc(var(--fs-t2) * var(--ts)); font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }

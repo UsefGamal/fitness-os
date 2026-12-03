@@ -134,3 +134,12 @@ test('week widget line: sessions against the need, and a paused week', async () 
   const paused = { workouts: [], settings: { streak_pauses: ['2026-12-02'] } };
   assert.equal(weekLine(paused, '2026-12-03'), 'Week paused');
 });
+
+test('a Ramadan day hands the widget iftar and suhoor to count down to', () => {
+  const d = D.emptyData(content);
+  const on = { ...d, diet: { ...d.diet, ramadan: { from: '2026-11-01', to: '2026-11-29', iftar: '17:00', suhoor: '04:30' } } };
+  const days = widgetDays(on, content, '2026-11-29');
+  assert.deepEqual(days[0].fast, { iftar: '17:00', suhoor: '04:30', last: true });
+  assert.equal(days[1].fast, null);
+  assert.equal(widgetDays(d, content, '2026-11-29')[0].fast, null);
+});

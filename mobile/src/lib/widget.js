@@ -6,6 +6,7 @@
 //                          or the next one on a rest day
 //   streak                 "3" (training days in a row), or ""
 //   tonight                "Tonight 20:00 · Zone 2 walk", or ""
+//   fast                   { iftar, suhoor } on a Ramadan day, else null
 //   meals                  [{ time, name, what, done }] in time order; the
 //                          widget shows the first one not eaten and not past
 //   stats                  "Protein 62/170 g · Water 1.5/3 L"
@@ -26,7 +27,7 @@ import { slotLabel } from './meals.js';
 import { dayFor } from './mealLibrary.js';
 import { planFit } from './portions.js';
 import { programDayFor, weekView } from './schedule.js';
-import { effectiveTimes } from './ramadan.js';
+import { effectiveTimes, ramadanActive, ramadanOf } from './ramadan.js';
 import { sessionAt } from './times.js';
 import { trendSeries } from './progress.js';
 
@@ -114,6 +115,8 @@ export function widgetDays(data, content, today) {
       // The week widget (UX-15): sessions this week against the streak's need, and the streak.
       weekLine: weekLine(data, date),
       weekStreak: weekStreakOn(data, date),
+      // Ramadan (UX compare item 14): the widget counts down to iftar or suhoor itself.
+      fast: ramadanActive(data, date) ? { iftar: ramadanOf(data).iftar, suhoor: ramadanOf(data).suhoor, last: date === ramadanOf(data).to } : null,
     };
     out.push(
       !next
