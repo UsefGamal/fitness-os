@@ -6,7 +6,7 @@ import { App } from '@capacitor/app';
 import { todayISO } from '../lib/dates.js';
 import { mergeDaily } from '../lib/activity.js';
 import { linkRoute } from '../lib/routes.js';
-import { clearHealthDeletes, pendingHealthDeletes, healthWorkouts, mergeWeighIns } from '../lib/health.js';
+import { clearHealthDeletes, healthRecordId, healthWorkouts, mergeWeighIns, pendingHealthDeletes, RECORD_GEN, recordKeyFor } from '../lib/health.js';
 import { timesOf } from '../lib/times.js';
 import { widgetDays } from '../lib/widget.js';
 import { applyWidgetWater, waterWidgetSnapshot } from '../lib/widgetWater.js';
@@ -60,8 +60,16 @@ function setHealth(changes) {
 
 /** Pull new weigh-ins and push workouts finished since the last sync. Returns a summary. */
 export async function syncHealth({ all = false } = {}) {
-  const h = healthSettings(useData.getState().data);
+  let h = healthSettings(useData.getState().data);
   if (!isNative() || !h.enabled) return null;
+  // Every record gets this copy's key (AND-3); set once, before anything is written.
+  if (typeof h.record_key !== 'string') {
+    setHealth({ record_key: recordKeyFor(h) });
+    flushSave();
+  }
+  // Records written before RECORD_GEN are replaced once by a full resync (AND-04).
+  if (!(h.record_gen >= RECORD_GEN)) all = true;
+  h = healthSettings(useData.getState().data);
   const startedAt = Date.now();
   // Each step on its own (audit AND-1): losing "read weight" no longer
   // stops workouts from being shared. A step that fails keeps its "since",
@@ -91,7 +99,8 @@ export async function syncHealth({ all = false } = {}) {
   const gone = pendingHealthDeletes(useData.getState().data);
   if (gone.length) {
     try {
-      await Health.deleteWorkouts({ ids: gone });
+      const data = useData.getState().data;
+      await Health.deleteWorkouts({ ids: gone, keys: gone.map((id) => healthRecordId(data, id)) });
       useData.getState().update((d) => clearHealthDeletes(d, gone));
     } catch {
       failed.push('deletes');
@@ -99,7 +108,7 @@ export async function syncHealth({ all = false } = {}) {
   }
   setHealth({
     ...(failed.includes('weights') ? {} : { weights_since: startedAt }),
-    ...(failed.includes('workouts') ? {} : { workouts_since: startedAt }),
+    ...(failed.includes('workouts') ? {} : { workouts_since: startedAt, record_gen: RECORD_GEN }),
   });
   const days = await readDaily(all ? 60 : 15);
   // What worked is kept; a failed step is said, not swallowed (most likely a removed permission).

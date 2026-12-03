@@ -9,6 +9,10 @@
 //   onPick:    called with the app group of a tapped outline
 //   bare:      no FRONT/BACK labels or key (tiny maps in list rows)
 //   zoom:      show only the area of the lit main muscle (thumbnails)
+//   areaOf:    outline name -> injury area or null (injury map); with
+//              areaFill { area: color } and onArea(area) on a tap
+//   hidden:    leave the figure out of TalkBack (the chips beside it are
+//              the way to pick)
 //   focus:     an angle key (lib/muscles.js ANGLES): that part of the
 //              muscle is bright and the rest of it dim
 import { useId } from 'react';
@@ -29,7 +33,7 @@ const curve = (points) => {
   return CURVES.get(points);
 };
 
-function Figure({ shapes, dx, lit, groupFill, onPick, region, uid, fine }) {
+function Figure({ shapes, dx, lit, groupFill, onPick, region, uid, fine, areaOf, areaFill, onArea }) {
   const focused = region ? shapes.filter(([m]) => m === region.shape) : [];
   return (
     <g transform={`translate(${dx} 0)`}>
@@ -50,8 +54,10 @@ function Figure({ shapes, dx, lit, groupFill, onPick, region, uid, fine }) {
       {shapes.map(([muscle, polys]) => polys.map((points, i) => {
         const tone = lit.get(muscle);
         const group = fine ? GROUP_OF_OUTLINE[muscle] : GROUP_OF_SHAPE[muscle];
-        const own = groupFill && group ? groupFill[group] : null;
-        const pickable = onPick && group;
+        const area = areaOf ? areaOf(muscle) : null;
+        const own = areaOf ? (area && areaFill?.[area]) || null : groupFill && group ? groupFill[group] : null;
+        const pickable = areaOf ? Boolean(area && onArea) : onPick && group;
+        const tap = areaOf ? () => onArea(area) : () => onPick(group);
         return (
           <path
             key={`${muscle}-${i}`}
@@ -62,9 +68,9 @@ function Figure({ shapes, dx, lit, groupFill, onPick, region, uid, fine }) {
             // MOVE-1: worked muscles light up one after another.
             className={tone ? 'lit' : undefined}
             style={{ ...(pickable ? { cursor: 'pointer' } : null), ...(tone ? { '--k': i % 8 } : null) }}
-            onClick={pickable ? () => onPick(group) : undefined}
+            onClick={pickable ? tap : undefined}
           >
-            {group ? <title>{fine ? GROUP16[group]?.label : group}</title> : null}
+            {group && !areaOf ? <title>{fine ? GROUP16[group]?.label : group}</title> : null}
           </path>
         );
       }))}
@@ -79,7 +85,7 @@ function Figure({ shapes, dx, lit, groupFill, onPick, region, uid, fine }) {
   );
 }
 
-export default function BodyMap({ hit = null, primary = [], secondary = [], groupFill = null, size = 320, onPick, focus = null, label = 'Muscle map', bare = false, zoom = false, fine = false }) {
+export default function BodyMap({ hit = null, primary = [], secondary = [], groupFill = null, size = 320, onPick, focus = null, label = 'Muscle map', bare = false, zoom = false, fine = false, areaOf = null, areaFill = null, onArea = null, hidden = false }) {
   const uid = useId().replace(/:/g, '');
   const region = focus ? REGION_OF[focus] || null : null;
   const lit = shading({ primary, secondary, groups: hit });
@@ -89,10 +95,10 @@ export default function BodyMap({ hit = null, primary = [], secondary = [], grou
   const box = zoom ? zoomBox(lit, FRONT, BACK) : null;
   const viewBox = box ? `${box.x} ${box.y} ${box.size} ${box.size}` : bare ? '0 0 210 200' : '0 0 210 212';
   return (
-    <figure style={{ margin: 0 }}>
+    <figure style={{ margin: 0 }} aria-hidden={hidden || undefined}>
       <svg viewBox={viewBox} style={{ width: '100%', maxWidth: size, display: 'block', margin: '0 auto' }} role="img" aria-label={label}>
-        <Figure shapes={FRONT} dx={0} lit={lit} groupFill={groupFill} onPick={onPick} region={region} uid={uid} fine={fine} />
-        <Figure shapes={BACK} dx={BACK_DX} lit={lit} groupFill={groupFill} onPick={onPick} region={region} uid={uid} fine={fine} />
+        <Figure shapes={FRONT} dx={0} lit={lit} groupFill={groupFill} onPick={onPick} region={region} uid={uid} fine={fine} areaOf={areaOf} areaFill={areaFill} onArea={onArea} />
+        <Figure shapes={BACK} dx={BACK_DX} lit={lit} groupFill={groupFill} onPick={onPick} region={region} uid={uid} fine={fine} areaOf={areaOf} areaFill={areaFill} onArea={onArea} />
         {bare ? null : <text x={50} y={210} textAnchor="middle" fill="var(--chart-label)" fontSize="7" letterSpacing="1">FRONT</text>}
         {bare ? null : <text x={160} y={210} textAnchor="middle" fill="var(--chart-label)" fontSize="7" letterSpacing="1">BACK</text>}
       </svg>
