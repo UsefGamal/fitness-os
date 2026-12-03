@@ -20,7 +20,7 @@ import { isRecoveryWeek, recoveryDay, withoutRecovery } from '../lib/recovery.js
 import { afterComeback, comeback, comebackTarget } from '../lib/comeback.js';
 import { activePlan } from '../lib/plan.js';
 import { BARS, isBarbell, plateText, platesPerSide, warmupSets } from '../lib/plates.js';
-import { holdRange, isBodyweight, progressionTarget, stepFor } from '../lib/progression.js';
+import { fixedStep, holdRange, isBodyweight, progressionTarget, stepFor } from '../lib/progression.js';
 import { stepCount, stepKg } from '../lib/setStep.js';
 import { neighbours } from '../lib/progressions.js';
 import { exerciseGroups, GROUP16, GROUPS16 } from '../lib/muscleGroups.js';
@@ -306,7 +306,7 @@ export default function Workout() {
     const history = D.exerciseHistory(data, exRow.id).filter((h) => h.workoutId !== active.id);
     const sessions = withoutRecovery(history, data.workouts).map((h) => h.sets.filter(D.isWorkSet)).filter((s) => s.length);
     const step = stepFor(entry, { barbell });
-    const plain = progressionTarget(ex.reps, ex.sets, sessions, { step, bodyweight: entry ? isBodyweight(entry) : null, bar: barbell });
+    const plain = progressionTarget(ex.reps, ex.sets, sessions, { step, bodyweight: entry ? isBodyweight(entry) : null, bar: fixedStep(entry, { barbell }) });
     // The first session back after a gap is lighter (BACK-1); a short gap
     // only holds the weight (audit TRN-1).
     const level = active.comeback || (active.easy ? back?.level : null);

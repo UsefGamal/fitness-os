@@ -12,7 +12,7 @@ export const KEEP_DAYS = 400;
 export const ACTIVE_KCAL_SHARE = 0.75;
 const MIN_DAYS = 4; // worn days in the last week before the targets follow it
 // Fewer steps than this means the watch was off most of the day: skip it.
-export const WORN_STEPS = 2000;
+export const WORN_STEPS = 5000; // decided 3 Dec 2026: 2000 let part-day wear lower the TDEE
 const BASELINE_DAYS = 14;
 const MIN_BASELINE = 5;
 
