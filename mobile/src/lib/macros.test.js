@@ -158,6 +158,20 @@ test('a confirmed adjustment lowers a cut, never under the floor, and not mainte
   assert.equal(macroTargets(d, N, '2027-01-31').adjust, undefined);
 });
 
+test('a confirmed raise (losing too fast) adds kcal, never past maintenance', () => {
+  const d = emptyData(content);
+  d.profile = { height_cm: 180, date_of_birth: '1994-01-01', gender: 'male', activity_level: 'moderate' };
+  d.body_logs = [{ id: 1, log_date: '2027-01-31', weight_kg: 90 }];
+  d.goals = [{ id: 'g1', direction: 'lose', start_weight_kg: 95, target_low_kg: 80, target_high_kg: 82, target_date: '2027-12-01', ended_on: null }];
+  const before = macroTargets(d, N, '2027-01-31');
+  d.goals[0].kcal_adjust = [{ on: '2027-01-31', kcal: 150 }];
+  assert.equal(macroTargets(d, N, '2027-01-31').kcal, before.kcal + 150);
+  d.goals[0].kcal_adjust = [{ on: '2027-01-31', kcal: 5000 }];
+  const top = macroTargets(d, N, '2027-01-31');
+  assert.equal(top.kcal, top.tdee);
+  assert.equal(top.deficit, 0);
+});
+
 // Audit 26 Nov 2026: rules that meet each other.
 const auditBase = () => {
   const d = emptyData(content);
