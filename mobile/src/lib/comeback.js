@@ -78,6 +78,8 @@ export function comebackTarget(target, level, { planReps, sessions = [], step = 
   if (!share || top <= 0) return { ...target, kind: target.kind === 'add' ? 'repeat' : target.kind, weightKg: target.kind === 'add' ? top : target.weightKg };
   // Always at least one step lighter, even on light weights (audit TRN-2).
   const kg = Math.max(0, Math.round(Math.min(roundTo(top * share, step), top - step) * 100) / 100);
+  // Nothing lighter to go to (a 2 kg dumbbell): keep it, at the bottom of the range.
+  if (kg <= 0) return { weightKg: top, reps: lo, kind: 'easy', reason: `Welcome back: ${top} kg today, at the bottom of the range.` };
   return { weightKg: kg, reps: lo, kind: 'easy', reason: `Welcome back: ${kg} kg today, a little lighter than last time.` };
 }
 

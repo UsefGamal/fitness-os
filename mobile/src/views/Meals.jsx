@@ -289,6 +289,8 @@ function MealPlan() {
       </details>
       <MealWeek data={data} today={today} protein={target.protein} date={date} onPick={setDate} />
       {target.reverse && !target.reverse.done && !kcalHidden(data) ? <p className="muted small" role="note">{t(target.reverse.heldLast ? 'maint.held' : 'maint.week', { week: target.reverse.week, weeks: target.reverse.weeks, kcal: target.kcal, next: formatDate(target.reverse.next_on) })}</p> : null}
+      {/* Logic test A3/A5: no goal date, or it has passed: the safe pace is used. */}
+      {target.mode === 'lose' && !kcalHidden(data) && (target.reasons || []).some((r) => r === 'no_pace' || r === 'date_passed') ? <div className="row muted small" role="note" style={{ gap: 8, margin: '0 0 12px' }}><span className="grow">{t(target.reasons.includes('date_passed') ? 'meals.datePassed' : 'meals.noDate')}</span><Link to="/profile" className="mini-btn">{t('meals.pickDate')}</Link></div> : null}
       {target.adjust && !kcalHidden(data) ? (
         <div className="row muted small" role="note" style={{ gap: 8, margin: '0 0 12px' }}>
           <span className="grow">{t('tcheck.note', { kcal: Math.abs(target.adjust) })}</span>
