@@ -3,6 +3,7 @@
 // construction: instead one row says how much of each day was logged, and
 // one says whether protein reached 90% of the target on the logged days.
 // Unlogged days are left out of the protein count. Pure; mealWeek.test.js.
+import { extrasOn, extrasTotals } from './foodExtras.js';
 import { addDays } from './dates.js';
 import { gateOn, kcalHidden } from './safety.js';
 
@@ -22,8 +23,11 @@ export function mealWeek(data, slots, today, proteinTarget) {
     if (!by.has(m.log_date)) by.set(m.log_date, { slots: new Set(), protein: 0 });
     const d = by.get(m.log_date);
     d.slots.add(m.meal_slot);
-    d.protein += Number(m.eaten?.protein) || 0;
+    d.protein += Number((m.custom || m.eaten)?.protein) || 0;
   }
+  // Foods added on top of meals (UX-13) count on days that have a ticked meal;
+  // extras alone don't make a day "logged".
+  for (const [date, d] of by) d.protein += extrasTotals(extrasOn(data, date)).protein;
   const days = Array.from({ length: 7 }, (_, i) => {
     const date = addDays(from, i);
     const d = by.get(date);

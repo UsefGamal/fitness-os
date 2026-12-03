@@ -247,6 +247,7 @@ button.set-n::after { content: ''; position: absolute; inset: -8px; }
 .set-n.t-failure { background: color-mix(in srgb, var(--orange) 22%, transparent); color: var(--orange); }
 .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--muted); border-radius: 22px; }
 .icon-btn:active { background: var(--surface2); }
+.sheet-x { flex-shrink: 0; } /* the close button keeps its 44px beside a long title */
 
 .ex-card { background: var(--surface); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; width: 100%; border: 0; text-align: start; color: var(--text); display: block; }
 /* No green ring: the open card is already the big one (29 Nov calm set list). */
@@ -415,7 +416,6 @@ details.more > summary::-webkit-details-marker { display: none; }
 .sheet-handle { display: flex; justify-content: center; padding: 8px 0 12px; touch-action: none; cursor: grab; }
 .sheet-handle span { width: 40px; height: 5px; border-radius: 3px; background: var(--faint); }
 .sheet:focus { outline: none; }
-.sheet-x { flex: none; margin-block: -8px; margin-inline-end: -10px; color: var(--text); }
 .sheet-backdrop { animation: scrim-in 200ms ease-out; }
 .sheet-wrap.closing .sheet { animation: sheet-down var(--dur-std) cubic-bezier(0.4, 0, 1, 1) forwards; }
 .sheet-wrap.closing .sheet-backdrop { animation: scrim-out var(--dur-std) ease-in forwards; }
@@ -1778,3 +1778,10 @@ details.warm-more[open] { padding-bottom: 16px; }
 .pause-row { margin: 8px 2px 4px; gap: 8px; }
 .pause-row > span { flex: 1; min-width: 0; }
 .pause-row > .btn { white-space: nowrap; flex-shrink: 0; }
+
+/* Extra foods on a meal, and the Extra slot (UX-13). */
+.extra-foods { margin-top: 8px; border-top: var(--hair); }
+.extra-food { padding: 6px 0; gap: 8px; border-bottom: var(--hair); }
+.add-food-btn { margin-top: 4px; }
+.add-food-btn.inline { margin-top: 0; }
+.repeat-btn { margin: 0 0 10px; }

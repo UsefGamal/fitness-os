@@ -20,6 +20,8 @@ import { mealWhat } from '../lib/widget.js';
 import CountUp from '../components/CountUp.jsx';
 import { fillTone } from '../lib/motion.js';
 import OtherFoodSheet from '../components/OtherFoodSheet.jsx';
+import RepeatDaySheet from '../components/RepeatDaySheet.jsx';
+import { EXTRA_SLOT, extrasOn, extrasTotals, removeExtra, repeatChoices } from '../lib/foodExtras.js';
 import { clearCustomMeal, customMeals } from '../lib/myFoods.js';
 import { mealTickEvent } from '../lib/rewards.js';
 import { feedback } from '../store/feedback.js';
@@ -37,6 +39,29 @@ const clock = () => { const n = new Date(); return `${pad2(n.getHours())}:${pad2
 const N = content.nutrition;
 
 /** Meals opens on the simple targets view or the full plan (E3-S9). */
+/** Day totals plus the extra foods (UX-13). */
+function plusExtras(totals, x) {
+  return { ...totals, kcal: Math.round(totals.kcal + x.kcal), protein: Math.round(totals.protein + x.protein), carbs: Math.round(totals.carbs + x.carbs), fat: Math.round(totals.fat + x.fat) };
+}
+
+/** Foods added on top of a meal, each with a remove button. */
+function ExtraFoods({ items, hideKcal, onRemove }) {
+  if (!items.length) return null;
+  return (
+    <div className="extra-foods">
+      {items.map((e) => (
+        <div key={e.id} className="row between extra-food">
+          <div className="grow">
+            <div className="small">{e.name || t('other.unnamed')}</div>
+            <div className="muted small">{t(hideKcal ? 'meals.proteinOnly' : 'meals.kcalProtein', { kcal: e.kcal, protein: e.protein })}</div>
+          </div>
+          <button type="button" className="icon-btn" aria-label={t('extra.remove', { name: e.name || t('other.unnamed') })} onClick={() => onRemove(e.id)}><Icon name="x" /></button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function Meals() {
   const data = useData((s) => s.data);
   return mealsView(data, N) === 'targets' ? <Targets /> : <MealPlan />;
@@ -189,6 +214,8 @@ function MealPlan() {
   // Meals where something else was eaten count with their own numbers (UX-20).
   const custom = customMeals(data, date);
   const [otherFor, setOtherFor] = useState(null);
+  const [addFor, setAddFor] = useState(null); // UX-13: a slot to add a food to
+  const [repeating, setRepeating] = useState(false);
   const [recipe, setRecipe] = useState(null); // MOVE-2: { key, slot } shown in a quick-look sheet
   // Ticked meals keep the numbers they had when ticked (DA-1).
   const frozen = eatenMeals(data, date);
@@ -201,7 +228,11 @@ function MealPlan() {
   const hideKcal = kcalHidden(data);
   const eatenSlots = new Set(N.meal_slots.filter((s) => D.mealLog(data, date, s)?.completed));
   const done = eatenSlots.size;
-  const eaten = dayTotals(day, picks, eatenSlots, custom, frozen);
+  // Extra foods on top of meals, and in the Extra slot, count as eaten (UX-13).
+  const extras = extrasOn(data, date);
+  const eaten = plusExtras(dayTotals(day, picks, eatenSlots, custom, frozen), extrasTotals(extras));
+  const yesterday = addDays(date, -1);
+  const canRepeat = repeatChoices(data, yesterday, date, N.meal_slots).some((c) => c.open);
   // Ramadan: the same meals, at suhoor, iftar and after taraweeh.
   const fasting = ramadanActive(data, date);
   const rTimes = fasting ? effectiveTimes(data, content, date).meal_times : null;
@@ -278,6 +309,7 @@ function MealPlan() {
         : training && !trained ? <p className="muted small train-line"><Icon name="bolt" className="icon" /> <strong>{t('meals.trainingDay')}</strong> {N.pre_workout_note}</p> : null}
 
       <div className="section-head"><h2 className="section-title">{t(date === today ? 'meals.todays' : 'meals.thisDay')}</h2><span className="muted small">{t('meals.eatenOf', { done, all: N.meal_slots.length })}</span></div>
+      {canRepeat ? <button type="button" className="btn secondary small repeat-btn" onClick={() => setRepeating(true)}><Icon name="copy" /> {t(date === today ? 'repeat.open' : 'repeat.openPast')}</button> : null}
       {day.meals.map((meal, mi) => {
         const log = D.mealLog(data, date, meal.slot);
         const pick = picks[meal.slot];
@@ -342,16 +374,27 @@ function MealPlan() {
                 <div className="row" style={{ flexWrap: 'wrap', gap: 4 }}>
                   {opt.key && N.library?.some((m) => m.key === opt.key) ? <button type="button" className="btn ghost small" onClick={() => setRecipe({ key: opt.key, slot: meal.slot })}><Icon name="book" /> {t('meals.recipe')}</button> : null}
                   {opt.swapped ? <button type="button" className="btn ghost small" onClick={() => update((d) => pickOption(d, date, meal.slot, planMeal))}><Icon name="back" /> {t('meals.backToPlan')}</button> : null}
-                  <button type="button" className="btn ghost small ate-else-btn" onClick={() => setOtherFor(meal.slot)}><Icon name="plus" /> {t('other.open')}</button>
+                  <button type="button" className="btn ghost small add-food-btn inline" aria-label={t('extra.addTo', { meal: label(meal.slot) })} onClick={() => setAddFor(meal.slot)}><Icon name="plus" /> {t('extra.add')}</button>
+                  <button type="button" className="btn ghost small ate-else-btn" onClick={() => setOtherFor(meal.slot)}><Icon name="meals" /> {t('other.open')}</button>
                 </div>
               </>
             )}
             {log?.custom ? <button type="button" className="btn ghost small ate-else-btn" onClick={() => update((d) => clearCustomMeal(d, date, meal.slot))}>{t('other.back')}</button> : null}
+            <ExtraFoods items={extras.filter((e) => e.meal_slot === meal.slot)} hideKcal={hideKcal} onRemove={(id) => update((d) => removeExtra(d, id))} />
+            {log?.custom ? <button type="button" className="btn ghost small add-food-btn" aria-label={t('extra.addTo', { meal: label(meal.slot) })} onClick={() => setAddFor(meal.slot)}><Icon name="plus" /> {t('extra.add')}</button> : null}
           </section>
         );
       })}
+      <section className="card meal-card extra-card">
+        <div className="session-name">{t('extra.slot')}</div>
+        <div className="muted small">{t('extra.slotNote')}</div>
+        <ExtraFoods items={extras.filter((e) => e.meal_slot === EXTRA_SLOT)} hideKcal={hideKcal} onRemove={(id) => update((d) => removeExtra(d, id))} />
+        <button type="button" className="btn ghost small add-food-btn" aria-label={t('extra.addTo', { meal: t('extra.slot') })} onClick={() => setAddFor(EXTRA_SLOT)}><Icon name="plus" /> {t('extra.add')}</button>
+      </section>
       <SwitchView to="targets" />
       {otherFor ? <OtherFoodSheet data={data} update={update} date={date} slot={otherFor} mealName={label(otherFor)} entry={custom[otherFor]} onClose={() => setOtherFor(null)} /> : null}
+      {addFor ? <OtherFoodSheet data={data} update={update} date={date} slot={addFor} mealName={addFor === EXTRA_SLOT ? t('extra.slot') : label(addFor)} adding onClose={() => setAddFor(null)} /> : null}
+      {repeating ? <RepeatDaySheet data={data} update={update} from={yesterday} to={date} slots={N.meal_slots} title={t(date === today ? 'repeat.open' : 'repeat.openPast')} label={(slot) => (slot === EXTRA_SLOT ? t('extra.slot') : label(slot))} nameOf={(m) => (m.custom ? m.custom.name || t('other.unnamed') : N.library?.find((x) => x.key === m.option_key)?.name || null)} hideKcal={hideKcal} onClose={() => setRepeating(false)} /> : null}
       {recipe ? <RecipeSheet mealKey={recipe.key} slot={recipe.slot} date={date} onClose={() => setRecipe(null)} /> : null}
     </div>
   );

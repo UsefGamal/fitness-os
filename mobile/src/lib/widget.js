@@ -19,6 +19,7 @@ import * as D from './data.js';
 import { eveningDone, eveningOn } from './evening.js';
 import { weekStreaks } from './insights.js';
 import { pauseHolds } from './streakPause.js';
+import { extrasOn, extrasTotals } from './foodExtras.js';
 import { macroTargets } from './macros.js';
 import { activePlan } from './plan.js';
 import { slotLabel } from './meals.js';
@@ -89,7 +90,8 @@ export function widgetDays(data, content, today) {
         })
         .sort((a, b) => (a.time < b.time ? -1 : 1))
       : [];
-    const eaten = Math.round(meals.filter((m) => m.done).reduce((n, m) => n + m.protein, 0));
+    // Extra foods count too (UX-13).
+    const eaten = Math.round(meals.filter((m) => m.done).reduce((n, m) => n + m.protein, 0) + (showMeals ? extrasTotals(extrasOn(data, date)).protein : 0));
     const stats = [];
     // The trend first: the line is one row and the end gets cut.
     if (i === 0 && trendLine) stats.push(trendLine);
