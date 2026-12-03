@@ -1,5 +1,5 @@
 import Icon from './Icon.jsx';
-import { dataHealth, readiness } from '../lib/dataHealth.js';
+import { dataHealth, healthReady, readiness } from '../lib/dataHealth.js';
 import { t } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
 import { content } from '../store/useData.js';
@@ -7,6 +7,7 @@ import { content } from '../store/useData.js';
 /** Settings > Data (BI-29): what keeps the numbers honest, as a plain
  * checklist with an icon for OK or worth a look. */
 export function DataHealth({ data, today }) {
+  if (!healthReady(data, today)) return null;
   const rows = dataHealth(data, activePlan(data, content), content.nutrition.meal_slots, today);
   return (
     <>
@@ -16,7 +17,7 @@ export function DataHealth({ data, today }) {
           <div key={r.key} className="list-row">
             <span className={`status-dot ${r.ok ? 'st-ready' : 'st-recovering'}`}><Icon name={r.ok ? 'check' : 'alert'} className="icon" /></span>
             <div className="grow">
-              <div>{t(r.value == null ? `dh.${r.key}None` : `dh.${r.key}`, { n: r.value ?? 0, of: r.n })}</div>
+              <div>{t(r.value == null ? `dh.${r.key}None` : r.key === 'weighins' && r.value === 1 ? 'dh.weighinsOne' : `dh.${r.key}`, { n: r.value ?? 0, of: r.n })}</div>
               <div className="meta">{t(`dh.${r.key}.${r.ok ? 'ok' : r.value == null ? 'never' : 'fix'}`)}</div>
             </div>
             <span className="sr-only">{t(r.ok ? 'dh.okAria' : 'dh.fixAria')}</span>

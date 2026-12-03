@@ -45,10 +45,13 @@ export function trendFlat(logs, today) {
   return Math.max(...ys) - Math.min(...ys) < FLAT_KG;
 }
 
-/** The share of meals ticked over the last three weeks (0-1). */
+/** The share of plan meals eaten over the last three weeks (0-1). A slot
+ * logged as "Other food" is not the plan's meal, so it doesn't count: the
+ * check can't offer a cut while the plan isn't what was eaten (UX review,
+ * 3 Dec 2026). */
 export function mealsShare(data, slots, today) {
   const from = addDays(today, -WINDOW_DAYS + 1);
-  const ticked = (data.meal_logs || []).filter((m) => m.completed && m.log_date >= from && m.log_date <= today && slots.includes(m.meal_slot)).length;
+  const ticked = (data.meal_logs || []).filter((m) => m.completed && !m.custom && m.log_date >= from && m.log_date <= today && slots.includes(m.meal_slot)).length;
   return slots.length ? ticked / (slots.length * WINDOW_DAYS) : 0;
 }
 
@@ -73,8 +76,9 @@ export function targetCheckDue(data, { targets, slots, minKcal, today }) {
   if (last && daysBetween(last, today) < WINDOW_DAYS) return null;
   if (!trendFlat(data.body_logs, today)) return null;
   if (mealsShare(data, slots, today) < MEALS_SHARE) return null;
-  // Already at the safe deficit (the 25% cap): a cut would do nothing.
-  if ((targets.reasons || []).includes('capped')) return null;
+  // Already at the safe deficit (the 25% cap): a cut would do nothing. With
+  // no goal date (or a passed one) the target already sits at the safe pace.
+  if ((targets.reasons || []).some((r) => r === 'capped' || r === 'no_pace' || r === 'date_passed')) return null;
   const step = stepFor(targets.tdee);
   if (targets.kcal - step < minKcal) return null;
   return { step };

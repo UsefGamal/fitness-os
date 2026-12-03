@@ -23,6 +23,7 @@ test('merging keeps sane values, newer reads win, and old days drop off', () => 
 test('a day only counts as worn with enough steps', () => {
   assert.equal(worn({ steps: 6000, active_kcal: 300 }), true);
   assert.equal(worn({ steps: 300, active_kcal: 20 }), false);
+  assert.equal(worn({ steps: 3000, active_kcal: 150 }), false, 'part-day wear (5,000 steps from 3 Dec 2026)');
   assert.equal(worn({ steps: 6000 }), false);
 });
 

@@ -60,3 +60,12 @@ test('dataHealth: a checked automatic backup counts; a failing one does not (aud
   assert.equal(backupOf({ on: true, last_checked_at: NOW - 86400000, last_error: 'write_failed' }).value, null);
   assert.equal(backupOf({ on: false, last_checked_at: NOW - 86400000 }).value, null);
 });
+
+test('the checks wait for a week of use (FLOW-5)', async () => {
+  const { healthReady } = await import('./dataHealth.js');
+  assert.equal(healthReady({ setup: { done_on: '2026-12-06' } }, '2026-12-06'), false, 'day 1');
+  assert.equal(healthReady({ setup: { done_on: '2026-12-06' } }, '2026-12-12'), false, 'day 7');
+  assert.equal(healthReady({ setup: { done_on: '2026-12-06' } }, '2026-12-13'), true, 'a week on');
+  assert.equal(healthReady({ body_logs: [{ log_date: '2026-11-01' }], setup: { done_on: '2026-12-06' } }, '2026-12-06'), true, 'older logs count');
+  assert.equal(healthReady({}, '2026-12-06'), true, 'no date at all: show them');
+});
