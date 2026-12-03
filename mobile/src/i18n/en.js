@@ -1351,6 +1351,7 @@ export default {
   'stats.lg.trained': 'Trained this week',
   'stats.st.ready': 'Ready',
   'stats.st.recovering': 'Recovering',
+  'stats.recoveringSet': '{n} set, ready in {d} d',
   'stats.recoveringSets': '{n} sets, ready in {d} d',
   'stats.st.untrained': '7+ days',
   'stats.st.none': 'No data',

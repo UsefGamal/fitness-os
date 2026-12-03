@@ -7,7 +7,7 @@ export const WHATS_NEW = [
   {
     version: '1.1.72',
     items: [
-      { icon: 'info', text: 'Recovery now counts your hard sets: a few need about a day, a usual session two, 10 or more three.' },
+      { icon: 'info', text: 'Recovery now counts your hard sets: 1-2 sets need about a day, 3-9 two, 10 or more three.' },
     ],
   },
   {

@@ -131,6 +131,9 @@ test('recovery grows with the hard sets done that day', () => {
   assert.equal(recoveryOf('2026-11-18', '2026-11-19', 0, 8), 'recovering');
   assert.equal(recoveryOf('2026-11-17', '2026-11-19', 0, 12), 'recovering');
   assert.equal(recoveryOf('2026-11-16', '2026-11-19', 0, 12), 'ready');
+  // A drop set counts half: 2.5 sets round to 3, the same number the row shows.
+  assert.equal(recoverDays(2.5), 2);
+  assert.equal(recoverDays(9.5), 3);
   // A poor night still adds a day.
   assert.equal(recoveryOf('2026-11-18', '2026-11-19', 1, 2), 'recovering');
 });

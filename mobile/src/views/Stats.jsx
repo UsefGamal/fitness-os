@@ -187,7 +187,7 @@ function Muscles({ data, today }) {
               return (
                 <button key={g} type="button" className={`list-row${group === g ? ' on' : ''}`} onClick={() => pick(g)} aria-expanded={group === g}>
                   <span className={`status-dot st-${status[g]}`}><Icon name={STATUS_ICON[status[g]]} className="icon" /></span>
-                  <div className="grow"><div>{GROUP16[g].label}</div><div className="meta">{status[g] === 'recovering' ? t('stats.recoveringSets', { n: Math.round(stats[g].lastSets), d: Math.max(1, recoverDays(stats[g].lastSets) + extra - (daysSince(last[g], today) || 0)) }) : t(`stats.st.${status[g]}`)}</div></div>
+                  <div className="grow"><div>{GROUP16[g].label}</div><div className="meta">{status[g] === 'recovering' ? t(Math.round(stats[g].lastSets) === 1 ? 'stats.recoveringSet' : 'stats.recoveringSets', { n: Math.round(stats[g].lastSets), d: Math.max(1, recoverDays(stats[g].lastSets) + extra - (daysSince(last[g], today) || 0)) }) : t(`stats.st.${status[g]}`)}</div></div>
                   <span className="muted small">{ago == null ? t('stats.never') : ago === 0 ? t('stats.todayShort') : t('stats.daysAgo', { n: ago })}</span>
                 </button>
               );

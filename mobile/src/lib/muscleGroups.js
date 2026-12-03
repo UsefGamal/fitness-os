@@ -108,6 +108,7 @@ export const RECOVER_DAYS = 2;
  * hard sets (1-2) need a day, a usual session two, a big one (10+) three. */
 export function recoverDays(sets) {
   if (sets == null) return RECOVER_DAYS;
+  sets = Math.round(sets); // drop sets and light sessions count in parts
   return sets < 3 ? 1 : sets >= 10 ? 3 : RECOVER_DAYS;
 }
 export const UNTRAINED_DAYS = 7;
