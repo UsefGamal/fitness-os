@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.94',
+    items: [
+      { icon: 'lock', text: 'Tafra no longer asks for internet access. Your data never leaves the phone.' },
+    ],
+  },
+  {
     version: '1.1.93',
     items: [
       { icon: 'timer', text: 'New setup ends with an optional 6-minute fitness check: push-ups, squats and a plank.' },
