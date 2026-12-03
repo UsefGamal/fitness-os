@@ -10,8 +10,22 @@ export const LEFTOVER_KEY = 'leftover';
 const KEEP = ['key', 'name', 'kcal', 'protein', 'carbs', 'fat', 'fiber', 'items', 'portions', 'photo', 'what'];
 const MAX_ROWS = 200;
 
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const num = (v) => v === undefined || (typeof v === 'number' && Number.isFinite(v));
+function validRow(l) {
+  const o = l?.option;
+  return Boolean(l && ISO.test(l.from) && ISO.test(l.to) && typeof l.slot === 'string' && o && typeof o === 'object'
+    && (Array.isArray(o.portions) ? o.portions.every((p) => p && typeof p.key === 'string' && typeof p.units === 'number') : Array.isArray(o.items) && o.items.every((k) => typeof k === 'string'))
+    && ['kcal', 'protein', 'carbs', 'fat', 'fiber'].every((k) => num(o[k])));
+}
+
+/** Rows still in use: well formed (an imported file can hold anything), and
+ * tomorrow's meal still picks the leftover. Back to the plan or a swap on
+ * that day ends it, so the cook day stops buying double. */
 export function leftoverList(data) {
-  return Array.isArray(data?.leftovers) ? data.leftovers.filter((l) => l && typeof l.to === 'string' && typeof l.slot === 'string' && l.option && typeof l.option === 'object') : [];
+  if (!Array.isArray(data?.leftovers)) return [];
+  const picked = new Set((data.meal_logs || []).filter((m) => m?.option_key === LEFTOVER_KEY).map((m) => `${m.log_date}|${m.meal_slot}`));
+  return data.leftovers.filter((l) => validRow(l) && picked.has(`${l.to}|${l.slot}`));
 }
 
 /** The leftover filling `slot` on `iso`, or null. */
@@ -38,19 +52,26 @@ export function cookTwice(data, date, slot, option) {
   const to = addDays(date, 1);
   const there = (data.meal_logs || []).find((m) => m.log_date === to && m.meal_slot === slot);
   if (there?.completed || there?.custom) return data; // tomorrow's meal is already logged
-  const rows = leftoverList(data).filter((l) => !(l.to === to && l.slot === slot) && !(l.from === date && l.slot === slot));
+  const rows = (Array.isArray(data.leftovers) ? data.leftovers : []).filter((l) => validRow(l) && !(l.to === to && l.slot === slot) && !(l.from === date && l.slot === slot));
   const next = { ...data, leftovers: [...rows, { from: date, to, slot, option: copyOf(option) }].slice(-MAX_ROWS) };
   return setMeal(next, to, slot, { option_key: LEFTOVER_KEY });
 }
 
-/** Undo: tomorrow goes back to the plan's meal, unless it was already eaten. */
+/** Has tomorrow's leftover been eaten? Then the cook can't be undone. */
+export function leftoverEaten(data, row) {
+  return Boolean(row && (data.meal_logs || []).some((m) => m.log_date === row.to && m.meal_slot === row.slot && m.completed));
+}
+
+/** Undo: tomorrow goes back to the plan's meal. Not once the leftover is eaten. */
 export function undoCookTwice(data, date, slot) {
   const row = cookedTwiceOn(data, date, slot);
-  if (!row) return data;
-  const next = { ...data, leftovers: leftoverList(data).filter((l) => l !== row) };
-  const log = (next.meal_logs || []).find((m) => m.log_date === row.to && m.meal_slot === slot);
-  return log && log.option_key === LEFTOVER_KEY && !log.completed ? setMeal(next, row.to, slot, { option_key: null }) : next;
+  if (!row || leftoverEaten(data, row)) return data;
+  const next = { ...data, leftovers: data.leftovers.filter((l) => l !== row) };
+  return setMeal(next, row.to, slot, { option_key: null });
 }
+
+/** Meals worth cooking double: the main meals, not snacks or breakfast. */
+export const COOK_SLOTS = ['lunch', 'dinner'];
 
 /** The plan day with each leftover added first, as option key 'leftover'. */
 export function applyLeftovers(day, iso, data) {
