@@ -2,6 +2,7 @@
 // pose, file }]. The images themselves stay in the app's private storage on
 // the phone (store/photos.js), never in backups or anywhere else. Pure
 // helpers, tested in photos.test.js.
+import { addDays } from './dates.js';
 import { nextId } from './data.js';
 
 export const POSES = [['front', 'Front'], ['side', 'Side'], ['back', 'Back']];
@@ -60,4 +61,32 @@ export function cachePut(cache, key, value, max = PHOTO_CACHE_MAX) {
   cache.set(key, value);
   while (cache.size > max) cache.delete(cache.keys().next().value);
   return cache;
+}
+
+/** The latest photo of a pose (the ghost to line up with), or null. */
+export function lastOfPose(data, pose) {
+  const list = photoList(data).filter((p) => p.pose === pose);
+  let best = null;
+  for (const p of list) if (!best || p.date > best.date || (p.date === best.date && p.id > best.id)) best = p;
+  return best;
+}
+
+/** Photos every 4 weeks: Home asks once the newest photo is this old. */
+export const PHOTO_EVERY_DAYS = 28;
+/** "Not now" hides the ask for a week. */
+export const PHOTO_LATER_DAYS = 7;
+
+/** True when someone who takes photos is due again: at least one photo,
+ * the newest 28+ days old, and no "Not now" in the last week. */
+export function photosDue(data, today) {
+  const list = photoList(data);
+  if (!list.length) return false;
+  const newest = list.reduce((m, p) => (p.date > m ? p.date : m), '');
+  if (newest > addDays(today, -PHOTO_EVERY_DAYS)) return false;
+  const later = data.settings?.photos_later;
+  return !(later && later > addDays(today, -PHOTO_LATER_DAYS));
+}
+
+export function photosLater(data, today) {
+  return { ...data, settings: { ...data.settings, photos_later: today } };
 }

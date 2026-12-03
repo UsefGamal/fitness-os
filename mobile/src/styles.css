@@ -1787,3 +1787,8 @@ details.warm-more[open] { padding-bottom: 16px; }
 
 /* Do this again on a past workout (UX-14). */
 .again-btn { margin: 0 0 12px; }
+
+/* New photo with the last one of that pose ghosted on top, to line up. */
+.ghost-check { position: relative; width: min(360px, 90vw); aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; }
+.ghost-check img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ghost-check .ghost { opacity: 0.4; }

@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import Icon from '../components/Icon.jsx';
 import { formatDate } from '../lib/dates.js';
-import { addPhoto, beforeAfter, POSES, removePhoto, timeline } from '../lib/photos.js';
+import { addPhoto, beforeAfter, lastOfPose, POSES, removePhoto, timeline } from '../lib/photos.js';
 import { photoLockOn, setPhotoLock } from '../lib/photoLock.js';
 import { isPhotosOpen, phoneHasLock, photoLockEvent, securePhotos, unlockPhotos } from '../store/photoLock.js';
 import { deletePhoto, photoUrl, storePhoto } from '../store/photos.js';
@@ -103,6 +103,9 @@ function PhotosBody({ hasLock }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [viewing, setViewing] = useState(null);
+  // A new photo waits here, ghosted against the last one of its pose, until Keep or Retake.
+  const [checking, setChecking] = useState(null);
+  const [ghost, setGhost] = useState(true);
   const today = useToday();
   const days = timeline(data);
   const pair = beforeAfter(data, pose);
@@ -114,12 +117,26 @@ function PhotosBody({ hasLock }) {
     setBusy(true);
     try {
       const path = await storePhoto(file, `${today}-${pose}-${Date.now()}`);
-      update((d) => addPhoto(d, { date: today, pose, file: path }));
+      const last = lastOfPose(data, pose);
+      if (last) { setGhost(true); setChecking({ path, last }); }
+      else update((d) => addPhoto(d, { date: today, pose, file: path }));
       setMsg('');
     } catch (err) {
       setMsg(err.message || 'Could not save that photo.');
     }
     setBusy(false);
+  };
+
+  const keep = () => {
+    const { path } = checking;
+    update((d) => addPhoto(d, { date: today, pose, file: path }));
+    setChecking(null);
+  };
+  const retake = async (again) => {
+    const { path } = checking;
+    setChecking(null);
+    await deletePhoto(path);
+    if (again) { photoLockEvent('external'); fileRef.current?.click(); }
   };
 
   const remove = async (p) => {
@@ -167,6 +184,24 @@ function PhotosBody({ hasLock }) {
           </div>
         </section>
       ))}
+
+      {checking ? (
+        <div className="timer-full" role="dialog" aria-modal="true" aria-labelledby="ghost-title">
+          <h2 id="ghost-title" className="section-title" style={{ margin: 0 }}>{t('photos.checkTitle')}</h2>
+          <div className="ghost-check">
+            <Img path={checking.path} alt={t('aria.photo')} />
+            {ghost ? <Img path={checking.last.file} className="ghost" /> : null}
+          </div>
+          <p className="muted small" style={{ margin: 0, maxWidth: 360, textAlign: 'center' }}>{t('photos.checkNote', { pose: POSES.find(([k]) => k === pose)?.[1].toLowerCase(), date: formatDate(checking.last.date) })}</p>
+          <button type="button" className="btn ghost small" aria-pressed={ghost} onClick={() => setGhost(!ghost)}>
+            <span className={`check${ghost ? ' on' : ''}`}>{ghost ? <Icon name="check" /> : null}</span> {t('photos.ghost')}
+          </button>
+          <div className="row" style={{ gap: 12 }}>
+            <button type="button" className="btn secondary" style={{ width: 140 }} onClick={() => retake(true)}><Icon name="camera" /> {t('photos.retake')}</button>
+            <button type="button" className="btn" style={{ width: 140 }} onClick={keep}><Icon name="check" /> {t('photos.keep')}</button>
+          </div>
+        </div>
+      ) : null}
 
       {viewing ? (
         <div className="timer-full" role="dialog" aria-label={t('aria.photo')}>

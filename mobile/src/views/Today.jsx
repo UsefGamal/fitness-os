@@ -42,6 +42,7 @@ import { SESSIONS, SessionSheet } from './Session.jsx';
 import { useToday } from '../store/today.js';
 import { kcalHidden, markClearanceSeen } from '../lib/safety.js';
 import { homeCard } from '../lib/homeCard.js';
+import { photosLater } from '../lib/photos.js';
 import { homeLine, homeOrder, whatsNewMode } from '../lib/interrupts.js';
 import { comeback, hideBack, missedYesterday, showBack, skipMissed, skipToday, stillTime } from '../lib/comeback.js';
 import { dismissWrap, weekShortLine, weekStats, wrapWeek } from '../lib/weekStats.js';
@@ -352,6 +353,12 @@ export default function Today() {
           <span className="grow">{t('recovery.due', { n: hardWeeksInARow(data, today) })}</span>
           <Icon name="chev" className="icon chev" />
         </button>
+      ) : null}
+      {card === 'photos' ? (
+        <div className="backup-line" role="status">
+          <Link className="grow backup-link" to="/photos"><Icon name="camera" className="icon tone-accent" /><span><strong>{t('photos.dueTitle')}</strong> <span className="muted">{t('photos.due')}</span></span></Link>
+          <button type="button" className="icon-btn" aria-label={t('photos.later')} onClick={() => update((d) => photosLater(d, today))}><Icon name="x" /></button>
+        </div>
       ) : null}
 
 

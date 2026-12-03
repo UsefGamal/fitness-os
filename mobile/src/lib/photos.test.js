@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { addPhoto, beforeAfter, cacheGet, cachePut, fitSize, PHOTO_CACHE_MAX, removePhoto, timeline } from './photos.js';
+import { addPhoto, beforeAfter, cacheGet, cachePut, fitSize, lastOfPose, PHOTO_CACHE_MAX, photosDue, photosLater, removePhoto, timeline } from './photos.js';
 
 test('photos group by date and give a before/after per pose', () => {
   let d = {};
@@ -34,4 +34,27 @@ test('the photo cache keeps the 6 most recently used and drops the oldest', () =
   assert.equal(c.size, PHOTO_CACHE_MAX);
   assert.equal(cacheGet(c, 'p7'), 70);
   assert.equal(cachePut(new Map(), 'a', 1, 0).size, 0);
+});
+
+test('the ghost is the latest photo of that pose', () => {
+  let d = { progress_photos: [] };
+  assert.equal(lastOfPose(d, 'front'), null);
+  d = addPhoto(d, { date: '2026-10-01', pose: 'front', file: 'a' });
+  d = addPhoto(d, { date: '2026-11-01', pose: 'front', file: 'b' });
+  d = addPhoto(d, { date: '2026-11-01', pose: 'front', file: 'c' });
+  d = addPhoto(d, { date: '2026-11-20', pose: 'side', file: 'd' });
+  assert.equal(lastOfPose(d, 'front').file, 'c');
+  assert.equal(lastOfPose(d, 'back'), null);
+});
+
+test('photos are due every 4 weeks, only for people who take them, and Not now waits a week', () => {
+  assert.equal(photosDue({ settings: {} }, '2026-12-01'), false);
+  const d = addPhoto({ settings: {} }, { date: '2026-11-03', pose: 'front', file: 'a' });
+  assert.equal(photosDue(d, '2026-11-30'), false); // 27 days
+  assert.equal(photosDue(d, '2026-12-01'), true); // 28 days
+  const later = photosLater(d, '2026-12-01');
+  assert.equal(photosDue(later, '2026-12-07'), false);
+  assert.equal(photosDue(later, '2026-12-08'), true);
+  // A new photo resets the 4 weeks.
+  assert.equal(photosDue(addPhoto(d, { date: '2026-11-30', pose: 'side', file: 'b' }), '2026-12-01'), false);
 });

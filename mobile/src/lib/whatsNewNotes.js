@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.73',
+    items: [
+      { icon: 'info', text: 'Progress photos: your last photo of that pose shows faintly over the new one, so you can line it up.' },
+      { icon: 'info', text: 'Every 4 weeks Home reminds you to take new photos. Tap the cross for a week off.' },
+    ],
+  },
+  {
     version: '1.1.72',
     items: [
       { icon: 'info', text: 'Recovery now counts your hard sets: 1-2 sets need about a day, 3-9 two, 10 or more three.' },
