@@ -140,8 +140,12 @@ test('TRN-5: a barbell or EZ-bar move steps by 2.5 kg, isolation or not', () => 
 test('logic test fixes (3 Dec 2026): dumbbells, double deload, nothing lighter', () => {
   const S = (kg, reps, n = 3) => Array.from({ length: n }, () => ({ weight_kg: kg, reps }));
   const db = { mechanic: 'compound', equipment: 'dumbbell' };
-  // A 12 kg dumbbell at the top of the range goes to the next pair, 14.5 kg.
-  assert.equal(progressionTarget('8-10', 3, [S(12, 10)], { step: stepFor(db), bar: fixedStep(db) }).weightKg, 14.5);
+  // A 12.5 kg dumbbell at the top goes to 15; an old 12 kg log goes to the next pair on the rack, 12.5.
+  assert.equal(progressionTarget('8-10', 3, [S(12.5, 10)], { step: stepFor(db), bar: fixedStep(db) }).weightKg, 15);
+  assert.equal(progressionTarget('8-10', 3, [S(12, 10)], { step: stepFor(db), bar: fixedStep(db) }).weightKg, 12.5);
+  // Deloads from old 2 kg history land on the rack too: 12 -> 10, 4 -> 2.5.
+  assert.equal(progressionTarget('8-10', 3, [S(12, 6), S(12, 6)], { step: 2.5, bar: true }).weightKg, 10);
+  assert.equal(progressionTarget('8-10', 3, [S(4, 6), S(4, 6)], { step: 2.5, bar: true }).weightKg, 2.5);
   assert.equal(fixedStep(db), true);
   assert.equal(fixedStep({ equipment: 'machine' }), false);
   assert.equal(fixedStep(null, { barbell: true }), true);

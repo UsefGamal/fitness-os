@@ -90,6 +90,8 @@ export function healthWorkouts(data, sessionTime = '07:00', eveningTime = '20:00
       const end = w.started_at && w.finished_at > start ? w.finished_at : start + durationOf(w);
       const n = w.sets.length;
       const sets = n ? `${n} set${n === 1 ? '' : 's'}` : '';
-      return { id: w.id, start, end, title: healthTitle(w), kind: KIND[w.workout_type] || 'other', notes: sets, version: w.finished_at || end };
+      return { id: w.id, start, end, title: healthTitle(w), kind: KIND[w.workout_type] || 'other', notes: sets, // A session moved off the session time (logic test H1) gets a version one
+      // higher, so a full resync replaces the copy written at the old time.
+      version: (w.finished_at || end) + (!w.started_at && start !== at(w.log_date, sessionTime) ? 1 : 0) };
     });
 }

@@ -35,6 +35,7 @@ const fmt = (sets) => {
 };
 
 const roundTo = (kg, step) => Math.round(kg / step) * step;
+const offGrid = (kg, step) => Math.abs(kg / step - Math.round(kg / step)) > 1e-6;
 
 /** The usual weight jump for a move (TRAIN-1): 1 kg for isolation moves,
  * 2.5 kg for dumbbells and kettlebells (the next pair up, 3 Dec 2026),
@@ -107,15 +108,18 @@ export function progressionTarget(planReps, plannedSets, sessions, { step = 2.5,
   const topOf = (sets) => Math.max(...sets.map(kgOf));
   if (top > 0 && missed(sessions[0]) && missed(sessions[1]) && topOf(sessions[1]) === top) {
     // At least one step down, so a light weight drops too (audit TRN-2).
-    const kg = Math.max(0, Math.min(roundTo(top * 0.9, step), top - step));
+    // Off the rack's steps (old 2 kg dumbbell history): the next step down
+    // at or under 90% (12 kg -> 10 kg), so the target is a weight that exists.
+    const kg = bar && offGrid(top, step) ? Math.floor((top * 0.9) / step) * step : Math.max(0, Math.min(roundTo(top * 0.9, step), top - step));
     // Nothing lighter to drop to (a 2 kg dumbbell): hold the weight (logic test P1).
     if (kg <= 0) return { weightKg: top, reps: lo, kind: 'repeat', reason: `Missed ${lo} reps two sessions running: stay at ${top} kg and aim for ${lo} clean reps.` };
     return { weightKg: kg, reps: hi, kind: 'deload', reason: `Missed ${lo} reps two sessions running: drop 10% to ${kg} kg and build back up.` };
   }
   if (atTop.length >= plannedSets && atTop.every((s) => s.reps >= hi)) {
     if (noLoad) return { weightKg: 0, reps: hi, kind: 'harder', reason: `Last time ${fmt(last)}, all at the top of ${lo}-${hi}: try a harder version, or add a rep.` };
-    const add = jumpFor(top, step, bar);
-    const kg = Math.round((top + add) * 100) / 100;
+    // Off the rack's steps: the next one up (12 kg -> 12.5 kg).
+    const kg = bar && offGrid(top, step) ? Math.ceil(top / step) * step : Math.round((top + jumpFor(top, step, bar)) * 100) / 100;
+    const add = Math.round((kg - top) * 100) / 100;
     return { weightKg: kg, reps: lo, kind: 'add', reason: `Last time ${fmt(last)}, all at the top of ${lo}-${hi}: add ${add} kg.` };
   }
   const minReps = Math.min(...atTop.map((s) => s.reps));

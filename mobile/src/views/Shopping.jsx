@@ -40,7 +40,7 @@ export default function Shopping() {
       <section className="card">
         <div className="row between" style={{ marginBottom: 10 }}>
           <strong>{got} of {total} in the basket</strong>
-          {got ? <button type="button" className="btn ghost small" onClick={() => update((d) => ({ ...d, shopping: { week, checked: [] } }))}>Clear</button> : null}
+          {got || data.shopping?.checked?.length ? <button type="button" className="btn ghost small" onClick={() => update((d) => ({ ...d, shopping: { week, checked: [] } }))}>Clear</button> : null}
         </div>
         <div className="progress"><span style={{ transform: `scaleX(${(total ? (got / total) * 100 : 0) / 100})` }} /></div>
       </section>
