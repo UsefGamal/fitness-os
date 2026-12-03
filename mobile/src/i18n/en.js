@@ -375,7 +375,7 @@ export default {
   'privacy.report.title': 'Bug reports',
   'privacy.report.line': 'Only when you send one: versions, phone model, screen size, counts and recent errors. You see all of it first.',
   'privacy.internet.title': 'Internet',
-  'privacy.internet.line': 'No account, no ads, no tracking. The app sends nothing. Check for updates only opens a page in your browser.',
+  'privacy.internet.line': 'No account, no ads, no tracking. Tafra has no internet permission, so it can send nothing. Check for updates only opens a page in your browser.',
   'wipe.title': 'Delete everything',
   'wipe.note': 'Removes all your data, snapshots and photos from this phone and starts over.',
   'wipe.sheet': 'Delete everything?',
