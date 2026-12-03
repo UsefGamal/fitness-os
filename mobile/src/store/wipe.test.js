@@ -50,6 +50,7 @@ test('Delete everything removes every copy and clears Android settings', async (
   }
   // The rest timer is stopped before the files go, Android settings after.
   assert.ok(calls.indexOf('timer:stop') < calls.indexOf('delete:DATA/fitness-os-data.json'));
+  assert.ok(calls.indexOf('native:wipe') > calls.indexOf('delete:CACHE/export.csv'));
   assert.equal(localStorage.length, 0);
   assert.equal(reloaded, 1);
   assert.equal(window.location.hash, '/#/');
