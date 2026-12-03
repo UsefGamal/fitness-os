@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.95',
+    items: [
+      { icon: 'bell', text: 'New Bedtime reminder under Settings > reminders: 10 PM before a 7 AM session. Off until you turn it on.' },
+    ],
+  },
+  {
     version: '1.1.94',
     items: [
       { icon: 'lock', text: 'Tafra no longer asks for internet access. Your data never leaves the phone.' },
