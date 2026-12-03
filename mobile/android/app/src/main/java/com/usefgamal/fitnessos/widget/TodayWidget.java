@@ -38,7 +38,7 @@ public class TodayWidget extends AppWidgetProvider {
     public static final String PREFS = "fitness_os_widget";
     static final String KEY_DAYS = "days";
 
-    private static final int[] WEEK = {
+    static final int[] WEEK = {
         R.id.widget_w0, R.id.widget_w1, R.id.widget_w2, R.id.widget_w3, R.id.widget_w4, R.id.widget_w5, R.id.widget_w6,
     };
     private static final int ORANGE = Color.parseColor("#FF9F0A");
@@ -123,7 +123,7 @@ public class TodayWidget extends AppWidgetProvider {
     }
 
     /** Weekday letter over a dot: palette colour done, white planned, orange missed, grey rest. */
-    private static void week(RemoteViews v, JSONArray week, int done) {
+    static void week(RemoteViews v, JSONArray week, int done) {
         for (int i = 0; i < WEEK.length; i++) {
             JSONObject d = week == null ? null : week.optJSONObject(i);
             if (d == null) {
@@ -153,7 +153,7 @@ public class TodayWidget extends AppWidgetProvider {
     }
 
     /** Opens the app on a screen: fitnessos://open/<route>, read by openDeepLink() in store/phoneSync.js. */
-    private static PendingIntent open(Context context, String route, int code) {
+    static PendingIntent open(Context context, String route, int code) {
         Intent i = new Intent(context, AppActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         if (!route.isEmpty()) {
             i.setAction(Intent.ACTION_VIEW);
@@ -162,7 +162,7 @@ public class TodayWidget extends AppWidgetProvider {
         return PendingIntent.getActivity(context, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private static JSONObject today(Context context) {
+    static JSONObject today(Context context) {
         SharedPreferences p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         String raw = p.getString(KEY_DAYS, null);
         if (raw == null) return null;

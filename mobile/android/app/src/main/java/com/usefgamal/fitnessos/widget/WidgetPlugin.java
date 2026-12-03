@@ -26,6 +26,7 @@ public class WidgetPlugin extends Plugin {
         getContext().getSharedPreferences(TodayWidget.PREFS, Context.MODE_PRIVATE)
             .edit().putString(TodayWidget.KEY_DAYS, days.toString()).apply();
         TodayWidget.refresh(getContext());
+        WeekWidget.refresh(getContext());
         JSObject water = call.getObject("water");
         if (water != null) {
             WaterWidget.saveSnapshot(getContext(), water);

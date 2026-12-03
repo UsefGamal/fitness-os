@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.70',
+    items: [
+      { icon: 'info', text: 'New "Tafra week" widget: your week, sessions done and your streak, on the home screen.' },
+      { icon: 'info', text: 'To add it, hold an empty spot on your home screen, tap Widgets, find Tafra and pick "Tafra week".' },
+    ],
+  },
+  {
     version: '1.1.69',
     items: [
       { icon: 'info', text: 'Do this again: open a past workout in History and start it again today, with the swaps you made that time.' },

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Week widget (UX-15): sessions this week, the streak, and the week strip.
+     Only RemoteViews-safe views: a plain <View> makes the launcher show
+     "Can't load widget". The day ids are the same as widget_today's, so
+     TodayWidget.week() fills both. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_week_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/widget_week_line"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="This week"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_week_streak"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:maxLines="1"
+            android:textColor="#FFD60A"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+
+        <TextView android:id="@+id/widget_w0" style="@style/WidgetDay" />
+        <TextView android:id="@+id/widget_w1" style="@style/WidgetDay" />
+        <TextView android:id="@+id/widget_w2" style="@style/WidgetDay" />
+        <TextView android:id="@+id/widget_w3" style="@style/WidgetDay" />
+        <TextView android:id="@+id/widget_w4" style="@style/WidgetDay" />
+        <TextView android:id="@+id/widget_w5" style="@style/WidgetDay" />
+        <TextView android:id="@+id/widget_w6" style="@style/WidgetDay" />
+    </LinearLayout>
+</LinearLayout>

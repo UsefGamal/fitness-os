@@ -111,6 +111,9 @@ export function widgetDays(data, content, today) {
       meals: meals.map(({ protein: _p, ...m }) => (hide ? { ...m, what: '' } : m)),
       stats: hide ? '' : stats.join(' · '),
       week,
+      // The week widget (UX-15): sessions this week against the streak's need, and the streak.
+      weekLine: weekLine(data, date),
+      weekStreak: streak > 0 ? `${streak}-week streak` : '',
     };
     out.push(
       !next
@@ -154,4 +157,11 @@ export function nextMeal(meals, hhmm) {
     const [mh, mm] = x.time.split(':').map(Number);
     return mh * 60 + mm + 60 >= now;
   }) || null;
+}
+
+/** "2 of 3 sessions this week", or "Week paused" (UX-12), for the week widget. */
+export function weekLine(data, date) {
+  const w = weekStreaks(data, date).week;
+  if (w.paused && w.done < w.need) return 'Week paused';
+  return `${w.done} of ${w.need} session${w.need === 1 ? '' : 's'} this week`;
 }

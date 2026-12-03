@@ -12,6 +12,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.usefgamal.fitnessos.widget.TodayWidget;
 import com.usefgamal.fitnessos.widget.WaterWidget;
+import com.usefgamal.fitnessos.widget.WeekWidget;
 
 /** ICON-1: the colour palette for widgets and notifications, and the launcher
  * icon. Each palette's icon is an activity-alias in AndroidManifest.xml and
@@ -36,6 +37,7 @@ public class AppIconPlugin extends Plugin {
             .putString(KEY_ICON, palette)
             .apply();
         TodayWidget.refresh(c);
+        WeekWidget.refresh(c);
         WaterWidget.refresh(c);
         call.resolve();
     }
