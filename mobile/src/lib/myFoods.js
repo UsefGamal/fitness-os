@@ -35,10 +35,22 @@ export function cleanFood(input) {
   return { name, kcal, protein, ...extra, ...(barcode ? { barcode } : {}) };
 }
 
-/** A product barcode as digits (EAN-8/13, UPC-A/E: 6 to 14), or null. */
+const gtinOk = (d) => {
+  const sum = [...d.slice(0, -1)].reverse().reduce((s, c, i) => s + Number(c) * (i % 2 ? 1 : 3), 0);
+  return (10 - (sum % 10)) % 10 === Number(d[d.length - 1]);
+};
+
+/** A product barcode as digits, or null. EAN-8 and UPC-E stay 8 digits;
+ * UPC-A, EAN-13 and GTIN-14 become one 13-digit form (a scan may read the
+ * same pack as 12 or 13 digits) and must pass the check digit, so a typo
+ * isn't saved as a code that never matches. */
 export function cleanBarcode(raw) {
-  const digits = String(raw ?? '').replace(/[\s-]/g, '');
-  return /^\d{6,14}$/.test(digits) ? digits : null;
+  let d = String(raw ?? '').replace(/[\s-]/g, '');
+  if (!/^(\d{8}|\d{12,14})$/.test(d)) return null;
+  if (d.length === 8) return d;
+  if (d.length === 12) d = `0${d}`;
+  if (d.length === 14 && d[0] === '0') d = d.slice(1);
+  return gtinOk(d) ? d : null;
 }
 
 /** The saved food with this barcode (scanned once, found again), or null. */
@@ -49,7 +61,7 @@ export function foodByBarcode(data, raw) {
 
 /** The foods this person saved, newest first. */
 export function myFoods(data) {
-  return Array.isArray(data.my_foods) ? data.my_foods : [];
+  return Array.isArray(data?.my_foods) ? data.my_foods.filter((f) => f && typeof f === 'object' && typeof f.name === 'string') : [];
 }
 
 /** Remember a named food, newest first, one entry per name. */

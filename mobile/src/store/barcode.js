@@ -4,18 +4,31 @@
 // the number can be typed.
 const FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
 
-export function canScan() {
-  return typeof window !== 'undefined' && 'BarcodeDetector' in window;
+const hasDetector = () => typeof window !== 'undefined' && 'BarcodeDetector' in window;
+let formats = null;
+
+/** The product formats this phone can read ([] when none): the Scan button
+ * shows only when there is at least one. */
+export async function scanFormats() {
+  if (!hasDetector()) return [];
+  if (!formats) {
+    try {
+      const supported = await /** @type {any} */ (window).BarcodeDetector.getSupportedFormats?.();
+      formats = Array.isArray(supported) ? FORMATS.filter((f) => supported.includes(f)) : FORMATS;
+    } catch {
+      formats = [];
+    }
+  }
+  return formats;
 }
 
 /** The digits of the first product barcode in the picture, or null. */
 export async function readBarcode(file) {
-  if (!canScan()) return null;
-  const Detector = /** @type {any} */ (window).BarcodeDetector;
+  const list = await scanFormats();
+  if (!list.length) return null;
   let detector;
   try {
-    const supported = await Detector.getSupportedFormats?.();
-    detector = new Detector({ formats: Array.isArray(supported) ? FORMATS.filter((f) => supported.includes(f)) : FORMATS });
+    detector = new (/** @type {any} */ (window).BarcodeDetector)({ formats: list });
   } catch {
     return null;
   }

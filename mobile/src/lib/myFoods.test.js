@@ -96,16 +96,23 @@ test('carbs and fat out of range, or more than the calories can hold, are refuse
 });
 
 test('a barcode is remembered with its food and finds it again', () => {
-  assert.equal(cleanBarcode(' 622-1234 567890 '), '6221234567890');
+  assert.equal(cleanBarcode(' 622-1234 567891 '), '6221234567891');
   assert.equal(cleanBarcode('12a45678'), null);
   assert.equal(cleanBarcode('123'), null);
-  let d = rememberFood({}, { name: 'Greek yogurt', kcal: 120, protein: 15, barcode: '6221234567890' });
-  assert.equal(foodByBarcode(d, '6221234567890').name, 'Greek yogurt');
+  // A typo fails the check digit; UPC-A and EAN-13 of one pack match.
+  assert.equal(cleanBarcode('6221234567890'), null);
+  assert.equal(cleanBarcode('036000291452'), '0036000291452');
+  assert.equal(cleanBarcode('00036000291452'), '0036000291452');
+  assert.equal(cleanBarcode('96385074'), '96385074');
+  // A broken row in an imported file is skipped, not a crash.
+  assert.equal(foodByBarcode({ my_foods: [null, 3, { name: 'Oats', kcal: 300, protein: 10, barcode: '96385074' }] }, '96385074').name, 'Oats');
+  let d = rememberFood({}, { name: 'Greek yogurt', kcal: 120, protein: 15, barcode: '6221234567891' });
+  assert.equal(foodByBarcode(d, '6221234567891').name, 'Greek yogurt');
   assert.equal(foodByBarcode(d, '000000'), null);
   // Saved again without the code keeps it; another food taking the code takes it alone.
   d = rememberFood(d, { name: 'Greek yogurt', kcal: 130, protein: 16 });
-  assert.equal(foodByBarcode(d, '6221234567890').kcal, 130);
-  d = rememberFood(d, { name: 'Skyr', kcal: 100, protein: 17, barcode: '6221234567890' });
-  assert.equal(foodByBarcode(d, '6221234567890').name, 'Skyr');
+  assert.equal(foodByBarcode(d, '6221234567891').kcal, 130);
+  d = rememberFood(d, { name: 'Skyr', kcal: 100, protein: 17, barcode: '6221234567891' });
+  assert.equal(foodByBarcode(d, '6221234567891').name, 'Skyr');
   assert.equal(myFoods(d).filter((f) => f.barcode).length, 1);
 });
