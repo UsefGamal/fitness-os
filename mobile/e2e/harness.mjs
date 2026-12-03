@@ -102,6 +102,38 @@ const withExtras = (d) => ({
   food_extras: [{ id: 1, log_date: '2026-11-06', meal_slot: 'lunch', name: 'Greek yoghurt', kcal: 150, protein: 15 }, { id: 2, log_date: '2026-11-06', meal_slot: 'extra', name: 'Protein shake', kcal: 160, protein: 30 }],
 });
 const lightTheme = (d) => ({ ...d, settings: { ...d.settings, theme: 'light' } });
+// A fresh phone, so setup shows (lib/setup.js needsSetup).
+const freshInstall = (d) => ({ ...d, setup: undefined, profile: undefined, goals: [], workouts: [], body_logs: [] });
+/** Walk setup up to the fitness test offer (lib/fitnessLevel.js), with a
+ * clear safety check: `stage` 'offer', 'squats' or 'result'. */
+async function toSetupTest(p, stage) {
+  const card = async (name) => { await p.getByRole('button', { name }).first().click(); await p.waitForTimeout(400); };
+  await btnNamed(p, en['setup.start']).click();
+  await btnNamed(p, en['setup.next']).click();
+  await card(new RegExp(`^${en['setup.male']}`));
+  for (let i = 0; i < 3; i += 1) await btnNamed(p, en['setup.next']).click();
+  for (const no of await p.locator('.safety-q').getByRole('button', { name: en['safety.no'], exact: true }).all()) await no.click();
+  await btnNamed(p, en['setup.next']).click();
+  await p.waitForTimeout(400);
+  await card(new RegExp(`^${en['setup.goal.maintain']}`));
+  await card(new RegExp(`^${en['setup.gym']}`));
+  await card(new RegExp(`^${en['setup.expNew']}`));
+  await btnNamed(p, en['setup.next']).click();
+  await card(new RegExp(`^${en['job.desk']}`));
+  await btnNamed(p, en['ftest.offerStart']).waitFor();
+  if (stage === 'offer') return;
+  await btnNamed(p, en['ftest.offerStart']).click();
+  for (let i = 0; i < 30; i += 1) await p.getByRole('button', { name: /^More Push-ups/ }).click();
+  await btnNamed(p, en['ftest.next']).click();
+  if (stage === 'squats') return;
+  for (let i = 0; i < 45; i += 1) await p.getByRole('button', { name: /^More Squats/ }).click();
+  await btnNamed(p, en['ftest.next']).click();
+  // The plank left out: two strong moves are Strong, so a plan for people who have trained is offered.
+  await btnNamed(p, en['story.skip']).click();
+  await btnNamed(p, en['ftest.usePlan']).waitFor();
+}
+/** A strong test a week ago, on the starting plan. */
+const strongTest = (d) => ({ ...d, fitness_tests: [{ date: '2026-10-30', results: { pushups: { value: 35, move: 'Push-up' }, squats: { value: 48, move: 'Bodyweight Squat' }, plank: { value: 95, move: 'Plank' } } }] });
 const eightWeeks = (d) => {
   const id = d.program?.active_block;
   const blocks = (d.program?.blocks || []).map((b) => (b.id === id ? { ...b, started_on: '2026-09-01', template_id: b.template_id || 'starter-3' } : b));
@@ -223,6 +255,12 @@ export const STATES = [
   },
   { name: 'routine: padel player, plan', route: '/plan', data: onRoutine('padel-2') },
   { name: 'stats: weigh-in history', route: '/stats/body/weigh-ins' },
+  // The fitness test at the end of setup, and its level on the test page (Dec 2026).
+  { name: 'setup: fitness check offer', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'offer') },
+  { name: 'setup: fitness check squats', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'squats') },
+  { name: 'setup: fitness level and plan', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'result') },
+  { name: 'fitness test: level and plan', route: '/stats/fitness-test', data: strongTest, check: (p) => p.locator('[data-ftest="level"]').waitFor() },
+  { name: 'light: fitness test level', route: '/stats/fitness-test', data: (d) => lightTheme(strongTest(d)), check: (p) => p.locator('[data-ftest="level"]').waitFor() },
   { name: 'stats: body measurements', route: '/stats/body/measurements' },
   // Friend feedback (Dec 2026): a changed plan is saved when switching away, and Add to a workout on an exercise page.
   {
@@ -386,6 +424,19 @@ export const STATES = [
   { name: 'challenge: Home line', route: '/', data: withChallenge('2026-11-01'), check: (p) => p.locator('.challenge-line').waitFor() },
   { name: 'quests off: Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings?.modules, quests: false } } }) },
   { name: 'safety limits on: Home', route: '/', data: gated },
+  // Injury map B: the safety check with "injury" answered yes, the knee tapped on the map.
+  {
+    name: 'safety check: injury map',
+    route: '/',
+    data: (d) => ({ ...d, safety: { ...(d.safety || {}), screen_version: null } }),
+    act: async (p) => {
+      await p.getByRole('group', { name: en['safety.q.injury'] }).getByRole('button', { name: en['safety.yes'] }).click();
+      await p.getByRole('button', { name: en['safety.area.knee'] }).click();
+      // A tap on the map flips the same list: the shoulder lights its chip.
+      await p.locator('.safety-map path[style*="pointer"]').first().click();
+    },
+    check: (p) => p.locator('.safety-areas .story-chip.on').nth(1).waitFor(),
+  },
   {
     name: 'sheet: kind of set',
     route: '/workout',

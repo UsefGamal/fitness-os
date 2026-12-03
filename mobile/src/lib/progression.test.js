@@ -173,3 +173,27 @@ test('logic test fixes (3 Dec 2026): dumbbells, double deload, nothing lighter',
   assert.equal(light.weightKg, 2);
   assert.equal(light.kind, 'repeat');
 });
+
+// Edges found by a mutation test (3 Dec 2026): a lighter warm-up or back-off
+// set must never decide the next weight; the heaviest sets do.
+test('a light set before or after the work sets is left out', () => {
+  for (const last of [[...S(60, 10, 10, 10), ...S(40, 5)], [...S(40, 5), ...S(60, 10, 10, 10)]]) {
+    const t = progressionTarget('8-10', 3, [last]);
+    assert.deepEqual([t.kind, t.weightKg, t.reps], ['add', 62.5, 8]);
+    assert.match(t.reason, /3×10 at 60 kg/);
+  }
+  const missed = [...S(60, 7, 7), ...S(40, 12)];
+  assert.deepEqual([progressionTarget('8-10', 3, [missed, missed]).kind, progressionTarget('8-10', 3, [missed, missed]).weightKg], ['deload', 55]);
+});
+
+test('timed holds: uneven holds aim at the shortest plus a step, a weighted hold counts its heaviest sets', () => {
+  const t = progressionTarget('30-45s', 3, [S(0, 30, 40, 35)]);
+  assert.deepEqual([t.kind, t.timed, t.reps], ['repeat', true, 35]);
+  assert.match(t.reason, /3×30\/40\/35 s/);
+  const top = progressionTarget('30-45s', 3, [S(0, 45, 45, 45)]);
+  assert.deepEqual([top.kind, top.timed], ['harder', true]);
+  // Two weighted holds at the top and a bodyweight one: not yet all planned sets.
+  const w = progressionTarget('30-45s', 3, [[...S(10, 45, 45), ...S(0, 20)]]);
+  assert.deepEqual([w.kind, w.weightKg, w.reps], ['repeat', 10, 45]);
+  assert.match(w.reason, /2×45 s at 10 kg/);
+});

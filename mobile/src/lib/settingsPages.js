@@ -54,6 +54,7 @@ export const SETTINGS_INDEX = [
   { label: 'set.autoRest', to: '/settings/training', words: 'rest timer start automatic' },
   { label: 'set.targetLength', to: '/settings/training', words: 'workout length minutes duration' },
   { label: 'levels.title', to: '/settings/training', words: 'level experience beginner intermediate experienced' },
+  { label: 'ftest.settingsRow', to: '/stats/fitness-test', words: 'fitness test level retest push-ups squats plank' },
   { label: 'set.equipment', to: '/settings/training', words: 'equipment gym home dumbbell barbell cable machine' },
   { label: 'set.sounds', to: '/settings/training', words: 'sound volume beep chime' },
   { label: 'set.voice', to: '/settings/training', words: 'voice speak spoken talk cue read aloud tts' },

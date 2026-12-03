@@ -4,6 +4,7 @@
 // far, plus the small sums the pickers and the goal chart need. Pure;
 // setupSteps.test.js.
 
+import { testSteps } from './fitnessLevel.js';
 import { screeningResult } from './safety.js';
 import { LIMITS, ageIn, isMinor, setupGoalDate } from './setup.js';
 
@@ -14,6 +15,8 @@ import { LIMITS, ageIn, isMinor, setupGoalDate } from './setup.js';
  *  - goal weight only for a cut (lose, recomp) when a weight was given,
  *  - the goal chart only when that gives a date,
  *    and not while the safety check holds calories at maintenance.
+ *  - the fitness test's screens before Done, only after a safety check
+ *    with no doctor's-OK or pregnancy answer (lib/fitnessLevel.js).
  * The session time is asked on the Done screen, filled in already. The job
  * keeps its own screen: it moves the calorie target, and a desk default
  * would underfeed someone who lifts all day. */
@@ -29,7 +32,9 @@ export function setupSteps(a = {}, today) {
     const held = a.screening === null || (a.screening && screeningResult(a.screening, a.gender ?? null).gates.no_deficit);
     if (!held && today && setupGoalDate(a.weight_kg, a.goal_kg, today)) steps.push('projection');
   }
-  steps.push('where', 'experience', 'days', 'job', 'done');
+  steps.push('where', 'experience', 'days', 'job');
+  // The fitness test, when offered (lib/fitnessLevel.js), just before Done.
+  steps.push(...testSteps(a), 'done');
   return steps;
 }
 

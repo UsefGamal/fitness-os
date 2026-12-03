@@ -5,9 +5,49 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.88',
+    version: '1.1.94',
     items: [
       { icon: 'lock', text: 'Tafra no longer asks for internet access. Your data never leaves the phone.' },
+    ],
+  },
+  {
+    version: '1.1.93',
+    items: [
+      { icon: 'timer', text: 'New setup ends with an optional 6-minute fitness check: push-ups, squats and a plank.' },
+      { icon: 'dumbbell', text: 'Your results show your level, Starting, Building or Strong, and the plan that fits it.' },
+      { icon: 'gear', text: 'Retest any time from Settings > Training or Stats, and switch plans if a better one fits.' },
+    ],
+  },
+  {
+    version: '1.1.92',
+    items: [
+      { icon: 'check', text: 'Every choice you pick now looks the same: a soft fill with a thin edge, on chips, rest times, equipment and more.' },
+      { icon: 'info', text: 'Corners match across the app, so cards, buttons and sheets feel like one set.' },
+    ],
+  },
+  {
+    version: '1.1.91',
+    items: [
+      { icon: 'heart', text: 'Where it hurts: tap the body map or the chips under it. Both stay in step, and picked areas show in amber.' },
+    ],
+  },
+  {
+    version: '1.1.90',
+    items: [
+      { icon: 'check', text: 'Behind the scenes: more checks on the rest timer, Health Connect and colours before each build.' },
+    ],
+  },
+  {
+    version: '1.1.89',
+    items: [
+      { icon: 'info', text: 'Delete everything now also clears what Android keeps for Tafra: the last rest, widgets and crash notes.' },
+    ],
+  },
+  {
+    version: '1.1.88',
+    items: [
+      { icon: 'heart', text: 'Health Connect: after Delete everything or a new install, new workouts no longer replace old ones there.' },
+      { icon: 'heart', text: 'Workouts shared before are written again once, with only the session type and name as the title.' },
     ],
   },
   {
