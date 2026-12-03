@@ -132,7 +132,8 @@ export function energyTarget({ tdee: t, rate, weight, mode = 'lose', gender, sha
   const cap = maxDeficit(t, weight, share);
   // No pace to aim for (no goal date, or it has passed): cut at the safe
   // pace, the 25% cap (decided 3 Dec 2026), and the screens ask for a date.
-  if (rate == null) reasons.push('no_pace');
+  // With no deficit allowed at all (Ramadan's no_fasting_deficit) there is no pace to speak of.
+  if (rate == null && cap > 0) reasons.push('no_pace');
   const asked = rate == null ? cap : rate > 0 ? (rate * KCAL_PER_KG_FAT) / 7 : 0;
   if (asked > cap) reasons.push('capped');
   const floor = MIN_KCAL[gender] ?? MIN_KCAL.female;
@@ -200,7 +201,8 @@ export function macroTargets(data, nutrition, today) {
     return { ...m, kcal: pyRound(m.protein * 4 + m.carbs * 4 + m.fat * 9), source: 'plan' };
   }
   const hasGoal = p.goal_weight_low_kg != null && p.goal_weight_high_kg != null && p.goal_date;
-  const goalMid = hasGoal ? (p.goal_weight_low_kg + p.goal_weight_high_kg) / 2 : null;
+  // The goal weight counts with or without a date (a reached goal never cuts).
+  const goalMid = p.goal_weight_low_kg != null && p.goal_weight_high_kg != null ? (p.goal_weight_low_kg + p.goal_weight_high_kg) / 2 : null;
   // The pace is counted from the day this goal was set (logic test A4), not
   // from setup day. A goal date that has passed gives no pace: the safe one.
   const datePassed = Boolean(hasGoal && p.goal_date <= today);

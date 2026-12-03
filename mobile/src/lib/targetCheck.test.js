@@ -83,3 +83,8 @@ test('"Other food" is not a plan meal: it does not count toward the meals share 
   assert.equal(mealsShare({ meal_logs: custom }, SLOTS, TODAY), 0);
   assert.equal(due(base({ meal_logs: custom })), null);
 });
+
+test('no goal date: the target is at the safe pace already, so no cut is offered', () => {
+  assert.equal(due(base(), { ...targets, reasons: ['no_pace'] }), null);
+  assert.equal(due(base(), { ...targets, reasons: ['date_passed'] }), null);
+});

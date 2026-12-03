@@ -302,7 +302,7 @@ export default {
   'maint.later': 'Not now',
   'maint.started': 'Maintenance started. Your targets now go up each week.',
   'maint.week': 'Maintenance, week {week} of {weeks}: {kcal} kcal a day. The next step is {next}.',
-  'maint.held': 'Maintenance, week {week} of {weeks}: held at {kcal} kcal, as your weight went up last week. The next step is {next}.',
+  'maint.held': 'Maintenance, week {week} of {weeks}: held at {kcal} kcal, as your weight went up last week, so a week was added at the end. The next step is {next}.',
   'tcheck.title': 'Adjust your calories?',
   'tcheck.body': 'Your weight has held steady for 3 weeks while you ticked most meals. Eating {step} kcal less a day ({kcal} kcal) should get it moving again. You can keep things as they are.',
   'tcheck.lower': 'Lower by {step} kcal',

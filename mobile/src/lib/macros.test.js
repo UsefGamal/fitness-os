@@ -254,3 +254,9 @@ test('recomp keeps its 15% ceiling after weekly cuts', () => {
   const t = macroTargets(goalData({ direction: 'recomp', kcal_adjust: [{ on: '2026-11-01', kcal: -150 }, { on: '2026-11-22', kcal: -150 }, { on: '2026-12-01', kcal: -150 }] }), N, '2026-12-03');
   assert.ok(t.deficit <= Math.round(t.tdee * 0.15) + 1, `deficit ${t.deficit} of ${t.tdee}`);
 });
+
+test('target weights with no date: a reached goal does not cut', () => {
+  const t = macroTargets(goalData({ target_date: null }, { weight: 80 }), N, '2026-12-03');
+  assert.equal(t.deficit, 0);
+  assert.equal(t.goal_weight, 81);
+});
