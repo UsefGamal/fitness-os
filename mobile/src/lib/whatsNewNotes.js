@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.90',
+    items: [
+      { icon: 'check', text: 'Behind the scenes: more checks on the rest timer, Health Connect and colours before each build.' },
+    ],
+  },
+  {
     version: '1.1.89',
     items: [
       { icon: 'info', text: 'Delete everything now also clears what Android keeps for Tafra: the last rest, widgets and crash notes.' },
