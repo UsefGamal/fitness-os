@@ -74,10 +74,12 @@ function Summary({ data, update, today }) {
         <div className="stat-tile macro"><div className="stat-tile-label">{t('stats.sessions7')}</div><div className="macro-value">{sessionsLast7(data.workouts, today)}</div></div>
         <div className="stat-tile macro"><div className="stat-tile-label">{t('stats.streak')}</div><div className="macro-value">{t('stats.weeks', { n: weeks.current })}</div></div>
       </div>
-      <div className="row between pause-row">
-        <span className="muted small">{weeks.week.paused ? t('pause.pausedNow') : t('pause.hint')}</span>
-        <button type="button" className="btn ghost small" onClick={() => setPausing(true)}>{t('pause.open')}</button>
-      </div>
+      {weeks.current > 0 || weeks.week.paused ? (
+        <div className="row between pause-row">
+          <span className="muted small">{t(!weeks.week.paused ? 'pause.hint' : weeks.week.done >= weeks.week.need ? 'pause.keptNow' : 'pause.pausedNow')}</span>
+          <button type="button" className="btn ghost small" onClick={() => setPausing(true)}>{t('pause.open')}</button>
+        </div>
+      ) : null}
       {pausing ? <PauseSheet data={data} update={update} today={today} onClose={() => setPausing(false)} /> : null}
       <Readiness data={data} today={today} />
       <section className="card">

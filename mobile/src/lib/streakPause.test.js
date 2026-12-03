@@ -53,3 +53,29 @@ test('bad entries are ignored', () => {
   assert.equal(pausedWeeks({ settings: { streak_pauses: [3, 'x', null] } }).size, 0);
   assert.equal(pausedWeeks({}).size, 0);
 });
+
+test('a pause stays in its week when the week start changes to Monday', () => {
+  const today = '2026-12-03';
+  let d = base(['2026-11-17', '2026-11-24', '2026-12-08']);
+  d = pauseWeek(d, today, today); // Sunday week 29 Nov - 5 Dec
+  assert.deepEqual(d.settings.streak_pauses, ['2026-12-02']);
+  const mon = { ...d, profile: { week_start: 'mon' } };
+  assert.deepEqual([...pausedWeeks(mon)], ['2026-11-30']);
+  assert.equal(pausesLeft(mon, today), PAUSES_PER_YEAR - 1);
+});
+
+test('a pause holds the streak on Home and the widget after a week away', async () => {
+  const { pauseHolds } = await import('./streakPause.js');
+  const d = base(['2026-11-10', '2026-11-17', '2026-11-24'], ['2026-12-02']);
+  assert.equal(pauseHolds(d, '2026-12-04'), true);
+  assert.equal(pauseHolds(d, '2026-12-10'), true, 'last week paused still holds');
+  assert.equal(pauseHolds(d, '2026-12-17'), false);
+  assert.equal(weekStreaks(d, '2026-12-04').current, 3);
+});
+
+test('with all 4 used, the sheet says when the next one comes back', async () => {
+  const { nextPauseBack } = await import('./streakPause.js');
+  const full = base([], ['2026-02-04', '2026-05-06', '2026-08-05', '2026-11-11']);
+  assert.equal(nextPauseBack(full, '2026-12-03'), '2027-02-07');
+  assert.equal(nextPauseBack(base([]), '2026-12-03'), null);
+});

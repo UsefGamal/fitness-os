@@ -11,6 +11,7 @@ import WeightCard from '../components/WeightCard.jsx';
 import WorkoutCard from '../components/WorkoutCard.jsx';
 import { addDays, formatDate, longWeekday } from '../lib/dates.js';
 import * as D from '../lib/data.js';
+import { pauseHolds } from '../lib/streakPause.js';
 import { weekStreaks } from '../lib/insights.js';
 import { afterRamadan, effectiveTimes, ramadanActive } from '../lib/ramadan.js';
 import { sessionAt } from '../lib/times.js';
@@ -186,7 +187,7 @@ export default function Today() {
     <>
       <div className="section-head">
         <h2 className="section-title">{t('home.quickStats')}</h2>
-        {streak > 0 && !back ? <span className="chip accent" aria-label={t('home.streakAria', { n: streak, done: weeks.week.done, need: weeks.week.need })}><Icon name="bolt" className="icon" /> {t('home.streak', { n: streak })}</span> : null}
+        {streak > 0 && (!back || pauseHolds(data, today)) ? <span className="chip accent" aria-label={t('home.streakAria', { n: streak, done: weeks.week.done, need: weeks.week.need })}><Icon name="bolt" className="icon" /> {t('home.streak', { n: streak })}</span> : null}
       </div>
       <div className="tile-grid" data-tour="today">
         {waterOn ? (

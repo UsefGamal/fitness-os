@@ -1,9 +1,10 @@
 // Pause week (UX-12): a sick or travel week can be paused so it neither
 // breaks nor adds to the weekly streak. 4 pauses in any 365 days; only this
 // week or next can be paused, and a pause can be taken back until that week
-// is over. Stored as data.settings.streak_pauses = [ISO date inside the week]
-// and read through weekStart, so a change of week start keeps each pause in
-// the right week. Pure; streakPause.test.js.
+// is over. Stored as data.settings.streak_pauses = [the week's 4th day]: a
+// Wednesday sits in the same week whether weeks start on Sunday or Monday,
+// so a change of week start keeps each pause in its week. Pure;
+// streakPause.test.js.
 import { addDays, weekStart } from './dates.js';
 
 export const PAUSES_PER_YEAR = 4;
@@ -46,7 +47,7 @@ export function pauseWeek(data, iso, today) {
   const week = weekStart(iso, data);
   const ok = pauseChoices(data, today).find((c) => c.week === week);
   if (!ok || !ok.canPause) return data;
-  return write(data, [...raw(data), week]);
+  return write(data, [...raw(data), addDays(week, 3)]);
 }
 
 /** Take back the pause on the week holding `iso` (this week or next only). */
@@ -55,4 +56,20 @@ export function unpauseWeek(data, iso, today) {
   const ok = pauseChoices(data, today).find((c) => c.week === week);
   if (!ok || !ok.canUndo) return data;
   return write(data, raw(data).filter((d) => weekStart(d, data) !== week));
+}
+
+/** A pause this week or last: the streak is held, so Home and the widget
+ * keep showing it even though the person has been away a week (BACK-1). */
+export function pauseHolds(data, today) {
+  const paused = pausedWeeks(data);
+  const w = weekStart(today, data);
+  return paused.has(w) || paused.has(addDays(w, -7));
+}
+
+/** With all 4 used: the day the oldest one stops counting (null otherwise). */
+export function nextPauseBack(data, today) {
+  if (pausesLeft(data, today) > 0) return null;
+  const from = addDays(today, -364);
+  const counted = [...pausedWeeks(data)].filter((w) => addDays(w, 6) >= from).sort();
+  return counted.length ? addDays(counted[0], 6 + 365) : null;
 }
