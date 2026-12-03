@@ -35,7 +35,7 @@ import { isTime, leadText, REMIND_CHOICES, sessionTimeOn, setDayTime, setTimes, 
 import { Health, installer, isNative, signingCode } from '../store/native.js';
 import { healthSettings, syncHealth } from '../store/phoneSync.js';
 import { enableReminders, scheduleReminders } from '../store/notify.js';
-import { content, useData } from '../store/useData.js';
+import { content, flushSave, useData } from '../store/useData.js';
 import { gatesOn, isMinorNow, screeningState, setHide } from '../lib/safety.js';
 import Screening from './Screening.jsx';
 import RamadanSettings from '../components/RamadanSettings.jsx';
@@ -118,6 +118,7 @@ export default function Settings() {
       }
       // Its key is picked before workouts_since is reset (lib/health.js, AND-3).
       setHealth({ enabled: true, record_key: recordKeyFor(health), weights_since: 0, workouts_since: 0 });
+      flushSave(); // the key is on the phone before any record uses it
       const r = await syncHealth({ all: true });
       setMsg(r ? `Health Connect on. Added ${n(r.weighIns, 'weigh-in')} and shared ${n(r.workouts, 'workout')}.` : 'Health Connect on.');
     } catch (err) {

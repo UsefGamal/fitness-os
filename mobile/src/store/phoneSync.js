@@ -63,7 +63,10 @@ export async function syncHealth({ all = false } = {}) {
   let h = healthSettings(useData.getState().data);
   if (!isNative() || !h.enabled) return null;
   // Every record gets this copy's key (AND-3); set once, before anything is written.
-  if (typeof h.record_key !== 'string') setHealth({ record_key: recordKeyFor(h) });
+  if (typeof h.record_key !== 'string') {
+    setHealth({ record_key: recordKeyFor(h) });
+    flushSave();
+  }
   // Records written before RECORD_GEN are replaced once by a full resync (AND-04).
   if (!(h.record_gen >= RECORD_GEN)) all = true;
   h = healthSettings(useData.getState().data);
