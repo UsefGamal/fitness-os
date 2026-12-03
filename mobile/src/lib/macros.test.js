@@ -21,7 +21,7 @@ test('TDEE multiplier, falling back to moderate', () => {
 });
 
 test('deficit from the target rate, capped at 1000 kcal and 1% BW a week', () => {
-  assert.equal(targetKcal(2500, null), 2500);
+  assert.equal(targetKcal(2500, null), 1500, 'no pace: the safe most (1000 kcal here)');
   assert.equal(targetKcal(2500, 0), 2500);
   assert.equal(targetKcal(2500, -0.5), 2500);
   assert.equal(targetKcal(2500, 0.5), 2500 - 550);
@@ -213,4 +213,50 @@ test('UX-3: a new direction starts a fresh goal, so old cuts and the old start d
   assert.equal(tweak.goals.length, 1);
   assert.equal(tweak.goals[0].target_low_kg, 78);
   assert.deepEqual(tweak.goals[0].kcal_adjust, [{ on: '2027-01-01', kcal: -150 }]);
+});
+
+// ── Logic test fixes (3 Dec 2026) ──────────────────────────────────────
+const goalData = (goal, { weight = 95, planStart = '2026-06-01' } = {}) => {
+  const d = emptyData(content);
+  d.profile = { height_cm: 178, date_of_birth: '1998-01-01', gender: 'male', activity_level: 'moderate' };
+  d.body_logs = [{ id: 1, log_date: '2026-12-01', weight_kg: weight }];
+  d.diet = { ...(d.diet || {}), plan_start_date: planStart };
+  d.goals = [{ id: 'g1', set_on: '2026-12-01', direction: 'lose', start_weight_kg: 95, target_low_kg: 80, target_high_kg: 82, target_date: '2027-12-01', ended_on: null, ...goal }];
+  return d;
+};
+
+test('a cut with no goal date eats at the safe pace, not maintenance', () => {
+  const t = macroTargets(goalData({ target_date: null, target_low_kg: null, target_high_kg: null }), N, '2026-12-03');
+  assert.ok(t.deficit > 0);
+  assert.ok(t.deficit <= Math.round(t.tdee * 0.25) + 1, 'within the 25% cap');
+  assert.ok(t.reasons.includes('no_pace'));
+});
+
+test('a goal date that has passed: the safe pace, and date_passed', () => {
+  const t = macroTargets(goalData({ target_date: '2026-11-01' }), N, '2026-12-03');
+  assert.ok(t.deficit > 0);
+  assert.ok(t.reasons.includes('date_passed'));
+  assert.ok(!t.reasons.includes('no_pace'));
+});
+
+test('a passed date at the goal weight does not cut', () => {
+  const t = macroTargets(goalData({ target_date: '2026-11-01' }, { weight: 80 }), N, '2026-12-03');
+  assert.equal(t.deficit, 0);
+});
+
+test('the pace counts from the day the goal was set, not setup day', () => {
+  const t = macroTargets(goalData({ target_date: '2027-12-01' }), N, '2026-12-03');
+  // 14 kg over 365 days from 1 Dec 2026 = 0.268 kg a week
+  assert.equal(t.rate, 0.268);
+});
+
+test('recomp keeps its 15% ceiling after weekly cuts', () => {
+  const t = macroTargets(goalData({ direction: 'recomp', kcal_adjust: [{ on: '2026-11-01', kcal: -150 }, { on: '2026-11-22', kcal: -150 }, { on: '2026-12-01', kcal: -150 }] }), N, '2026-12-03');
+  assert.ok(t.deficit <= Math.round(t.tdee * 0.15) + 1, `deficit ${t.deficit} of ${t.tdee}`);
+});
+
+test('target weights with no date: a reached goal does not cut', () => {
+  const t = macroTargets(goalData({ target_date: null }, { weight: 80 }), N, '2026-12-03');
+  assert.equal(t.deficit, 0);
+  assert.equal(t.goal_weight, 81);
 });

@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { todayISO } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
+import { holdModal } from '../lib/modal.js';
 import { pushOverlay } from '../lib/overlays.js';
 import { moduleOn } from '../lib/data.js';
 import { PAGE_NAME, finishTour, placeTip, stopTarget, tourStops } from '../lib/tour.js';
@@ -36,7 +37,7 @@ export default function GuidedTour() {
   const update = useData((s) => s.update);
   const [stops] = useState(() => {
     const d = useData.getState().data;
-    return tourStops({ meals: moduleOn(d, 'meals'), weight: moduleOn(d, 'weight') && !d.safety?.hide_weight });
+    return tourStops({ meals: moduleOn(d, 'meals'), weight: moduleOn(d, 'weight') && !d.safety?.hide_weight }, { full: Boolean(d.settings?.tour?.full) });
   });
   // The control lit for this stop: undefined while the page draws.
   const [lit, setLit] = useState(undefined);
@@ -50,6 +51,9 @@ export default function GuidedTour() {
   const stop = stops[i];
   const end = (skipped) => { resumeAt = 0; go('/'); update((d) => finishTour(d, todayISO(), { skipped })); };
   useEffect(() => pushOverlay(() => end(true)), []);
+  // Screen readers stay on the tour card, not the page behind (FLOW-1).
+  const held = useRef(null);
+  const tourRef = useCallback((node) => { held.current?.(); held.current = node ? holdModal(node) : null; }, []);
   // Both bars stay in place while the tour scrolls the page (styles.css).
   useEffect(() => {
     document.documentElement.classList.add('touring');
@@ -122,7 +126,7 @@ export default function GuidedTour() {
   const place = placeTip(spot, { height: window.innerHeight, top: sat, bottom: sab }, tipH);
 
   return (
-    <div className="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div ref={tourRef} className="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title">
       {/* The dim, and a tap anywhere on it goes on. Hidden from TalkBack:
           the card's buttons do the same. */}
       <button type="button" className={`tour-dim${spot ? ' clear' : ''}`} tabIndex={-1} aria-hidden="true" onClick={next} />
@@ -139,7 +143,7 @@ export default function GuidedTour() {
           {last ? <span /> : <button type="button" className="btn ghost small tour-skip" onClick={() => end(true)}>{t('tour.skip')}</button>}
           <div className="row" style={{ gap: 8 }}>
             {i > 0 ? <button type="button" className="btn secondary small tour-btn" onClick={back}>{t('setup.back')}</button> : null}
-            <button type="button" className="btn small tour-btn" onClick={next}>{last ? t('tour.done') : i === 0 ? t('tour.go') : t('setup.next')}</button>
+            <button type="button" className="btn small tour-btn" onClick={next}>{last ? t('tour.done') : i === 0 && stop.id === 'hello' ? t('tour.go') : t('setup.next')}</button>
           </div>
         </div>
       </div>

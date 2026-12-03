@@ -77,3 +77,22 @@ test('deleting a workout keeps ids rising and queues its Health Connect record (
   assert.equal(D.deleteWorkout(off.data, 1).settings.ids.workout, 1);
   assert.deepEqual(pendingHealthDeletes({ settings: { health: { deleted_workouts: [1, 'x', -2, 2.5] } } }), [1]);
 });
+
+test('a logged session with no start never overlaps another that day (3 Dec 2026)', () => {
+  const W = (id, extra) => ({ id, log_date: '2026-12-02', workout_type: 'gym', sets: [], checklist_items: [], started_at: null, finished_at: null, duration_min: 30, ...extra });
+  const am = Date.parse('2026-12-02T07:00:00');
+  const out = healthWorkouts({ workouts: [W(1, { started_at: am, finished_at: am + 3600000, sets: [{}] }), W(2, { workout_type: 'cardio' }), W(3, { workout_type: 'cardio' })] }, '07:00', '20:00');
+  const hm = (ms) => new Date(ms).toTimeString().slice(0, 5);
+  assert.deepEqual(out.map((w) => hm(w.start)), ['07:00', '20:00', '20:30']);
+  for (let i = 0; i < out.length; i += 1) for (let j = i + 1; j < out.length; j += 1) assert.ok(out[i].end <= out[j].start || out[j].end <= out[i].start);
+  // Alone on its day it still goes at the session time.
+  assert.equal(hm(healthWorkouts({ workouts: [W(4, { workout_type: 'cardio' })] }, '07:00', '20:00')[0].start), '07:00');
+});
+
+test('a session moved off the session time gets a higher version, so a resync replaces it', () => {
+  const am = Date.parse('2026-12-02T07:00:00');
+  const W = (id, extra) => ({ id, log_date: '2026-12-02', workout_type: 'cardio', sets: [], checklist_items: [], started_at: null, finished_at: 5000, duration_min: 30, ...extra });
+  const [, moved] = healthWorkouts({ workouts: [W(1, { workout_type: 'gym', started_at: am, finished_at: am + 3600000 }), W(2)] }, '07:00', '20:00');
+  assert.equal(moved.version, 5001);
+  assert.equal(healthWorkouts({ workouts: [W(3)] }, '07:00', '20:00')[0].version, 5000);
+});

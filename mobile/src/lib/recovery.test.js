@@ -64,3 +64,14 @@ test('Home suggests a recovery week after four hard weeks in a row (UX-05)', () 
   assert.equal(recoveryDue(d, '2026-11-11'), false);
   assert.equal(recoveryDue(emptyData(content), '2026-11-11'), false);
 });
+
+test('a recovery week is remembered after a plan switch (3 Dec 2026)', () => {
+  const block = (id, started_on, ended_on, deload_weeks = []) => ({ id, started_on, ended_on, deload_weeks });
+  const workouts = Array.from({ length: 6 }, (_, i) => ({ id: i + 1, log_date: new Date(Date.UTC(2026, 9, 5 + i * 7)).toISOString().slice(0, 10), workout_type: 'gym', finished_at: 1 }));
+  const data = { profile: {}, workouts, program: { active_block: 'b2', blocks: [block('b1', '2026-09-01', '2026-11-07', ['2026-11-01']), block('b2', '2026-11-08', null)] } };
+  assert.equal(isRecoveryWeek(data, '2026-11-03'), true);
+  assert.equal(hardWeeksInARow(data, '2026-11-15'), 1);
+  assert.equal(recoveryDue(data, '2026-11-15'), false);
+  // Turning that week off works from the new plan too.
+  assert.equal(isRecoveryWeek(setRecoveryWeek(data, '2026-11-03', false), '2026-11-03'), false);
+});
