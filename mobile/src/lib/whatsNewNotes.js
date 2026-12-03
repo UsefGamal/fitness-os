@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.88',
+    items: [
+      { icon: 'person', text: 'Shorter first setup: your name is on the first screen, sex and age share one, height and weight share one.' },
+    ],
+  },
+  {
     version: '1.1.87',
     items: [
       { icon: 'cart', text: 'Shopping list: mark what you always have at home, like salt or oil, and it leaves the list every week.' },

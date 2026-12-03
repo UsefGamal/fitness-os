@@ -12,7 +12,7 @@ test('the safety check is one screen, before the goal, gone when skipped', () =>
   for (const gender of ['male', 'female', null, undefined]) {
     const s = setupSteps({ gender }, TODAY);
     assert.equal(s.filter((x) => x === 'safety').length, 1);
-    assert.ok(s.indexOf('weight') < s.indexOf('safety') && s.indexOf('safety') < s.indexOf('goal'), 'the check comes before the goal, so a held cut shows there');
+    assert.ok(s.indexOf('body') < s.indexOf('safety') && s.indexOf('safety') < s.indexOf('goal'), 'the check comes before the goal, so a held cut shows there');
   }
   const yes = setupSteps({ gender: 'male', screening: { injury: true } }, TODAY);
   assert.ok(!yes.includes('injury_areas'), 'the injury areas are on the same screen');
@@ -26,7 +26,7 @@ test('the time is on the Done screen; the job keeps its own screen', () => {
   const s = setupSteps({ gender: 'male' }, TODAY);
   assert.ok(!s.includes('time'));
   assert.equal(s[s.length - 2], 'job');
-  assert.ok(s.length <= 13, `${s.length} screens`);
+  assert.ok(s.length <= 10, `${s.length} screens`);
 });
 
 test('goal weight and the chart only for a cut with a weight and a lower goal', () => {
@@ -47,8 +47,9 @@ test('order: welcome first, done last, body before goal', () => {
   assert.equal(s[0], 'welcome');
   assert.equal(s.at(-1), 'done');
   assert.ok(s.indexOf('experience') < s.indexOf('days'), 'the plan card on days knows the experience');
-  assert.equal(nextStep(s, 'sex'), 'age');
-  assert.equal(prevStep(s, 'sex'), 'name');
+  assert.equal(nextStep(s, 'welcome'), 'about');
+  assert.equal(nextStep(s, 'about'), 'body');
+  assert.equal(prevStep(s, 'body'), 'about');
   assert.equal(prevStep(s, 'welcome'), 'welcome');
   assert.equal(nextStep(s, 'done'), 'done');
   assert.equal(nextStep(s, 'gone'), 'welcome');
@@ -56,8 +57,17 @@ test('order: welcome first, done last, body before goal', () => {
 
 test('the bar leaves out the welcome screen', () => {
   const s = setupSteps({ gender: 'male' }, TODAY);
-  assert.deepEqual(progressOf(s, 'name'), { at: 0, of: s.length - 1 });
+  assert.deepEqual(progressOf(s, 'about'), { at: 0, of: s.length - 1 });
   assert.equal(progressOf(s, 'done').at, s.length - 2);
+});
+
+test('shorter setup: 3 pairs share screens, age and sex still before the safety check', () => {
+  const s = setupSteps({ gender: 'female' }, TODAY);
+  for (const gone of ['name', 'sex', 'age', 'height', 'weight']) assert.ok(!s.includes(gone), gone);
+  assert.deepEqual(s.slice(0, 4), ['welcome', 'about', 'body', 'safety']);
+  // Before: 15 screens for a cut with a goal date; now 12.
+  const ALL_NO = Object.fromEntries(QUESTIONS.map((q) => [q.key, false]));
+  assert.equal(setupSteps({ goal: 'lose', weight_kg: 80, goal_kg: 74, screening: ALL_NO }, TODAY).length, 12);
 });
 
 test('pickers snap to their step and range', () => {
