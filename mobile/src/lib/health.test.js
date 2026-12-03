@@ -93,8 +93,8 @@ test('a session moved off the session time gets a higher version, so a resync re
   const am = Date.parse('2026-12-02T07:00:00');
   const W = (id, extra) => ({ id, log_date: '2026-12-02', workout_type: 'cardio', sets: [], checklist_items: [], started_at: null, finished_at: 5000, duration_min: 30, ...extra });
   const [, moved] = healthWorkouts({ workouts: [W(1, { workout_type: 'gym', started_at: am, finished_at: am + 3600000 }), W(2)] }, '07:00', '20:00');
-  assert.equal(moved.version, 5001 + RECORD_GEN);
-  assert.equal(healthWorkouts({ workouts: [W(3)] }, '07:00', '20:00')[0].version, 5000 + RECORD_GEN);
+  assert.equal(moved.version, 5001 + 2 * RECORD_GEN);
+  assert.equal(healthWorkouts({ workouts: [W(3)] }, '07:00', '20:00')[0].version, 5000 + 2 * RECORD_GEN);
 });
 
 test('each data set keys its Health Connect records, so a fresh start never overwrites old ones (AND-3)', () => {
