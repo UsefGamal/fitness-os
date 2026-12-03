@@ -78,7 +78,7 @@ async function toShade() {
       paused: t('shade.paused'), pause: t('shade.pause'), resume: t('shade.resume'), left: t('shade.left'), sets: t('shade.sets'),
       next: t('shade.next'), go: t('shade.go'), openWorkout: t('shade.openWorkout'),
       logSet: t('shade.logSet'), startSet: t('shade.startSet'), doneSet: t('shade.doneSet'), setGoing: t('shade.setGoing'),
-      resting: t('shade.resting'), workoutPaused: t('shade.workoutPaused'), minus15: t('shade.minus15'), plus15: t('shade.plus15'), plus30: t('shade.plus30'),
+      resting: t('shade.resting'), workoutPaused: t('shade.workoutPaused'), less15: t('shade.less15'), more15: t('shade.more15'), plus15: t('shade.plus15'), plus30: t('shade.plus30'),
       skipRest: t('shade.skipRest'), logSetShort: t('shade.logSetShort'), open: t('shade.open'), pauseWorkout: t('shade.pauseWorkout'),
     };
     const w = currentWorkout();
@@ -172,9 +172,12 @@ export const useTimer = create((set, get) => ({
     if (restOwnsShade()) toShade();
   },
   add(seconds) {
-    const { endsAt, pausedLeft } = get();
+    const { endsAt, pausedLeft, total } = get();
+    // The bar keeps its place: the length moves with the time, never under what's left.
+    const grow = (leftMs) => Math.max(Math.ceil(leftMs / 1000), (total || 0) + seconds);
     if (pausedLeft != null) {
-      set({ pausedLeft: Math.max(1000, Math.min(pausedLeft + seconds * 1000, MAX_REST_S * 1000)) });
+      const left = Math.max(1000, Math.min(pausedLeft + seconds * 1000, MAX_REST_S * 1000));
+      set({ pausedLeft: left, total: grow(left) });
       toShade();
       return;
     }
@@ -182,7 +185,7 @@ export const useTimer = create((set, get) => ({
     // -15 sec never ends the rest by itself: at least 1 s stays.
     const now = Date.now();
     const next = Math.max(now + 1000, Math.min(Math.max(now, endsAt) + seconds * 1000, now + MAX_REST_S * 1000));
-    set({ endsAt: next });
+    set({ endsAt: next, total: grow(next - now) });
     toShade();
   },
   /** Pause: the shade shows "Paused" with the time left and Resume. */
@@ -234,10 +237,11 @@ export const useTimer = create((set, get) => ({
 
 if (isNative()) {
   // Pause, Resume and +15s in the shade.
-  RestTimer.addListener('changed', ({ endsAt, pausedLeft, label }) => {
+  RestTimer.addListener('changed', ({ endsAt, pausedLeft, label, totalMs }) => {
     if (!restOwnsShade()) return;
     const paused = Number(pausedLeft) > 0;
-    useTimer.setState({ endsAt: endsAt || Date.now(), pausedLeft: paused ? Number(pausedLeft) : null, label });
+    const total = Number(totalMs) > 0 ? Math.round(Number(totalMs) / 1000) : useTimer.getState().total;
+    useTimer.setState({ endsAt: endsAt || Date.now(), pausedLeft: paused ? Number(pausedLeft) : null, label, total });
   });
   // "Log set & rest" in the shade: add the set now (the shade runs the rest).
   RestTimer.addListener('logged', () => {

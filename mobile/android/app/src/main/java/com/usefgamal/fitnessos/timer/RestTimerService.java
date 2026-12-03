@@ -545,8 +545,8 @@ public class RestTimerService extends Service {
         big.setViewVisibility(R.id.n_progress, prog.isEmpty() ? View.GONE : View.VISIBLE);
         setPhoto(big, R.id.n_photo);
         big.setTextViewText(R.id.n_pause, paused ? tx("resume", "Resume") : tx("pause", "Pause"));
-        big.setTextViewText(R.id.n_less, tx("minus15", "-15 sec"));
-        big.setTextViewText(R.id.n_more, tx("plus15", "+15 sec"));
+        big.setTextViewText(R.id.n_less, tx("less15", "−15"));
+        big.setTextViewText(R.id.n_more, tx("more15", "+15"));
         big.setTextViewText(R.id.n_skip, tx("skipRest", "Skip rest"));
         big.setOnClickPendingIntent(R.id.n_pause, self(paused ? ACTION_RESUME : ACTION_PAUSE, 3).let());
         big.setOnClickPendingIntent(R.id.n_less, self(ACTION_ADD, 4).putExtra(EXTRA_SECONDS, -15).let());

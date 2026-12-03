@@ -155,4 +155,6 @@ test('the rest picked for an exercise is remembered, by name, within limits', ()
   assert.equal(Object.keys(many.settings.rest_by_exercise).length, 200);
   assert.equal(rememberedRest(many.settings, 'Move 249'), 60);
   assert.equal(rememberRest({}, '', 60).settings, undefined);
+  const long = 'x'.repeat(120);
+  assert.equal(rememberedRest(rememberRest({}, long, 75).settings, long), 75);
 });

@@ -45,17 +45,19 @@ export function restFor(ex, settings, { mechanic = null, override = undefined } 
 // The rest picked for an exercise is remembered for next time (UX compare,
 // Dec 2026): settings.rest_by_exercise = { [name]: seconds }, 0 = no timer.
 export const MAX_REST_MEMORY = 200;
+const restKey = (name) => String(name || '').toLowerCase().slice(0, 80);
 const REST_OK = (v) => Number.isInteger(v) && v >= 0 && v <= 900;
 
 /** The remembered rest for this exercise, or undefined. */
 export function rememberedRest(settings, name) {
-  const v = settings?.rest_by_exercise?.[String(name || '').toLowerCase()];
+  const key = restKey(name);
+  const v = key ? settings?.rest_by_exercise?.[key] : undefined;
   return REST_OK(v) ? v : undefined;
 }
 
 /** Remember (or with undefined, forget) the rest for an exercise. */
 export function rememberRest(data, name, seconds) {
-  const key = String(name || '').toLowerCase().slice(0, 80);
+  const key = restKey(name);
   if (!key) return data;
   const old = data.settings?.rest_by_exercise && typeof data.settings.rest_by_exercise === 'object' ? data.settings.rest_by_exercise : {};
   const { [key]: _drop, ...rest } = old;

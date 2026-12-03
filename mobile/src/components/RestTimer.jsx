@@ -16,7 +16,7 @@ const RING_R = 120;
 const RING_C = 2 * Math.PI * RING_R;
 
 /** The rest timer: a floating panel above the tab bar with big digits,
- * Resting (or Paused) and the next set, a progress bar and three controls
+ * Resting (or Paused) and the next set, a progress bar and four controls
  * (-15 sec, +15 sec, Pause/Resume, Skip rest; 30 Nov redesign, -15 Dec 2026), and a
  * full screen view (tap the time) with a ring and quick lengths. When the rest
  * is over it stays up with Restart and Close. Away from the workout
