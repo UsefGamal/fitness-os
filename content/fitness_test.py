@@ -53,3 +53,35 @@ GUIDE = [
 ]
 
 ITEMS_BY_KEY = {item["key"]: item for item in ITEMS}
+
+# Fitness level from a test (Dec 2026): each result lands in one of three
+# bands, Starting, Building or Strong, for the person's sex and age. The
+# two numbers per age band are where Building and Strong begin. They are
+# rough cut-offs, not a diagnosis, rounded from published tables:
+#  - push-ups: the Canadian (CSEP) push-up norms, "fair" and "very good"
+#    lower bounds; men on full push-ups, women on knee push-ups as that
+#    protocol has it,
+#  - squats in 60 s: the common one-minute squat test tables,
+#    "average" and "good" lower bounds,
+#  - plank: no agreed adult table, so the usual 30 s / 90 s coaching
+#    marks, lower after 50.
+# `norm_move` is the move each table was measured on (an index into the
+# item's moves). Doing an easier move moves the band down by how many
+# steps easier it is; doing a harder one moves it up (lib/fitnessLevel.js).
+# Ages are the band's lowest age; under 20 uses the first band.
+NORMS = {
+    "pushups": {
+        "male": {"norm_move": 0, "bands": [[20, 17, 29], [30, 12, 22], [40, 10, 17], [50, 7, 13], [60, 5, 11]]},
+        "female": {"norm_move": 1, "bands": [[20, 10, 21], [30, 8, 20], [40, 5, 15], [50, 3, 11], [60, 3, 12]]},
+    },
+    "squats": {
+        "male": {"norm_move": 0, "bands": [[18, 35, 44], [26, 31, 40], [36, 27, 35], [46, 22, 29], [56, 20, 28], [66, 18, 22]]},
+        "female": {"norm_move": 0, "bands": [[18, 29, 37], [26, 25, 33], [36, 21, 27], [46, 17, 22], [56, 12, 18], [66, 11, 17]]},
+    },
+    "plank": {
+        "male": {"norm_move": 0, "bands": [[18, 30, 90], [50, 20, 60]]},
+        "female": {"norm_move": 0, "bands": [[18, 30, 90], [50, 20, 60]]},
+    },
+}
+
+LEVELS = ["starting", "building", "strong"]
