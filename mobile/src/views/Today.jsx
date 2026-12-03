@@ -59,7 +59,7 @@ import GoalReachedCard from '../components/GoalReachedCard.jsx';
 import { hideGoalReached, showGoalReached, startMaintenance } from '../lib/maintenance.js';
 import { currentGoal, macroTargets, MIN_KCAL, profileOf } from '../lib/macros.js';
 import TargetCheckCard from '../components/TargetCheckCard.jsx';
-import { keepTarget, lowerTarget, targetCheckDue } from '../lib/targetCheck.js';
+import { keepTarget, lowerTarget, raiseTarget, targetCheckDue } from '../lib/targetCheck.js';
 import { goalProgress } from '../lib/progress.js';
 import { announce } from '../lib/announce.js';
 import { firstWeekSteps, hideFirstWeek, markWidgetDone, showFirstWeek } from '../lib/firstWeek.js';
@@ -284,7 +284,7 @@ export default function Today() {
         <GoalReachedCard targets={targets} showKcal={!kcalHidden(data) && targets?.source !== 'plan'} onStart={beginMaintenance} onLater={() => update(hideGoalReached)} />
       ) : null}
       {card === 'target' ? (
-        <TargetCheckCard step={check.step} kcal={targets.kcal} onLower={() => { update((d) => lowerTarget(d, check.step, today)); announce(t('tcheck.lowered', { kcal: targets.kcal - check.step })); }} onKeep={() => update((d) => keepTarget(d, today))} />
+        <TargetCheckCard check={check} kcal={targets.kcal} onAccept={() => { const up = check.dir === 'up'; update((d) => (up ? raiseTarget : lowerTarget)(d, check.step, today)); announce(t('tcheck.done', { kcal: targets.kcal + (up ? check.step : -check.step) })); }} onKeep={() => update((d) => keepTarget(d, today))} />
       ) : null}
       {card === 'first' ? (
         <FirstWeekCard

@@ -5,10 +5,30 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.84',
+    version: '1.1.87',
     items: [
       { icon: 'cart', text: 'Shopping list: mark what you always have at home, like salt or oil, and it leaves the list every week.' },
       { icon: 'cart', text: 'Share the list as a message, with only what is still to buy.' },
+    ],
+  },
+  {
+    version: '1.1.85',
+    items: [
+      { icon: 'dumbbell', text: 'Tap a logged set to say how hard it was: Easy, Hard or All out.' },
+      { icon: 'dumbbell', text: 'A set that was all out keeps the same weight next time, even at the top of the reps.' },
+    ],
+  },
+  {
+    version: '1.1.84',
+    items: [
+      { icon: 'trend', text: 'The calorie check-in works both ways: if you lose weight too fast, it offers to eat a little more.' },
+      { icon: 'trend', text: 'Food added on top of meals now counts, so a slow week with lots of extras won’t cut your calories.' },
+    ],
+  },
+  {
+    version: '1.1.83',
+    items: [
+      { icon: 'info', text: 'Barcodes: save one with a food (scan it or type the number) and next time it finds the food for you.' },
     ],
   },
   {

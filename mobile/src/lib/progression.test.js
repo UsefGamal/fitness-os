@@ -24,6 +24,19 @@ test('all sets at the top of the range adds weight and resets reps', () => {
   assert.equal(progressionTarget('10-12', 2, [S(10, 12, 12)], { step: 1 }).weightKg, 11);
 });
 
+test('an all-out top set holds the weight; easy or hard still adds', () => {
+  const sets = S(40, 10, 10, 10);
+  const held = progressionTarget('8-10', 3, [sets.map((s, i) => (i === 2 ? { ...s, rpe: 10 } : s))]);
+  assert.deepEqual([held.kind, held.weightKg, held.reps], ['repeat', 40, 10]);
+  assert.match(held.reason, /all out/);
+  assert.equal(progressionTarget('8-10', 3, [sets.map((s) => ({ ...s, rpe: 9 }))]).kind, 'add');
+  // A "To failure" set holds too; an out-of-scale import doesn't.
+  assert.equal(progressionTarget('8-10', 3, [sets.map((s, i) => (i ? s : { ...s, set_type: 'failure' }))]).kind, 'repeat');
+  assert.equal(progressionTarget('8-10', 3, [sets.map((s) => ({ ...s, rpe: 15 }))]).kind, 'add');
+  // A bodyweight move still moves on to a harder version.
+  assert.equal(progressionTarget('8-10', 3, [S(0, 10, 10, 10).map((s) => ({ ...s, rpe: 10 }))]).kind, 'harder');
+});
+
 test('fewer sets than planned, or reps below the top, keeps the weight', () => {
   const t = progressionTarget('8-10', 3, [S(40, 10, 10)]);
   assert.equal(t.kind, 'repeat');
