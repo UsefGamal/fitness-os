@@ -21,6 +21,8 @@ public class RestTimerPlugin extends Plugin {
                 o.put("endsAt", endsAt);
                 o.put("pausedLeft", pausedLeft);
                 o.put("label", label);
+                // The bar's length after a shade +/-15, so the app's bar matches.
+                o.put("totalMs", RestTimerService.totalMs);
                 notifyListeners("changed", o, true);
             }
 

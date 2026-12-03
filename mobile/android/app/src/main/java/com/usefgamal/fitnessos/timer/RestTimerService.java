@@ -226,13 +226,13 @@ public class RestTimerService extends Service {
             show(true);
         } else if (ACTION_ADD.equals(action) && active()) {
             long add = intent.getIntExtra(EXTRA_SECONDS, 15) * 1000L;
+            // -15 sec never ends the rest by itself: at least 1 s stays.
             if (pausedLeft > 0) {
-                pausedLeft = Math.min(pausedLeft + add, MAX_REST_MS);
+                pausedLeft = Math.max(1000L, Math.min(pausedLeft + add, MAX_REST_MS));
             } else {
-                endsAt = Math.min(Math.max(now, endsAt) + add, now + MAX_REST_MS);
+                endsAt = Math.max(now + 1000L, Math.min(Math.max(now, endsAt) + add, now + MAX_REST_MS));
             }
-            if (pausedLeft > 0 && pausedLeft < 1000L) pausedLeft = 1000L;
-            if (totalMs > 0) totalMs += add; // the bar keeps its place
+            if (totalMs > 0) totalMs = Math.max(totalMs + add, pausedLeft > 0 ? pausedLeft : endsAt - now); // the bar keeps its place
             save(this);
             show(false);
             changed();
@@ -545,9 +545,11 @@ public class RestTimerService extends Service {
         big.setViewVisibility(R.id.n_progress, prog.isEmpty() ? View.GONE : View.VISIBLE);
         setPhoto(big, R.id.n_photo);
         big.setTextViewText(R.id.n_pause, paused ? tx("resume", "Resume") : tx("pause", "Pause"));
-        big.setTextViewText(R.id.n_more, tx("plus15", "+15 sec"));
+        big.setTextViewText(R.id.n_less, tx("less15", "−15"));
+        big.setTextViewText(R.id.n_more, tx("more15", "+15"));
         big.setTextViewText(R.id.n_skip, tx("skipRest", "Skip rest"));
         big.setOnClickPendingIntent(R.id.n_pause, self(paused ? ACTION_RESUME : ACTION_PAUSE, 3).let());
+        big.setOnClickPendingIntent(R.id.n_less, self(ACTION_ADD, 4).putExtra(EXTRA_SECONDS, -15).let());
         big.setOnClickPendingIntent(R.id.n_more, self(ACTION_ADD, 1).putExtra(EXTRA_SECONDS, 15).let());
         big.setOnClickPendingIntent(R.id.n_skip, self(ACTION_STOP, 2).putExtra("fromShade", true).let());
 

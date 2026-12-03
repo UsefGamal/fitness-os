@@ -12,6 +12,13 @@ export const WHATS_NEW = [
     ],
   },
   {
+    version: '1.1.86',
+    items: [
+      { icon: 'timer', text: 'The rest timer has −15 sec next to +15 sec, in the app and in the notification.' },
+      { icon: 'timer', text: 'The rest you pick for an exercise is kept for next time.' },
+    ],
+  },
+  {
     version: '1.1.85',
     items: [
       { icon: 'dumbbell', text: 'Tap a logged set to say how hard it was: Easy, Hard or All out.' },
