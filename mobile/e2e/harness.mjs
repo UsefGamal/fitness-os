@@ -185,6 +185,12 @@ export const STATES = [
   { name: 'bars: scrolled away', route: '/stats', act: async (p) => { await p.mouse.wheel(0, 700); await p.waitForFunction(() => document.documentElement.classList.contains('bars-hidden')); } },
   { name: 'bars: scrolled back up', route: '/plan', act: async (p) => { await p.mouse.wheel(0, 700); await p.waitForTimeout(200); await p.mouse.wheel(0, -120); await p.waitForFunction(() => !document.documentElement.classList.contains('bars-hidden') && window.scrollY > 100); } },
   { name: 'stats: recovery by group', route: '/stats?tab=muscles', act: (p) => p.getByRole('button', { name: 'Recovery' }).click() },
+  { name: 'home: photo day', route: '/', data: (d) => ({ ...d, progress_photos: [{ id: 1, date: '2026-10-01', pose: 'front', file: 'old-front.jpg' }] }), check: (p) => p.getByRole('link', { name: new RegExp(en['photos.dueTitle']) }).waitFor() },
+  { name: 'photos: line up with the last one', route: '/photos', data: (d) => ({ ...d, progress_photos: [{ id: 1, date: '2026-10-01', pose: 'front', file: 'old-front.jpg' }] }), act: async (p) => {
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+    await p.locator('input[type=file]').setInputFiles({ name: 'new.png', mimeType: 'image/png', buffer: png });
+    await p.getByRole('dialog', { name: en['photos.checkTitle'] }).waitFor();
+  } },
   { name: 'stats: recovery counts hard sets', route: '/stats?tab=muscles', data: (d) => { for (const w of d.workouts) if (w.id === 3) { w.log_date = '2026-11-05'; w.sets = [...w.sets, ...w.sets, ...w.sets, ...w.sets, ...w.sets].map((s, i) => ({ ...s, id: 9000 + i })); } return d; }, act: (p) => p.getByRole('button', { name: 'Recovery' }).click() },
   { name: 'stats: body', route: '/stats?tab=body' },
   { name: 'stats: badges', route: '/stats?tab=badges' },
