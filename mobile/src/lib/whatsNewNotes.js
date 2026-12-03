@@ -5,12 +5,41 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.68',
+    version: '1.1.70',
     items: [
       { icon: 'info', text: 'The first tour is six stops now, one per page. Help > Show the tour again still walks through everything.' },
       { icon: 'info', text: 'New here? Home has a card for habits and challenges. Tap Take a look, or the X to hide it.' },
       { icon: 'info', text: 'Data & backups waits a week before it checks your weigh-ins and meals.' },
       { icon: 'info', text: 'Small fixes: "1 weigh-in", the backup help points to the right menu, and Undo water only shows once there is some.' },
+    ],
+  },
+  {
+    version: '1.1.69',
+    items: [
+      { icon: 'info', text: 'Dumbbells and kettlebells go up 2.5 kg at a time, so the next weight is one you can find on the rack.' },
+      { icon: 'info', text: 'After a deload, one miss at the lighter weight no longer drops it again.' },
+      { icon: 'info', text: 'A very light weight is held instead of dropping to 0 kg.' },
+      { icon: 'info', text: 'Your last recovery week is remembered after you switch plans.' },
+      { icon: 'info', text: 'Shopping ticks stay with the list you ticked them on.' },
+      { icon: 'info', text: 'A session logged later in the day goes into Health Connect at your evening time, not on top of the morning one.' },
+    ],
+  },
+  {
+    version: '1.1.68',
+    items: [
+      { icon: 'info', text: 'A cut with no goal date, or one that has passed, now uses the safe pace instead of maintenance. Meals asks you to pick a date.' },
+      { icon: 'info', text: 'A new goal counts its pace from the day you set it.' },
+      { icon: 'info', text: 'Recomp stays within 15% of maintenance, even after weekly cuts.' },
+      { icon: 'info', text: 'After a goal, a held week in the step back up is added to the end instead of skipped.' },
+      { icon: 'info', text: 'Meals logged as Other food no longer count toward the weekly calorie check.' },
+      { icon: 'info', text: 'Watch calories only count days with 5,000 steps or more.' },
+    ],
+  },
+  {
+    version: '1.1.67',
+    items: [
+      { icon: 'info', text: 'Pop-ups close with an X in the corner. Done no longer sits on the Finish workout sheet, where it looked like Save.' },
+      { icon: 'info', text: 'With TalkBack on, swiping stays inside the open pop-up or the tour, not on the page behind it.' },
     ],
   },
   {

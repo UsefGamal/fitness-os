@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { todayISO } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
+import { holdModal } from '../lib/modal.js';
 import { pushOverlay } from '../lib/overlays.js';
 import { moduleOn } from '../lib/data.js';
 import { PAGE_NAME, finishTour, placeTip, stopTarget, tourStops } from '../lib/tour.js';
@@ -50,6 +51,9 @@ export default function GuidedTour() {
   const stop = stops[i];
   const end = (skipped) => { resumeAt = 0; go('/'); update((d) => finishTour(d, todayISO(), { skipped })); };
   useEffect(() => pushOverlay(() => end(true)), []);
+  // Screen readers stay on the tour card, not the page behind (FLOW-1).
+  const held = useRef(null);
+  const tourRef = useCallback((node) => { held.current?.(); held.current = node ? holdModal(node) : null; }, []);
   // Both bars stay in place while the tour scrolls the page (styles.css).
   useEffect(() => {
     document.documentElement.classList.add('touring');
@@ -122,7 +126,7 @@ export default function GuidedTour() {
   const place = placeTip(spot, { height: window.innerHeight, top: sat, bottom: sab }, tipH);
 
   return (
-    <div className="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div ref={tourRef} className="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title">
       {/* The dim, and a tap anywhere on it goes on. Hidden from TalkBack:
           the card's buttons do the same. */}
       <button type="button" className={`tour-dim${spot ? ' clear' : ''}`} tabIndex={-1} aria-hidden="true" onClick={next} />

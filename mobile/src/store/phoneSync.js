@@ -80,7 +80,8 @@ export async function syncHealth({ all = false } = {}) {
     failed.push('weights');
   }
   const since = all ? 0 : h.workouts_since;
-  const workouts = healthWorkouts(useData.getState().data, timesOf(useData.getState().data, content).session_time).filter((w) => w.version > since);
+  const times = timesOf(useData.getState().data, content);
+  const workouts = healthWorkouts(useData.getState().data, times.session_time, times.evening_time).filter((w) => w.version > since);
   try {
     if (workouts.length) await Health.writeWorkouts({ workouts });
   } catch {

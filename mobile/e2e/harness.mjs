@@ -367,6 +367,9 @@ export const STATES = [
   { name: 'light: Plan', route: '/plan', data: lightTheme },
   { name: 'light: Workout', route: '/workout', data: lightTheme },
   { name: 'light: Meals', route: '/meals', data: lightTheme },
+  // Logic test A5 (3 Dec 2026): a passed goal date uses the safe pace, and Meals asks for a new date.
+  { name: 'meals: goal date passed', route: '/meals', data: (d) => ({ ...d, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, target_date: '2026-10-01' })) }), act: (p) => toFullMeals(p), check: (p) => p.getByText(en['meals.datePassed']).waitFor() },
+  { name: 'light: meals goal date passed', route: '/meals', data: (d) => lightTheme({ ...d, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, target_date: '2026-10-01' })) }), act: (p) => toFullMeals(p), check: (p) => p.getByText(en['meals.datePassed']).waitFor() },
   { name: 'light: Stats', route: '/stats', data: lightTheme },
   { name: 'light: Settings', route: '/settings/modules', data: lightTheme },
   { name: 'light: History', route: '/history', data: lightTheme },
