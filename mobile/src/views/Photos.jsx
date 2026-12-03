@@ -9,6 +9,7 @@ import { photoLockOn, setPhotoLock } from '../lib/photoLock.js';
 import { isPhotosOpen, phoneHasLock, photoLockEvent, securePhotos, unlockPhotos } from '../store/photoLock.js';
 import { deletePhoto, photoUrl, storePhoto } from '../store/photos.js';
 import { t } from '../lib/i18n.js';
+import { pushOverlay } from '../lib/overlays.js';
 import { useData } from '../store/useData.js';
 import { useToday } from '../store/today.js';
 
@@ -117,9 +118,12 @@ function PhotosBody({ hasLock }) {
     setBusy(true);
     try {
       const path = await storePhoto(file, `${today}-${pose}-${Date.now()}`);
+      // Saved at once, so Back, the lock or a killed app never leaves a file
+      // without its record; Retake removes it again.
       const last = lastOfPose(data, pose);
-      if (last) { setGhost(true); setChecking({ path, last }); }
-      else update((d) => addPhoto(d, { date: today, pose, file: path }));
+      let id = null;
+      update((d) => { const next = addPhoto(d, { date: today, pose, file: path }); id = next.progress_photos[next.progress_photos.length - 1].id; return next; });
+      if (last && id != null) { setGhost(true); setChecking({ id, path, pose, last }); }
       setMsg('');
     } catch (err) {
       setMsg(err.message || 'Could not save that photo.');
@@ -127,17 +131,19 @@ function PhotosBody({ hasLock }) {
     setBusy(false);
   };
 
-  const keep = () => {
-    const { path } = checking;
-    update((d) => addPhoto(d, { date: today, pose, file: path }));
+  const keep = () => setChecking(null);
+  const retake = async () => {
+    const { id, path } = checking;
     setChecking(null);
-  };
-  const retake = async (again) => {
-    const { path } = checking;
-    setChecking(null);
+    photoLockEvent('external');
+    fileRef.current?.click(); // while the tap still counts, before the await
+    update((d) => removePhoto(d, id));
     await deletePhoto(path);
-    if (again) { photoLockEvent('external'); fileRef.current?.click(); }
   };
+  // Android Back on the check keeps the photo.
+  useEffect(() => (checking ? pushOverlay(() => setChecking(null)) : undefined), [checking]);
+  const keepRef = useRef(null);
+  useEffect(() => { if (checking) keepRef.current?.focus(); }, [checking]);
 
   const remove = async (p) => {
     update((d) => removePhoto(d, p.id));
@@ -192,13 +198,13 @@ function PhotosBody({ hasLock }) {
             <Img path={checking.path} alt={t('aria.photo')} />
             {ghost ? <Img path={checking.last.file} className="ghost" /> : null}
           </div>
-          <p className="muted small" style={{ margin: 0, maxWidth: 360, textAlign: 'center' }}>{t('photos.checkNote', { pose: POSES.find(([k]) => k === pose)?.[1].toLowerCase(), date: formatDate(checking.last.date) })}</p>
+          <p className="muted small" style={{ margin: 0, maxWidth: 360, textAlign: 'center' }}>{t('photos.checkNote', { pose: t(`photos.pose.${checking.pose}`), date: formatDate(checking.last.date) })}</p>
           <button type="button" className="btn ghost small" aria-pressed={ghost} onClick={() => setGhost(!ghost)}>
             <span className={`check${ghost ? ' on' : ''}`}>{ghost ? <Icon name="check" /> : null}</span> {t('photos.ghost')}
           </button>
           <div className="row" style={{ gap: 12 }}>
-            <button type="button" className="btn secondary" style={{ width: 140 }} onClick={() => retake(true)}><Icon name="camera" /> {t('photos.retake')}</button>
-            <button type="button" className="btn" style={{ width: 140 }} onClick={keep}><Icon name="check" /> {t('photos.keep')}</button>
+            <button type="button" className="btn secondary" style={{ width: 140 }} onClick={retake}><Icon name="camera" /> {t('photos.retake')}</button>
+            <button ref={keepRef} type="button" className="btn" style={{ width: 140 }} onClick={keep}><Icon name="check" /> {t('photos.keep')}</button>
           </div>
         </div>
       ) : null}
