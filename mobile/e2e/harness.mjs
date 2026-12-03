@@ -310,6 +310,18 @@ export const STATES = [
       await p.locator('.timer, .timer-pill').first().waitFor({ timeout: 5000 });
     },
   },
+  // UX compare: -15 sec, and the rest picked for an exercise is kept (here 3:00 for every move).
+  {
+    name: 'rest: remembered length, 15 s taken off',
+    route: '/workout',
+    data: (d) => ({ ...doneBefore(d), settings: { ...d.settings, rest_by_exercise: Object.fromEntries((d.exercises || []).map((e) => [e.name.toLowerCase(), 180])) } }),
+    act: async (p) => {
+      await startSession(p);
+      await btnNamed(p, en['workout.logSet'].replace('{n}', 1)).click();
+      await p.locator('.timer .tbtn').first().click({ timeout: 5000 });
+      await p.locator('.timer .t').filter({ hasText: /^2:4[0-5]$/ }).waitFor({ timeout: 5000 });
+    },
+  },
   {
     name: 'gym mode: rest full screen',
     route: '/workout',

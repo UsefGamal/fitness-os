@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.83',
+    items: [
+      { icon: 'timer', text: 'The rest timer has −15 sec next to +15 sec, in the app and in the notification.' },
+      { icon: 'timer', text: 'The rest you pick for an exercise is kept for next time.' },
+    ],
+  },
+  {
     version: '1.1.82',
     items: [
       { icon: 'check', text: 'Supplements: add your own on Meals and tick them off each day.' },

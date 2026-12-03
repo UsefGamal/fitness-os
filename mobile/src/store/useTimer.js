@@ -78,7 +78,7 @@ async function toShade() {
       paused: t('shade.paused'), pause: t('shade.pause'), resume: t('shade.resume'), left: t('shade.left'), sets: t('shade.sets'),
       next: t('shade.next'), go: t('shade.go'), openWorkout: t('shade.openWorkout'),
       logSet: t('shade.logSet'), startSet: t('shade.startSet'), doneSet: t('shade.doneSet'), setGoing: t('shade.setGoing'),
-      resting: t('shade.resting'), workoutPaused: t('shade.workoutPaused'), plus15: t('shade.plus15'), plus30: t('shade.plus30'),
+      resting: t('shade.resting'), workoutPaused: t('shade.workoutPaused'), minus15: t('shade.minus15'), plus15: t('shade.plus15'), plus30: t('shade.plus30'),
       skipRest: t('shade.skipRest'), logSetShort: t('shade.logSetShort'), open: t('shade.open'), pauseWorkout: t('shade.pauseWorkout'),
     };
     const w = currentWorkout();
@@ -174,16 +174,14 @@ export const useTimer = create((set, get) => ({
   add(seconds) {
     const { endsAt, pausedLeft } = get();
     if (pausedLeft != null) {
-      set({ pausedLeft: Math.min(Math.max(1000, pausedLeft + seconds * 1000), MAX_REST_S * 1000) });
+      set({ pausedLeft: Math.max(1000, Math.min(pausedLeft + seconds * 1000, MAX_REST_S * 1000)) });
       toShade();
       return;
     }
     if (!endsAt) return;
-    const next = Math.min(Math.max(Date.now(), endsAt) + seconds * 1000, Date.now() + MAX_REST_S * 1000);
-    if (next <= Date.now()) {
-      get().skip();
-      return;
-    }
+    // -15 sec never ends the rest by itself: at least 1 s stays.
+    const now = Date.now();
+    const next = Math.max(now + 1000, Math.min(Math.max(now, endsAt) + seconds * 1000, now + MAX_REST_S * 1000));
     set({ endsAt: next });
     toShade();
   },

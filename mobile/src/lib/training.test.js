@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import {
   activeMs, clock, closeStaleWorkouts, defaultTraining, MAX_WORKOUT_MIN, intervalSteps, INTERVAL_PRESETS, normalizeIntervals, pauseWorkout, restFor,
-  restoreSet, resumeWorkout, setTraining, stepAt, targetProgress, totalSeconds, trainingSettings,
+  rememberedRest, rememberRest, restoreSet, resumeWorkout, setTraining, stepAt, targetProgress, totalSeconds, trainingSettings,
 } from './training.js';
 
 test('settings fill in defaults and keep changes', () => {
@@ -136,4 +136,23 @@ test('resumeWorkout: a resume stamped before the pause never takes time off', as
   const { resumeWorkout: resume } = await import('./training.js');
   const d = { workouts: [{ id: 1, paused_at: 10_000, paused_ms: 500 }] };
   assert.equal(resume(d, 1, 9_000).workouts[0].paused_ms, 500);
+});
+
+test('the rest picked for an exercise is remembered, by name, within limits', () => {
+  let d = rememberRest({ settings: { rest_compound: 120 } }, 'Bench Press', 180);
+  assert.equal(rememberedRest(d.settings, 'bench press'), 180);
+  assert.equal(d.settings.rest_compound, 120);
+  d = rememberRest(d, 'Plank', 0);
+  assert.equal(rememberedRest(d.settings, 'Plank'), 0);
+  d = rememberRest(d, 'Bench Press', undefined);
+  assert.equal(rememberedRest(d.settings, 'Bench Press'), undefined);
+  // A bad value in an old or edited file is ignored, and dropped on the next save.
+  const bad = { settings: { rest_by_exercise: { squat: 'x', row: 99999 } } };
+  assert.equal(rememberedRest(bad.settings, 'squat'), undefined);
+  assert.deepEqual(rememberRest(bad, 'Row', 90).settings.rest_by_exercise, { row: 90 });
+  let many = {};
+  for (let i = 0; i < 250; i += 1) many = rememberRest(many, `Move ${i}`, 60);
+  assert.equal(Object.keys(many.settings.rest_by_exercise).length, 200);
+  assert.equal(rememberedRest(many.settings, 'Move 249'), 60);
+  assert.equal(rememberRest({}, '', 60).settings, undefined);
 });
