@@ -183,13 +183,13 @@ button.list-row:active, a.list-row:active { background: var(--surface2); }
 .btn.secondary { background: var(--surface2); color: var(--text); }
 .btn.ghost { background: none; color: var(--accent); min-height: 44px; }
 .btn.danger { background: none; color: var(--danger); }
-.btn.small { min-height: 44px; padding: 0 14px; font-size: calc(var(--fs-sub) * var(--ts)); width: auto; border-radius: var(--r-pill); }
+.btn.small { min-height: 44px; padding: 0 14px; font-size: calc(var(--fs-sub) * var(--ts)); width: auto; border-radius: var(--r-xl); }
 .btn:disabled { opacity: 0.4; }
 /* The one main action of a screen (LF-7): bigger, labelled, near the thumb. */
 .btn.hero { min-height: 58px; border-radius: var(--r-lg); font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 700; letter-spacing: -0.01em; }
 .btn.hero .icon, .btn.hero svg { width: 22px; height: 22px; }
 
-.chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: var(--r-pill); background: var(--surface2); color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); font-weight: 600; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: var(--r-md); background: var(--surface2); color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); font-weight: 600; }
 .chip.accent { background: var(--accent-dim); color: var(--accent); }
 .chip.warn { background: var(--warn-dim); color: var(--warn); }
 button.chip { border: 0; min-height: 44px; padding: 0 12px; font-family: inherit; cursor: pointer; }
@@ -1360,7 +1360,7 @@ label.field input { transition: box-shadow 300ms ease; }
 
 /* SAFE-2: injury areas, and what the safety check changed in a day. */
 .story-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-.story-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 18px; border-radius: var(--r-pill); border: 1.5px solid transparent; background: var(--surface); color: var(--text); font-size: calc(var(--fs-body) * var(--ts)); font-weight: 600; }
+.story-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 18px; border-radius: var(--r-xl); border: 1.5px solid transparent; background: var(--surface); color: var(--text); font-size: calc(var(--fs-body) * var(--ts)); font-weight: 600; }
 .story-chip.on { border-color: var(--accent); background: var(--accent-dim); }
 .story-chip.on .icon { color: var(--accent); }
 .safety-areas { margin: 10px 0 4px; }
