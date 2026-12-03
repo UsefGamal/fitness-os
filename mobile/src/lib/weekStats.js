@@ -5,6 +5,7 @@
 // state or safety answers. The wrap-up, its picture and the "send my week"
 // text are built from this object only, so leaving them out here keeps
 // them out everywhere.
+import { extrasOn, extrasTotals } from './foodExtras.js';
 import { isWorkSet } from './data.js';
 import { addDays, fromISO, LOCALE, weekStart } from './dates.js';
 import { t as tr } from './i18n.js';
@@ -37,7 +38,8 @@ function proteinOn(data, date) {
     if (m.log_date !== date || !m.completed) continue;
     sum += Number((m.custom || m.eaten)?.protein) || 0;
   }
-  return sum;
+  // Foods added on top of meals (UX-13).
+  return sum + extrasTotals(extrasOn(data, date)).protein;
 }
 
 function average(values) {

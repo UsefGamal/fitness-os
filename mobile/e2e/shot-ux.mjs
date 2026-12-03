@@ -23,6 +23,7 @@ for (const width of [360, 412]) {
     page.on('pageerror', (e) => console.log('err', e.message));
     for (const s of spec.shots) {
       await page.goto(`http://localhost:4179/#${s.route}`);
+      await page.reload();
       await page.waitForTimeout(1200);
       const got = page.getByRole('button', { name: 'Got it' }); if (await got.count()) { await got.first().click(); await page.waitForTimeout(400); }
       if (s.scroll) { await page.mouse.wheel(0, s.scroll); await page.waitForTimeout(500); }

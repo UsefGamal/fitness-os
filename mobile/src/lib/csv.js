@@ -1,6 +1,7 @@
 // Workout CSV: export every set as one row, and import a Strong or Hevy
 // export (or our own) with a preview before anything is saved. Pure
 // helpers, tested in csv.test.js.
+import { allExtras } from './foodExtras.js';
 import { addCustomExercise, nextId } from './data.js';
 
 export const CSV_HEADER = ['date', 'workout', 'exercise', 'muscle_group', 'set', 'weight_kg', 'reps', 'rpe'];
@@ -42,7 +43,11 @@ export function bodyCsv(data) {
 /** Meal ticks, one row per meal slot logged. */
 export function mealsCsv(data) {
   const rows = [...(data.meal_logs || [])].sort((a, b) => (a.log_date < b.log_date ? -1 : 1));
-  return rowsToCsv([['date', 'meal', 'eaten', 'option', 'drink', 'ate_instead', 'kcal', 'protein_g'], ...rows.map((m) => [m.log_date, m.meal_slot, m.completed ? 'yes' : 'no', m.option_key ?? '', m.drink_key ?? '', m.custom ? m.custom.name || 'something else' : '', m.custom?.kcal ?? '', m.custom?.protein ?? ''])]);
+  const lines = rows.map((m) => [m.log_date, m.meal_slot, m.completed ? 'yes' : 'no', m.option_key ?? '', m.drink_key ?? '', m.custom ? m.custom.name || 'something else' : '', m.custom?.kcal ?? '', m.custom?.protein ?? '']);
+  // Foods added on top of a meal or in the Extra slot (UX-13): option "extra".
+  for (const e of allExtras(data)) lines.push([e.log_date, e.meal_slot, 'yes', 'extra', '', e.name || 'something else', e.kcal ?? '', e.protein ?? '']);
+  lines.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  return rowsToCsv([['date', 'meal', 'eaten', 'option', 'drink', 'ate_instead', 'kcal', 'protein_g'], ...lines]);
 }
 
 /** RFC 4180 parsing with a guessed delimiter (Strong uses ";" in some locales). */

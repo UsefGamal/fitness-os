@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.68',
+    items: [
+      { icon: 'info', text: 'Add food to any meal, on top of what you ate. A new Extra card holds snacks and drinks outside your meals.' },
+      { icon: 'info', text: 'Same as yesterday: copy yesterday\'s meals onto today, all of them or just the ones you pick.' },
+    ],
+  },
+  {
     version: '1.1.67',
     items: [
       { icon: 'info', text: 'Sick or away? Pause a week from Stats and your streak waits for you. 4 pauses a year.' },

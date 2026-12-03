@@ -89,6 +89,12 @@ const adjusted = (d) => ({ ...d, goals: d.goals.map((g) => (g.ended_on ? g : { .
 // RT-2: run one of the newer ready-made routines from the fixture's start.
 const CONTENT = JSON.parse(readFileSync(new URL('../src/content.json', import.meta.url), 'utf8'));
 const onRoutine = (id) => (d) => startRoutine(d, CONTENT, id, '2026-11-04');
+// UX-13: foods on top of lunch and in the Extra slot today, and yesterday's breakfast ticked (so "Same as yesterday" shows).
+const withExtras = (d) => ({
+  ...d,
+  meal_logs: [...(d.meal_logs || []).filter((m) => m.log_date !== '2026-11-05'), { id: 9901, log_date: '2026-11-05', meal_slot: 'breakfast', completed: true, option_key: null, drink_key: null, eaten: { kcal: 520, protein: 42, carbs: 50, fat: 14, fiber: 6 } }],
+  food_extras: [{ id: 1, log_date: '2026-11-06', meal_slot: 'lunch', name: 'Greek yoghurt', kcal: 150, protein: 15 }, { id: 2, log_date: '2026-11-06', meal_slot: 'extra', name: 'Protein shake', kcal: 160, protein: 30 }],
+});
 const lightTheme = (d) => ({ ...d, settings: { ...d.settings, theme: 'light' } });
 const eightWeeks = (d) => {
   const id = d.program?.active_block;
@@ -136,6 +142,9 @@ const startSession = async (p) => {
  * screen opens it today). */
 export const STATES = [
   { name: 'sheet: weigh-in', route: '/', act: (p) => btnNamed(p, new RegExp(`${en['home.weightLog']}|${en['home.weightFirst']}`)).first().click() },
+  { name: 'meals: extra foods', route: '/meals', data: withExtras, act: (p) => toFullMeals(p) },
+  { name: 'sheet: add food', route: '/meals', data: withExtras, act: async (p) => { await toFullMeals(p); await p.getByRole('button', { name: 'Add food to Extra' }).click(); } },
+  { name: 'sheet: same as yesterday', route: '/meals', data: withExtras, act: async (p) => { await toFullMeals(p); await btnNamed(p, en['repeat.open']).first().click(); } },
   { name: 'sheet: ate something else', route: '/meals', act: async (p) => { await toFullMeals(p); await btnNamed(p, en['other.open']).first().click(); } },
   { name: "sheet: what's new", route: '/settings/about', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['whatsNew.title']}`) }).first().click() },
   { name: 'settings: search', route: '/settings', act: async (p) => { await p.getByRole('button', { name: en['settings.search'] }).click(); await p.getByRole('searchbox').fill('rest'); } },

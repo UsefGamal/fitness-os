@@ -1,13 +1,14 @@
 import { useState } from 'react';
 
 import { t } from '../lib/i18n.js';
+import { addExtra } from '../lib/foodExtras.js';
 import { cleanFood, forgetFood, logCustomMeal, MAX_CARBS_FAT, MAX_FOOD_NAME, MAX_KCAL, MAX_PROTEIN, myFoods } from '../lib/myFoods.js';
 import { feedback } from '../store/feedback.js';
 import Icon from './Icon.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 import Stepper from './Stepper.jsx';
 
-function Form({ data, update, date, slot, entry }) {
+function Form({ data, update, date, slot, entry, adding }) {
   const close = useCloseSheet();
   const [name, setName] = useState(entry?.name ?? '');
   const [kcal, setKcal] = useState(entry?.kcal ?? 400);
@@ -19,7 +20,7 @@ function Form({ data, update, date, slot, entry }) {
   const food = cleanFood({ name, kcal, protein, carbs, fat });
   const saved = myFoods(data);
   const log = (f) => {
-    update((d) => logCustomMeal(d, date, slot, f));
+    update((d) => (adding ? addExtra(d, date, slot, f) : logCustomMeal(d, date, slot, f)));
     feedback('meal');
     close();
   };
@@ -52,18 +53,19 @@ function Form({ data, update, date, slot, entry }) {
         <label className="field grow"><span>{t('other.fat')}</span><input type="number" inputMode="numeric" min="0" max={MAX_CARBS_FAT} value={fat} placeholder={t('other.optional')} onChange={onFat} /></label>
       </div>
       {food ? null : <div className="muted small" role="alert">{t('other.check')}</div>}
-      <button type="button" className="btn" disabled={!food} onClick={() => log(food)}><Icon name="check" /> {t('other.save')}</button>
+      <button type="button" className="btn" disabled={!food} onClick={() => log(food)}><Icon name="check" /> {t(adding ? 'extra.save' : 'other.save')}</button>
       <div className="muted small">{t('other.note')}</div>
     </div>
   );
 }
 
 /** "I ate something else" for one meal (UX-20): a saved food in one tap,
- * or a name with calories and protein. It counts as eaten. */
-export default function OtherFoodSheet({ data, update, date, slot, mealName, entry, onClose }) {
+ * or a name with calories and protein. It counts as eaten. With `adding`,
+ * the food is added on top of the meal instead (UX-13, lib/foodExtras.js). */
+export default function OtherFoodSheet({ data, update, date, slot, mealName, entry, adding, onClose }) {
   return (
-    <Sheet title={t('other.title', { meal: mealName })} onClose={onClose}>
-      <Form data={data} update={update} date={date} slot={slot} entry={entry} />
+    <Sheet title={t(adding ? 'extra.title' : 'other.title', { meal: mealName })} onClose={onClose}>
+      <Form data={data} update={update} date={date} slot={slot} entry={adding ? null : entry} adding={adding} />
     </Sheet>
   );
 }
