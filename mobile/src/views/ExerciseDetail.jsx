@@ -16,6 +16,7 @@ import { CHART_METRICS, CHART_RANGES, exerciseSeries, inRange } from '../lib/ins
 import { useToday } from '../store/today.js';
 import useViewState from '../components/useViewState.js';
 import { records } from '../lib/records.js';
+import { LEVELS, strengthLevel } from '../lib/strengthLevel.js';
 import { effectiveDay } from '../lib/planEdit.js';
 import { activePlan } from '../lib/plan.js';
 import { useCatalogue } from '../store/catalogue.js';
@@ -29,6 +30,7 @@ export default function ExerciseDetail() {
   const navigate = useNavigate();
   const data = useData((s) => s.data);
   const { catalogue } = useCatalogue();
+  const today = useToday();
   const ex = data.exercises.find((e) => e.id === Number(id));
   if (!ex) return <div className="page"><div className="card empty">Exercise not found.</div></div>;
   const history = D.exerciseHistory(data, ex.id);
@@ -63,6 +65,7 @@ export default function ExerciseDetail() {
         <div className="stat"><div className="label">Best set</div><div className="value">{best ? `${best.weight_kg}×${best.reps}` : '–'}</div></div>
         <div className="stat"><div className="label">Est. 1RM</div><div className="value">{best ? Math.round(best.score) : '–'}<span className="unit">kg</span></div></div>
       </div>
+      <StrengthLevel level={strengthLevel(data, ex, today)} />
       <Records rec={records(data, ex.id)} />
       {history.length > 1 ? <ExerciseChart data={data} ex={ex} /> : null}
       {inPlan.length ? (
@@ -84,6 +87,28 @@ export default function ExerciseDetail() {
           ))}
         </div>
       ) : <EmptyState art="chart" title={t('empty.notLogged')} note={t('empty.notLoggedNote')} />}
+    </div>
+  );
+}
+
+/** Strength level vs bodyweight (main barbell lifts only): five steps,
+ * the level reached, and how much more lifts the next one. */
+function StrengthLevel({ level: s }) {
+  if (!s) return null;
+  const name = LEVELS[s.level];
+  return (
+    <div className="card strength-level">
+      <div className="muted small">{t('strength.title')}</div>
+      <div className="row strength-head">
+        <strong>{t(`strength.level.${name}`)}</strong>
+        <span>{t('strength.ratio', { ratio: s.ratio.toFixed(2) })}</span>
+      </div>
+      <div className="strength-steps" role="img" aria-label={t('strength.aria', { level: t(`strength.level.${name}`), step: s.level + 1, of: LEVELS.length })}>
+        {LEVELS.map((l, i) => <span key={l} className={i <= s.level ? 'on' : ''} />)}
+      </div>
+      <p className="muted small strength-note">
+        {s.next ? t('strength.next', { level: t(`strength.level.${LEVELS[s.next.level]}`), ratio: s.next.ratio, kg: s.next.kg }) : t('strength.top')} {t('strength.from')}
+      </p>
     </div>
   );
 }
