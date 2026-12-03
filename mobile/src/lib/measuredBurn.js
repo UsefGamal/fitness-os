@@ -5,6 +5,7 @@
 // from its middle half. Ticked meals copy the plan's numbers, so this is
 // planned intake: an estimate, shown as a range rounded to 50 kcal, never
 // a single exact number. Pure, tested in measuredBurn.test.js.
+import { extrasOn, extrasTotals } from './foodExtras.js';
 import { addDays } from './dates.js';
 import { currentGoal } from './macros.js';
 import { paceRange } from './pace.js';
@@ -42,8 +43,10 @@ export function measuredBurn(data, slots, today, modelTdee = null) {
     if (!byDay.has(m.log_date)) byDay.set(m.log_date, { slots: new Set(), kcal: 0 });
     const d = byDay.get(m.log_date);
     d.slots.add(m.meal_slot);
-    d.kcal += Number(m.eaten?.kcal) || 0;
+    d.kcal += Number((m.custom || m.eaten)?.kcal) || 0;
   }
+  // Foods added on top of meals (UX-13), on the days that have ticked meals.
+  for (const [date, d] of byDay) d.kcal += extrasTotals(extrasOn(data, date)).kcal;
   if (!slots.length || ticked / (slots.length * BURN_DAYS) < BURN_SHARE) return { ready: false, reason: 'meals' };
   const full = [...byDay.values()].filter((d) => d.slots.size === slots.length && d.kcal > 0);
   if (full.length < BURN_MIN_DAYS) return { ready: false, reason: 'days', need: BURN_MIN_DAYS - full.length };

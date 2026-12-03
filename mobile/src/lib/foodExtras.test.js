@@ -61,3 +61,20 @@ test('nothing logged yesterday gives no choices; bad rows are ignored', () => {
   assert.deepEqual(repeatChoices(base(), Y, T, SLOTS), []);
   assert.deepEqual(extrasOn({ food_extras: [null, { id: 1 }] }, T), []);
 });
+
+test('a snack added today does not block copying the meal; the same extra is not copied twice', () => {
+  let d = tickMeal(base(), Y, 'lunch', { key: 'a', kcal: 500, protein: 40 }, true);
+  d = addExtra(d, Y, 'lunch', { name: 'Ayran', kcal: 90, protein: 5 });
+  d = addExtra(d, T, 'lunch', { name: 'Ayran', kcal: 90, protein: 5 });
+  const [lunch] = repeatChoices(d, Y, T, SLOTS);
+  assert.equal(lunch.open, true);
+  assert.equal(lunch.extras.length, 0);
+  const r = repeatDay(d, Y, T, SLOTS, ['lunch']);
+  assert.equal(mealLog(r, T, 'lunch').completed, true);
+  assert.equal(extrasOn(r, T, 'lunch').length, 1);
+});
+
+test('extras with bad numbers from a file are dropped on read', () => {
+  const d = { food_extras: [{ id: 1, log_date: T, meal_slot: 'lunch', kcal: 99999, protein: 1 }, { id: 2, log_date: T, meal_slot: 'lunch', name: 'Ok', kcal: 100, protein: 5 }] };
+  assert.deepEqual(extrasOn(d, T).map((e) => e.id), [2]);
+});

@@ -6,7 +6,7 @@ import { feedback } from '../store/feedback.js';
 import Icon from './Icon.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 
-function Body({ data, update, from, to, slots, label, hideKcal }) {
+function Body({ data, update, from, to, slots, label, nameOf, hideKcal }) {
   const close = useCloseSheet();
   const choices = repeatChoices(data, from, to, slots).filter((c) => c.open);
   const [picked, setPicked] = useState(() => new Set(choices.map((c) => c.slot)));
@@ -27,14 +27,15 @@ function Body({ data, update, from, to, slots, label, hideKcal }) {
               <span className={`check${on ? ' on' : ''}`} aria-hidden="true">{on ? <Icon name="check" /> : null}</span>
               <div className="grow" style={{ textAlign: 'start' }}>
                 <div>{label(c.slot)}</div>
-                <div className="meta">{t(hideKcal ? 'meals.proteinOnly' : 'meals.kcalProtein', n)}{c.extras.length ? ` · ${t('repeat.extras', { n: c.extras.length })}` : ''}</div>
+                <div className="meta">{[c.meal ? nameOf(c.meal) : null, ...c.extras.map((e) => e.name || t('other.unnamed'))].filter(Boolean).join(', ')}</div>
+                <div className="meta">{t(hideKcal ? 'meals.proteinOnly' : 'meals.kcalProtein', n)}</div>
               </div>
             </button>
           );
         })}
       </div>
       <button type="button" className="btn" disabled={!picked.size} onClick={() => { update((d) => repeatDay(d, from, to, slots, [...picked])); feedback('meal'); close(); }}>
-        <Icon name="check" /> {t('repeat.save', { n: picked.size })}
+        <Icon name="copy" /> {t(picked.size === 1 ? 'repeat.saveOne' : 'repeat.save', { n: picked.size })}
       </button>
       <div className="muted small">{t('repeat.note')}</div>
     </div>
@@ -44,9 +45,9 @@ function Body({ data, update, from, to, slots, label, hideKcal }) {
 /** Repeat yesterday (UX-13): copy the meals and extras logged the day
  * before onto this day, all or the ones picked. Slots already logged here
  * are not offered, so nothing is overwritten. */
-export default function RepeatDaySheet({ onClose, ...props }) {
+export default function RepeatDaySheet({ onClose, title, ...props }) {
   return (
-    <Sheet title={t('repeat.title')} onClose={onClose}>
+    <Sheet title={title} onClose={onClose}>
       <Body {...props} />
     </Sheet>
   );

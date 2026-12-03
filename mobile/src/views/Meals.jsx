@@ -307,7 +307,7 @@ function MealPlan() {
         : training && !trained ? <p className="muted small train-line"><Icon name="bolt" className="icon" /> <strong>{t('meals.trainingDay')}</strong> {N.pre_workout_note}</p> : null}
 
       <div className="section-head"><h2 className="section-title">{t(date === today ? 'meals.todays' : 'meals.thisDay')}</h2><span className="muted small">{t('meals.eatenOf', { done, all: N.meal_slots.length })}</span></div>
-      {canRepeat ? <button type="button" className="btn secondary small repeat-btn" onClick={() => setRepeating(true)}><Icon name="undo" /> {t('repeat.open')}</button> : null}
+      {canRepeat ? <button type="button" className="btn secondary small repeat-btn" onClick={() => setRepeating(true)}><Icon name="copy" /> {t(date === today ? 'repeat.open' : 'repeat.openPast')}</button> : null}
       {day.meals.map((meal, mi) => {
         const log = D.mealLog(data, date, meal.slot);
         const pick = picks[meal.slot];
@@ -373,7 +373,7 @@ function MealPlan() {
                   {opt.key && N.library?.some((m) => m.key === opt.key) ? <button type="button" className="btn ghost small" onClick={() => setRecipe({ key: opt.key, slot: meal.slot })}><Icon name="book" /> {t('meals.recipe')}</button> : null}
                   {opt.swapped ? <button type="button" className="btn ghost small" onClick={() => update((d) => pickOption(d, date, meal.slot, planMeal))}><Icon name="back" /> {t('meals.backToPlan')}</button> : null}
                   <button type="button" className="btn ghost small add-food-btn inline" aria-label={t('extra.addTo', { meal: label(meal.slot) })} onClick={() => setAddFor(meal.slot)}><Icon name="plus" /> {t('extra.add')}</button>
-                  <button type="button" className="btn ghost small ate-else-btn" onClick={() => setOtherFor(meal.slot)}><Icon name="undo" /> {t('other.open')}</button>
+                  <button type="button" className="btn ghost small ate-else-btn" onClick={() => setOtherFor(meal.slot)}><Icon name="meals" /> {t('other.open')}</button>
                 </div>
               </>
             )}
@@ -392,7 +392,7 @@ function MealPlan() {
       <SwitchView to="targets" />
       {otherFor ? <OtherFoodSheet data={data} update={update} date={date} slot={otherFor} mealName={label(otherFor)} entry={custom[otherFor]} onClose={() => setOtherFor(null)} /> : null}
       {addFor ? <OtherFoodSheet data={data} update={update} date={date} slot={addFor} mealName={addFor === EXTRA_SLOT ? t('extra.slot') : label(addFor)} adding onClose={() => setAddFor(null)} /> : null}
-      {repeating ? <RepeatDaySheet data={data} update={update} from={yesterday} to={date} slots={N.meal_slots} label={(slot) => (slot === EXTRA_SLOT ? t('extra.slot') : label(slot))} hideKcal={hideKcal} onClose={() => setRepeating(false)} /> : null}
+      {repeating ? <RepeatDaySheet data={data} update={update} from={yesterday} to={date} slots={N.meal_slots} title={t(date === today ? 'repeat.open' : 'repeat.openPast')} label={(slot) => (slot === EXTRA_SLOT ? t('extra.slot') : label(slot))} nameOf={(m) => (m.custom ? m.custom.name || t('other.unnamed') : N.library?.find((x) => x.key === m.option_key)?.name || null)} hideKcal={hideKcal} onClose={() => setRepeating(false)} /> : null}
       {recipe ? <RecipeSheet mealKey={recipe.key} slot={recipe.slot} date={date} onClose={() => setRecipe(null)} /> : null}
     </div>
   );

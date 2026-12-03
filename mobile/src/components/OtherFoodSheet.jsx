@@ -11,8 +11,9 @@ import Stepper from './Stepper.jsx';
 function Form({ data, update, date, slot, entry, adding }) {
   const close = useCloseSheet();
   const [name, setName] = useState(entry?.name ?? '');
-  const [kcal, setKcal] = useState(entry?.kcal ?? 400);
-  const [protein, setProtein] = useState(entry?.protein ?? 20);
+  // A snack added on top starts smaller than a whole meal (UX-13).
+  const [kcal, setKcal] = useState(entry?.kcal ?? (adding ? 150 : 400));
+  const [protein, setProtein] = useState(entry?.protein ?? (adding ? 10 : 20));
   const [carbs, setCarbs] = useState(entry?.carbs ?? '');
   const [fat, setFat] = useState(entry?.fat ?? '');
   const onCarbs = (e) => setCarbs(e.target.value);

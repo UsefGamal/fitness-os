@@ -12,8 +12,17 @@ export const EXTRA_SLOT = 'extra';
 export const MAX_EXTRAS_A_DAY = 30;
 const MACROS = ['kcal', 'protein', 'carbs', 'fat'];
 
+/** Every extra food, each checked like a typed one (cleanFood), so an old or
+ * edited file can't bring in nonsense numbers. */
 export function allExtras(data) {
-  return Array.isArray(data?.food_extras) ? data.food_extras.filter((e) => e && typeof e.log_date === 'string' && typeof e.meal_slot === 'string') : [];
+  if (!Array.isArray(data?.food_extras)) return [];
+  const out = [];
+  for (const e of data.food_extras) {
+    if (!e || typeof e.log_date !== 'string' || typeof e.meal_slot !== 'string') continue;
+    const clean = cleanFood(e);
+    if (clean) out.push({ id: e.id, log_date: e.log_date, meal_slot: e.meal_slot, ...clean });
+  }
+  return out;
 }
 
 /** Extra foods on a date, in the order they were added; one slot with `slot`. */
@@ -21,6 +30,7 @@ export function extrasOn(data, date, slot) {
   return allExtras(data).filter((e) => e.log_date === date && (slot == null || e.meal_slot === slot));
 }
 
+const same = (e) => `${String(e.name || '').toLowerCase()}|${e.kcal}|${e.protein}`;
 const nextId = (rows) => rows.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0) + 1;
 
 /** Add a food to a meal (or the Extra slot). A named food is remembered in My foods. */
@@ -54,9 +64,12 @@ export function repeatChoices(data, from, to, slots) {
     const meal = log?.completed ? log : null;
     const extras = extrasOn(data, from, slot);
     if (!meal && !extras.length) continue;
+    // A meal not ticked yet is open; extras are added on top, skipping any already there.
     const there = slot === EXTRA_SLOT ? null : mealLog(data, to, slot);
-    const open = !there?.completed && !extrasOn(data, to, slot).length;
-    out.push({ slot, meal, extras, open });
+    const have = new Set(extrasOn(data, to, slot).map(same));
+    const newExtras = extras.filter((e) => !have.has(same(e)));
+    const mealOpen = Boolean(meal) && !there?.completed;
+    out.push({ slot, meal: mealOpen ? meal : null, extras: newExtras, open: mealOpen || newExtras.length > 0 });
   }
   return out;
 }
