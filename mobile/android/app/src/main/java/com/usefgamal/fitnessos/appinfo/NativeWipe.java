@@ -60,9 +60,15 @@ public final class NativeWipe {
         try {
             ContentResolver r = c.getContentResolver();
             int rw = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
-            for (UriPermission p : r.getPersistedUriPermissions()) r.releasePersistableUriPermission(p.getUri(), rw);
+            for (UriPermission p : r.getPersistedUriPermissions()) {
+                try {
+                    r.releasePersistableUriPermission(p.getUri(), rw);
+                } catch (RuntimeException ignored) {
+                    // already released: go on with the next folder
+                }
+            }
         } catch (RuntimeException ignored) {
-            // already released
+            // no grants to list
         }
         try {
             NotificationManager nm = c.getSystemService(NotificationManager.class);
