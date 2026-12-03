@@ -212,7 +212,7 @@ function PhotosBody({ hasLock }) {
       {viewing ? (
         <div className="timer-full" role="dialog" aria-label={t('aria.photo')}>
           <div className="muted">{formatDate(viewing.date)} · {POSES.find(([k]) => k === viewing.pose)?.[1]}</div>
-          <div style={{ width: 'min(360px, 90vw)', aspectRatio: '3 / 4', borderRadius: 14, overflow: 'hidden' }}><Img path={viewing.file} className="fill-img" /></div>
+          <div style={{ width: 'min(360px, 90vw)', aspectRatio: '3 / 4', borderRadius: 'var(--r-lg)', overflow: 'hidden' }}><Img path={viewing.file} className="fill-img" /></div>
           <div className="row" style={{ gap: 12 }}>
             <button type="button" className="btn secondary" style={{ width: 140 }} onClick={() => setViewing(null)}>Close</button>
             <button type="button" className="btn ghost" style={{ width: 140, color: 'var(--danger)' }} onClick={() => setConfirming(viewing)}><Icon name="trash" /> Delete</button>
