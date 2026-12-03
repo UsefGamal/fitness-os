@@ -25,6 +25,7 @@ test('the four barbell lifts, and nothing else', () => {
     { name: 'Incline Bench Press', equipment: 'Barbell' },
     { name: 'Front Squat', equipment: 'Barbell' },
     { name: 'Romanian Deadlift', equipment: 'Barbell' },
+    { name: 'Straight-Leg Deadlift', equipment: 'Barbell' },
     { name: 'Smith Machine Squat', equipment: 'Barbell' },
     { name: 'Bench Press', equipment: null },
     { name: 'Barbell Curl', equipment: 'Barbell' },
@@ -36,7 +37,8 @@ test('levelFor counts the bands passed', () => {
   const b = STANDARDS.male.bench;
   assert.equal(LEVELS[levelFor(0.5, b)], 'starting');
   assert.equal(LEVELS[levelFor(0.75, b)], 'novice');
-  assert.equal(LEVELS[levelFor(1.05, b)], 'intermediate');
+  assert.equal(LEVELS[levelFor(1.05, b)], 'novice');
+  assert.equal(LEVELS[levelFor(1.3, b)], 'intermediate');
   assert.equal(LEVELS[levelFor(2.2, b)], 'elite');
 });
 
@@ -49,7 +51,7 @@ test('bands rise with each level for every lift and sex', () => {
 
 test('ratio uses the heavier of the first and latest weigh-in', () => {
   const r = strengthLevel(person(), BENCH, '2026-12-01');
-  assert.deepEqual(r, { lift: 'bench', ratio: 1, level: 2, next: { level: 3, ratio: 1.5, kg: 50 } });
+  assert.deepEqual(r, { lift: 'bench', ratio: 1, level: 1, next: { level: 2, ratio: 1.25, kg: 25 } });
 });
 
 test('Epley 1RM from a set of 5, and sets older than 12 weeks are left out', () => {

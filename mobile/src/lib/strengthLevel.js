@@ -11,17 +11,20 @@ import { addDays } from './dates.js';
 export const LEVELS = ['starting', 'novice', 'intermediate', 'advanced', 'elite'];
 export const WINDOW_DAYS = 84;
 
-/** Bodyweight multiples where novice, intermediate, advanced and elite start. */
+/** Bodyweight multiples (est. 1RM) where novice, intermediate, advanced and
+ *  elite start. Rounded from the widely used crowd-sourced strength standards
+ *  (strengthlevel.com, 2025) and the powerlifting normative data in
+ *  PubMed 39060209, kept on the cautious side for a lifter's middle weight. */
 export const STANDARDS = {
-  male: { bench: [0.75, 1, 1.5, 2], squat: [1.25, 1.5, 2.25, 2.75], deadlift: [1.5, 2, 2.5, 3], ohp: [0.55, 0.75, 1, 1.4] },
-  female: { bench: [0.5, 0.75, 1, 1.5], squat: [0.75, 1.25, 1.5, 2], deadlift: [1, 1.25, 1.75, 2.5], ohp: [0.35, 0.5, 0.75, 1] },
+  male: { bench: [0.75, 1.25, 1.5, 2], squat: [1.25, 1.5, 2.25, 2.75], deadlift: [1.5, 2, 2.5, 3], ohp: [0.55, 0.8, 1.1, 1.4] },
+  female: { bench: [0.5, 0.75, 1, 1.5], squat: [0.75, 1, 1.5, 2], deadlift: [1, 1.25, 1.75, 2.5], ohp: [0.35, 0.5, 0.75, 1] },
 };
 
 const OTHER_KIT = /dumbbell|\bdb\b|machine|cable|smith|kettlebell|band|landmine|trap|hex/i;
 const LIFTS = [
   { lift: 'bench', yes: /bench press/i, no: /incline|decline|close|floor|pin|board/i },
   { lift: 'squat', yes: /squat/i, no: /front|split|goblet|jump|sissy|pistol|hack|box|overhead|zercher|air|wall/i },
-  { lift: 'deadlift', yes: /deadlift/i, no: /romanian|rdl|stiff|single|deficit|snatch/i },
+  { lift: 'deadlift', yes: /deadlift/i, no: /romanian|rdl|stiff|straight|single|deficit|snatch/i },
   { lift: 'ohp', yes: /overhead press|military press|shoulder press/i, no: /seated|push press|behind/i },
 ];
 
