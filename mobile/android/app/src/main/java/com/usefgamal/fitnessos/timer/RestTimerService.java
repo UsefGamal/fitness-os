@@ -486,7 +486,7 @@ public class RestTimerService extends Service {
         if (ls != null) ls.onChanged(endsAt, pausedLeft, label);
     }
 
-    private static String clock(long ms) {
+    static String clock(long ms) {
         long s = Math.max(0, (ms + 999) / 1000);
         return (s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
     }
