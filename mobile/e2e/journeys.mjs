@@ -106,7 +106,7 @@ async function journey(name, browser, fn, opts) {
 /** Go through first-time setup, answering everything (one question per
  * screen since ONB-2: cards move on by themselves when tapped). `where:
  * 'home'` picks training at home, which gives a no-equipment routine. */
-async function setUp(page, { where = null } = {}) {
+async function setUp(page, { where = null, fitness = null } = {}) {
   const card = async (name) => { await page.getByRole('button', { name, exact: typeof name === 'string' }).first().click(); await page.waitForTimeout(400); };
   await page.getByLabel(en['setup.name']).fill('Sam'); // the name is on the welcome screen
   await btn(page, en['setup.start']).click();
@@ -132,6 +132,8 @@ async function setUp(page, { where = null } = {}) {
   await card(new RegExp(`^${en['setup.expNew']}`));
   await btn(page, en['setup.next']).click(); // days
   await card(new RegExp(`^${en['job.desk']}`));
+  if (fitness) await fitness(page);
+  else await btn(page, en['ftest.offerLater']).click(); // the fitness check, offered after a clear safety check
   await btn(page, en['setup.go']).click(); // the time is on this screen, filled in
   await page.locator('.home').first().waitFor({ timeout: 10000 });
   // The guided tour plays once after setup (ONB-3); skipping it ends it.
@@ -390,7 +392,37 @@ async function setkinds(page) {
   if (process.env.E2E_SHOTS) await page.screenshot({ path: new URL('setkinds-4-routines.png', OUT).pathname });
 }
 
-const JOURNEYS = { setup, workout, bodyweight, setkinds, resume, 'weigh-in': weighIn, 'ate-else': ateElse, restore, gate };
+/** The fitness check at the end of setup: strong results move a new
+ * person from the starter plan to full body, the test is saved, and the
+ * test page shows the level and no switch (already on the plan). */
+async function fitnessCheck(page) {
+  await setUp(page, {
+    fitness: async (p) => {
+      await btn(p, en['ftest.offerStart']).click();
+      for (let i = 0; i < 30; i += 1) await p.getByRole('button', { name: /^More Push-ups/ }).click();
+      await btn(p, en['ftest.next']).click();
+      for (let i = 0; i < 45; i += 1) await p.getByRole('button', { name: /^More Squats/ }).click();
+      await btn(p, en['ftest.next']).click();
+      // The plank: left out with Skip, the level still comes from two moves.
+      await btn(p, en['story.skip']).click();
+      await p.getByRole('heading', { name: en['ftest.levelTitle'].replace('{level}', en['ftest.level.strong']) }).waitFor();
+      await btn(p, en['ftest.usePlan']).click();
+    },
+  });
+  await settle(page);
+  const d = await read(page);
+  const block = d.program.blocks.find((b) => b.id === d.program.active_block);
+  if (block?.template_id !== 'full-body-3') throw new Error(`plan after the check: ${block?.template_id}`);
+  const test = d.fitness_tests?.[0];
+  if (d.fitness_tests?.length !== 1 || test.results.pushups.value !== 30 || test.results.squats.value !== 45 || test.results.plank) throw new Error(`saved test: ${JSON.stringify(d.fitness_tests)}`);
+  await page.evaluate(() => { window.location.hash = '#/settings/training'; });
+  await page.getByRole('button', { name: new RegExp(en['set.equipExp']) }).first().click();
+  await page.getByRole('button', { name: new RegExp(`^${en['ftest.settingsRow']}`) }).click();
+  await page.locator('[data-ftest="level"] .ftest-level-name').getByText(en['ftest.level.strong'], { exact: true }).waitFor();
+  if (await btn(page, en['ftest.usePlan']).count()) throw new Error('offered a switch to the plan already running');
+}
+
+const JOURNEYS = { setup, 'fitness-check': fitnessCheck, workout, bodyweight, setkinds, resume, 'weigh-in': weighIn, 'ate-else': ateElse, restore, gate };
 const STORES = { gate: () => ({ [KEY]: unscreened() }) };
 
 const server = await serve();

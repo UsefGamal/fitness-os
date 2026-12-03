@@ -5,13 +5,16 @@ import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import Icon from '../components/Icon.jsx';
 import LineChart from '../components/LineChart.jsx';
 import Stepper from '../components/Stepper.jsx';
+import { LevelBars } from '../components/SetupFitnessTest.jsx';
+import TestTimer from '../components/TestTimer.jsx';
 import Toast from '../components/Toast.jsx';
 import { formatDate } from '../lib/dates.js';
-import { clock, deleteTest, nextDue, saveTest, series, summary, testList, timerAt } from '../lib/fitnessTest.js';
+import { deleteTest, nextDue, saveTest, series, summary, testList } from '../lib/fitnessTest.js';
+import { suggestionAfterTest } from '../lib/fitnessLevel.js';
 import { t } from '../lib/i18n.js';
+import { routineById, startRoutine } from '../lib/routines.js';
 import { gateOn } from '../lib/safety.js';
 import { useKeepAwake } from '../store/awake.js';
-import { feedback } from '../store/feedback.js';
 import { useToday } from '../store/today.js';
 import { content, useData } from '../store/useData.js';
 
@@ -28,17 +31,22 @@ export default function FitnessTest() {
   const [taking, setTaking] = useState(false);
   const [deleting, setDeleting] = useState(null);
   const [toast, setToast] = useState('');
+  const [undo, setUndo] = useState(null);
   const tests = testList(data);
   const due = nextDue(data, today, FT.every_days);
   const rows = summary(data, FT.items);
   const clearance = gateOn(data, 'needs_clearance', today);
   const easy = gateOn(data, 'beginner_only', today);
+  // The latest test's level and, when another routine fits it, that plan.
+  const latest = tests[tests.length - 1];
+  const sug = latest ? suggestionAfterTest(data, content, latest.results, today) : null;
+  const fits = sug?.routine && data.settings?.ftest_kept !== latest.date ? routineById(content, sug.routine) : null;
 
   useEffect(() => {
     if (!toast) return undefined;
-    const id = setTimeout(() => setToast(''), 2500);
+    const id = setTimeout(() => setToast(''), undo ? 6000 : 2500);
     return () => clearTimeout(id);
-  }, [toast]);
+  }, [toast, undo]);
 
   if (taking) {
     return (
@@ -69,6 +77,21 @@ export default function FitnessTest() {
         </div>
         <button type="button" className={due.status === 'later' ? 'btn secondary' : 'btn'} onClick={() => setTaking(true)}><Icon name="play" /> {t('ftest.start')}</button>
       </section>
+
+      {sug ? (
+        <section className="card stack" data-ftest="level">
+          <div><div className="muted small">{t('ftest.levelNow')}</div><strong className="ftest-level-name">{t(`ftest.level.${sug.level}`)}</strong></div>
+          <LevelBars level={sug.level} />
+          <div className="muted small">{t('ftest.levelSub')}</div>
+        </section>
+      ) : null}
+      {fits ? (
+        <section className="card stack">
+          <div><div className="muted small">{t('ftest.planFor')}</div><strong>{t('ftest.planName', { name: fits.name, level: t(`levels.short.${fits.level}`) })}</strong><div className="small" style={{ marginTop: 2 }}>{fits.level === 'intermediate' ? t('ftest.planWhyUp') : t('ftest.planWhyDown')}</div></div>
+          <button type="button" className="btn" onClick={() => { setUndo(data); update((d) => startRoutine(d, content, fits.id, today)); setToast(t('ftest.switched', { name: fits.name })); }}>{t('ftest.usePlan')}</button>
+          <button type="button" className="btn ghost" onClick={() => update((d) => ({ ...d, settings: { ...d.settings, ftest_kept: latest.date } }))}>{t('ftest.keepNow')}</button>
+        </section>
+      ) : null}
 
       {tests.length ? (
         <>
@@ -117,7 +140,12 @@ export default function FitnessTest() {
           onClose={() => setDeleting(null)}
         />
       ) : null}
-      {toast ? <Toast role="status" onDismiss={() => setToast('')}>{toast}</Toast> : null}
+      {toast ? (
+        <Toast role="status" onDismiss={() => { setToast(''); setUndo(null); }}>
+          {toast}
+          {undo ? <button type="button" className="undo" onClick={() => { const before = undo; update(() => before); setUndo(null); setToast(''); }}><Icon name="undo" className="icon" /> {t('ftest.undo')}</button> : null}
+        </Toast>
+      ) : null}
     </div>
   );
 }
@@ -213,51 +241,6 @@ function TestForm({ data, today, notes, onCancel, onSave }) {
         <button type="button" className="btn" onClick={save}><Icon name="check" /> {t('ftest.save')}</button>
         <button type="button" className="btn secondary" onClick={onCancel}>{t('ftest.cancel')}</button>
       </div>
-    </div>
-  );
-}
-
-/** A countdown (squats in a minute) or a stopwatch (the plank hold).
- * Stopping the stopwatch passes the seconds on as the result. */
-function TestTimer({ timer, onStop }) {
-  const [startedAt, setStartedAt] = useState(null);
-  const [now, setNow] = useState(() => Date.now());
-  const [stopped, setStopped] = useState(null);
-  const running = startedAt != null && stopped == null;
-  const at = startedAt != null ? timerAt(timer, startedAt, stopped ?? now) : null;
-
-  useEffect(() => {
-    if (!running) return undefined;
-    const id = setInterval(() => {
-      const n = Date.now();
-      setNow(n);
-      // A countdown ends by itself, with the same sound as the rest timer.
-      if (timerAt(timer, startedAt, n).done) {
-        setStopped(n);
-        feedback('stop', { force: true });
-      }
-    }, 250);
-    return () => clearInterval(id);
-  }, [running, startedAt, timer]);
-
-  const start = () => { const n = Date.now(); setStartedAt(n); setNow(n); setStopped(null); feedback('work', { force: true }); };
-  const stop = () => {
-    const n = Date.now();
-    setStopped(n);
-    if (onStop) onStop(timerAt(timer, startedAt, n).elapsed);
-  };
-  const shown = at ? (timer.kind === 'countdown' ? at.left : at.elapsed) : timer.kind === 'countdown' ? timer.seconds : 0;
-
-  const wide = { width: 'auto', padding: '0 20px' };
-  let button;
-  if (running) button = <button type="button" className="btn secondary" style={wide} onClick={stop}><Icon name="pause" /> {t('ftest.timerStop')}</button>;
-  else if (startedAt == null) button = <button type="button" className="btn" style={wide} onClick={start}><Icon name="timer" /> {t('ftest.timerStart')}</button>;
-  else button = <button type="button" className="btn secondary" style={wide} onClick={() => { setStartedAt(null); setStopped(null); }}><Icon name="undo" /> {t('ftest.timerReset')}</button>;
-
-  return (
-    <div className="row between" style={{ alignItems: 'center' }}>
-      <span className="macro-value" style={{ fontSize: 'calc(var(--fs-display) * var(--ts))', fontVariantNumeric: 'tabular-nums' }} aria-live="polite">{at?.done ? t('ftest.timerDone') : clock(shown)}</span>
-      {button}
     </div>
   );
 }

@@ -67,3 +67,22 @@ def test_exported():
     assert [x["key"] for x in training["progressions"]] == [x["key"] for x in progressions.LADDERS]
     assert training["fitness_test"]["every_days"] == fitness_test.EVERY_DAYS
     assert [i["key"] for i in training["fitness_test"]["items"]] == [i["key"] for i in fitness_test.ITEMS]
+
+
+@pytest.mark.parametrize("key", [i["key"] for i in fitness_test.ITEMS])
+def test_fitness_norms(key):
+    item = fitness_test.ITEMS_BY_KEY[key]
+    for sex in ("male", "female"):
+        norm = fitness_test.NORMS[key][sex]
+        assert 0 <= norm["norm_move"] < len(item["moves"])
+        ages = [b[0] for b in norm["bands"]]
+        assert ages == sorted(ages) and len(ages) == len(set(ages))
+        for _, building, strong in norm["bands"]:
+            assert 0 < building < strong <= item["max"], "Building starts below Strong"
+
+
+def test_fitness_norms_cover_every_item_and_export():
+    assert set(fitness_test.NORMS) == {i["key"] for i in fitness_test.ITEMS}
+    assert fitness_test.LEVELS == ["starting", "building", "strong"]
+    training = export_content.build_content()["training"]
+    assert training["fitness_test"]["norms"] == fitness_test.NORMS

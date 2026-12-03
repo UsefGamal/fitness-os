@@ -22,8 +22,8 @@ test('theme: every dark colour token has a light value', () => {
   const dark = names(block(':root {'));
   const light = names(block(':root[data-theme="light"] {'));
   // Sizes, safe areas, the text size and the type scale (--fs-*) are the same in both themes.
-  const layout = new Set(['--radius', '--radius-lg', '--gutter', '--tabbar', '--appbar', '--ts']);
-  for (const n of dark) if (!layout.has(n) && !n.startsWith('--fs-')) assert.ok(light.has(n), `${n} has no light value`);
+  const layout = new Set(['--gutter', '--tabbar', '--appbar', '--ts']);
+  for (const n of dark) if (!layout.has(n) && !n.startsWith('--fs-') && !n.startsWith('--r-')) assert.ok(light.has(n), `${n} has no light value`);
   assert.equal(THEME_BG.light, '#f4f4f0');
   assert.ok(block(':root[data-theme="light"] {').includes(`--bg: ${THEME_BG.light}`));
 });
@@ -95,3 +95,22 @@ test('palette: Electric lime by default, any listed palette when chosen', () => 
   assert.deepEqual(setPalette({ settings: { theme: 'light' } }, 'pink'), { settings: { theme: 'light' } });
 });
 
+
+test('design law 16: every corner uses a --r-* size, and the sizes are a short fixed scale', () => {
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const scale = [...css.matchAll(/--r-([a-z]+):\s*(\d+)px/g)].map((m) => [m[1], Number(m[2])]);
+  assert.deepEqual(scale, [['xs', 4], ['sm', 8], ['md', 12], ['lg', 16], ['xl', 20], ['pill', 999]]);
+  // Only tokens, 0 (square) or 50% (circle) are allowed, so a new screen can't bring its own 13px corner.
+  const bad = [...css.matchAll(/border-radius:\s*([^;}]+)/g)].map((m) => m[1].trim())
+    .filter((v) => !v.split(/\s+/).every((p) => /^var\(--r-[a-z]+\)$/.test(p) || p === '0' || p === '50%'));
+  assert.deepEqual(bad, []);
+});
+
+test('design law 16: choice buttons share one selected look', () => {
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  const rule = css.slice(css.lastIndexOf('.tpre.on, .chip-btn.on')).split('}')[0];
+  for (const sel of ['.tpre.on', '.chip-btn.on', '.tbtn.on', '.pick.on', '.equip-cell.on', '.habit-sheet button.chip[aria-pressed="true"]']) assert.ok(rule.includes(sel), sel);
+  assert.ok(rule.includes('box-shadow: inset 0 0 0 1.5px var(--accent)'), 'a visible edge, not colour alone');
+  // No other rule restyles these picks.
+  for (const sel of ['.tpre.on', '.chip-btn.on', '.pick.on', '.equip-cell.on']) assert.equal(css.split(sel).length - 1, 1, `${sel} styled twice`);
+});

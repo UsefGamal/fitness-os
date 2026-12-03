@@ -125,7 +125,7 @@ test('old ticked meals get their numbers once; nothing else is touched', () => {
 
 test('the meal plan counts from the person\'s own start date', () => {
   // Data from before setup existed: the content's date, so the day does not move.
-  const yusuf = migrate(JSON.parse(readFileSync(new URL('./fixtures/v1-yusuf-like.json', import.meta.url), 'utf8')), content);
+  const yusuf = migrate(JSON.parse(readFileSync(new URL('./fixtures/v1-sample.json', import.meta.url), 'utf8')), content);
   assert.equal(mealStart(yusuf, N), N.plan_start_date);
   for (const iso of ['2026-11-08', '2026-11-12', '2027-01-01']) assert.equal(mealDayFor(iso, N, mealStart(yusuf, N)), mealDayFor(iso, N));
   // A friend: day 1 is the day setup was finished.

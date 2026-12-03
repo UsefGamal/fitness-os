@@ -65,9 +65,12 @@ test('shorter setup: 3 pairs share screens, age and sex still before the safety 
   const s = setupSteps({ gender: 'female' }, TODAY);
   for (const gone of ['name', 'sex', 'age', 'height', 'weight']) assert.ok(!s.includes(gone), gone);
   assert.deepEqual(s.slice(0, 4), ['welcome', 'about', 'body', 'safety']);
-  // Before: 15 screens for a cut with a goal date; now 12.
+  // Before: 15 screens for a cut with a goal date; now 12, plus the
+  // fitness test offer that comes after an all-clear check (#284).
   const ALL_NO = Object.fromEntries(QUESTIONS.map((q) => [q.key, false]));
-  assert.equal(setupSteps({ goal: 'lose', weight_kg: 80, goal_kg: 74, screening: ALL_NO }, TODAY).length, 12);
+  const cut = setupSteps({ goal: 'lose', weight_kg: 80, goal_kg: 74, screening: ALL_NO }, TODAY);
+  assert.equal(cut.filter((x) => x !== 'ftest').length, 12);
+  assert.equal(cut.at(-2), 'ftest');
 });
 
 test('pickers snap to their step and range', () => {
@@ -91,4 +94,16 @@ test('goal start, change and chart', () => {
   assert.equal(pts[0].kg, 80);
   assert.equal(pts.at(-1).kg, 72);
   for (let i = 1; i < pts.length; i += 1) assert.ok(pts[i].kg <= pts[i - 1].kg, 'only ever down');
+});
+
+test('the fitness test comes after the job, just before Done, only after a clear check', () => {
+  const clear = Object.fromEntries(QUESTIONS.map((q) => [q.key, false]));
+  const offer = setupSteps({ gender: 'male', screening: clear }, TODAY);
+  assert.deepEqual(offer.slice(-3), ['job', 'ftest', 'done']);
+  const taking = setupSteps({ gender: 'male', screening: clear, ftest: { taking: true } }, TODAY);
+  assert.deepEqual(taking.slice(-7), ['job', 'ftest', 'ftest_pushups', 'ftest_squats', 'ftest_plank', 'ftest_result', 'done']);
+  assert.equal(nextStep(taking, 'ftest_result'), 'done');
+  assert.equal(prevStep(taking, 'done'), 'ftest_result');
+  assert.ok(!setupSteps({ gender: 'male', screening: null }, TODAY).includes('ftest'), 'check skipped');
+  assert.ok(!setupSteps({ gender: 'male', screening: { ...clear, heart: true } }, TODAY).includes('ftest'), 'doctor first');
 });
