@@ -26,7 +26,7 @@ for (const width of [360, 412]) {
       await page.waitForTimeout(1200);
       const got = page.getByRole('button', { name: 'Got it' }); if (await got.count()) { await got.first().click(); await page.waitForTimeout(400); }
       if (s.scroll) { await page.mouse.wheel(0, s.scroll); await page.waitForTimeout(500); }
-      for (const c of s.clicks || []) { await page.getByRole('button', { name: c, exact: true }).first().click(); await page.waitForTimeout(600); }
+      for (const c of s.clicks || []) { await page.getByRole('button', c.startsWith('^') ? { name: new RegExp(c) } : { name: c, exact: true }).first().click(); await page.waitForTimeout(600); }
       await page.screenshot({ path: `${out}/${String(n++).padStart(2, '0')}-${s.name}-${width}-${theme}.png` });
     }
     await ctx.close();
