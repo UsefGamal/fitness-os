@@ -30,6 +30,9 @@ test('an all-out top set holds the weight; easy or hard still adds', () => {
   assert.deepEqual([held.kind, held.weightKg, held.reps], ['repeat', 40, 10]);
   assert.match(held.reason, /all out/);
   assert.equal(progressionTarget('8-10', 3, [sets.map((s) => ({ ...s, rpe: 9 }))]).kind, 'add');
+  // A "To failure" set holds too; an out-of-scale import doesn't.
+  assert.equal(progressionTarget('8-10', 3, [sets.map((s, i) => (i ? s : { ...s, set_type: 'failure' }))]).kind, 'repeat');
+  assert.equal(progressionTarget('8-10', 3, [sets.map((s) => ({ ...s, rpe: 15 }))]).kind, 'add');
   // A bodyweight move still moves on to a harder version.
   assert.equal(progressionTarget('8-10', 3, [S(0, 10, 10, 10).map((s) => ({ ...s, rpe: 10 }))]).kind, 'harder');
 });

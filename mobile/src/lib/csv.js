@@ -142,7 +142,7 @@ export function readWorkoutCsv(text, { unit = 'kg' } = {}) {
     const key = `${date}|${label}`;
     if (!groups.has(key)) groups.set(key, { date, label, sets: [] });
     const rpe = num(at(r, src.rpe));
-    groups.get(key).sets.push({ exercise, weightKg: weight == null ? 0 : Math.round(weight * 100) / 100, reps: Math.round(reps), rpe: rpe || null });
+    groups.get(key).sets.push({ exercise, weightKg: weight == null ? 0 : Math.round(weight * 100) / 100, reps: Math.round(reps), rpe: rpe >= 1 && rpe <= 10 ? rpe : null });
   }
   const workouts = [...groups.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
   return { source: src.label, workouts, skipped };

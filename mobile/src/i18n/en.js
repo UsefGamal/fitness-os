@@ -1241,7 +1241,7 @@ export default {
   'rpe.easy': 'Easy',
   'rpe.hard': 'Hard',
   'rpe.max': 'All out',
-  'rpe.note': 'Optional. All out keeps the same weight next time, even at the top of the reps.',
+  'rpe.note': 'Optional. All out keeps the weight next time.',
   'setType.title': 'Set {n}: what kind of set?',
   'setType.work': 'Work set',
   'setType.workNote': 'Counts toward your sets, records and progress',

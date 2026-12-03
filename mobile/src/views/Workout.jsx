@@ -59,11 +59,12 @@ import { reducedMotion } from '../store/motionFx.js';
 
 // Long enough to notice and reach the button (E6-S2: at least 6 s).
 const UNDO_MS = 7000;
-// The RPE choice a set was tagged with (an imported 8.5 reads as the nearest).
+// The effort a set was tagged with. An imported RPE reads as the nearest
+// choice (8 and up is Hard); anything off the 1-10 scale shows nothing.
 const rpeKey = (s) => {
   const r = Number(s?.rpe);
-  if (!r) return null;
-  return RPE_CHOICES.reduce((best, c) => (Math.abs(c.rpe - r) < Math.abs(best.rpe - r) ? c : best)).key;
+  if (!r || r < 1 || r > 10) return null;
+  return r >= 9.5 ? 'max' : r >= 8 ? 'hard' : 'easy';
 };
 const setsText = (n) => `${n} logged set${n === 1 ? '' : 's'}`;
 
@@ -964,19 +965,6 @@ export default function Workout() {
               </label>
             </div>
           )}
-          {setFields(typingSet).track === 'time' ? null : (
-            <>
-              {/* How hard it felt (optional): "All out" holds the weight next time. */}
-              <div className="section-label" id="rpe-label">{t('rpe.title')}</div>
-              <div className="seg" role="group" aria-labelledby="rpe-label">
-                {RPE_CHOICES.map((c) => {
-                  const on = rpeKey(typingSet) === c.key;
-                  return <button key={c.key} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => update((d) => D.replaceSet(d, active.id, { ...typingSet, rpe: on ? null : c.rpe }))}>{t(`rpe.${c.key}`)}</button>;
-                })}
-              </div>
-              <div className="muted small" style={{ marginTop: 6 }}>{t('rpe.note')}</div>
-            </>
-          )}
           <div className="section-label">{t('setEdit.kind')}</div>
           <div className="list">
             {typeChoices({ gentle: gateOn(data, 'beginner_only', today) || gateOn(data, 'needs_clearance', today) }).map((k) => {
@@ -989,6 +977,22 @@ export default function Workout() {
               );
             })}
           </div>
+          {setFields(typingSet).track === 'time' ? null : (
+            <>
+              {/* How hard it felt (optional): "All out" holds the weight next time. It
+                  only reports what happened, so it stays for the gentle setting too. */}
+              <div className="section-label" id="rpe-label">{t('rpe.title')}</div>
+              <div className="seg" role="group" aria-labelledby="rpe-label">
+                {RPE_CHOICES.map((c) => {
+                  const on = rpeKey(typingSet) === c.key;
+                  // Tapping the exact choice again clears it; an imported 8.5 is only replaced.
+                  const clear = Number(typingSet.rpe) === c.rpe;
+                  return <button key={c.key} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => update((d) => D.updateSet(d, active.id, typingSet.id, { rpe: clear ? null : c.rpe }))}>{t(`rpe.${c.key}`)}</button>;
+                })}
+              </div>
+              <div className="muted small" style={{ marginTop: 6 }}>{t('rpe.note')}</div>
+            </>
+          )}
           <button type="button" className="btn danger" style={{ marginTop: 16 }} onClick={() => { removeSet(typingSet); setTyping(null); }}><Icon name="trash" /> {t('setEdit.delete')}</button>
         </Sheet>
       ) : null}
