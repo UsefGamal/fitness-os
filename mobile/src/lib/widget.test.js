@@ -126,3 +126,11 @@ test('the widget stats line leads with the trend and its week change (DV-29)', a
   data = { ...data, settings: { ...data.settings, widget_private: true } };
   assert.equal(widgetDays(data, content, today)[0].stats, '');
 });
+
+test('week widget line: sessions against the need, and a paused week', async () => {
+  const { weekLine } = await import('./widget.js');
+  const data = { workouts: [{ id: 1, log_date: '2026-11-30', sets: [] }], settings: {} };
+  assert.equal(weekLine(data, '2026-12-03'), '1 of 1 this week');
+  const paused = { workouts: [], settings: { streak_pauses: ['2026-12-02'] } };
+  assert.equal(weekLine(paused, '2026-12-03'), 'Week paused');
+});

@@ -122,6 +122,19 @@
                 android:resource="@xml/widget_today_info" />
         </receiver>
 
+        <!-- Week widget (UX-15): the week strip, sessions this week and the streak. -->
+        <receiver
+            android:name=".widget.WeekWidget"
+            android:exported="false"
+            android:label="Tafra week">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_week_info" />
+        </receiver>
+
         <!-- Add-water widget: +250 / +500 without opening the app. -->
         <receiver
             android:name=".widget.WaterWidget"

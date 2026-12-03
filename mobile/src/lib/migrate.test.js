@@ -71,7 +71,8 @@ function numbers(data) {
       week: weekView(iso, T, moves).map((w) => w.label),
       mealDay: mealDayNumber(iso, content.nutrition),
       streak: D.trainingStreak(data, iso, (d) => sessionKeyOn(d, T, moves) === 'rest'),
-      widget: iso === '2026-11-08' ? widgetDays(data, content, iso) : null,
+      // The week widget's lines (UX-15) came after the golden; they're tested in widget.test.js.
+      widget: iso === '2026-11-08' ? widgetDays(data, content, iso).map(({ weekLine: _l, weekStreak: _s, ...d }) => d) : null,
       // The golden predates opt-in meal reminders (P14-12), so it counts them on.
       reminders: plannedReminders(iso, C, new Date(`${iso}T05:00:00`), moves, data.evening_plan || {}, { ...defaultTimes(C), remind_meals: true }).length,
     };

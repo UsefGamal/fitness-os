@@ -138,10 +138,11 @@ export function weekStreaks(data, today, min) {
   const done = (k) => days.get(k)?.size || 0;
   const thisWeek = weekStart(today, data);
   const week = { done: done(thisWeek), need: need(thisWeek), planned: weekPlanned(data)(thisWeek) };
+  const paused = pausedWeeks(data);
+  if (paused.has(thisWeek)) week.paused = true;
   if (!days.size) return { current: 0, longest: 0, week };
   const hit = (k) => done(k) >= need(k);
   // A paused week (streakPause.js) is skipped: kept, it still counts; missed, the run carries on through it.
-  const paused = pausedWeeks(data);
   const skip = (k) => paused.has(k) && !hit(k);
   let longest = 0;
   let run = 0;
