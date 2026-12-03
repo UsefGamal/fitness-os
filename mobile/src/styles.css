@@ -415,6 +415,7 @@ details.more > summary::-webkit-details-marker { display: none; }
 .sheet-handle { display: flex; justify-content: center; padding: 8px 0 12px; touch-action: none; cursor: grab; }
 .sheet-handle span { width: 40px; height: 5px; border-radius: 3px; background: var(--faint); }
 .sheet:focus { outline: none; }
+.sheet-x { flex: none; margin-block: -8px; margin-inline-end: -10px; color: var(--text); }
 .sheet-backdrop { animation: scrim-in 200ms ease-out; }
 .sheet-wrap.closing .sheet { animation: sheet-down var(--dur-std) cubic-bezier(0.4, 0, 1, 1) forwards; }
 .sheet-wrap.closing .sheet-backdrop { animation: scrim-out var(--dur-std) ease-in forwards; }
