@@ -5,9 +5,28 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.88',
+    version: '1.1.91',
     items: [
       { icon: 'heart', text: 'Where it hurts: tap the body map or the chips under it. Both stay in step, and picked areas show in amber.' },
+    ],
+  },
+  {
+    version: '1.1.90',
+    items: [
+      { icon: 'check', text: 'Behind the scenes: more checks on the rest timer, Health Connect and colours before each build.' },
+    ],
+  },
+  {
+    version: '1.1.89',
+    items: [
+      { icon: 'info', text: 'Delete everything now also clears what Android keeps for Tafra: the last rest, widgets and crash notes.' },
+    ],
+  },
+  {
+    version: '1.1.88',
+    items: [
+      { icon: 'heart', text: 'Health Connect: after Delete everything or a new install, new workouts no longer replace old ones there.' },
+      { icon: 'heart', text: 'Workouts shared before are written again once, with only the session type and name as the title.' },
     ],
   },
   {

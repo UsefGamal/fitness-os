@@ -132,3 +132,37 @@ test('extras on top of the plan stop a cut', () => {
   assert.deepEqual(due(base({ food_extras: extras.slice(0, 5) })), { dir: 'down', step: 150 });
 });
 
+
+// Edges found by a mutation test (3 Dec 2026).
+test('target check edges: step size, the floor, three weeks between checks, the first four weeks', () => {
+  assert.equal(stepFor(2500), 150);
+  assert.equal(stepFor(2499), 100);
+  // The floor: a cut that lands exactly on it is fine, one kcal under is not.
+  assert.deepEqual(due(base(), { ...targets, kcal: 1650 }), { dir: 'down', step: 150 });
+  assert.equal(due(base(), { ...targets, kcal: 1649 }), null);
+  // Three weeks since the goal started: day 20 no, day 21 yes.
+  const goal = (set_on) => [{ id: 'g1', set_on, direction: 'lose', ended_on: null }];
+  assert.equal(due(base({ goals: goal(addDays(TODAY, -20)) })), null);
+  assert.deepEqual(due(base({ goals: goal(addDays(TODAY, -21)) })), { dir: 'down', step: 150 });
+  // Losing fast in the first four weeks is mostly water: no raise until day 28.
+  const fast = fastLogs(0.2);
+  assert.equal(due(base({ body_logs: fast, goals: goal(addDays(TODAY, -27)) }), cut), null);
+  assert.equal(due(base({ body_logs: fast, goals: goal(addDays(TODAY, -28)) }), cut).dir, 'up');
+  // With no weight on the targets, the last weigh-in is used.
+  assert.equal(due(base({ body_logs: fast }), { ...cut, weight: undefined }).dir, 'up');
+});
+
+test('only the last three weeks count: older or unticked meals and weigh-ins are left out', () => {
+  assert.equal(mealsShare(base(), SLOTS, TODAY), 1);
+  const old = SLOTS.map((s) => ({ log_date: addDays(TODAY, -21), meal_slot: s, completed: true }));
+  const future = SLOTS.map((s) => ({ log_date: addDays(TODAY, 1), meal_slot: s, completed: true }));
+  assert.equal(mealsShare(base({ meal_logs: [...old, ...future] }), SLOTS, TODAY), 0);
+  assert.equal(mealsShare(base({ meal_logs: allMeals().map((m) => ({ ...m, completed: false })) }), SLOTS, TODAY), 0);
+  assert.equal(mealsShare(base(), [], TODAY), 0, 'no slots: nothing to tick');
+  // Two weeks of weigh-ins give a pace; 13 days don't.
+  const span = (n) => days(n, (d, i) => ({ log_date: d, weight_kg: 85 + i * 0.1 })).reverse();
+  assert.equal(weeklyLoss(span(14), TODAY), null);
+  assert.ok(weeklyLoss(span(15), TODAY) > 0);
+  // A heavy day after today isn't counted in the trend.
+  assert.equal(trendFlat([...flatLogs(), { log_date: addDays(TODAY, 1), weight_kg: 95 }], TODAY), true);
+});
