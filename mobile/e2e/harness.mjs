@@ -386,6 +386,17 @@ export const STATES = [
   { name: 'challenge: Home line', route: '/', data: withChallenge('2026-11-01'), check: (p) => p.locator('.challenge-line').waitFor() },
   { name: 'quests off: Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings?.modules, quests: false } } }) },
   { name: 'safety limits on: Home', route: '/', data: gated },
+  // Injury map B: the safety check with "injury" answered yes, the knee tapped on the map.
+  {
+    name: 'safety check: injury map',
+    route: '/',
+    data: (d) => ({ ...d, safety: { ...(d.safety || {}), screen_version: null } }),
+    act: async (p) => {
+      await p.getByRole('group', { name: en['safety.q.injury'] }).getByRole('button', { name: en['safety.yes'] }).click();
+      await p.getByRole('button', { name: en['safety.area.knee'] }).click();
+    },
+    check: (p) => p.locator('.safety-map svg').waitFor(),
+  },
   {
     name: 'sheet: kind of set',
     route: '/workout',

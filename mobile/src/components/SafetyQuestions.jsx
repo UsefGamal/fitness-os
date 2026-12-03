@@ -1,5 +1,9 @@
 import { t } from '../lib/i18n.js';
+import { areaOfOutline, flipArea } from '../lib/injuryMap.js';
 import { INJURY_AREAS, questionsFor } from '../lib/safety.js';
+import BodyMap from './BodyMap.jsx';
+
+const PICKED = 'color-mix(in srgb, var(--orange) 80%, transparent)';
 
 /** The safety check's yes/no questions (SAFE-1). `answers` is
  * { key: true | false }; it lives in the caller's memory only and is never
@@ -17,16 +21,29 @@ export default function SafetyQuestions({ answers, onChange, gender = null }) {
             <button type="button" className={answers[q.key] === false ? 'on' : ''} aria-pressed={answers[q.key] === false} onClick={pick(q.key, false)}>{t('safety.no')}</button>
           </div>
           {q.key === 'injury' && answers.injury === true ? (
-            <div className="story-chips safety-areas" role="group" aria-label={t('story.areasTitle')}>
-              {INJURY_AREAS.map((area) => {
-                const on = (answers.injury_areas || []).includes(area);
-                const flip = () => onChange({ ...answers, injury_areas: INJURY_AREAS.filter((x) => (x === area ? !on : (answers.injury_areas || []).includes(x))) });
-                return <button key={area} type="button" className={`story-chip${on ? ' on' : ''}`} aria-pressed={on} onClick={flip}>{t(`safety.area.${area}`)}</button>;
-              })}
-            </div>
+            <InjuryAreas picked={answers.injury_areas || []} onFlip={(area) => onChange({ ...answers, injury_areas: flipArea(answers.injury_areas, area) })} />
           ) : null}
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Injury map B: tap the body or a chip; both stay in step. The map is
+ * hidden from TalkBack, which reads the chips. */
+function InjuryAreas({ picked, onFlip }) {
+  const fill = Object.fromEntries(picked.map((area) => [area, PICKED]));
+  return (
+    <div className="safety-areas">
+      <div className="safety-map">
+        <BodyMap bare size={220} areaOf={areaOfOutline} areaFill={fill} onArea={onFlip} hidden />
+      </div>
+      <div className="story-chips" role="group" aria-label={t('story.areasTitle')}>
+        {INJURY_AREAS.map((area) => {
+          const on = picked.includes(area);
+          return <button key={area} type="button" className={`story-chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => onFlip(area)}>{t(`safety.area.${area}`)}</button>;
+        })}
+      </div>
     </div>
   );
 }
