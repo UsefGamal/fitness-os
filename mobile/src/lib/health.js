@@ -61,7 +61,9 @@ export function healthRecordId(data, id) {
 
 // Raised when what is written for a workout changes, so a full resync
 // replaces records written before (AND-04: titles from before SEC-15 could
-// hold typed notes). Health Connect only updates a record whose version is higher.
+// hold typed notes). Health Connect only updates a record whose version is
+// higher. Doubled in the version so a moved session (+1) of one generation
+// never equals an unmoved one of the next.
 export const RECORD_GEN = 2;
 
 const KIND = { gym: 'strength', home: 'calisthenics', recovery: 'stretching', cardio: 'walking', padel: 'other' };
@@ -123,6 +125,6 @@ export function healthWorkouts(data, sessionTime = '07:00', eveningTime = '20:00
       const sets = n ? `${n} set${n === 1 ? '' : 's'}` : '';
       return { id: w.id, key: healthRecordId(data, w.id), start, end, title: healthTitle(w), kind: KIND[w.workout_type] || 'other', notes: sets, // A session moved off the session time (logic test H1) gets a version one
       // higher, so a full resync replaces the copy written at the old time.
-      version: (w.finished_at || end) + RECORD_GEN + (!w.started_at && start !== at(w.log_date, sessionTime) ? 1 : 0) };
+      version: (w.finished_at || end) + 2 * RECORD_GEN + (!w.started_at && start !== at(w.log_date, sessionTime) ? 1 : 0) };
     });
 }
