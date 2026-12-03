@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.97',
+    items: [
+      { icon: 'person', text: 'Shorter first setup: your name is on the first screen, sex and age share one, height and weight share one.' },
+    ],
+  },
+  {
     version: '1.1.96',
     items: [
       { icon: 'barbell', text: 'Bench, squat, deadlift and overhead press pages show your strength level for your bodyweight, from Starting to Elite.' },

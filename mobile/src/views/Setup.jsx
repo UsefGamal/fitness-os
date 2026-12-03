@@ -109,11 +109,8 @@ export default function Setup({ onDone }) {
 
   // Skip on a screen: forget that answer and go on.
   const SKIP = {
-    name: () => next({ name: '' }),
-    sex: () => next({ gender: null }),
-    age: () => next({ birth_year: null }),
-    height: () => next({ height_cm: null }),
-    weight: () => next({ weight_kg: null, goal_kg: null }),
+    about: () => next({ gender: null, birth_year: null }),
+    body: () => next({ height_cm: null, weight_kg: null, goal_kg: null }),
     goal: () => next({ goal: null, goal_kg: null }),
     goal_weight: () => next({ goal_kg: null }),
     job: () => next({ job: null }),
@@ -155,6 +152,7 @@ export default function Setup({ onDone }) {
         <svg className="story-mark" viewBox="0 0 24 24" aria-hidden="true"><path d={MARK} fillRule="evenodd" /></svg>
         {title(t('setup.welcome'), t('setup.welcomeSub'))}
         <div className="stack" style={{ marginTop: 'auto' }}>
+          <input className="story-input" type="text" autoComplete="given-name" maxLength={30} aria-label={t('setup.name')} placeholder={t('setup.name')} value={a.name ?? ''} onChange={(e) => set('name', e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') next(); }} />
           <button type="button" className="btn story-next" onClick={() => next()}>{t('setup.start')}</button>
           <button type="button" className="btn secondary" onClick={restore}><Icon name="download" /> {t('setup.restore')}</button>
           <button type="button" className="btn ghost" onClick={skipAll}>{t('setup.skipAll')}</button>
@@ -164,50 +162,37 @@ export default function Setup({ onDone }) {
         {help ? <Sheet title={t('settings.install')} onClose={() => setHelp(false)}><InstallGuide /></Sheet> : null}
       </div>
     );
-  } else if (id === 'name') {
-    body = (
-      <>
-        {title(t('story.nameTitle'), t('story.nameSub'))}
-        <input className="story-input" type="text" autoComplete="given-name" maxLength={30} aria-label={t('setup.name')} placeholder={t('story.namePlaceholder')} value={a.name ?? ''} onChange={(e) => set('name', e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') next(); }} />
-        {nextBtn(() => next())}
-      </>
-    );
-  } else if (id === 'sex') {
-    body = (
-      <>
-        {title(t('story.sexTitle'), t('story.sexSub'))}
-        {cards([
-          { v: 'male', label: t('setup.male'), glyph: '♂' },
-          { v: 'female', label: t('setup.female'), glyph: '♀' },
-        ], a.gender, (v) => pick({ gender: v }))}
-      </>
-    );
-  } else if (id === 'age') {
+  } else if (id === 'about') {
     const age = ageFor(a.birth_year, today) ?? start.age;
     body = (
       <>
-        {title(t('story.ageTitle'), t('story.ageSub'))}
+        {title(t('story.sexTitle'), t('story.sexSub'))}
+        <div className="story-cards story-cards-row">
+          {[{ v: 'male', label: t('setup.male'), glyph: '♂' }, { v: 'female', label: t('setup.female'), glyph: '♀' }].map((o) => (
+            <button key={o.v} type="button" className={`story-card${a.gender === o.v ? ' on' : ''}`} aria-pressed={a.gender === o.v} onClick={() => set('gender', o.v)}>
+              <span className="story-card-icon" aria-hidden="true"><span className="story-glyph">{o.glyph}</span></span>
+              <span className="story-card-title grow">{o.label}</span>
+            </button>
+          ))}
+        </div>
+        <h2 className="story-title story-title-2">{t('story.ageTitle')}</h2>
         <WheelPicker value={age} options={AGES} unit={t('story.years')} label={t('story.ageTitle')} onChange={(v) => set('birth_year', birthYearFor(v, today))} />
         {age < 18 ? <p className="story-note">{t('setup.minorNote')}</p> : null}
-        {nextBtn(() => next({ birth_year: birthYearFor(age, today) }))}
+        {/* Next waits for a sex (the calorie formula and the safety questions use it); Skip is there for no answer. */}
+        {nextBtn(() => next({ birth_year: birthYearFor(age, today) }), a.gender !== 'male' && a.gender !== 'female')}
       </>
     );
-  } else if (id === 'height') {
+  } else if (id === 'body') {
     const h = a.height_cm ?? start.height_cm;
-    body = (
-      <>
-        {title(t('story.heightTitle'))}
-        <RulerPicker value={h} min={LIMITS.height_cm[0]} max={LIMITS.height_cm[1]} step={1} major={10} unit={t('story.cm')} label={t('setup.height')} onChange={(v) => set('height_cm', v)} />
-        {nextBtn(() => next({ height_cm: h }))}
-      </>
-    );
-  } else if (id === 'weight') {
     const w = a.weight_kg ?? start.weight_kg;
     body = (
       <>
-        {title(t('story.weightTitle'), t('story.weightSub'))}
-        <RulerPicker value={w} min={LIMITS.weight_kg[0]} max={LIMITS.weight_kg[1]} step={0.1} major={1} nudge={0.5} decimals={1} unit={t('story.kg')} label={t('setup.weight')} onChange={(v) => set('weight_kg', v)} />
-        {nextBtn(() => next({ weight_kg: w, goal_kg: a.goal_kg != null && a.goal_kg >= w ? null : a.goal_kg }))}
+        {title(t('story.bodyTitle'), t('story.weightSub'))}
+        <div className="story-label">{t('setup.height')}</div>
+        <RulerPicker compact value={h} min={LIMITS.height_cm[0]} max={LIMITS.height_cm[1]} step={1} major={10} unit={t('story.cm')} label={t('setup.height')} onChange={(v) => set('height_cm', v)} />
+        <div className="story-label">{t('setup.weight')}</div>
+        <RulerPicker compact value={w} min={LIMITS.weight_kg[0]} max={LIMITS.weight_kg[1]} step={0.1} major={1} nudge={0.5} decimals={1} unit={t('story.kg')} label={t('setup.weight')} onChange={(v) => set('weight_kg', v)} />
+        {nextBtn(() => next({ height_cm: h, weight_kg: w, goal_kg: a.goal_kg != null && a.goal_kg >= w ? null : a.goal_kg }))}
       </>
     );
   } else if (safetyKey) {

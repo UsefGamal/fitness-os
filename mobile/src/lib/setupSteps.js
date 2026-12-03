@@ -21,7 +21,10 @@ import { LIMITS, ageIn, isMinor, setupGoalDate } from './setup.js';
  * keeps its own screen: it moves the calorie target, and a desk default
  * would underfeed someone who lifts all day. */
 export function setupSteps(a = {}, today) {
-  const steps = ['welcome', 'name', 'sex', 'age', 'height', 'weight'];
+  // Shorter setup (3 Dec 2026): the name is on the welcome screen, sex and
+  // age share 'about', height and weight share 'body'. Age and sex still come
+  // before the safety check (the minor and pregnancy rules need them).
+  const steps = ['welcome', 'about', 'body'];
   if (a.screening !== null) steps.push('safety');
   steps.push('goal');
   const cut = (a.goal === 'lose' || a.goal === 'recomp') && !(today && isMinor(a, today));

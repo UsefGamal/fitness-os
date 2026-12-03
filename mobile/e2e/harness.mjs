@@ -109,9 +109,9 @@ const freshInstall = (d) => ({ ...d, setup: undefined, profile: undefined, goals
 async function toSetupTest(p, stage) {
   const card = async (name) => { await p.getByRole('button', { name }).first().click(); await p.waitForTimeout(400); };
   await btnNamed(p, en['setup.start']).click();
-  await btnNamed(p, en['setup.next']).click();
+  // Shorter setup (#288): sex and age share a screen, height and weight share one.
   await card(new RegExp(`^${en['setup.male']}`));
-  for (let i = 0; i < 3; i += 1) await btnNamed(p, en['setup.next']).click();
+  for (let i = 0; i < 2; i += 1) await btnNamed(p, en['setup.next']).click();
   for (const no of await p.locator('.safety-q').getByRole('button', { name: en['safety.no'], exact: true }).all()) await no.click();
   await btnNamed(p, en['setup.next']).click();
   await p.waitForTimeout(400);

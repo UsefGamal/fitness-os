@@ -108,13 +108,11 @@ async function journey(name, browser, fn, opts) {
  * 'home'` picks training at home, which gives a no-equipment routine. */
 async function setUp(page, { where = null, fitness = null } = {}) {
   const card = async (name) => { await page.getByRole('button', { name, exact: typeof name === 'string' }).first().click(); await page.waitForTimeout(400); };
+  await page.getByLabel(en['setup.name']).fill('Sam'); // the name is on the welcome screen
   await btn(page, en['setup.start']).click();
-  await page.getByLabel(en['setup.name']).fill('Sam');
-  await btn(page, en['setup.next']).click();
-  await card(en['setup.male']);
+  await card(en['setup.male']); // sex and age share a screen
   await btn(page, en['setup.next']).click(); // age: the wheel's 30
-  await page.getByLabel(en['setup.height'], { exact: true }).fill('178');
-  await btn(page, en['setup.next']).click();
+  await page.getByLabel(en['setup.height'], { exact: true }).fill('178'); // height and weight share a screen
   await page.getByLabel(en['setup.weight'], { exact: true }).fill('82');
   await btn(page, en['setup.next']).click();
   // The safety check: every question on one screen (design laws #15),
