@@ -52,7 +52,7 @@ test('the newest copy wins by saved_at, and a missing one never wins', () => {
 test('a failed localStorage save no longer brings back stale data', () => {
   // localStorage kept an old copy (quota full); the file got the new one.
   const local = JSON.stringify(stamp(migrate(JSON.parse(fixture('v1-empty.json')), content), 1000));
-  const newer = { ...migrate(JSON.parse(fixture('v1-yusuf-like.json')), content), saved_at: 2000 };
+  const newer = { ...migrate(JSON.parse(fixture('v1-sample.json')), content), saved_at: 2000 };
   const start = loadNewest({ localText: local, fileText: JSON.stringify(newer) }, content);
   assert.equal(start.from, 'file');
   assert.equal(start.data.workouts.length, newer.workouts.length);
@@ -60,7 +60,7 @@ test('a failed localStorage save no longer brings back stale data', () => {
 });
 
 test('start-up upgrades old data and hands back the exact text to snapshot', () => {
-  const text = fixture('v1-yusuf-like.json');
+  const text = fixture('v1-sample.json');
   const start = loadNewest({ localText: text, fileText: null }, content);
   assert.equal(start.data.schemaVersion, 3);
   assert.equal(start.snapshotText, text);

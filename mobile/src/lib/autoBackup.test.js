@@ -12,7 +12,7 @@ import en from '../i18n/en.js';
 import { migrate } from './migrate.js';
 import { content } from './testContent.js';
 
-const v1 = () => JSON.parse(readFileSync(new URL('./fixtures/v1-yusuf-like.json', import.meta.url), 'utf8'));
+const v1 = () => JSON.parse(readFileSync(new URL('./fixtures/v1-sample.json', import.meta.url), 'utf8'));
 const yusuf = () => migrate(v1(), content);
 const NOW = new Date(2026, 10, 13, 8, 14);
 const TODAY = '2026-11-13';

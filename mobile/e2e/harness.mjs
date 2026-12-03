@@ -1,5 +1,5 @@
 // Phone harness (E6-S8). Opens every route of the built app at 360, 390 and
-// 412 px wide, left-to-right and right-to-left, with a Yusuf-like data file,
+// 412 px wide, left-to-right and right-to-left, with a sample data file,
 // and counts per route:
 //   axe      WCAG 2 A/AA problems from axe-core (contrast included)
 //   taps     buttons, links and fields smaller than 44 x 44 px

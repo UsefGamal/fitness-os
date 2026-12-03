@@ -27,7 +27,7 @@ globalThis.window = { location: { pathname: '/', hash: '', replace(h) { this.has
 if (typeof globalThis.sessionStorage === 'undefined') globalThis.sessionStorage = { clear() { calls.push('session:clear'); } };
 
 localStorage.clear();
-const data = JSON.parse(readFileSync(new URL('../lib/fixtures/v1-yusuf-like.json', import.meta.url), 'utf8'));
+const data = JSON.parse(readFileSync(new URL('../lib/fixtures/v1-sample.json', import.meta.url), 'utf8'));
 data.settings = { ...data.settings, health: { enabled: true, record_key: 'k9', deleted_workouts: [999] } };
 localStorage.setItem('fitness-os-data-v1', JSON.stringify(data));
 localStorage.setItem('fitness-os-other', 'x');
