@@ -32,6 +32,7 @@ import { addExtraSet, applyTweaks, emptyTweaks, exerciseNote, moveBy, pairsFrom,
 import { buildSession, buildSwaps, ownedKinds } from '../lib/equipment.js';
 import { activeMs, clock, pauseWorkout, restFor, restoreSet, resumeWorkout, targetProgress, trainingSettings } from '../lib/training.js';
 import { againSwaps } from '../lib/doAgain.js';
+import { formatDate } from '../lib/dates.js';
 import { programDayFor, sessionKeyOn } from '../lib/schedule.js';
 import { useKeepAwake } from '../store/awake.js';
 import { feedback, unlockAudio } from '../store/feedback.js';
@@ -466,6 +467,8 @@ export default function Workout() {
   const owned = ownedKinds(settings);
   const build = !active && owned && planDay && catalogue ? buildSession(planDay, { training: T, catalogue, owned }) : null;
   const swaps = build && useBuild ? buildSwaps(build) : {};
+  // Do this again (UX-14): that time's swaps, when still the same session and safe.
+  const carried = againFrom ? againSwaps(againFrom, day, { doneNames: new Set(againFrom.sets.map((x) => data.exercises.find((e) => e.id === x.exercise_id)?.name).filter(Boolean)), unsafe }) : {};
 
   const start = () => {
     unlockAudio();
@@ -483,11 +486,13 @@ export default function Workout() {
       // A short gap (a week) only holds the weights: it still counts for progression (audit TRN-1).
       if (back) r.data = { ...r.data, workouts: r.data.workouts.map((w) => (w.id === id ? { ...w, comeback: back.level, ...(back.level === 'short' ? {} : { easy: true }) } : w)) };
       // Do this again (UX-14): that time's swaps come along; equipment swaps win.
-      const allSwaps = { ...againSwaps(againFrom, day), ...swaps };
+      const allSwaps = { ...carried, ...swaps };
       return Object.keys(allSwaps).length ? setTweaks(r.data, id, { ...emptyTweaks(day.exercises.length), swaps: allSwaps }) : r.data;
     });
     setActiveWorkout(id);
     setCurrent(0);
+    // Do this again: the link has done its job; Back won't reopen this preview.
+    if (againFrom) setParams({}, { replace: true });
   };
 
   {
@@ -504,6 +509,12 @@ export default function Workout() {
         <p className="page-sub">{day.focus}{day.cardio_after ? `, then ${day.cardio_after.minutes} min cycling` : ''}</p>
         {recovery ? <div className="card small" role="note"><span className="chip warn">{t('recovery.chip')}</span> {t('recovery.banner')}</div> : null}
         <SafetyChanges changes={day.safety_changes} />
+        {againFrom && Object.keys(carried).length ? (
+          <div className="card small" role="note">
+            <strong>{t('again.from', { date: formatDate(againFrom.log_date) })}</strong>
+            {Object.entries(carried).map(([i, to]) => <div key={i} className="muted">{t('again.swap', { from: day.exercises[Number(i)]?.name, to })}</div>)}
+          </div>
+        ) : null}
         {prev?.finished_at ? <div className="card muted small">You already finished a session today ({prev.notes}, {prev.sets.length} sets).</div> : null}
         {build && build.some((b) => b.status !== 'keep') ? (
           <section className="card stack">

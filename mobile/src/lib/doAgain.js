@@ -17,12 +17,16 @@ export function againPath(workout, training) {
   return key ? `/workout?session=${encodeURIComponent(key)}&again=${workout.id}` : null;
 }
 
-/** Swaps from the past workout that still fit today's session: tweaks
- * keep swaps by the exercise's place in the plan day ({ [orig]: name },
- * lib/tweaks.js), so a place past today's last exercise is dropped. */
-export function againSwaps(past, day) {
+/** Swaps from the past workout that are safe to bring to today's session.
+ * Tweaks keep swaps by the exercise's place in the plan day ({ [orig]: name },
+ * lib/tweaks.js), so a swap is only kept when it is the same session
+ * (`past.session_key === day.key`), its place is still in the day, the
+ * swapped-in exercise was really logged that time (`doneNames`), and it is
+ * not one the safety check now rules out (`unsafe(name)`, audit TRN-8). */
+/** @param {any} past @param {any} day @param {{ doneNames?: Set<string>, unsafe?: (name: string) => boolean }} [opts] */
+export function againSwaps(past, day, { doneNames = new Set(), unsafe = (_name) => false } = {}) {
   const swaps = past?.tweaks?.swaps;
   const n = day?.exercises?.length || 0;
-  if (!swaps || typeof swaps !== 'object' || !n) return {};
-  return Object.fromEntries(Object.entries(swaps).filter(([orig, to]) => /^\d+$/.test(orig) && Number(orig) < n && typeof to === 'string' && to));
+  if (!swaps || typeof swaps !== 'object' || !n || past.session_key !== day.key) return {};
+  return Object.fromEntries(Object.entries(swaps).filter(([orig, to]) => /^\d+$/.test(orig) && Number(orig) < n && typeof to === 'string' && to && doneNames.has(to) && !unsafe(to)));
 }

@@ -19,9 +19,13 @@ test('not offered for running, other types, or sessions gone from the plan', () 
   assert.equal(againPath(null, training), null);
 });
 
-test('swaps come along only for exercises today still has', () => {
-  const day = { exercises: [{ name: 'Bench Press' }, { name: 'Row' }] };
-  const past = { tweaks: { swaps: { 0: 'Dumbbell Press', 1: '', 5: 'Leg Press', x: 'Bad' } } };
-  assert.deepEqual(againSwaps(past, day), { 0: 'Dumbbell Press' });
+test('swaps come along only when safe and they were really done', () => {
+  const day = { key: 'upper_a', exercises: [{ name: 'Bench Press' }, { name: 'Row' }] };
+  const past = { session_key: 'upper_a', tweaks: { swaps: { 0: 'Dumbbell Press', 1: '', 5: 'Leg Press', x: 'Bad' } } };
+  const doneNames = new Set(['Dumbbell Press', 'Leg Press']);
+  assert.deepEqual(againSwaps(past, day, { doneNames }), { 0: 'Dumbbell Press' });
+  assert.deepEqual(againSwaps(past, day), {}, 'not logged that time');
+  assert.deepEqual(againSwaps(past, day, { doneNames, unsafe: (n) => n === 'Dumbbell Press' }), {}, 'safety check wins');
+  assert.deepEqual(againSwaps({ ...past, session_key: 'lower_a' }, day, { doneNames }), {}, 'another session');
   assert.deepEqual(againSwaps({}, day), {});
 });

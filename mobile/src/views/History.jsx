@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { againPath } from '../lib/doAgain.js';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
@@ -19,6 +18,7 @@ import { compareToLast, setsText } from '../lib/lastTime.js';
 import { cooldownLines, cooldownMinutes, workedMuscles } from '../lib/cooldown.js';
 import { MUSCLE } from '../lib/muscles.js';
 import { activePlan } from '../lib/plan.js';
+import { againPath } from '../lib/doAgain.js';
 import { nextSessionAfter } from '../lib/schedule.js';
 import { content, useData } from '../store/useData.js';
 
@@ -58,7 +58,8 @@ export default function History() {
   const w = data.workouts.find((x) => x.id === Number(id));
   if (!w) return <div className="page"><div className="card empty">That workout isn't here anymore.</div></div>;
   // Do this again (UX-14): start today from this session; today's planned one waits.
-  const again = activeWorkoutId ? null : againPath(w, activePlan(data, content));
+  // Not while a workout runs, nor when today's is already done.
+  const again = activeWorkoutId || D.workoutOn(data, todayISO())?.finished_at ? null : againPath(w, activePlan(data, content));
 
   const groups = [];
   for (const s of w.sets) {
