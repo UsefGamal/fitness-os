@@ -31,7 +31,7 @@ export default function FitnessTest() {
   const [taking, setTaking] = useState(false);
   const [deleting, setDeleting] = useState(null);
   const [toast, setToast] = useState('');
-  const [kept, setKept] = useState(false);
+  const [undo, setUndo] = useState(null);
   const tests = testList(data);
   const due = nextDue(data, today, FT.every_days);
   const rows = summary(data, FT.items);
@@ -40,13 +40,13 @@ export default function FitnessTest() {
   // The latest test's level and, when another routine fits it, that plan.
   const latest = tests[tests.length - 1];
   const sug = latest ? suggestionAfterTest(data, content, latest.results, today) : null;
-  const fits = sug?.routine && !kept ? routineById(content, sug.routine) : null;
+  const fits = sug?.routine && data.settings?.ftest_kept !== latest.date ? routineById(content, sug.routine) : null;
 
   useEffect(() => {
     if (!toast) return undefined;
-    const id = setTimeout(() => setToast(''), 2500);
+    const id = setTimeout(() => setToast(''), undo ? 6000 : 2500);
     return () => clearTimeout(id);
-  }, [toast]);
+  }, [toast, undo]);
 
   if (taking) {
     return (
@@ -88,8 +88,8 @@ export default function FitnessTest() {
       {fits ? (
         <section className="card stack">
           <div><div className="muted small">{t('ftest.planFor')}</div><strong>{t('ftest.planName', { name: fits.name, level: t(`levels.short.${fits.level}`) })}</strong><div className="small" style={{ marginTop: 2 }}>{fits.level === 'intermediate' ? t('ftest.planWhyUp') : t('ftest.planWhyDown')}</div></div>
-          <button type="button" className="btn" onClick={() => { update((d) => startRoutine(d, content, fits.id, today)); setToast(t('ftest.switched', { name: fits.name })); }}>{t('ftest.usePlan')}</button>
-          <button type="button" className="btn ghost" onClick={() => setKept(true)}>{t('ftest.keepNow')}</button>
+          <button type="button" className="btn" onClick={() => { setUndo(data); update((d) => startRoutine(d, content, fits.id, today)); setToast(t('ftest.switched', { name: fits.name })); }}>{t('ftest.usePlan')}</button>
+          <button type="button" className="btn ghost" onClick={() => update((d) => ({ ...d, settings: { ...d.settings, ftest_kept: latest.date } }))}>{t('ftest.keepNow')}</button>
         </section>
       ) : null}
 
@@ -140,7 +140,12 @@ export default function FitnessTest() {
           onClose={() => setDeleting(null)}
         />
       ) : null}
-      {toast ? <Toast role="status" onDismiss={() => setToast('')}>{toast}</Toast> : null}
+      {toast ? (
+        <Toast role="status" onDismiss={() => { setToast(''); setUndo(null); }}>
+          {toast}
+          {undo ? <button type="button" className="undo" onClick={() => { const before = undo; update(() => before); setUndo(null); setToast(''); }}><Icon name="undo" className="icon" /> {t('ftest.undo')}</button> : null}
+        </Toast>
+      ) : null}
     </div>
   );
 }

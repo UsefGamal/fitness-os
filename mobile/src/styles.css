@@ -1824,3 +1824,4 @@ details.warm-more[open] { padding-bottom: 16px; }
 .ftest-moves .chip { min-height: 44px; padding: 0 14px; border: 0; }
 .ftest-big { font-size: calc(var(--fs-hero) * 1.2 * var(--ts)); min-width: 3ch; }
 .ftest-level-name { display: block; font-size: calc(var(--fs-t1) * var(--ts)); margin-top: 2px; }
+.ftest-count { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 12px; }

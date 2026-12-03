@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import Icon from './Icon.jsx';
+import Stepper from './Stepper.jsx';
 import TestTimer from './TestTimer.jsx';
 import { clock } from '../lib/fitnessTest.js';
 import { fitnessLevel, LEVELS, routineForLevel, TEST_KEYS } from '../lib/fitnessLevel.js';
@@ -69,7 +70,7 @@ export default function SetupFitnessTest({ id, a, today, beginnerOnly, onNext })
   const key = id.slice('ftest_'.length);
   const item = itemOf(key);
   if (!item) return null;
-  return <Move key={key} item={item} at={TEST_KEYS.indexOf(key)} saved={results[key]} onNext={(r) => onNext({ ftest: { ...ftest, results: { ...results, [key]: r } } })} />;
+  return <Move key={key} item={item} at={TEST_KEYS.indexOf(key)} saved={results[key]} onNext={(r) => { const next = { ...results }; if (r) next[key] = r; else delete next[key]; onNext({ ftest: { ...ftest, results: next } }); }} />;
 }
 
 function Move({ item, at, saved, onNext }) {
@@ -77,7 +78,6 @@ function Move({ item, at, saved, onNext }) {
   const [value, setValue] = useState(saved?.value ?? 0);
   const secs = item.unit === 'seconds';
   const step = secs ? 5 : 1;
-  const bump = (d) => setValue((v) => Math.max(0, Math.min(item.max, v + d)));
   const last = at === TEST_KEYS.length - 1;
   return (
     <>
@@ -89,13 +89,12 @@ function Move({ item, at, saved, onNext }) {
         </div>
       ) : null}
       {item.timer ? <section className="card"><TestTimer timer={item.timer} onStop={secs ? (s) => setValue(Math.min(s, item.max)) : null} /></section> : null}
-      <div className="story-days" role="group" aria-label={`${item.label} (${t(`ftest.unit.${item.unit}`)})`}>
-        <button type="button" className="story-round" aria-label={t('aria.less', { label: item.label })} disabled={value <= 0} onClick={() => bump(-step)}><Icon name="minus" /></button>
-        <div className="story-big ftest-big" aria-live="polite">{secs ? clock(value) : value}</div>
-        <button type="button" className="story-round" aria-label={t('aria.more', { label: item.label })} disabled={value >= item.max} onClick={() => bump(step)}><Icon name="plus" /></button>
+      <div className="ftest-count">
+        {secs ? <div className="story-big ftest-big" aria-hidden="true">{clock(value)}</div> : null}
+        <Stepper value={value} min={0} max={item.max} step={step} label={`${item.label} (${t(`ftest.unit.${item.unit}`)})`} onChange={setValue} />
       </div>
-      <div className="story-days-label">{t(`ftest.unit.${item.unit}`)}</div>
-      <div className="story-foot"><button type="button" className="btn story-next" onClick={() => onNext({ value, move })}>{last ? t('ftest.seeLevel') : t('ftest.next')}</button></div>
+      {/* Nothing counted is a skip, not a 0 in the history (a real 0 can be typed on the test page). */}
+      <div className="story-foot"><button type="button" className="btn story-next" onClick={() => onNext(value > 0 ? { value, move } : null)}>{value > 0 ? (last ? t('ftest.seeLevel') : t('ftest.next')) : t('ftest.skipMove')}</button></div>
     </>
   );
 }

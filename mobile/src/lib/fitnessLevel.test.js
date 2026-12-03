@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { bandFor, experienceFor, fitnessLevel, LEVELS, routineForLevel, suggestionAfterTest, TEST_KEYS, testInSetup, testSteps, whoFrom } from './fitnessLevel.js';
+import { bandFor, experienceFor, fitnessLevel, LEVELS, routineForLevel, suggestionAfterTest, TEST_KEYS, testedRoutine, testInSetup, testSteps, whoFrom } from './fitnessLevel.js';
 import { emptyData } from './data.js';
 import { startRoutine } from './routines.js';
 import { content } from './testContent.js';
@@ -41,6 +41,8 @@ test('an easier move scores lower, a harder one higher', () => {
   assert.equal(band('pushups', 10, 'Push-up', woman30), 2);
   assert.equal(band('pushups', 10, 'Knee Push-up', woman30), 1);
   assert.equal(band('pushups', 30, 'Incline Push-up', woman30), 1, 'never above Strong before the shift');
+  assert.equal(band('pushups', 1, 'Push-up', woman30), 0, 'a harder move only lifts a band that reached Building');
+  assert.equal(band('pushups', 0, 'Push-up', woman30), 0);
   assert.equal(band('squats', 50, 'Box Squat', man30), 1);
   assert.equal(band('plank', 200, 'Knee Plank', man30), 1);
   assert.equal(band('squats', 50, 'Something new', man30), 2, 'an unknown move counts as the table\'s');
@@ -69,7 +71,8 @@ test('the level is the average band', () => {
   assert.equal(fitnessLevel(r(15, 35, 10), ITEMS, NORMS, man30).level, 'building', '1,1,0 averages 0.67');
   assert.equal(fitnessLevel(r(30, 20, 10), ITEMS, NORMS, man30).level, 'building', '2,0,0: one strong move is not Starting');
   assert.equal(fitnessLevel(r(15, 35, 30), ITEMS, NORMS, man30).level, 'building', '1,1,1');
-  assert.equal(fitnessLevel({ plank: { value: 95, move: 'Plank' } }, ITEMS, NORMS, man30).level, 'strong', 'one move is enough');
+  assert.equal(fitnessLevel({ plank: { value: 95, move: 'Plank' } }, ITEMS, NORMS, man30).level, 'building', 'one move alone is never Strong');
+  assert.equal(fitnessLevel(r(40, 50, 10), ITEMS, NORMS, man30).level, 'building', '2,2,0: a move at Starting keeps it under Strong');
   assert.equal(fitnessLevel({}, ITEMS, NORMS, man30), null);
   assert.equal(fitnessLevel(null, ITEMS, NORMS, man30), null);
   assert.equal(fitnessLevel({ other: { value: 3 } }, ITEMS, NORMS, man30), null);
@@ -131,8 +134,10 @@ test('after a test: the routine that fits, or none when it is running', () => {
   assert.equal(suggestionAfterTest(onFull, content, weak, today).routine, 'starter-3');
   const home = startRoutine(base, content, 'home-3', today);
   assert.equal(suggestionAfterTest(home, content, strong, today).routine, null, 'home stays home');
-  const gated = { ...onStarter, safety: { gates: { beginner_only: true } } };
-  assert.equal(suggestionAfterTest(gated, content, strong, today).routine, null, 'beginner_only keeps the starter plan');
+  for (const gate of ['beginner_only', 'needs_clearance', 'pregnancy_safe']) {
+    const gated = { ...onStarter, safety: { gates: { [gate]: true } } };
+    assert.equal(suggestionAfterTest(gated, content, strong, today).routine, null, `${gate} keeps the starter plan`);
+  }
   assert.equal(suggestionAfterTest({ ...base, program: { blocks: [] } }, content, strong, today).routine, null, 'nothing running');
   assert.equal(suggestionAfterTest(onStarter, content, {}, today), null);
 });
@@ -146,4 +151,21 @@ test('setup test screens: none, the offer, then every move and the result', () =
   assert.deepEqual(testSteps({ screening: clear, gender: 'male' }), ['ftest']);
   assert.deepEqual(testSteps({ screening: clear, gender: 'male', ftest: null }), ['ftest']);
   assert.deepEqual(testSteps({ screening: clear, gender: 'male', ftest: { taking: true } }), ['ftest', 'ftest_pushups', 'ftest_squats', 'ftest_plank', 'ftest_result']);
+});
+
+test('"Use this plan" is worked out again from the answers as they are at the end', () => {
+  const clear = { heart: false, diabetes: false, bp_meds: false, kidney: false, eating: false, injury: false };
+  const results = { pushups: { value: 30, move: 'Push-up' }, squats: { value: 45, move: 'Bodyweight Squat' } };
+  const a = { gender: 'male', birth_year: 1996, where: 'gym', days: 3, experience: 'new', screening: clear, ftest: { taking: true, results, use: true, routine: 'ul-ppl-5' } };
+  const today = '2026-12-03';
+  assert.equal(testedRoutine(a, ITEMS, NORMS, today), 'full-body-3', 'the saved id is not trusted');
+  assert.equal(testedRoutine({ ...a, days: 4 }, ITEMS, NORMS, today), 'upper-lower-4', 'days changed after');
+  assert.equal(testedRoutine({ ...a, where: 'home' }, ITEMS, NORMS, today), 'home-3');
+  assert.equal(testedRoutine({ ...a, screening: { ...clear, injury: true } }, ITEMS, NORMS, today), 'starter-3', 'an injury answered later keeps beginner plans');
+  assert.equal(testedRoutine({ ...a, birth_year: 2010 }, ITEMS, NORMS, today), 'starter-3', 'under 18');
+  assert.equal(testedRoutine({ ...a, screening: { ...clear, heart: true } }, ITEMS, NORMS, today), null, 'test no longer offered');
+  assert.equal(testedRoutine({ ...a, ftest: { ...a.ftest, use: false } }, ITEMS, NORMS, today), null, 'Keep');
+  assert.equal(testedRoutine({ ...a, ftest: { use: true, results: {} } }, ITEMS, NORMS, today), null, 'no results');
+  assert.equal(testedRoutine({ ...a, birth_year: null }, ITEMS, NORMS, today), 'full-body-3', 'age unknown: the 30s row');
+  assert.equal(testedRoutine(undefined, ITEMS, NORMS, today), null);
 });

@@ -26,6 +26,7 @@ import { finishTour } from '../lib/tour.js';
 import { answeredAll, screeningResult } from '../lib/safety.js';
 import SafetyQuestions from '../components/SafetyQuestions.jsx';
 import SetupFitnessTest from '../components/SetupFitnessTest.jsx';
+import { testedRoutine } from '../lib/fitnessLevel.js';
 import { content, useData } from '../store/useData.js';
 
 const AGES = ageChoices();
@@ -83,7 +84,8 @@ export default function Setup({ onDone }) {
   // show them (the weight given here would otherwise count as history).
   // The test's answers count only while it is offered (a later "yes" on
   // the safety check takes it away, lib/fitnessLevel.js testInSetup).
-  const setupAnswers = steps.includes('ftest') ? a : { ...a, ftest: null };
+  const tested = testedRoutine(a, content.training.fitness_test.items, content.training.fitness_test.norms, today);
+  const setupAnswers = { ...a, ftest: steps.includes('ftest') ? { ...a.ftest, use: Boolean(tested), routine: tested } : null };
   const finish = () => { update((d) => markSeen(finishSetup(d, content, setupAnswers, today), APP.version)); onDone(); };
   const skipAll = () => { update((d) => markSeen(skipSetup(d, today), APP.version)); onDone(); };
   // Restoring goes straight to the backup page, so no tour on top of it.

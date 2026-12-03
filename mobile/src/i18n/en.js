@@ -2013,6 +2013,8 @@ export default {
   'ftest.planName': '{name} · {level}',
   'ftest.switched': 'Switched to {name}',
   'ftest.levelNow': 'Your level',
+  'ftest.skipMove': 'Skip this move',
+  'ftest.undo': 'Undo',
   'ftest.keepNow': 'Keep my plan',
   'ftest.settingsRow': 'Fitness test',
   'ftest.settingsNote': 'Retest to see your level and the plan that fits',

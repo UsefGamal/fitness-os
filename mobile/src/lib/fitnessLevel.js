@@ -26,7 +26,9 @@ function bandOn(norm, item, result, age) {
   const [, building, strong] = bandRow(norm.bands, age);
   const raw = result.value >= strong ? 2 : result.value >= building ? 1 : 0;
   const at = item.moves.indexOf(result.move);
-  const shift = at < 0 ? 0 : norm.norm_move - at;
+  // A harder move lifts the band only when it reached Building on the
+  // table: one or two full push-ups are not Building.
+  const shift = at < 0 ? 0 : Math.min(norm.norm_move - at, raw >= 1 ? 2 : 0);
   return Math.max(0, Math.min(2, raw + shift));
 }
 
@@ -54,7 +56,10 @@ export function fitnessLevel(results, items, norms, who = {}) {
   const list = Object.values(bands);
   if (!list.length) return null;
   const avg = list.reduce((s, b) => s + b, 0) / list.length;
-  const level = avg >= 1.5 ? 'strong' : avg >= 0.5 ? 'building' : 'starting';
+  // Strong needs two moves or more and none at Starting, so one result
+  // alone never moves someone up a plan.
+  const strong = avg >= 1.5 && list.length >= 2 && !list.includes(0);
+  const level = strong ? 'strong' : avg >= 0.5 ? 'building' : 'starting';
   return { level, bands };
 }
 
@@ -102,7 +107,8 @@ export function suggestionAfterTest(data, content, results, today) {
   const id = routineForLevel(
     { where, days: daysAWeek(data, content), experience: isExperienced(data, today) ? 'some' : 'new' },
     lvl.level,
-    { beginnerOnly: gateOn(data, 'beginner_only', today) },
+    // A doctor's OK still to come, or pregnancy: never a step up.
+    { beginnerOnly: ['beginner_only', 'needs_clearance', 'pregnancy_safe'].some((g) => gateOn(data, g, today)) },
   );
   return { ...lvl, routine: now && id !== now.id ? id : null };
 }
@@ -119,4 +125,17 @@ export function testSteps(a = {}, keys = TEST_KEYS) {
   if (!testInSetup(a.screening, a.gender ?? null)) return [];
   if (!a.ftest?.taking) return ['ftest'];
   return ['ftest', ...keys.map((k) => `ftest_${k}`), 'ftest_result'];
+}
+
+/** The plan "Use this plan" means for the setup answers as they are now,
+ * or null: worked out again at the end, so going back and changing the
+ * days, the place, the age or a safety answer can't leave an old pick. */
+export function testedRoutine(a = {}, items, norms, today) {
+  if (a.ftest?.use !== true || !testInSetup(a.screening, a.gender ?? null)) return null;
+  const age = a.birth_year ? Number(today.slice(0, 4)) - Number(a.birth_year) : null;
+  const lvl = fitnessLevel(a.ftest.results, items, norms, { sex: a.gender ?? null, age });
+  if (!lvl) return null;
+  const minor = Number.isFinite(age) && age < 18;
+  const beginnerOnly = minor || screeningResult(a.screening, a.gender ?? null).gates.beginner_only;
+  return routineForLevel(a, lvl.level, { beginnerOnly });
 }

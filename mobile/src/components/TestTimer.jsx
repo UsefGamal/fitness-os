@@ -44,7 +44,9 @@ export default function TestTimer({ timer, onStop }) {
 
   return (
     <div className="row between" style={{ alignItems: 'center' }}>
-      <span className="macro-value" style={{ fontSize: 'calc(var(--fs-display) * var(--ts))', fontVariantNumeric: 'tabular-nums' }} aria-live="polite">{at?.done ? t('ftest.timerDone') : clock(shown)}</span>
+      <span className="macro-value" style={{ fontSize: 'calc(var(--fs-display) * var(--ts))', fontVariantNumeric: 'tabular-nums' }}>{at?.done ? t('ftest.timerDone') : clock(shown)}</span>
+      {/* Only the end is spoken, not every second. */}
+      <span className="sr-only" aria-live="polite">{at?.done ? t('ftest.timerDone') : ''}</span>
       {button}
     </div>
   );
