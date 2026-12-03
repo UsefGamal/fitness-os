@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.77',
+    items: [
+      { icon: 'medal', text: 'Weight milestones: stops every 2 to 5 kg on the way to your goal, shown on Home and on the weight chart.' },
+      { icon: 'medal', text: 'Passing one is counted from your trend, not a single weigh-in.' },
+    ],
+  },
+  {
     version: '1.1.76',
     items: [
       { icon: 'info', text: 'Exercise charts: switch between 1RM, top set, volume and reps, over 3 months, 6 months, a year or all.' },

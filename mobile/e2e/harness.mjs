@@ -195,6 +195,7 @@ export const STATES = [
     await p.locator('input[type=file]').setInputFiles({ name: 'new.png', mimeType: 'image/png', buffer: png });
     await p.getByRole('dialog', { name: en['photos.checkTitle'] }).waitFor();
   } },
+  { name: 'stats: weight milestones', route: '/stats?tab=body', check: (p) => p.getByText(/^Milestones \d+ of \d+$/).first().waitFor() },
   { name: 'stats: recovery counts hard sets', route: '/stats?tab=muscles', data: (d) => { for (const w of d.workouts) if (w.id === 3) { w.log_date = '2026-11-05'; w.sets = [...w.sets, ...w.sets, ...w.sets, ...w.sets, ...w.sets].map((s, i) => ({ ...s, id: 9000 + i })); } return d; }, act: (p) => p.getByRole('button', { name: 'Recovery' }).click() },
   { name: 'stats: body', route: '/stats?tab=body' },
   { name: 'stats: badges', route: '/stats?tab=badges' },
