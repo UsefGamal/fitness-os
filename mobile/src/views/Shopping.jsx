@@ -11,6 +11,7 @@ import { planFit } from '../lib/portions.js';
 import { picksFrom, shoppingList } from '../lib/shopping.js';
 import { content, useData } from '../store/useData.js';
 import { useToday } from '../store/today.js';
+import { shoppingDay } from '../lib/leftovers.js';
 
 export default function Shopping() {
   const data = useData((s) => s.data);
@@ -24,7 +25,8 @@ export default function Shopping() {
   const groups = useMemo(() => {
     const fit = planFit(data, content.nutrition, today);
     // Swaps from the meal library count too (lib/mealLibrary.js).
-    const dayOf = (date) => dayFor(date, data, content.nutrition, today, fit).day;
+    // Cooked twice: bought double on the day, nothing for the leftover (lib/leftovers.js).
+    const dayOf = (date) => shoppingDay(dayFor(date, data, content.nutrition, today, fit).day, date, data);
     return shoppingList(today, content.nutrition, 7, picksFrom(data.meal_logs), planStart, dayOf);
   }, [today, data, planStart]);
   const checked = D.shoppingChecked(data, week);

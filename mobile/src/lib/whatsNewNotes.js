@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.74',
+    items: [
+      { icon: 'info', text: 'Cook twice: make a meal double and tomorrow\'s same meal becomes the leftover.' },
+      { icon: 'info', text: 'The shopping list buys double that day. Undo puts tomorrow back on the plan.' },
+    ],
+  },
+  {
     version: '1.1.73',
     items: [
       { icon: 'info', text: 'Progress photos: your last photo of that pose shows faintly over the new one, so you can line it up.' },

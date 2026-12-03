@@ -1792,3 +1792,6 @@ details.warm-more[open] { padding-bottom: 16px; }
 .ghost-check { position: relative; width: min(360px, 90vw, calc((100dvh - var(--sat, 0px) - var(--sab, 0px) - 320px) * 0.75)); aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; }
 .ghost-check img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ghost-check .ghost { opacity: 0.4; }
+
+/* Cook twice (UX compare item 12): one quiet line under the meal. */
+.cook-line { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--muted); }
