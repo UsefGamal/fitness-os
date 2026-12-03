@@ -20,7 +20,7 @@ import { isRecoveryWeek, recoveryDay, withoutRecovery } from '../lib/recovery.js
 import { afterComeback, comeback, comebackTarget } from '../lib/comeback.js';
 import { activePlan } from '../lib/plan.js';
 import { BARS, isBarbell, plateText, platesPerSide, warmupSets } from '../lib/plates.js';
-import { fixedStep, holdRange, isBodyweight, progressionTarget, stepFor } from '../lib/progression.js';
+import { fixedStep, holdRange, isBodyweight, progressionTarget, RPE_CHOICES, stepFor } from '../lib/progression.js';
 import { stepCount, stepKg } from '../lib/setStep.js';
 import { neighbours } from '../lib/progressions.js';
 import { exerciseGroups, GROUP16, GROUPS16 } from '../lib/muscleGroups.js';
@@ -59,6 +59,12 @@ import { reducedMotion } from '../store/motionFx.js';
 
 // Long enough to notice and reach the button (E6-S2: at least 6 s).
 const UNDO_MS = 7000;
+// The RPE choice a set was tagged with (an imported 8.5 reads as the nearest).
+const rpeKey = (s) => {
+  const r = Number(s?.rpe);
+  if (!r) return null;
+  return RPE_CHOICES.reduce((best, c) => (Math.abs(c.rpe - r) < Math.abs(best.rpe - r) ? c : best)).key;
+};
 const setsText = (n) => `${n} logged set${n === 1 ? '' : 's'}`;
 
 /** Run `fn` after the next frame is painted, in a task of its own, so
@@ -881,6 +887,7 @@ export default function Workout() {
                           <Icon name="check" className="icon set-done-tick" />
                           <span className="grow">{line}</span>
                           {chg ? <span className="set-chg">{chg}</span> : null}
+                          {rpeKey(s) ? <span className="set-chg">{t(`rpe.${rpeKey(s)}`)}</span> : null}
                         </button>
                       </SwipeRow>
                     );
@@ -956,6 +963,19 @@ export default function Workout() {
                 <NumBox value={typingSet.weight_kg} max={500} label={t('workout.editKg', { n: typingSet.set_number })} onChange={(n) => update((d) => D.replaceSet(d, active.id, { ...typingSet, weight_kg: n }))} />
               </label>
             </div>
+          )}
+          {setFields(typingSet).track === 'time' ? null : (
+            <>
+              {/* How hard it felt (optional): "All out" holds the weight next time. */}
+              <div className="section-label" id="rpe-label">{t('rpe.title')}</div>
+              <div className="seg" role="group" aria-labelledby="rpe-label">
+                {RPE_CHOICES.map((c) => {
+                  const on = rpeKey(typingSet) === c.key;
+                  return <button key={c.key} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => update((d) => D.replaceSet(d, active.id, { ...typingSet, rpe: on ? null : c.rpe }))}>{t(`rpe.${c.key}`)}</button>;
+                })}
+              </div>
+              <div className="muted small" style={{ marginTop: 6 }}>{t('rpe.note')}</div>
+            </>
           )}
           <div className="section-label">{t('setEdit.kind')}</div>
           <div className="list">

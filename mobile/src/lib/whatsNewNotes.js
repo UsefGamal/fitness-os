@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.81',
+    items: [
+      { icon: 'dumbbell', text: 'Tap a logged set to say how hard it was: Easy, Hard or All out.' },
+      { icon: 'dumbbell', text: 'A set that was all out keeps the same weight next time, even at the top of the reps.' },
+    ],
+  },
+  {
     version: '1.1.79',
     items: [
       { icon: 'moon', text: 'Ramadan: Home shows a ring counting down to iftar, then to suhoor through the night.' },

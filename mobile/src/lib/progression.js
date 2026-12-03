@@ -84,6 +84,12 @@ export function jumpFor(top, step = 2.5, bar = false) {
  *     never gets "add kg": it progresses by reps, then a harder version.
  * Returns { weightKg, reps, reason, kind: 'start'|'add'|'repeat'|'deload'|'harder' }.
  */
+// How hard a set felt (UX compare, Dec 2026): an optional tap on a logged
+// set, kept as RPE. "All out" on a top set holds the weight next time,
+// even at the top of the range (like Boostcamp's rule).
+export const RPE_CHOICES = [{ key: 'easy', rpe: 7 }, { key: 'hard', rpe: 9 }, { key: 'max', rpe: 10 }];
+export const HOLD_RPE = 10;
+
 export function progressionTarget(planReps, plannedSets, sessions, { step = 2.5, bodyweight = null, bar = false } = {}) {
   const hold = holdRange(planReps);
   if (hold) return holdTarget(hold, plannedSets, sessions);
@@ -116,6 +122,7 @@ export function progressionTarget(planReps, plannedSets, sessions, { step = 2.5,
     return { weightKg: kg, reps: hi, kind: 'deload', reason: `Missed ${lo} reps two sessions running: drop 10% to ${kg} kg and build back up.` };
   }
   if (atTop.length >= plannedSets && atTop.every((s) => s.reps >= hi)) {
+    if (!noLoad && atTop.some((s) => Number(s.rpe) >= HOLD_RPE)) return { weightKg: top, reps: hi, kind: 'repeat', reason: `Last time ${fmt(last)}, all at the top of ${lo}-${hi}, but a set was all out: stay at ${top} kg until it feels easier.` };
     if (noLoad) return { weightKg: 0, reps: hi, kind: 'harder', reason: `Last time ${fmt(last)}, all at the top of ${lo}-${hi}: try a harder version, or add a rep.` };
     // Off the rack's steps: the next one up (12 kg -> 12.5 kg).
     const kg = bar && offGrid(top, step) ? Math.ceil(top / step) * step : Math.round((top + jumpFor(top, step, bar)) * 100) / 100;
