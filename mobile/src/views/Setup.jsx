@@ -165,7 +165,8 @@ export default function Setup({ onDone }) {
         <h2 className="story-title story-title-2">{t('story.ageTitle')}</h2>
         <WheelPicker value={age} options={AGES} unit={t('story.years')} label={t('story.ageTitle')} onChange={(v) => set('birth_year', birthYearFor(v, today))} />
         {age < 18 ? <p className="story-note">{t('setup.minorNote')}</p> : null}
-        {nextBtn(() => next({ birth_year: birthYearFor(age, today) }))}
+        {/* Next waits for a sex (the calorie formula and the safety questions use it); Skip is there for no answer. */}
+        {nextBtn(() => next({ birth_year: birthYearFor(age, today) }), a.gender !== 'male' && a.gender !== 'female')}
       </>
     );
   } else if (id === 'body') {
