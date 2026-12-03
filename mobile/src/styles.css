@@ -1813,3 +1813,14 @@ details.warm-more[open] { padding-bottom: 16px; }
 /* Supplement ticks (UX compare). */
 .supp-card .chip-row { flex-wrap: wrap; overflow: visible; margin: 10px 0; }
 .supp-card .chip-btn .icon { width: 16px; height: 16px; vertical-align: -3px; }
+
+/* The fitness test's level and moves (setup and the test page). */
+.ftest-level { margin: 4px 0 16px; }
+.ftest-bars { display: flex; gap: 6px; }
+.ftest-bars span { flex: 1; height: 8px; border-radius: 4px; background: var(--surface3); }
+.ftest-bars span.on { background: var(--accent-stroke); }
+.ftest-bar-labels { display: flex; justify-content: space-between; margin-top: 6px; color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); }
+.ftest-moves { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.ftest-moves .chip { min-height: 44px; padding: 0 14px; border: 0; }
+.ftest-big { font-size: calc(var(--fs-hero) * 1.2 * var(--ts)); min-width: 3ch; }
+.ftest-level-name { display: block; font-size: calc(var(--fs-t1) * var(--ts)); margin-top: 2px; }

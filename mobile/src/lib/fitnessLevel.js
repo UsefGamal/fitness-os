@@ -106,3 +106,17 @@ export function suggestionAfterTest(data, content, results, today) {
   );
   return { ...lvl, routine: now && id !== now.id ? id : null };
 }
+
+/** The test's items in setup, in content order (fitnessLevel.test.js
+ * checks these against content/fitness_test.py). */
+export const TEST_KEYS = ['pushups', 'squats', 'plank'];
+
+/** The setup screens for the test, pushed just before Done: none when it
+ * is not offered, the offer alone until the person starts it, then one
+ * screen per move and the result. Answers live in `a.ftest`:
+ * { taking: true, results: { key: { value, move } }, use, routine }. */
+export function testSteps(a = {}, keys = TEST_KEYS) {
+  if (!testInSetup(a.screening, a.gender ?? null)) return [];
+  if (!a.ftest?.taking) return ['ftest'];
+  return ['ftest', ...keys.map((k) => `ftest_${k}`), 'ftest_result'];
+}

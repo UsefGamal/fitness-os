@@ -82,3 +82,15 @@ test('goal start, change and chart', () => {
   assert.equal(pts.at(-1).kg, 72);
   for (let i = 1; i < pts.length; i += 1) assert.ok(pts[i].kg <= pts[i - 1].kg, 'only ever down');
 });
+
+test('the fitness test comes after the job, just before Done, only after a clear check', () => {
+  const clear = Object.fromEntries(QUESTIONS.map((q) => [q.key, false]));
+  const offer = setupSteps({ gender: 'male', screening: clear }, TODAY);
+  assert.deepEqual(offer.slice(-3), ['job', 'ftest', 'done']);
+  const taking = setupSteps({ gender: 'male', screening: clear, ftest: { taking: true } }, TODAY);
+  assert.deepEqual(taking.slice(-7), ['job', 'ftest', 'ftest_pushups', 'ftest_squats', 'ftest_plank', 'ftest_result', 'done']);
+  assert.equal(nextStep(taking, 'ftest_result'), 'done');
+  assert.equal(prevStep(taking, 'done'), 'ftest_result');
+  assert.ok(!setupSteps({ gender: 'male', screening: null }, TODAY).includes('ftest'), 'check skipped');
+  assert.ok(!setupSteps({ gender: 'male', screening: { ...clear, heart: true } }, TODAY).includes('ftest'), 'doctor first');
+});

@@ -25,6 +25,7 @@ import { pushOverlay } from '../lib/overlays.js';
 import { finishTour } from '../lib/tour.js';
 import { answeredAll, screeningResult } from '../lib/safety.js';
 import SafetyQuestions from '../components/SafetyQuestions.jsx';
+import SetupFitnessTest from '../components/SetupFitnessTest.jsx';
 import { content, useData } from '../store/useData.js';
 
 const AGES = ageChoices();
@@ -80,18 +81,22 @@ export default function Setup({ onDone }) {
   const noCut = minor || screeningResult(a.screening || {}, a.gender ?? null).gates.no_deficit;
   // A new person has seen nothing older, so there is no "What's new" to
   // show them (the weight given here would otherwise count as history).
-  const finish = () => { update((d) => markSeen(finishSetup(d, content, a, today), APP.version)); onDone(); };
+  // The test's answers count only while it is offered (a later "yes" on
+  // the safety check takes it away, lib/fitnessLevel.js testInSetup).
+  const setupAnswers = steps.includes('ftest') ? a : { ...a, ftest: null };
+  const finish = () => { update((d) => markSeen(finishSetup(d, content, setupAnswers, today), APP.version)); onDone(); };
   const skipAll = () => { update((d) => markSeen(skipSetup(d, today), APP.version)); onDone(); };
   // Restoring goes straight to the backup page, so no tour on top of it.
   const restore = () => { update((d) => finishTour(skipSetup(d, today), today, { skipped: true })); window.location.hash = '#/settings/data'; onDone(); };
 
-  const routine = routineById(content, pickRoutine(a));
+  const planned = routineById(content, pickRoutine(a));
+  const routine = (setupAnswers.ftest?.use && routineById(content, setupAnswers.ftest.routine)) || planned;
   const goalDate = (a.goal === 'lose' || a.goal === 'recomp') && !noCut ? setupGoalDate(a.weight_kg, a.goal_kg, today) : null;
-  const preview = id === 'done' && bodyComplete(a, today) ? macroTargets(finishSetup(data, content, a, today), content.nutrition, today) : null;
+  const preview = id === 'done' && bodyComplete(a, today) ? macroTargets(finishSetup(data, content, setupAnswers, today), content.nutrition, today) : null;
   // "Your plan is ready" (BeFit item 12): the coming week the answers make.
   const doneWeek = id === 'done' ? (() => {
     try {
-      const after = finishSetup(data, content, a, today);
+      const after = finishSetup(data, content, setupAnswers, today);
       const T = activePlan(after, content);
       // The next seven days, from today.
       return [...weekView(today, T, [], after), ...weekView(addDays(today, 7), T, [], after)].filter((d) => d.date >= today).slice(0, 7);
@@ -110,7 +115,13 @@ export default function Setup({ onDone }) {
     goal: () => next({ goal: null, goal_kg: null }),
     goal_weight: () => next({ goal_kg: null }),
     job: () => next({ job: null }),
+    ftest: () => next({ ftest: null }),
+    ftest_result: () => next({ ftest: { ...a.ftest, use: false, routine: null } }),
   };
+  // Skip on a move's screen leaves that move out.
+  if (id.startsWith('ftest_') && id !== 'ftest_result') {
+    SKIP[id] = () => { const results = { ...(a.ftest?.results || {}) }; delete results[id.slice(6)]; next({ ftest: { ...a.ftest, results } }); };
+  }
   const skipSafety = () => { const after = { ...a, screening: null }; setA(after); go(afterSafety(steps)); };
   const onSkip = safetyKey ? skipSafety : SKIP[id];
 
@@ -276,8 +287,8 @@ export default function Setup({ onDone }) {
           <button type="button" className="story-round" aria-label={t('aria.more', { label: t('setup.days') })} disabled={i >= DAY_CHOICES.length - 1} onClick={step(1)}><Icon name="plus" /></button>
         </div>
         <div className="story-days-label">{t('story.daysLabel')}</div>
-        {routine ? (
-          <div className="story-info"><Icon name="dumbbell" /><div><div className="muted small">{t('setup.yourPlan')}</div><strong>{routine.name}</strong><div className="small" style={{ marginTop: 2 }}>{t(`why.${routine.id}`)}</div></div></div>
+        {planned ? (
+          <div className="story-info"><Icon name="dumbbell" /><div><div className="muted small">{t('setup.yourPlan')}</div><strong>{planned.name}</strong><div className="small" style={{ marginTop: 2 }}>{t(`why.${planned.id}`)}</div></div></div>
         ) : null}
         {nextBtn(() => next())}
       </>
@@ -289,6 +300,9 @@ export default function Setup({ onDone }) {
         {cards(JOBS.map((j) => ({ v: j, label: t(`job.${j}`), note: t(`story.jobNote.${j}`), icon: JOB_ICON[j] })), a.job, (v) => pick({ job: v }))}
       </>
     );
+  } else if (id.startsWith('ftest')) {
+    const beginnerOnly = minor || Boolean(a.screening && screeningResult(a.screening, a.gender ?? null).gates.beginner_only);
+    body = <SetupFitnessTest id={id} a={a} today={today} beginnerOnly={beginnerOnly} onNext={next} />;
   } else if (id === 'done') {
     body = (
       <>

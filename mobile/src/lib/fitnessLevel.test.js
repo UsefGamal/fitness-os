@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { bandFor, experienceFor, fitnessLevel, LEVELS, routineForLevel, suggestionAfterTest, testInSetup, whoFrom } from './fitnessLevel.js';
+import { bandFor, experienceFor, fitnessLevel, LEVELS, routineForLevel, suggestionAfterTest, TEST_KEYS, testInSetup, testSteps, whoFrom } from './fitnessLevel.js';
 import { emptyData } from './data.js';
 import { startRoutine } from './routines.js';
 import { content } from './testContent.js';
@@ -135,4 +135,15 @@ test('after a test: the routine that fits, or none when it is running', () => {
   assert.equal(suggestionAfterTest(gated, content, strong, today).routine, null, 'beginner_only keeps the starter plan');
   assert.equal(suggestionAfterTest({ ...base, program: { blocks: [] } }, content, strong, today).routine, null, 'nothing running');
   assert.equal(suggestionAfterTest(onStarter, content, {}, today), null);
+});
+
+test('setup test screens: none, the offer, then every move and the result', () => {
+  const clear = { heart: false, diabetes: false, bp_meds: false, kidney: false, eating: false, injury: false };
+  assert.deepEqual(TEST_KEYS, ITEMS.map((i) => i.key), 'same order as content');
+  assert.deepEqual(testSteps({ screening: null }), []);
+  assert.deepEqual(testSteps(), []);
+  assert.deepEqual(testSteps({ screening: { ...clear, heart: true }, gender: 'male' }), []);
+  assert.deepEqual(testSteps({ screening: clear, gender: 'male' }), ['ftest']);
+  assert.deepEqual(testSteps({ screening: clear, gender: 'male', ftest: null }), ['ftest']);
+  assert.deepEqual(testSteps({ screening: clear, gender: 'male', ftest: { taking: true } }), ['ftest', 'ftest_pushups', 'ftest_squats', 'ftest_plank', 'ftest_result']);
 });
