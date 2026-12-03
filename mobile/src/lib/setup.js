@@ -157,7 +157,9 @@ export function finishSetup(data, content, a, today) {
 export function questsOffForNew(data) {
   const modules = data.settings?.modules || {};
   if ('quests' in modules || (data.bonus_logs || []).length) return data;
-  return { ...data, settings: { ...(data.settings || {}), modules: { ...modules, quests: false } } };
+  // habits_invite: {} lets Home offer them once (FLOW-3); someone who
+  // turned Quests off themselves never gets the card.
+  return { ...data, settings: { ...(data.settings || {}), modules: { ...modules, quests: false }, habits_invite: {} } };
 }
 
 /** Skip everything: nothing set, kcal hidden, a "finish your setup" note. */
