@@ -5,63 +5,101 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.75',
+    version: '1.1.79',
     items: [
       { icon: 'moon', text: 'Ramadan: Home shows a ring counting down to iftar, then to suhoor through the night.' },
       { icon: 'moon', text: 'The Today widget counts down too.' },
     ],
   },
   {
-    version: '1.1.74',
+    version: '1.1.78',
     items: [
       { icon: 'info', text: 'Cook twice: make a meal double and tomorrow\'s same meal becomes the leftover.' },
       { icon: 'info', text: 'The shopping list buys double that day. Undo puts tomorrow back on the plan.' },
     ],
   },
   {
-    version: '1.1.73',
+    version: '1.1.77',
     items: [
       { icon: 'info', text: 'Progress photos: your last photo of that pose shows faintly over the new one, so you can line it up.' },
       { icon: 'info', text: 'Every 4 weeks Home reminds you to take new photos. Tap the cross for a week off.' },
     ],
   },
   {
-    version: '1.1.72',
+    version: '1.1.76',
     items: [
       { icon: 'info', text: 'Recovery now counts your hard sets: 1-2 sets need about a day, 3-9 two, 10 or more three.' },
     ],
   },
   {
-    version: '1.1.71',
+    version: '1.1.75',
     items: [
       { icon: 'info', text: 'Spoken cues: intervals and stretches now say each move, rest and what comes next out loud, so your phone can stay on the floor.' },
       { icon: 'info', text: 'It uses your phone\'s own voice and works offline. Turn it off in Settings > Training > Sounds.' },
     ],
   },
   {
-    version: '1.1.70',
+    version: '1.1.74',
     items: [
       { icon: 'info', text: 'New "Tafra week" widget: your week, sessions done and your streak, on the home screen.' },
       { icon: 'info', text: 'To add it, hold an empty spot on your home screen, tap Widgets, find Tafra and pick "Tafra week".' },
     ],
   },
   {
-    version: '1.1.69',
+    version: '1.1.73',
     items: [
       { icon: 'info', text: 'Do this again: open a past workout in History and start it again today, with the swaps you made that time.' },
     ],
   },
   {
-    version: '1.1.68',
+    version: '1.1.72',
     items: [
       { icon: 'info', text: 'Add food to any meal, on top of what you ate. A new Extra card holds snacks and drinks outside your meals.' },
       { icon: 'info', text: 'Same as yesterday: copy yesterday\'s meals onto today, all of them or just the ones you pick.' },
     ],
   },
   {
-    version: '1.1.67',
+    version: '1.1.71',
     items: [
       { icon: 'info', text: 'Sick or away? Pause a week from Stats and your streak waits for you. 4 pauses a year.' },
+    ],
+  },
+  {
+    version: '1.1.70',
+    items: [
+      { icon: 'info', text: 'The first tour is six stops now, one per page. Help > Show the tour again still walks through everything.' },
+      { icon: 'info', text: 'New here? Home has a card for habits and challenges. Tap Take a look, or the X to hide it.' },
+      { icon: 'info', text: 'Data & backups waits a week before it checks your weigh-ins and meals.' },
+      { icon: 'info', text: 'Small fixes: "1 weigh-in", the backup help points to the right menu, and Undo water only shows once there is some.' },
+    ],
+  },
+  {
+    version: '1.1.69',
+    items: [
+      { icon: 'info', text: 'Dumbbells and kettlebells go up 2.5 kg at a time, so the next weight is one you can find on the rack.' },
+      { icon: 'info', text: 'After a deload, one miss at the lighter weight no longer drops it again.' },
+      { icon: 'info', text: 'A very light weight is held instead of dropping to 0 kg.' },
+      { icon: 'info', text: 'Your last recovery week is remembered after you switch plans.' },
+      { icon: 'info', text: 'Shopping ticks stay with the list you ticked them on.' },
+      { icon: 'info', text: 'A session logged later in the day goes into Health Connect at your evening time, not on top of the morning one.' },
+    ],
+  },
+  {
+    version: '1.1.68',
+    items: [
+      { icon: 'info', text: 'A cut with no goal date, or one that has passed, now uses the safe pace instead of maintenance. Meals asks you to pick a date.' },
+      { icon: 'info', text: 'A new goal counts its pace from the day you set it.' },
+      { icon: 'info', text: 'Recomp stays within 15% of maintenance, even after weekly cuts.' },
+      { icon: 'info', text: 'After a goal, a held week in the step back up is added to the end instead of skipped.' },
+      { icon: 'info', text: 'Meals logged as Other food no longer count toward the weekly calorie check.' },
+      { icon: 'info', text: 'Watch calories only count days with 5,000 steps or more.' },
+    ],
+  },
+  {
+    version: '1.1.67',
+    items: [
+      { icon: 'info', text: 'Pop-ups close with an X in the corner. Done no longer sits on the Finish workout sheet, where it looked like Save.' },
+      { icon: 'info', text: 'With TalkBack on, swiping stays inside the open pop-up or the tour, not on the page behind it.' },
     ],
   },
   {
