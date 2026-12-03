@@ -63,6 +63,10 @@ jobs:
       # QA-5: the native code's plain helpers (mobile/android/app/src/test).
       - name: Native unit tests
         working-directory: mobile/android
+        env:
+          # Same as the debug build, so Gradle reuses its compiled classes.
+          APK_VERSION_CODE: ${{ github.run_number }}
+          APK_VERSION_NAME: 0.4.${{ github.run_number }}
         run: ./gradlew --no-daemon testDebugUnitTest
 
       - name: Check debug APK installs beside the real app
