@@ -7,7 +7,8 @@ import { logBody } from './data.js';
 import { addDays } from './dates.js';
 import { saveProfile } from './macros.js';
 import { levelFromSetup } from './levels.js';
-import { startRoutine } from './routines.js';
+import { saveTest } from './fitnessTest.js';
+import { routineById, startRoutine } from './routines.js';
 import { applyScreening, skipScreening } from './safety.js';
 import { isTime, setTimes } from './times.js';
 import { setTraining } from './training.js';
@@ -102,7 +103,7 @@ export function bodyComplete(a, today = new Date().toISOString().slice(0, 10)) {
 }
 
 /** Apply the answers. `a`: { gender, birth_year, height_cm, weight_kg,
- * goal, goal_kg, where, days, experience, job, name, session_time, session_varies, screening };
+ * goal, goal_kg, where, days, experience, job, name, session_time, session_varies, screening, ftest };
  * any may be missing (skipped). `screening` is the safety check's answers
  * ({ key: true | false }); without it every limit is on (lib/safety.js). The weight is also the first weigh-in (UX-30), the name
  * feeds the greeting and the time sets when reminders come (UX-31).
@@ -138,10 +139,15 @@ export function finishSetup(data, content, a, today) {
   if (isTime(a.session_time)) d = setTimes(d, { session_time: a.session_time });
   if (a.session_varies === true) d = setTimes(d, { session_varies: true });
   if (a.weight_kg > 0 && !bodyErrors({ weight_kg: a.weight_kg }, today).weight_kg) d = logBody(d, { log_date: today, weight_kg: Number(a.weight_kg) });
-  const routine = pickRoutine(a);
+  // The fitness test in setup (lib/fitnessLevel.js): its results are the
+  // first test, and "Use this plan" picks the routine its level fits.
+  const FT = content.training?.fitness_test;
+  if (FT && a.ftest?.results) d = saveTest(d, today, a.ftest.results, FT.items);
+  const tested = a.ftest?.use === true ? routineById(content, a.ftest.routine) : null;
+  const routine = tested ? tested.id : pickRoutine(a);
   d = startRoutine(d, content, routine, today);
   if (goal === 'gain') d = withMainSet(d);
-  d = setTraining(d, { level: levelFromSetup(a.experience) });
+  d = setTraining(d, { level: tested ? (tested.level === 'intermediate' ? 'intermediate' : 'beginner') : levelFromSetup(a.experience) });
   d = a.screening ? applyScreening(d, a.screening, today, a.gender ?? null) : skipScreening(d, today);
   d = questsOffForNew(d);
   return {

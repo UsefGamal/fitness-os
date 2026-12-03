@@ -12,13 +12,13 @@
  "exercises": [
   {
    "id": 1,
-   "name": "15° Incline DB Press",
+   "name": "15\u00b0 Incline DB Press",
    "muscle_group": "Chest",
    "equipment": "Dumbbell"
   },
   {
    "id": 2,
-   "name": "30° Incline DB Press",
+   "name": "30\u00b0 Incline DB Press",
    "muscle_group": "Chest",
    "equipment": "Dumbbell"
   },
@@ -150,7 +150,7 @@
   },
   {
    "id": 24,
-   "name": "45° Hip Extension",
+   "name": "45\u00b0 Hip Extension",
    "muscle_group": "Legs",
    "equipment": "Bodyweight"
   },
@@ -315,7 +315,7 @@
   {
    "id": 1,
    "log_date": "2026-09-01",
-   "weight_kg": 103,
+   "weight_kg": 96,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -327,7 +327,7 @@
   {
    "id": 2,
    "log_date": "2026-09-08",
-   "weight_kg": 102.1,
+   "weight_kg": 95.1,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -339,7 +339,7 @@
   {
    "id": 3,
    "log_date": "2026-09-15",
-   "weight_kg": 101.2,
+   "weight_kg": 94.2,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -351,7 +351,7 @@
   {
    "id": 4,
    "log_date": "2026-09-22",
-   "weight_kg": 100.3,
+   "weight_kg": 93.3,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -363,7 +363,7 @@
   {
    "id": 5,
    "log_date": "2026-09-29",
-   "weight_kg": 99.4,
+   "weight_kg": 92.4,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -375,7 +375,7 @@
   {
    "id": 6,
    "log_date": "2026-10-06",
-   "weight_kg": 98.5,
+   "weight_kg": 91.5,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -387,7 +387,7 @@
   {
    "id": 7,
    "log_date": "2026-10-13",
-   "weight_kg": 97.6,
+   "weight_kg": 90.6,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -399,7 +399,7 @@
   {
    "id": 8,
    "log_date": "2026-10-20",
-   "weight_kg": 96.7,
+   "weight_kg": 89.7,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -411,7 +411,7 @@
   {
    "id": 9,
    "log_date": "2026-10-27",
-   "weight_kg": 95.8,
+   "weight_kg": 88.8,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -423,7 +423,7 @@
   {
    "id": 10,
    "log_date": "2026-11-03",
-   "weight_kg": 94.9,
+   "weight_kg": 87.9,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -915,7 +915,7 @@
    "id": "g1",
    "set_on": "2026-09-01",
    "direction": "lose",
-   "start_weight_kg": 103,
+   "start_weight_kg": 96,
    "target_low_kg": 75,
    "target_high_kg": 80,
    "target_date": "2027-03-15",
@@ -1057,7 +1057,7 @@
       "cardio_after": null,
       "exercises": [
        {
-        "name": "15° Incline DB Press",
+        "name": "15\u00b0 Incline DB Press",
         "warm_up_sets": "2-3",
         "warm_up_reps": "8-10",
         "warm_up_rest": "1m",
@@ -1309,8 +1309,8 @@
        "1-Arm Triceps Pushdown 1x12-15",
        "Scapula Push Plus 2x5-10",
        "Kneeling Cable Lateral Raise 1x12-15",
-       "30° Incline DB Press 1x4-6 at 20-90%",
-       "30° Incline DB Press 2x2 at 20-90%"
+       "30\u00b0 Incline DB Press 1x4-6 at 20-90%",
+       "30\u00b0 Incline DB Press 2x2 at 20-90%"
       ],
       "warmup_items": [
        {
@@ -1364,14 +1364,14 @@
         "video": "https://youtube.com/shorts/C_3CvsW4Hvk"
        },
        {
-        "name": "30° Incline DB Press",
+        "name": "30\u00b0 Incline DB Press",
         "sets": 1,
         "reps": "4-6",
         "rest": "1.5m",
         "warm_up_pct": "20-90"
        },
        {
-        "name": "30° Incline DB Press",
+        "name": "30\u00b0 Incline DB Press",
         "sets": 2,
         "reps": "2",
         "rest": "2m",
@@ -1399,7 +1399,7 @@
         "rest_sec": 90
        },
        {
-        "name": "30° Incline DB Press",
+        "name": "30\u00b0 Incline DB Press",
         "sets": 2,
         "reps": "6-8",
         "rest": "3m",
@@ -1728,7 +1728,7 @@
         "rest_sec": 90
        },
        {
-        "name": "45° Hip Extension",
+        "name": "45\u00b0 Hip Extension",
         "sets": 2,
         "reps": "8-10",
         "rest": "1.5m",

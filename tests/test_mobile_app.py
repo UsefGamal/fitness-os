@@ -44,6 +44,14 @@ def test_manifest_declares_the_phase4_pieces():
     assert "android.intent.action.VIEW_PERMISSION_USAGE" in MANIFEST
 
 
+def test_no_internet_permission():
+    """Offline app (pentest, 3 Dec 2026): INTERNET is removed, even if a plugin's manifest adds it."""
+    lines = [line for line in MANIFEST.splitlines() if 'android.permission.INTERNET"' in line]
+    assert lines and all('tools:node="remove"' in line for line in lines)
+    assert "ACCESS_NETWORK_STATE" not in MANIFEST
+    assert 'xmlns:tools="http://schemas.android.com/tools"' in MANIFEST
+
+
 def test_health_permissions_are_only_what_the_app_uses():
     health = sorted(line.split('"')[1] for line in MANIFEST.splitlines() if "android.permission.health." in line)
     assert health == [

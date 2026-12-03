@@ -7,7 +7,7 @@ import test from 'node:test';
 const FOLDER = 'fitness-os-fake-backup-folder';
 const GRANT = 'fitness-os-fake-backup-granted';
 localStorage.clear();
-localStorage.setItem('fitness-os-data-v1', readFileSync(new URL('../lib/fixtures/v1-yusuf-like.json', import.meta.url), 'utf8'));
+localStorage.setItem('fitness-os-data-v1', readFileSync(new URL('../lib/fixtures/v1-sample.json', import.meta.url), 'utf8'));
 localStorage.setItem(FOLDER, JSON.stringify({ 'holiday.jpg': 'JPEG' }));
 const { useData } = await import('./useData.js');
 const AB = await import('./autoBackup.js');

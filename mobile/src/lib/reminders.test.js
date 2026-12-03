@@ -125,3 +125,44 @@ test('BeFit 7: a day with its own time, a day turned off, and days set while the
   const v = plannedReminders('2026-11-03', content, now, [], {}, { ...base, session_varies: true, day_times: { wednesday: '18:30' } }).filter((x) => x.id < 2000);
   assert.deepEqual(v.map((x) => x.at.getDate()), [4, 11]);
 });
+
+test('bedtime reminder: off at first, then 9 h before a morning session, the night before', async () => {
+  const { defaultTimes } = await import('./times.js');
+  const now = new Date(2026, 10, 3, 5, 0); // Tue 3 Nov 05:00, a rest day; Wed is Push at 07:00
+  const base = defaultTimes(content);
+  assert.equal(base.remind_bedtime, false);
+  assert.equal(plannedReminders('2026-11-03', content, now, [], {}, base).filter((x) => x.id >= 4000).length, 0);
+  const r = plannedReminders('2026-11-03', content, now, [], {}, { ...base, remind_bedtime: true }).filter((x) => x.id >= 4000);
+  assert.equal(r[0].title, 'Time to wind down');
+  assert.equal(r[0].at.getDate(), 3);
+  assert.equal(r[0].at.getHours(), 22);
+  assert.equal(r[0].at.getMinutes(), 0);
+  assert.match(r[0].body, /In bed by 22:30 .* Push at 07:00/);
+  // Never the night before a rest day: no bedtime lands on a training day's eve unless one follows.
+  const workouts = plannedReminders('2026-11-03', content, now, [], {}, base).filter((x) => x.id < 2000);
+  assert.equal(r.length, workouts.length);
+});
+
+test('bedtime reminder: none before an evening or afternoon session, none for a done day', async () => {
+  const { defaultTimes } = await import('./times.js');
+  const now = new Date(2026, 10, 3, 5, 0);
+  for (const time of ['18:00', '11:30', '09:00', '04:30']) {
+    const r = plannedReminders('2026-11-03', content, now, [], {}, { ...defaultTimes(content), session_time: time, remind_bedtime: true });
+    assert.equal(r.filter((x) => x.id >= 4000).length, 0, time);
+  }
+  // The window's edges land at 20:00 and 23:30 the evening before.
+  for (const [time, h, m] of [['05:00', 20, 0], ['08:30', 23, 30]]) {
+    const r = plannedReminders('2026-11-03', content, now, [], {}, { ...defaultTimes(content), session_time: time, remind_bedtime: true }).filter((x) => x.id >= 4000);
+    assert.deepEqual([r[0].at.getDate(), r[0].at.getHours(), r[0].at.getMinutes()], [3, h, m], time);
+  }
+  const done = { workouts: new Set(['2026-11-04']) };
+  const r = plannedReminders('2026-11-03', content, now, [], {}, { ...defaultTimes(content), remind_bedtime: true }, done);
+  assert.ok(!r.some((x) => x.id >= 4000 && x.at.getDate() === 3));
+});
+
+test('bedFor: lights out 8.5 h before the session, across midnight', async () => {
+  const { bedFor } = await import('./reminders.js');
+  assert.equal(bedFor('07:00'), '22:30');
+  assert.equal(bedFor('05:00'), '20:30');
+  assert.equal(bedFor('11:30'), '03:00');
+});

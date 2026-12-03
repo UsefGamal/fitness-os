@@ -10,14 +10,16 @@ import { Capacitor } from '@capacitor/core';
 Capacitor.getPlatform = () => 'android';
 const calls = [];
 let refuse = new Set();
+let written = [];
+let deleted = null;
 globalThis.__capacitorPlugins.Health = {
   readWeights: async () => { calls.push('readWeights'); if (refuse.has('weights')) throw new Error('SecurityException'); return { weights: [] }; },
-  writeWorkouts: async ({ workouts }) => { calls.push(`writeWorkouts:${workouts.length}`); if (refuse.has('workouts')) throw new Error('SecurityException'); return {}; },
-  deleteWorkouts: async () => ({}),
+  writeWorkouts: async ({ workouts }) => { written = workouts; calls.push(`writeWorkouts:${workouts.length}`); if (refuse.has('workouts')) throw new Error('SecurityException'); return {}; },
+  deleteWorkouts: async (arg) => { deleted = arg; return {}; },
   readDaily: async () => ({ days: [] }),
 };
 localStorage.clear();
-const data = JSON.parse(readFileSync(new URL('../lib/fixtures/v1-yusuf-like.json', import.meta.url), 'utf8'));
+const data = JSON.parse(readFileSync(new URL('../lib/fixtures/v1-sample.json', import.meta.url), 'utf8'));
 data.settings = { ...data.settings, health: { enabled: true, weights_since: 5, workouts_since: 0 } };
 localStorage.setItem('fitness-os-data-v1', JSON.stringify(data));
 const { useData } = await import('./useData.js');
@@ -46,4 +48,23 @@ test('both allowed: a normal sync', async () => {
   const r = await syncHealth();
   assert.equal(typeof r.weighIns, 'number');
   assert.ok(h().workouts_since > 0);
+});
+
+test('an upgraded copy keeps its old record ids and rewrites every record once (AND-3, AND-04)', async () => {
+  refuse = new Set();
+  assert.equal(h().record_key, '', 'it shared workouts before: old ids kept');
+  assert.ok(written.length > 0);
+  assert.ok(written.every((w) => w.key === `fitness-os-workout-${w.id}`));
+  assert.equal(h().record_gen, 2);
+  // Once done, a normal sync only sends what is new.
+  written = [];
+  await syncHealth();
+  assert.equal(written.length, 0);
+});
+
+test('a keyed copy writes and deletes by its own key', async () => {
+  useData.getState().update((d) => ({ ...d, settings: { ...d.settings, health: { ...healthSettings(d), record_key: 'k9', deleted_workouts: [4] } } }));
+  await syncHealth({ all: true });
+  assert.ok(written.every((w) => w.key === `fitness-os-workout-k9-${w.id}`));
+  assert.deepEqual(deleted, { ids: [4], keys: ['fitness-os-workout-k9-4'] });
 });

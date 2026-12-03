@@ -12,6 +12,7 @@ import PrivacyPage from '../components/PrivacyPage.jsx';
 import AutoBackup from '../components/AutoBackup.jsx';
 import { DataHealth } from '../components/DataHealth.jsx';
 import { dateRange } from '../lib/autoBackup.js';
+import { recordKeyFor } from '../lib/health.js';
 import { longDate, todayISO } from '../lib/dates.js';
 import * as D from '../lib/data.js';
 import { MODULES } from '../lib/data.js';
@@ -30,11 +31,12 @@ import { UnlockSheet } from '../components/PassphraseSheets.jsx';
 import { ImportError, keepSafety, loosenedGates, MAX_FILE_BYTES, parseDataFile, summarize, toDataFile, toShareCopy } from '../lib/dataFile.js';
 import { saveExport } from '../store/mirror.js';
 import { slotLabel } from '../lib/meals.js';
-import { isTime, leadText, REMIND_CHOICES, sessionTimeOn, setDayTime, setTimes, timesOf, WEEKDAYS } from '../lib/times.js';
+import { isTime, leadText, REMIND_CHOICES, sessionTimeOn, setDayTime, setTimes, shiftTime, timesOf, WEEKDAYS } from '../lib/times.js';
+import { BEDTIME_LEAD } from '../lib/reminders.js';
 import { Health, installer, isNative, signingCode } from '../store/native.js';
 import { healthSettings, syncHealth } from '../store/phoneSync.js';
 import { enableReminders, scheduleReminders } from '../store/notify.js';
-import { content, useData } from '../store/useData.js';
+import { content, flushSave, useData } from '../store/useData.js';
 import { gatesOn, isMinorNow, screeningState, setHide } from '../lib/safety.js';
 import Screening from './Screening.jsx';
 import RamadanSettings from '../components/RamadanSettings.jsx';
@@ -115,7 +117,9 @@ export default function Settings() {
         setMsg('Health Connect needs both permissions: read weight and write exercise.');
         return;
       }
-      setHealth({ enabled: true, weights_since: 0, workouts_since: 0 });
+      // Its key is picked before workouts_since is reset (lib/health.js, AND-3).
+      setHealth({ enabled: true, record_key: recordKeyFor(health), weights_since: 0, workouts_since: 0 });
+      flushSave(); // the key is on the phone before any record uses it
       const r = await syncHealth({ all: true });
       setMsg(r ? `Health Connect on. Added ${n(r.weighIns, 'weigh-in')} and shared ${n(r.workouts, 'workout')}.` : 'Health Connect on.');
     } catch (err) {
@@ -663,6 +667,7 @@ function PickRow({ label, value, options, onChange }) {
 /** Settings → Training, in four sections that fold: Rest & workout (open),
  * Equipment & experience, Sounds & vibration, Advanced. */
 function TrainingSettings({ data, update }) {
+  const navigate = useNavigate();
   const t = trainingSettings(data);
   const set = (changes) => update((d) => setTraining(d, changes));
   const rest = REST_CHOICES.map((sec) => [sec, clock(sec)]);
@@ -685,6 +690,9 @@ function TrainingSettings({ data, update }) {
         <div className="section-label">{tr('levels.title')}</div>
         <div className="seg" role="group" aria-label={tr('levels.title')} style={{ margin: '0 0 8px' }}>
           {LEVELS.map((l) => <button key={l} type="button" className={t.level === l ? 'on' : ''} aria-pressed={t.level === l} onClick={() => set({ level: t.level === l ? null : l })}>{tr(`levels.short.${l}`)}</button>)}
+        </div>
+        <div className="list">
+          <button type="button" className="list-row" onClick={() => navigate('/stats/fitness-test')}><Icon name="timer" /><div className="grow"><div>{tr('ftest.settingsRow')}</div><div className="meta">{tr('ftest.settingsNote')}</div></div><Icon name="chev" className="icon chev" /></button>
         </div>
         <EquipmentPicker />
       </Fold>
@@ -794,6 +802,7 @@ function TimesSettings({ data, update, toggleReminders }) {
             <Choice label="Before a session" value={t.remind_before} onChange={(v) => set({ remind_before: Number(v) })} options={REMIND_CHOICES.map((m) => [m, m ? `${m} min` : 'At start time'])} />
             {t.session_varies && !Object.values(t.day_times).some(isTime) ? null : <Toggle on={t.remind_workouts !== false} onClick={() => set({ remind_workouts: t.remind_workouts === false })} title="Morning session" note={Object.keys(t.day_times).length ? tr('times.remindPerDay', { lead: leadText(t.remind_before) }) : `${leadText(t.remind_before)} ${t.session_time} on training days`} />}
             <Toggle on={t.remind_evening !== false} onClick={() => set({ remind_evening: t.remind_evening === false })} title="Evening session" note={`${leadText(t.remind_before)} ${t.evening_time} when one is planned`} />
+            <Toggle on={t.remind_bedtime === true} onClick={() => set({ remind_bedtime: t.remind_bedtime !== true })} title={tr('times.bedtime')} note={t.session_varies || Object.keys(t.day_times).length ? tr('times.bedtimeNoteDays') : tr('times.bedtimeNote', { at: shiftTime(t.session_time, -BEDTIME_LEAD).time, time: t.session_time })} />
             <Toggle on={t.remind_meals === true} onClick={() => set({ remind_meals: t.remind_meals !== true })} title="Meals" note="At each meal time below" />
             <ReminderCheck />
           </>

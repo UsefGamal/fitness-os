@@ -8,7 +8,7 @@ import { CURRENT_SCHEMA } from '../lib/migrate.js';
 
 const KEY = 'fitness-os-data-v1';
 const FS = 'fitness-os-fake-fs';
-const v1 = readFileSync(new URL('../lib/fixtures/v1-yusuf-like.json', import.meta.url), 'utf8');
+const v1 = readFileSync(new URL('../lib/fixtures/v1-sample.json', import.meta.url), 'utf8');
 const files = () => JSON.parse(localStorage.getItem(FS) || '{}');
 const tick = (ms) => new Promise((r) => setTimeout(r, ms));
 

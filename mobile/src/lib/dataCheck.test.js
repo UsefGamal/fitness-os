@@ -9,7 +9,7 @@ import { backfillEaten, tickMeal, mealDayFor } from './meals.js';
 import { migrate } from './migrate.js';
 import { content } from './testContent.js';
 
-const v1 = () => JSON.parse(readFileSync(new URL('./fixtures/v1-yusuf-like.json', import.meta.url), 'utf8'));
+const v1 = () => JSON.parse(readFileSync(new URL('./fixtures/v1-sample.json', import.meta.url), 'utf8'));
 const yusuf = () => migrate(v1(), content);
 
 test('the hash is 8 hex characters and the known FNV-1a values hold', () => {

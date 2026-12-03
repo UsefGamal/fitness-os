@@ -486,7 +486,7 @@ public class RestTimerService extends Service {
         if (ls != null) ls.onChanged(endsAt, pausedLeft, label);
     }
 
-    private static String clock(long ms) {
+    static String clock(long ms) {
         long s = Math.max(0, (ms + 999) / 1000);
         return (s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
     }
@@ -598,8 +598,10 @@ public class RestTimerService extends Service {
     }
 
     /** The state line on the (always dark) rest card: recovery blue and caution amber, as in the app. */
-    private static final int RESTING_COLOR = Color.parseColor("#60a5fa");
-    private static final int PAUSED_COLOR = Color.parseColor("#ffb340");
+    // Plain ARGB ints, not Color.parseColor: class setup stays free of Android
+    // calls, so the JVM unit tests can load this class (RestTimerServiceTest).
+    private static final int RESTING_COLOR = 0xFF60A5FA; // #60a5fa
+    private static final int PAUSED_COLOR = 0xFFFFB340; // #ffb340
 
     private Notification placeholder() {
         return new NotificationCompat.Builder(this, CHANNEL_RUNNING)

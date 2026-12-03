@@ -195,3 +195,23 @@ test('setup turns Quests off for a new install and leaves anyone else alone', ()
   const chose = { ...fresh, settings: { ...fresh.settings, modules: { ...fresh.settings.modules, quests: true } } };
   assert.equal(questsOffForNew(chose), chose);
 });
+
+test('the fitness test in setup: its results are saved, "Use this plan" picks the routine', () => {
+  const clear = Object.fromEntries(QUESTIONS.map((q) => [q.key, false]));
+  const results = { pushups: { value: 30, move: 'Push-up' }, squats: { value: 45, move: 'Bodyweight Squat' } };
+  const a = { ...BODY, goal: 'recomp', where: 'gym', days: 3, experience: 'new', screening: clear };
+  const used = finishSetup(emptyData(content), content, { ...a, ftest: { taking: true, results, use: true, routine: 'full-body-3' } }, TODAY);
+  assert.equal(activeBlock(used).template_id, 'full-body-3');
+  assert.equal(used.settings.training.level, 'intermediate');
+  assert.equal(used.setup.routine, 'full-body-3');
+  assert.deepEqual(used.fitness_tests, [{ date: TODAY, results }]);
+  const kept = finishSetup(emptyData(content), content, { ...a, ftest: { taking: true, results, use: false, routine: 'full-body-3' } }, TODAY);
+  assert.equal(activeBlock(kept).template_id, 'starter-3', 'Keep: the plan from the answers');
+  assert.equal(kept.settings.training.level, 'beginner');
+  assert.equal(kept.fitness_tests.length, 1, 'the results are kept either way');
+  const bad = finishSetup(emptyData(content), content, { ...a, ftest: { use: true, routine: 'no-such-plan', results: { pushups: { value: -4 } } } }, TODAY);
+  assert.equal(activeBlock(bad).template_id, 'starter-3', 'an unknown routine falls back');
+  assert.ok(!bad.fitness_tests?.length, 'nothing valid, nothing saved');
+  const none = finishSetup(emptyData(content), content, a, TODAY);
+  assert.ok(!none.fitness_tests?.length);
+});

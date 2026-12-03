@@ -8,7 +8,7 @@ const FOLDER = 'fitness-os-fake-backup-folder';
 const KEYS = 'fitness-os-fake-backup-key';
 const PASS = 'blue kettle seven hills';
 localStorage.clear();
-localStorage.setItem('fitness-os-data-v1', readFileSync(new URL('../lib/fixtures/v1-yusuf-like.json', import.meta.url), 'utf8'));
+localStorage.setItem('fitness-os-data-v1', readFileSync(new URL('../lib/fixtures/v1-sample.json', import.meta.url), 'utf8'));
 localStorage.setItem('fitness-os-fake-backup-synced', '1');
 const { useData } = await import('./useData.js');
 const AB = await import('./autoBackup.js');
