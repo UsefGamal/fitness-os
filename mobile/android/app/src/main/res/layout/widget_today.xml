@@ -75,6 +75,17 @@
         android:textSize="13sp"
         android:visibility="gone" />
 
+    <!-- Ramadan (UX compare item 14): counts down to iftar, then suhoor. -->
+    <Chronometer
+        android:id="@+id/widget_fast"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:maxLines="1"
+        android:textColor="#C6F432"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/widget_meal"
         android:layout_width="match_parent"

@@ -48,6 +48,7 @@ import { comeback, hideBack, missedYesterday, showBack, skipMissed, skipToday, s
 import { dismissWrap, weekShortLine, weekStats, wrapWeek } from '../lib/weekStats.js';
 import { WrapCard, WrapSheet } from '../components/WrapUp.jsx';
 import FirstWeekCard from '../components/FirstWeekCard.jsx';
+import RamadanRing from '../components/RamadanRing.jsx';
 import { HabitLine } from '../components/Habits.jsx';
 import { ChallengeLine } from '../components/ChallengeBits.jsx';
 import { activeChallenge, challengeState } from '../lib/challenges.js';
@@ -224,7 +225,7 @@ export default function Today() {
         </Link>
       ) : null}
       {ramadanActive(data, today) ? (
-        <div className="card small banner" role="note"><span className="chip accent">{t('ramadan.chip')}</span> <span className="muted">{t('ramadan.homeNote', { time: times.session_time })}</span></div>
+        <RamadanRing data={data} note={t('ramadan.homeNote', { time: times.session_time })} />
       ) : null}
       {afterRamadan(data, today) ? (
         <div className="card small banner" role="note"><span className="chip accent">{t('ramadan.afterChip')}</span> <span className="muted">{t('ramadan.afterEid')}</span></div>

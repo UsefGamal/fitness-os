@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { emptyData } from './data.js';
 import { macroTargets } from './macros.js';
-import { AFTER_EID_DAYS, afterRamadan, dropFastingReminders, deficitShare, effectiveTimes, goalSlipDays, isFasting, LAST_TIME, mealDay, RAMADAN_DEFICIT_SHARE, ramadanActive, ramadanOf, ramadanSet, setRamadan, setRamadanDate, SUGGESTED_DATES, switchRamadan } from './ramadan.js';
+import { AFTER_EID_DAYS, afterRamadan, dropFastingReminders, deficitShare, effectiveTimes, goalSlipDays, isFasting, LAST_TIME, mealDay, RAMADAN_DEFICIT_SHARE, ramadanActive, ramadanOf, ramadanSet, setRamadan, setRamadanDate, SUGGESTED_DATES, switchRamadan, fastCountdown } from './ramadan.js';
 import { plannedReminders } from './reminders.js';
 import { content } from './testContent.js';
 import { weekStats, wrapDue, weekText } from './weekStats.js';
@@ -201,4 +201,19 @@ test('picking a first day after the last day keeps Ramadan on and moves the last
   // Inside the range only that end moves.
   assert.deepEqual([ramadanOf(setRamadanDate(d, 'to', '2027-03-01')).from, ramadanOf(setRamadanDate(d, 'to', '2027-03-01')).to], ['2027-02-08', '2027-03-01']);
   assert.equal(setRamadanDate(d, 'from', 'soon'), d);
+});
+
+test('the fast countdown: to iftar while fasting, to suhoor through the night', () => {
+  const r = { suhoor: '04:15', iftar: '17:45' };
+  assert.deepEqual(fastCountdown(r, '04:15'), { to: 'iftar', at: '17:45', left: 810, progress: 0 });
+  const noon = fastCountdown(r, '12:00');
+  assert.equal(noon.to, 'iftar');
+  assert.equal(noon.left, 345);
+  assert.ok(Math.abs(noon.progress - 465 / 810) < 1e-9);
+  assert.deepEqual(fastCountdown(r, '17:45'), { to: 'suhoor', at: '04:15', left: 630, progress: 0 });
+  const late = fastCountdown(r, '23:00');
+  assert.equal(late.left, 315);
+  const early = fastCountdown(r, '03:15');
+  assert.equal(early.to, 'suhoor');
+  assert.equal(early.left, 60);
 });

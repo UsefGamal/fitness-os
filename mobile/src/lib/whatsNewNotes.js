@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.75',
+    items: [
+      { icon: 'moon', text: 'Ramadan: Home shows a ring counting down to iftar, then to suhoor through the night.' },
+      { icon: 'moon', text: 'The Today widget counts down too.' },
+    ],
+  },
+  {
     version: '1.1.74',
     items: [
       { icon: 'info', text: 'Cook twice: make a meal double and tomorrow\'s same meal becomes the leftover.' },
