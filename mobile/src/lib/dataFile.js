@@ -17,6 +17,7 @@ import { seedExercises, defaultSettings } from './data.js';
 import { CURRENT_SCHEMA, migrate, NewerSchemaError, schemaOf } from './migrate.js';
 import { cleanTests } from './fitnessTest.js';
 import { cleanSet } from './sets.js';
+import { pantryList } from './pantry.js';
 
 export const FILE_FORMAT = 'fitness-os-export';
 /** "Share a copy" (P14-14): a file to show someone, never to restore. */
@@ -132,6 +133,7 @@ export function parseDataFile(text, content, { trusted = false } = {}) {
     shopping: isObject(raw.shopping) && Array.isArray(raw.shopping.checked) ? raw.shopping : { week: null, checked: [] },
     settings: { ...defaultSettings(), ...settings, modules: { ...defaultSettings().modules, ...(settings.modules || {}) } },
   };
+  if (raw.pantry !== undefined) cleaned.pantry = pantryList(raw);
   if (Array.isArray(raw.progress_photos)) {
     cleaned.progress_photos = raw.progress_photos.filter((ph) => isObject(ph) && isPhotoFile(ph.file));
   }

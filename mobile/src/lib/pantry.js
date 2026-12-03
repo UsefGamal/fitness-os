@@ -11,16 +11,22 @@ const baseOf = (key) => String(key || '').split('|')[0].trim().toLowerCase().sli
 /** The marked staples, checked like anything read from a file. */
 export function pantryList(data) {
   if (!Array.isArray(data?.pantry)) return [];
-  return [...new Set(data.pantry.filter((k) => typeof k === 'string').map(baseOf).filter(Boolean))].slice(0, MAX_PANTRY);
+  return [...new Set(data.pantry.slice(0, MAX_PANTRY * 2).filter((k) => typeof k === 'string').map(baseOf).filter(Boolean))].slice(0, MAX_PANTRY);
 }
 
-/** Mark or unmark a list item (its key, "olive oil|ml") as always at home. */
+export const isStaple = (data, key) => pantryList(data).includes(baseOf(key));
+export const pantryFull = (data) => pantryList(data).length >= MAX_PANTRY;
+
+/** Mark or unmark a list item (its key, "olive oil|ml") as always at home.
+ * A new mark takes its tick off the basket; past MAX_PANTRY nothing changes. */
 export function togglePantry(data, key) {
   const base = baseOf(key);
   if (!base) return data;
   const list = pantryList(data);
-  const next = list.includes(base) ? list.filter((k) => k !== base) : [...list, base].slice(-MAX_PANTRY);
-  return { ...data, pantry: next };
+  if (list.includes(base)) return { ...data, pantry: list.filter((k) => k !== base) };
+  if (list.length >= MAX_PANTRY) return data;
+  const shopping = Array.isArray(data.shopping?.checked) ? { ...data.shopping, checked: data.shopping.checked.filter((k) => baseOf(k) !== base) } : data.shopping;
+  return { ...data, pantry: [...list, base], ...(shopping ? { shopping } : {}) };
 }
 
 /** The list's groups without the staples, and the staples found this week. */

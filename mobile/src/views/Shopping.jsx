@@ -12,7 +12,7 @@ import { picksFrom, shoppingList, shoppingStart } from '../lib/shopping.js';
 import { content, useData } from '../store/useData.js';
 import { useToday } from '../store/today.js';
 import { shoppingDay } from '../lib/leftovers.js';
-import { listText, splitPantry, togglePantry } from '../lib/pantry.js';
+import { isStaple, listText, pantryFull, splitPantry, togglePantry } from '../lib/pantry.js';
 import { shareText } from '../store/share.js';
 import { announce } from '../lib/announce.js';
 
@@ -34,17 +34,22 @@ export default function Shopping() {
     return shoppingList(week, content.nutrition, 7, picksFrom(data.meal_logs), planStart, dayOf);
   }, [today, week, data, planStart]);
   // Staples always at home leave the list (lib/pantry.js).
-  const { groups, atHome } = splitPantry(all, data);
+  // While marking, every row stays where it is (marked ones lit), and the
+  // staples move to "At home already" once Done is tapped.
   const [staples, setStaples] = useState(false); // marking staples instead of ticking
+  const split = splitPantry(all, data);
+  const groups = staples ? all : split.groups;
+  const atHome = staples ? [] : split.atHome;
+  const toBuy = split.groups;
   const checked = D.shoppingChecked(data, week);
-  const text = listText(groups, checked, t('shop.shareTitle', { from: formatDate(week), to: formatDate(addDays(week, 6)) }));
-  const total = groups.reduce((n, g) => n + g.items.length, 0);
-  const got = groups.reduce((n, g) => n + g.items.filter((i) => checked.has(i.key)).length, 0);
+  const text = listText(toBuy, checked, t('shop.shareTitle', { from: formatDate(week), to: formatDate(addDays(week, 6)) }));
+  const total = toBuy.reduce((n, g) => n + g.items.length, 0);
+  const got = toBuy.reduce((n, g) => n + g.items.filter((i) => checked.has(i.key)).length, 0);
 
   return (
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
-      <h1 className="page-title" style={{ marginTop: 4 }}>Shopping list</h1>
+      <h1 className="page-title" style={{ marginTop: 4 }}>{t('shop.title')}</h1>
       <p className="page-sub">{t('shop.range', { from: formatDate(week), to: formatDate(addDays(week, 6)) })} <Link to="/meals" style={{ textDecoration: 'underline' }}>{t('shop.change')}</Link></p>
       <section className="card">
         <div className="row between" style={{ marginBottom: 10 }}>
@@ -56,7 +61,7 @@ export default function Shopping() {
           <button type="button" className="btn secondary small grow" disabled={!text} onClick={() => shareText(t('shop.title'), text)}><Icon name="upload" /> {t('shop.share')}</button>
           <button type="button" className={`btn small grow ${staples ? '' : 'secondary'}`} aria-pressed={staples} onClick={() => setStaples(!staples)}><Icon name="home" /> {t(staples ? 'shop.staplesDone' : 'shop.staples')}</button>
         </div>
-        {staples ? <p className="muted small" style={{ margin: '8px 0 0' }}>{t('shop.staplesNote')}</p> : null}
+        {staples ? <p className="muted small" style={{ margin: '8px 0 0' }}>{t(pantryFull(data) ? 'shop.staplesFull' : 'shop.staplesNote')}</p> : null}
       </section>
       {groups.map((g) => (
         <div key={g.name}>
@@ -66,8 +71,8 @@ export default function Shopping() {
               const on = checked.has(i.key);
               return (
                 staples ? (
-                  <button key={i.key} type="button" className="list-row" onClick={() => { update((d) => togglePantry(d, i.key)); announce(t('shop.marked', { name: i.name })); }}>
-                    <Icon name="home" className="icon muted" />
+                  <button key={i.key} type="button" className="list-row" aria-pressed={isStaple(data, i.key)} onClick={() => { const was = isStaple(data, i.key); update((d) => togglePantry(d, i.key)); announce(t(was ? 'shop.unmarked' : 'shop.marked', { name: i.name })); }}>
+                    <Icon name="home" className={`icon ${isStaple(data, i.key) ? 'tone-accent' : 'muted'}`} />
                     <div className="grow">{i.name}</div>
                     <span className="meta">{i.qty}</span>
                   </button>

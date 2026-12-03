@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { listText, pantryList, splitPantry, togglePantry } from './pantry.js';
+import { isStaple, listText, MAX_PANTRY, pantryList, splitPantry, togglePantry } from './pantry.js';
 
 const groups = [
   { name: 'Pantry', items: [{ key: 'olive oil|ml', name: 'Olive oil', qty: '60 ml' }, { key: 'rice|g', name: 'Rice', qty: '500 g' }] },
@@ -18,6 +18,16 @@ test('a staple leaves the list to buy, whatever its amount, until unmarked', () 
   // A group left empty goes.
   d = togglePantry(togglePantry(d, 'rice|g'), 'onion|pc');
   assert.deepEqual(splitPantry(groups, d).groups, []);
+});
+
+test('a new staple leaves the basket, and the 101st is refused', () => {
+  const d = togglePantry({ shopping: { week: '2026-11-01', checked: ['olive oil|ml', 'rice|g'] } }, 'Olive oil|ml');
+  assert.deepEqual(d.shopping, { week: '2026-11-01', checked: ['rice|g'] });
+  assert.ok(isStaple(d, 'olive oil|tbsp'));
+  let full = { pantry: Array.from({ length: MAX_PANTRY }, (_, i) => `food ${i}`) };
+  full = togglePantry(full, 'salt|g');
+  assert.equal(pantryList(full).length, MAX_PANTRY);
+  assert.ok(!pantryList(full).includes('salt'));
 });
 
 test('a broken pantry from a file is cleaned', () => {
