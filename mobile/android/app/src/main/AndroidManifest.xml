@@ -122,7 +122,7 @@
                 android:resource="@xml/widget_today_info" />
         </receiver>
 
-        <!-- Add-water widget: +250 / +500 without opening the app. -->
+        <!-- Week widget (UX-15): the week strip, sessions this week and the streak. -->
         <receiver
             android:name=".widget.WeekWidget"
             android:exported="false"
@@ -135,6 +135,7 @@
                 android:resource="@xml/widget_week_info" />
         </receiver>
 
+        <!-- Add-water widget: +250 / +500 without opening the app. -->
         <receiver
             android:name=".widget.WaterWidget"
             android:exported="false"

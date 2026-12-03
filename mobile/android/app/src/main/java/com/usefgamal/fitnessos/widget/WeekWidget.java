@@ -36,6 +36,8 @@ public class WeekWidget extends AppWidgetProvider {
         v.setTextColor(R.id.widget_week_line, accent);
         String line = day == null ? "" : day.optString("weekLine", "");
         String streak = day == null ? "" : day.optString("weekStreak", "");
+        // Before the app has written a snapshot (or a week after it last ran).
+        if (day == null) line = "Open Tafra to fill your week";
         v.setTextViewText(R.id.widget_week_line, line.isEmpty() ? "This week" : line);
         v.setTextViewText(R.id.widget_week_streak, streak.isEmpty() ? "" : "🔥 " + streak);
         TodayWidget.week(v, day == null ? null : day.optJSONArray("week"), accent);

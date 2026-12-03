@@ -50,7 +50,11 @@ public class WidgetPlugin extends Plugin {
     public void status(PluginCall call) {
         AppWidgetManager m = AppWidgetManager.getInstance(getContext());
         JSObject out = new JSObject();
-        out.put("count", m.getAppWidgetIds(new ComponentName(getContext(), TodayWidget.class)).length);
+        // Any Tafra widget on the home screen counts (the first-week card asks for one).
+        int count = m.getAppWidgetIds(new ComponentName(getContext(), TodayWidget.class)).length
+            + m.getAppWidgetIds(new ComponentName(getContext(), WeekWidget.class)).length
+            + m.getAppWidgetIds(new ComponentName(getContext(), WaterWidget.class)).length;
+        out.put("count", count);
         out.put("canPin", m.isRequestPinAppWidgetSupported());
         call.resolve(out);
     }
