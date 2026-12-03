@@ -356,6 +356,8 @@ export const STATES = [
       await p.getByRole('textbox').fill('DELETE');
     },
   },
+  // FLOW-3: Quests off (new installs) shows one card to habits and challenges.
+  { name: 'habits invite on Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...(d.settings?.modules || {}), quests: false }, habits_invite: {} } }), check: (p) => p.getByText(en['invite.title']).waitFor() },
   { name: 'first week on Home', route: '/', data: firstWeek, check: (p) => p.getByText(en['first.title']).waitFor() },
   { name: 'sheet: add the widget', route: '/', data: firstWeek, act: (p) => btnNamed(p, en['first.widget']).click() },
   { name: 'text 130%: Plan', route: '/plan', data: bigText },

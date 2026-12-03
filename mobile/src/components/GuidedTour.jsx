@@ -37,7 +37,7 @@ export default function GuidedTour() {
   const update = useData((s) => s.update);
   const [stops] = useState(() => {
     const d = useData.getState().data;
-    return tourStops({ meals: moduleOn(d, 'meals'), weight: moduleOn(d, 'weight') && !d.safety?.hide_weight });
+    return tourStops({ meals: moduleOn(d, 'meals'), weight: moduleOn(d, 'weight') && !d.safety?.hide_weight }, { full: Boolean(d.settings?.tour?.full) });
   });
   // The control lit for this stop: undefined while the page draws.
   const [lit, setLit] = useState(undefined);
@@ -143,7 +143,7 @@ export default function GuidedTour() {
           {last ? <span /> : <button type="button" className="btn ghost small tour-skip" onClick={() => end(true)}>{t('tour.skip')}</button>}
           <div className="row" style={{ gap: 8 }}>
             {i > 0 ? <button type="button" className="btn secondary small tour-btn" onClick={back}>{t('setup.back')}</button> : null}
-            <button type="button" className="btn small tour-btn" onClick={next}>{last ? t('tour.done') : i === 0 ? t('tour.go') : t('setup.next')}</button>
+            <button type="button" className="btn small tour-btn" onClick={next}>{last ? t('tour.done') : i === 0 && stop.id === 'hello' ? t('tour.go') : t('setup.next')}</button>
           </div>
         </div>
       </div>
