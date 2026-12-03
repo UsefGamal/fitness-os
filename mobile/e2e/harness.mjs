@@ -394,8 +394,10 @@ export const STATES = [
     act: async (p) => {
       await p.getByRole('group', { name: en['safety.q.injury'] }).getByRole('button', { name: en['safety.yes'] }).click();
       await p.getByRole('button', { name: en['safety.area.knee'] }).click();
+      // A tap on the map flips the same list: the shoulder lights its chip.
+      await p.locator('.safety-map path[style*="pointer"]').first().click();
     },
-    check: (p) => p.locator('.safety-map svg').waitFor(),
+    check: (p) => p.locator('.safety-areas .story-chip.on').nth(1).waitFor(),
   },
   {
     name: 'sheet: kind of set',
