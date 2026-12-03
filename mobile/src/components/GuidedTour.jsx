@@ -36,7 +36,7 @@ export default function GuidedTour() {
   const update = useData((s) => s.update);
   const [stops] = useState(() => {
     const d = useData.getState().data;
-    return tourStops({ meals: moduleOn(d, 'meals'), weight: moduleOn(d, 'weight') && !d.safety?.hide_weight });
+    return tourStops({ meals: moduleOn(d, 'meals'), weight: moduleOn(d, 'weight') && !d.safety?.hide_weight }, { full: Boolean(d.settings?.tour?.full) });
   });
   // The control lit for this stop: undefined while the page draws.
   const [lit, setLit] = useState(undefined);
