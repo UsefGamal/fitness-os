@@ -12,10 +12,15 @@ export function milestoneStep(distanceKg) {
 export const FRESH_DAYS = 7;
 
 /** From goalProgress(): { step, marks: [{ kg, date|null }], next, done, fresh }
- * or null (maintaining, no goal, or the goal under 4 kg away). Marks are
- * whole kilos and stop a kilo short of the goal, which has its own moment. */
-export function milestones(p, today) {
-  if (!p || p.mode === 'maintain' || p.target == null || p.start == null) return null;
+ * or null (maintaining, recomp, no goal, or the goal under 4 kg away). Marks
+ * are whole kilos and stop a kilo short of the goal, which has its own
+ * moment. Only the trend since the goal was set (`since`) counts. A passed
+ * stop stays passed after a regain (no shaming), but is only "fresh" while
+ * the trend is still past it. `celebrate` false (lib/safety.js
+ * celebratesWeightLoss) means no stops on the way down at all. */
+export function milestones(p, today, { since = null, celebrate = true } = {}) {
+  if (!p || p.mode === 'maintain' || p.mode === 'recomp' || p.target == null || p.start == null) return null;
+  if (p.target < p.start && !celebrate) return null;
   const distance = Math.abs(p.start - p.target);
   if (distance < 4) return null;
   const down = p.target < p.start;
@@ -24,7 +29,8 @@ export function milestones(p, today) {
   for (let kg = down ? Math.floor(p.start - step) : Math.ceil(p.start + step); down ? kg > p.target + 1 : kg < p.target - 1; kg += down ? -step : step) kgs.push(kg);
   if (!kgs.length) return null;
   const passed = (v, kg) => (down ? v <= kg : v >= kg);
-  const marks = kgs.map((kg) => ({ kg, date: (p.series || []).find((s) => passed(s.trend, kg))?.date ?? null }));
+  const series = (p.series || []).filter((s) => !since || s.date >= since);
+  const marks = kgs.map((kg) => ({ kg, date: series.find((s) => passed(s.trend, kg))?.date ?? null }));
   const done = marks.filter((m) => m.date).length;
   const last = done ? marks[done - 1] : null;
   return {
@@ -32,6 +38,6 @@ export function milestones(p, today) {
     marks,
     next: marks.find((m) => !m.date) || null,
     done,
-    fresh: last && daysBetween(last.date, today) < FRESH_DAYS ? last : null,
+    fresh: last && daysBetween(last.date, today) < FRESH_DAYS && passed(p.trend, last.kg) ? last : null,
   };
 }
