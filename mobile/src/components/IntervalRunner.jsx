@@ -6,7 +6,7 @@ import { t } from '../lib/i18n.js';
 import { intervalLines } from '../lib/intervals.js';
 import { clock, COUNTDOWN_BEEPS } from '../lib/training.js';
 import { DONE_CUE, intervalCue } from '../lib/cues.js';
-import { speak } from '../store/speak.js';
+import { speak, stopSpeaking } from '../store/speak.js';
 import { useKeepAwake } from '../store/awake.js';
 import { feedback } from '../store/feedback.js';
 import { followShadeOff, onFollowShade, stepToShade } from '../store/followShade.js';
@@ -37,6 +37,9 @@ export default function IntervalRunner() {
     return () => clearInterval(id);
   }, [running]);
 
+  // Pause or leaving the screen cuts a cue short.
+  useEffect(() => { if (run?.pausedAt) stopSpeaking(); }, [run?.pausedAt]);
+  useEffect(() => () => stopSpeaking(), []);
   // A new run starts its sounds from the top.
   useEffect(() => { last.current = null; }, [run?.startedAt]);
 
@@ -60,7 +63,7 @@ export default function IntervalRunner() {
     last.current = key;
     if (first) {
       feedback(steps[at.index].kind === 'work' ? 'work' : 'rest');
-      speak(intervalCue(steps, at.index, run.moves || []));
+      if (at.left >= steps[at.index].seconds - 2) speak(intervalCue(steps, at.index, run.moves || []));
     }
     else if (COUNTDOWN_BEEPS.includes(at.left)) feedback('countdown');
   });

@@ -12,7 +12,7 @@ import { effectiveDay } from '../lib/planEdit.js';
 import { activePlan } from '../lib/plan.js';
 import { clock, COUNTDOWN_BEEPS, stepAt, totalSeconds } from '../lib/training.js';
 import { DONE_CUE, followCue } from '../lib/cues.js';
-import { speak } from '../store/speak.js';
+import { speak, stopSpeaking } from '../store/speak.js';
 import { useKeepAwake } from '../store/awake.js';
 import { followShadeOff, followToShade, onFollowShade } from '../store/followShade.js';
 import { useCatalogue } from '../store/catalogue.js';
@@ -61,6 +61,9 @@ export default function FollowAlong() {
   const [stopping, setStopping] = useState(false);
   const last = useRef(null);
   useKeepAwake(Boolean(run));
+  // Pause or leaving the screen cuts a cue short.
+  useEffect(() => { if (run?.pausedAt) stopSpeaking(); }, [run?.pausedAt]);
+  useEffect(() => () => stopSpeaking(), []);
 
   const total = totalSeconds(steps);
   const elapsedMs = run ? (run.pausedAt || now) - run.startedAt - run.pausedMs : 0;
@@ -84,7 +87,7 @@ export default function FollowAlong() {
     last.current = key;
     if (first) {
       feedback('work');
-      speak(followCue(steps, at.index));
+      if (at.left >= steps[at.index].seconds - 2) speak(followCue(steps, at.index));
     }
     else if (COUNTDOWN_BEEPS.includes(at.left)) feedback('countdown');
   });
