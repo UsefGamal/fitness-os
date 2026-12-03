@@ -1304,6 +1304,7 @@ export default {
   'extra.remove': 'Remove {name}',
   'extra.slot': 'Extra',
   'extra.slotNote': 'Snacks, drinks and anything outside your meals.',
+  'again.open': 'Do this again today',
   'repeat.open': 'Same as yesterday',
   'repeat.openPast': 'Same as the day before',
   'repeat.save': 'Copy {n} meals',

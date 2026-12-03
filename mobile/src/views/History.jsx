@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { againPath } from '../lib/doAgain.js';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
@@ -56,6 +57,8 @@ export default function History() {
   const [confirming, setConfirming] = useState(false);
   const w = data.workouts.find((x) => x.id === Number(id));
   if (!w) return <div className="page"><div className="card empty">That workout isn't here anymore.</div></div>;
+  // Do this again (UX-14): start today from this session; today's planned one waits.
+  const again = activeWorkoutId ? null : againPath(w, activePlan(data, content));
 
   const groups = [];
   for (const s of w.sets) {
@@ -143,6 +146,9 @@ export default function History() {
           <button type="button" className="btn ghost small" style={{ display: 'inline-flex', minHeight: 44, padding: '0 6px' }} onClick={() => setEditDate(true)}>Change date</button>
         </p>
       )}
+      {again && !justFinished ? (
+        <button type="button" className="btn secondary again-btn" onClick={() => navigate(again)}><Icon name="undo" /> {t('again.open')}</button>
+      ) : null}
       {stretches.length ? (
         <section className="card" aria-label={t('cooldown.title')}>
           <strong>{t('cooldown.title')}</strong>

@@ -31,6 +31,7 @@ import { firstForMuscles, warmupPlan } from '../lib/warmup.js';
 import { addExtraSet, applyTweaks, emptyTweaks, exerciseNote, moveBy, pairsFrom, setExerciseNote, setTweaks, skipToEnd, swapFor } from '../lib/tweaks.js';
 import { buildSession, buildSwaps, ownedKinds } from '../lib/equipment.js';
 import { activeMs, clock, pauseWorkout, restFor, restoreSet, resumeWorkout, targetProgress, trainingSettings } from '../lib/training.js';
+import { againSwaps } from '../lib/doAgain.js';
 import { programDayFor, sessionKeyOn } from '../lib/schedule.js';
 import { useKeepAwake } from '../store/awake.js';
 import { feedback, unlockAudio } from '../store/feedback.js';
@@ -214,6 +215,8 @@ export default function Workout() {
 
   const active = data.workouts.find((w) => w.id === activeWorkoutId && !w.finished_at) || null;
   const requested = params.get('session');
+  // Do this again (UX-14): ?again=<workout id> brings that session's swaps.
+  const againFrom = data.workouts.find((w) => w.id === Number(params.get('again')) && w.finished_at) || null;
   const scheduledKey = sessionKeyOn(today, T, data.session_moves || []);
   const sessionKey = active?.session_key || requested || (scheduledKey !== 'rest' ? scheduledKey : null);
   const recovery = active ? Boolean(active.is_deload) : isRecoveryWeek(data, today);
@@ -479,7 +482,9 @@ export default function Workout() {
       // of the progression that follows it.
       // A short gap (a week) only holds the weights: it still counts for progression (audit TRN-1).
       if (back) r.data = { ...r.data, workouts: r.data.workouts.map((w) => (w.id === id ? { ...w, comeback: back.level, ...(back.level === 'short' ? {} : { easy: true }) } : w)) };
-      return Object.keys(swaps).length ? setTweaks(r.data, id, { ...emptyTweaks(day.exercises.length), swaps }) : r.data;
+      // Do this again (UX-14): that time's swaps come along; equipment swaps win.
+      const allSwaps = { ...againSwaps(againFrom, day), ...swaps };
+      return Object.keys(allSwaps).length ? setTweaks(r.data, id, { ...emptyTweaks(day.exercises.length), swaps: allSwaps }) : r.data;
     });
     setActiveWorkout(id);
     setCurrent(0);

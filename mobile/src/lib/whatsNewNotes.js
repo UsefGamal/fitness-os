@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.69',
+    items: [
+      { icon: 'info', text: 'Do this again: open a past workout in History and start it again today, with the swaps you made that time.' },
+    ],
+  },
+  {
     version: '1.1.68',
     items: [
       { icon: 'info', text: 'Add food to any meal, on top of what you ate. A new Extra card holds snacks and drinks outside your meals.' },

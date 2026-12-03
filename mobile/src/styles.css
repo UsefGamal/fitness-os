@@ -1784,3 +1784,6 @@ details.warm-more[open] { padding-bottom: 16px; }
 .add-food-btn { margin-top: 4px; }
 .add-food-btn.inline { margin-top: 0; }
 .repeat-btn { margin: 0 0 10px; }
+
+/* Do this again on a past workout (UX-14). */
+.again-btn { margin: 0 0 12px; }
