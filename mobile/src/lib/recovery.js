@@ -13,9 +13,11 @@ export function weekOf(data, iso) {
   return weekStart(iso, data);
 }
 
+// Every block's recovery weeks count, so a plan switch doesn't forget the
+// last one (logic test D1, 3 Dec 2026).
 export function isRecoveryWeek(data, iso) {
-  const weeks = activeBlock(data)?.deload_weeks;
-  return Array.isArray(weeks) && weeks.includes(weekOf(data, iso));
+  const week = weekOf(data, iso);
+  return (data?.program?.blocks || []).some((b) => Array.isArray(b?.deload_weeks) && b.deload_weeks.includes(week));
 }
 
 /** Turn the week holding `iso` into a recovery week, or back. */
@@ -25,7 +27,9 @@ export function setRecoveryWeek(data, iso, on) {
   const week = weekOf(data, iso);
   const weeks = (block.deload_weeks || []).filter((w) => w !== week);
   const next = { ...block, deload_weeks: on ? [...weeks, week].sort() : weeks };
-  return { ...data, program: { ...data.program, blocks: data.program.blocks.map((b) => (b === block ? next : b)) } };
+  // Off takes the week out of every block, as isRecoveryWeek reads them all.
+  const drop = (b) => (Array.isArray(b?.deload_weeks) && b.deload_weeks.includes(week) ? { ...b, deload_weeks: b.deload_weeks.filter((w) => w !== week) } : b);
+  return { ...data, program: { ...data.program, blocks: data.program.blocks.map((b) => (b === block ? next : on ? b : drop(b))) } };
 }
 
 // Home offers a recovery week only after this many hard weeks in a row

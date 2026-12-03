@@ -1,6 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { holdModal } from '../lib/modal.js';
 import { pushOverlay } from '../lib/overlays.js';
+import Icon from './Icon.jsx';
 import { feedback } from '../store/feedback.js';
 import { SHEET_CLOSE_MS } from '../lib/sheet.js';
 import { t } from '../lib/i18n.js';
@@ -15,7 +17,7 @@ export function useCloseSheet(fallback) {
 }
 
 /** A bottom sheet: slides up over the page, closes on the backdrop, the
- * Done button, Android back, or a drag down on the handle (P14-16: it
+ * close (X) button, Android back, or a drag down on the handle (P14-16: it
  * slides down and the scrim fades out, in SHEET_CLOSE_MS; with reduced
  * motion both only fade). Focus moves into the sheet and back to what had
  * it when the sheet closes. */
@@ -24,6 +26,7 @@ export default function Sheet({ title, onClose, children }) {
   const [closing, setClosing] = useState(false);
   const start = useRef(null);
   const panel = useRef(null);
+  const wrap = useRef(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const timer = useRef(null);
@@ -37,6 +40,9 @@ export default function Sheet({ title, onClose, children }) {
 
   // Android back closes the sheet, not the page (E6-S7).
   useEffect(() => pushOverlay(close), [close]);
+
+  // Screen readers can't reach the page behind it (FLOW-1).
+  useLayoutEffect(() => holdModal(wrap.current), []);
 
   // Focus in, and back out to where it was.
   useEffect(() => {
@@ -65,13 +71,13 @@ export default function Sheet({ title, onClose, children }) {
   };
   return (
     <CloseContext.Provider value={close}>
-      <div className={`sheet-wrap${closing ? ' closing' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
-        <button type="button" className="sheet-backdrop" aria-label={t('aria.close')} onClick={close} />
+      <div ref={wrap} className={`sheet-wrap${closing ? ' closing' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+        <button type="button" className="sheet-backdrop" tabIndex={-1} aria-hidden="true" onClick={close} />
         <div ref={panel} tabIndex={-1} className="sheet" style={dy ? { transform: `translateY(${dy}px)`, transition: 'none' } : undefined}>
           <div className="sheet-handle" onPointerDown={down} onPointerMove={moveP} onPointerUp={up} onPointerCancel={up}><span /></div>
           <div className="row between" style={{ margin: '0 4px 10px' }}>
             <h2 style={{ margin: 0 }}>{title}</h2>
-            <button type="button" className="btn ghost small" style={{ width: 'auto' }} onClick={close}>Done</button>
+            <button type="button" className="icon-btn sheet-x" aria-label={t('aria.close')} onClick={close}><Icon name="x" /></button>
           </div>
           <div className="sheet-body">{children}</div>
         </div>
