@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.91',
+    items: [
+      { icon: 'heart', text: 'Where it hurts: tap the body map or the chips under it. Both stay in step, and picked areas show in amber.' },
+    ],
+  },
+  {
     version: '1.1.90',
     items: [
       { icon: 'check', text: 'Behind the scenes: more checks on the rest timer, Health Connect and colours before each build.' },

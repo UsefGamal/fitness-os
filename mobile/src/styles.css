@@ -1365,6 +1365,9 @@ label.field input { transition: box-shadow 300ms ease; }
 .story-chip.on .icon { color: var(--accent); }
 .safety-areas { margin: 10px 0 4px; }
 .safety-areas .story-chip { background: var(--surface2); min-height: 44px; }
+.safety-areas .story-chip.on { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 18%, transparent); }
+.safety-map { margin: 4px 0 2px; }
+.safety-map path { -webkit-tap-highlight-color: transparent; }
 .safety-changes ul { margin: 6px 0 0; padding-inline-start: 18px; }
 .safety-changes li { margin: 2px 0; }
 .safety-food { margin: 8px 4px; }
