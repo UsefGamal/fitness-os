@@ -1816,6 +1816,15 @@ details.warm-more[open] { padding-bottom: 16px; }
 .supp-card .chip-row { flex-wrap: wrap; overflow: visible; margin: 10px 0; }
 .supp-card .chip-btn .icon { width: 16px; height: 16px; vertical-align: -3px; }
 
+/* Strength level (ExerciseDetail): five steps, filled up to the level. */
+.strength-level { margin: 12px 0; }
+.strength-head { justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+.strength-head strong { font-size: calc(var(--fs-t3) * var(--ts)); }
+.strength-steps { display: flex; gap: 4px; margin-top: 10px; }
+.strength-steps span { flex: 1; height: 6px; border-radius: var(--r-xs); background: var(--surface2); }
+.strength-steps span.on { background: var(--accent-stroke); }
+.strength-note { margin: 8px 0 0; }
+
 /* The fitness test's level and moves (setup and the test page). */
 .ftest-level { margin: 4px 0 16px; }
 .ftest-bars { display: flex; gap: 6px; }

@@ -424,6 +424,22 @@ export const STATES = [
   { name: 'challenge: Home line', route: '/', data: withChallenge('2026-11-01'), check: (p) => p.locator('.challenge-line').waitFor() },
   { name: 'quests off: Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings?.modules, quests: false } } }) },
   { name: 'safety limits on: Home', route: '/', data: gated },
+  // Strength level on a barbell lift's page: bench 100 kg × 1 at 92 kg bodyweight.
+  {
+    name: 'exercise: strength level',
+    route: '/library/9001',
+    data: (d) => {
+      const w = d.workouts.find((x) => x.sets?.length);
+      const set = { ...w.sets[0], id: 900100, exercise_id: 9001, weight_kg: 100, reps: 1, is_warmup: false };
+      return {
+        ...d,
+        profile: { ...d.profile, gender: 'male' },
+        exercises: [...d.exercises, { id: 9001, name: 'Bench Press', muscle_group: 'Chest', equipment: 'Barbell' }],
+        workouts: [...d.workouts, { ...w, id: 9001, log_date: '2026-11-04', sets: [set] }],
+      };
+    },
+    check: (p) => p.locator('.strength-level').waitFor(),
+  },
   // Injury map B: the safety check with "injury" answered yes, the knee tapped on the map.
   {
     name: 'safety check: injury map',

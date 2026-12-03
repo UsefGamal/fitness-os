@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.96',
+    items: [
+      { icon: 'barbell', text: 'Bench, squat, deadlift and overhead press pages show your strength level for your bodyweight, from Starting to Elite.' },
+    ],
+  },
+  {
     version: '1.1.95',
     items: [
       { icon: 'bell', text: 'New Bedtime reminder under Settings > reminders: 10 PM before a 7 AM session. Off until you turn it on.' },
