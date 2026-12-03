@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import Icon from '../components/Icon.jsx';
@@ -12,6 +12,9 @@ import { picksFrom, shoppingList, shoppingStart } from '../lib/shopping.js';
 import { content, useData } from '../store/useData.js';
 import { useToday } from '../store/today.js';
 import { shoppingDay } from '../lib/leftovers.js';
+import { listText, splitPantry, togglePantry } from '../lib/pantry.js';
+import { shareText } from '../store/share.js';
+import { announce } from '../lib/announce.js';
 
 export default function Shopping() {
   const data = useData((s) => s.data);
@@ -23,14 +26,18 @@ export default function Shopping() {
   // Only the option picked for each meal, A when nothing is picked (UX-18).
   const planStart = mealStart(data, content.nutrition);
   // Portions fitted to the person's target (FIT-1), so the list buys what the Meals page shows.
-  const groups = useMemo(() => {
+  const all = useMemo(() => {
     const fit = planFit(data, content.nutrition, today);
     // Swaps from the meal library count too (lib/mealLibrary.js).
     // Cooked twice: bought double on the day, nothing for the leftover (lib/leftovers.js).
     const dayOf = (date) => shoppingDay(dayFor(date, data, content.nutrition, today, fit).day, date, data);
     return shoppingList(week, content.nutrition, 7, picksFrom(data.meal_logs), planStart, dayOf);
   }, [today, week, data, planStart]);
+  // Staples always at home leave the list (lib/pantry.js).
+  const { groups, atHome } = splitPantry(all, data);
+  const [staples, setStaples] = useState(false); // marking staples instead of ticking
   const checked = D.shoppingChecked(data, week);
+  const text = listText(groups, checked, t('shop.shareTitle', { from: formatDate(week), to: formatDate(addDays(week, 6)) }));
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   const got = groups.reduce((n, g) => n + g.items.filter((i) => checked.has(i.key)).length, 0);
 
@@ -45,6 +52,11 @@ export default function Shopping() {
           {got || data.shopping?.checked?.length ? <button type="button" className="btn ghost small" onClick={() => update((d) => ({ ...d, shopping: { week, checked: [] } }))}>Clear</button> : null}
         </div>
         <div className="progress"><span style={{ transform: `scaleX(${(total ? (got / total) * 100 : 0) / 100})` }} /></div>
+        <div className="row" style={{ gap: 8, marginTop: 12 }}>
+          <button type="button" className="btn secondary small grow" disabled={!text} onClick={() => shareText(t('shop.title'), text)}><Icon name="upload" /> {t('shop.share')}</button>
+          <button type="button" className={`btn small grow ${staples ? '' : 'secondary'}`} aria-pressed={staples} onClick={() => setStaples(!staples)}><Icon name="home" /> {t(staples ? 'shop.staplesDone' : 'shop.staples')}</button>
+        </div>
+        {staples ? <p className="muted small" style={{ margin: '8px 0 0' }}>{t('shop.staplesNote')}</p> : null}
       </section>
       {groups.map((g) => (
         <div key={g.name}>
@@ -53,16 +65,38 @@ export default function Shopping() {
             {g.items.map((i) => {
               const on = checked.has(i.key);
               return (
+                staples ? (
+                  <button key={i.key} type="button" className="list-row" onClick={() => { update((d) => togglePantry(d, i.key)); announce(t('shop.marked', { name: i.name })); }}>
+                    <Icon name="home" className="icon muted" />
+                    <div className="grow">{i.name}</div>
+                    <span className="meta">{i.qty}</span>
+                  </button>
+                ) : (
                 <button key={i.key} type="button" className="list-row" aria-pressed={on} onClick={() => update((d) => D.toggleShopping(d, week, i.key))}>
                   <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
                   <div className="grow" style={on ? { color: 'var(--muted)', textDecoration: 'line-through' } : null}>{i.name}</div>
                   <span className="meta">{i.qty}</span>
                 </button>
+                )
               );
             })}
           </div>
         </div>
       ))}
+      {atHome.length ? (
+        <div>
+          <div className="section-label">{t('shop.atHome')}</div>
+          <div className="list">
+            {atHome.map((i) => (
+              <button key={i.key} type="button" className="list-row" onClick={() => { update((d) => togglePantry(d, i.key)); announce(t('shop.unmarked', { name: i.name })); }}>
+                <Icon name="home" className="icon tone-accent" />
+                <div className="grow muted">{i.name}</div>
+                <span className="meta">{t('shop.putBack')}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
       <p className="muted small" style={{ margin: '0 16px' }}>{t('shop.resetNote')}</p>
     </div>
   );

@@ -35,7 +35,7 @@ export const DATA_KEYS = new Set([
   'schemaVersion', 'version', 'saved_at', 'profile', 'goals', 'safety', 'diet', 'program', 'checkins',
   'rewards', 'exercises', 'body_logs', 'hydration_logs', 'workouts', 'meal_logs', 'bonus_logs', 'shopping',
   'settings', 'session_moves', 'exercise_notes', 'achievements', 'evening_plan', 'progress_photos',
-  'health_daily', 'plan_overrides', 'setup', 'my_foods', 'food_extras', 'leftovers', 'supplements', 'fitness_tests', '_unknown',
+  'health_daily', 'plan_overrides', 'setup', 'my_foods', 'food_extras', 'leftovers', 'supplements', 'pantry', 'fitness_tests', '_unknown',
 ]);
 const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -43,7 +43,7 @@ const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
  * workouts and meals, and nothing about the person. An allow-list, so a new
  * key stays private until it is added here on purpose. */
 export const SHARE_KEEPS = new Set([
-  'schemaVersion', 'program', 'plan_overrides', 'exercises', 'workouts', 'meal_logs', 'food_extras', 'leftovers', 'bonus_logs', 'shopping',
+  'schemaVersion', 'program', 'plan_overrides', 'exercises', 'workouts', 'meal_logs', 'food_extras', 'leftovers', 'bonus_logs', 'shopping', 'pantry',
   'session_moves', 'exercise_notes', 'achievements', 'rewards', 'evening_plan',
 ]);
 /** Everything a shared copy leaves out: profile (birth date, height), goals,

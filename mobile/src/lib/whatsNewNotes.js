@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.84',
+    items: [
+      { icon: 'cart', text: 'Shopping list: mark what you always have at home, like salt or oil, and it leaves the list every week.' },
+      { icon: 'cart', text: 'Share the list as a message, with only what is still to buy.' },
+    ],
+  },
+  {
     version: '1.1.82',
     items: [
       { icon: 'check', text: 'Supplements: add your own on Meals and tick them off each day.' },
