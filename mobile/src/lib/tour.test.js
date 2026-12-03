@@ -26,15 +26,24 @@ test('Help plays it again, also on a phone that never ran setup', () => {
 });
 
 test('every page gets its stops; switched-off parts are left out', () => {
-  assert.equal(tourStops().length, TOUR.length);
+  assert.equal(tourStops({}, { full: true }).length, TOUR.length);
   assert.equal(new Set(TOUR.map((s) => s.id)).size, TOUR.length, 'ids are unique');
   const pages = new Set(TOUR.map((s) => s.page));
   for (const p of ['/', '/plan', '/workout', '/meals', '/library', '/stats', '/settings']) assert.ok(pages.has(p), p);
   assert.ok(TOUR.every((s) => PAGE_NAME[s.page]), 'every page has a name');
-  const off = tourStops({ meals: false, weight: false });
+  const off = tourStops({ meals: false, weight: false }, { full: true });
   assert.ok(!off.some((s) => s.page === '/meals' || s.id === 'weight'));
   assert.equal(off[0].id, 'hello');
   assert.equal(off.at(-1).id, 'bye');
+});
+
+test('after setup the tour is six stops, one per page; Help plays every stop', () => {
+  const short = tourStops();
+  assert.deepEqual(short.map((s) => s.id), ['workout', 'plan', 'start', 'meals', 'stats', 'settingsSearch']);
+  assert.equal(tourStops({ meals: false }).length, 5);
+  const again = replayTour(finishTour({ setup: { done_on: '2026-11-19' }, settings: {} }, '2026-11-19'), '2026-11-20');
+  assert.equal(again.settings.tour.full, true);
+  assert.equal(tourStops({}, { full: Boolean(again.settings.tour.full) }).length, TOUR.length);
 });
 
 test('a stop lights the first control on screen, a tab stop falls back to the middle', () => {

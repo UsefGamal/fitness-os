@@ -92,10 +92,10 @@ export function parseDataFile(text, content, { trusted = false } = {}) {
     throw new ImportError("That file isn't complete or isn't valid JSON, so nothing was changed.");
   }
   if (isObject(raw) && raw.format === SHARE_FORMAT) {
-    throw new ImportError("That's a shared copy without health data, so it can't be restored. Use a full backup (Settings > \"Export a backup\").");
+    throw new ImportError("That's a shared copy without health data, so it can't be restored. Use a full backup (Settings > Data & backups > \"Export backup\").");
   }
   if (!isObject(raw) || raw.format !== FILE_FORMAT) {
-    throw new ImportError('That isn\'t a Tafra data file. Use Settings > "Export a backup" in the app.');
+    throw new ImportError('That isn\'t a Tafra data file. Use Settings > Data & backups > "Export backup" in the app.');
   }
   const version = schemaOf(raw);
   if (version < 1) throw new ImportError("That file's version can't be read, so nothing was changed.");
