@@ -16,8 +16,8 @@ export default function Announcer() {
   }), []);
   return (
     <>
-      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{lines[0]}</div>
-      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{lines[1]}</div>
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-modal-keep="">{lines[0]}</div>
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-modal-keep="">{lines[1]}</div>
     </>
   );
 }

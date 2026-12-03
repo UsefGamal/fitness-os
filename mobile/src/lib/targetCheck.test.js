@@ -77,3 +77,14 @@ test('already at the 25% cap: no cut is offered, since it would do nothing (audi
   assert.deepEqual(due(base()), { step: 150 });
   assert.equal(due(base(), { ...targets, reasons: ['capped'] }), null);
 });
+
+test('"Other food" is not a plan meal: it does not count toward the meals share (3 Dec 2026)', () => {
+  const custom = days(21, (d) => SLOTS.map((s) => ({ log_date: d, meal_slot: s, completed: true, custom: { name: 'Pizza', kcal: 1200 } }))).flat();
+  assert.equal(mealsShare({ meal_logs: custom }, SLOTS, TODAY), 0);
+  assert.equal(due(base({ meal_logs: custom })), null);
+});
+
+test('no goal date: the target is at the safe pace already, so no cut is offered', () => {
+  assert.equal(due(base(), { ...targets, reasons: ['no_pace'] }), null);
+  assert.equal(due(base(), { ...targets, reasons: ['date_passed'] }), null);
+});
