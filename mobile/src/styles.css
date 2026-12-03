@@ -247,6 +247,7 @@ button.set-n::after { content: ''; position: absolute; inset: -8px; }
 .set-n.t-failure { background: color-mix(in srgb, var(--orange) 22%, transparent); color: var(--orange); }
 .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--muted); border-radius: 22px; }
 .icon-btn:active { background: var(--surface2); }
+.sheet-x { flex-shrink: 0; } /* the close button keeps its 44px beside a long title */
 
 .ex-card { background: var(--surface); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; width: 100%; border: 0; text-align: start; color: var(--text); display: block; }
 /* No green ring: the open card is already the big one (29 Nov calm set list). */
