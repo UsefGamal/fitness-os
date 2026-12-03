@@ -11,10 +11,14 @@ export const DAYS_AHEAD = 14;
 
 // Bedtime reminder (3 Dec 2026, a switch, off at first): 9 hours before a
 // morning session, so 30 min to wind down and 7.5 h of sleep with an hour
-// to get going (10 PM for 7 AM). Only before sessions that start before noon.
+// to get going (10 PM for 7 AM). Only for sessions from 05:00 to 08:30, so
+// it always lands between 20:00 and 23:30 the evening before: never at
+// midnight or later for a later session, never before dinner for an earlier one.
 export const BEDTIME_LEAD = 9 * 60;
 export const BED_LEAD = BEDTIME_LEAD - 30;
-export const MORNING_BEFORE = '12:00';
+export const BEDTIME_SESSIONS = ['05:00', '08:30'];
+/** Does a session at `hhmm` get a bedtime reminder? */
+export const bedtimeFits = (hhmm) => Boolean(hhmm) && hhmm >= BEDTIME_SESSIONS[0] && hhmm <= BEDTIME_SESSIONS[1];
 
 /** Lights-out time for a session at `hhmm` ('07:00' -> '22:30'). */
 export const bedFor = (hhmm) => shiftTime(hhmm, -BED_LEAD).time;
@@ -59,7 +63,7 @@ export function plannedReminders(today, content, now = new Date(), moves = [], e
       });
     }
     // Tonight's bedtime belongs to tomorrow's session; day 0's is gone by now.
-    if (times.remind_bedtime === true && sessionTime && sessionTime < MORNING_BEFORE && sessionKeyOn(day, training, moves) !== 'rest' && !done.workouts?.has(day)) {
+    if (times.remind_bedtime === true && bedtimeFits(sessionTime) && sessionKeyOn(day, training, moves) !== 'rest' && !done.workouts?.has(day)) {
       const session = programDayFor(day, training, moves);
       if (session) out.push({
         id: 4000 + i,

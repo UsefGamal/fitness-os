@@ -795,7 +795,7 @@ function TimesSettings({ data, update, toggleReminders }) {
             <Choice label="Before a session" value={t.remind_before} onChange={(v) => set({ remind_before: Number(v) })} options={REMIND_CHOICES.map((m) => [m, m ? `${m} min` : 'At start time'])} />
             {t.session_varies && !Object.values(t.day_times).some(isTime) ? null : <Toggle on={t.remind_workouts !== false} onClick={() => set({ remind_workouts: t.remind_workouts === false })} title="Morning session" note={Object.keys(t.day_times).length ? tr('times.remindPerDay', { lead: leadText(t.remind_before) }) : `${leadText(t.remind_before)} ${t.session_time} on training days`} />}
             <Toggle on={t.remind_evening !== false} onClick={() => set({ remind_evening: t.remind_evening === false })} title="Evening session" note={`${leadText(t.remind_before)} ${t.evening_time} when one is planned`} />
-            <Toggle on={t.remind_bedtime === true} onClick={() => set({ remind_bedtime: t.remind_bedtime !== true })} title={tr('times.bedtime')} note={tr('times.bedtimeNote', { at: shiftTime(t.session_time, -BEDTIME_LEAD).time, time: t.session_time })} />
+            <Toggle on={t.remind_bedtime === true} onClick={() => set({ remind_bedtime: t.remind_bedtime !== true })} title={tr('times.bedtime')} note={t.session_varies || Object.keys(t.day_times).length ? tr('times.bedtimeNoteDays') : tr('times.bedtimeNote', { at: shiftTime(t.session_time, -BEDTIME_LEAD).time, time: t.session_time })} />
             <Toggle on={t.remind_meals === true} onClick={() => set({ remind_meals: t.remind_meals !== true })} title="Meals" note="At each meal time below" />
             <ReminderCheck />
           </>
