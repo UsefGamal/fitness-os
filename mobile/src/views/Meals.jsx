@@ -32,6 +32,7 @@ import { clearAdjustments } from '../lib/targetCheck.js';
 import { announce, mealTickLine } from '../lib/announce.js';
 import { useToday } from '../store/today.js';
 import useViewState from '../components/useViewState.js';
+import { COOK_SLOTS, cookedTwiceOn, cookTwice, leftoverEaten, undoCookTwice } from '../lib/leftovers.js';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 const clock = () => { const n = new Date(); return `${pad2(n.getHours())}:${pad2(n.getMinutes())}`; };
@@ -311,6 +312,9 @@ function MealPlan() {
       <div className="section-head"><h2 className="section-title">{t(date === today ? 'meals.todays' : 'meals.thisDay')}</h2><span className="muted small">{t('meals.eatenOf', { done, all: N.meal_slots.length })}</span></div>
       {canRepeat ? <button type="button" className="btn secondary small repeat-btn" onClick={() => setRepeating(true)}><Icon name="copy" /> {t(date === today ? 'repeat.open' : 'repeat.openPast')}</button> : null}
       {day.meals.map((meal, mi) => {
+        const cooked = cookedTwiceOn(data, date, meal.slot);
+        const next = D.mealLog(data, addDays(date, 1), meal.slot);
+        const canCook = COOK_SLOTS.includes(meal.slot) && date >= today && !cooked && !next?.completed && !next?.custom;
         const log = D.mealLog(data, date, meal.slot);
         const pick = picks[meal.slot];
         const opt = shownOption(meal, pick);
@@ -347,6 +351,7 @@ function MealPlan() {
                 <div className="grow">
                   <div className="meal-name">{opt.name || mealWhat(opt)}</div>
                   {opt.swapped ? <div className="muted small">{t('meals.planMeal', { name: planMeal.name || mealWhat(planMeal) })}</div> : null}
+                  {opt.leftover ? <div className="muted small">{t('cook.from', { day: formatDate(opt.from) })}</div> : null}
                 </div>
                 <Link to={`/meals/library?slot=${meal.slot}&date=${date}`} className="btn secondary small swap-btn"><Icon name="undo" /> {t('meals.swap')}</Link>
               </div>
@@ -373,12 +378,20 @@ function MealPlan() {
               </details>
                 <div className="row" style={{ flexWrap: 'wrap', gap: 4 }}>
                   {opt.key && N.library?.some((m) => m.key === opt.key) ? <button type="button" className="btn ghost small" onClick={() => setRecipe({ key: opt.key, slot: meal.slot })}><Icon name="book" /> {t('meals.recipe')}</button> : null}
-                  {opt.swapped ? <button type="button" className="btn ghost small" onClick={() => update((d) => pickOption(d, date, meal.slot, planMeal))}><Icon name="back" /> {t('meals.backToPlan')}</button> : null}
+                  {opt.swapped || opt.leftover ? <button type="button" className="btn ghost small" onClick={() => update((d) => pickOption(d, date, meal.slot, opt.leftover ? meal.options[1] : planMeal))}><Icon name="back" /> {t('meals.backToPlan')}</button> : null}
+                  {canCook && !opt.leftover ? <button type="button" className="btn ghost small" onClick={() => { update((d) => cookTwice(d, date, meal.slot, opt)); announce(t('cook.done', { meal: label(meal.slot) })); }}><Icon name="flame" /> {t('cook.open')}</button> : null}
                   <button type="button" className="btn ghost small add-food-btn inline" aria-label={t('extra.addTo', { meal: label(meal.slot) })} onClick={() => setAddFor(meal.slot)}><Icon name="plus" /> {t('extra.add')}</button>
                   <button type="button" className="btn ghost small ate-else-btn" onClick={() => setOtherFor(meal.slot)}><Icon name="meals" /> {t('other.open')}</button>
                 </div>
               </>
             )}
+            {cooked ? (
+              <div className="cook-line small">
+                <Icon name="flame" className="icon" />
+                <span className="grow">{t('cook.note', { meal: label(meal.slot).toLowerCase() })}</span>
+                {leftoverEaten(data, cooked) ? null : <button type="button" className="btn ghost small" onClick={() => update((d) => undoCookTwice(d, date, meal.slot))}>{t('cook.undo')}</button>}
+              </div>
+            ) : null}
             {log?.custom ? <button type="button" className="btn ghost small ate-else-btn" onClick={() => update((d) => clearCustomMeal(d, date, meal.slot))}>{t('other.back')}</button> : null}
             <ExtraFoods items={extras.filter((e) => e.meal_slot === meal.slot)} hideKcal={hideKcal} onRemove={(id) => update((d) => removeExtra(d, id))} />
             {log?.custom ? <button type="button" className="btn ghost small add-food-btn" aria-label={t('extra.addTo', { meal: label(meal.slot) })} onClick={() => setAddFor(meal.slot)}><Icon name="plus" /> {t('extra.add')}</button> : null}

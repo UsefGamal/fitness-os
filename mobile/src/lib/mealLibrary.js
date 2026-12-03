@@ -15,6 +15,7 @@
 // mealLibrary.test.js.
 import { fitOption, planDayFor, planFit } from './portions.js';
 import { parseShoppingUnit } from './shopping.js';
+import { applyLeftovers } from './leftovers.js';
 
 const norm = (s) => String(s ?? '').toLowerCase();
 
@@ -235,7 +236,8 @@ export function sortForGoal(list, goal) {
 export function dayFor(iso, data, nutrition, today, fit = planFit(data, nutrition, today)) {
   const { day, fit: f } = planDayFor(iso, data, nutrition, today, fit);
   const logs = new Map((data.meal_logs || []).filter((m) => m && m.log_date === iso).map((m) => [m.meal_slot, m.option_key]));
-  return { day: applySwaps(day, (slot) => logs.get(slot) || null, nutrition, (o) => fitOption(o, f, nutrition)), fit: f };
+  const swapped = applySwaps(day, (slot) => logs.get(slot) || null, nutrition, (o) => fitOption(o, f, nutrition));
+  return { day: applyLeftovers(swapped, iso, data), fit: f };
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
