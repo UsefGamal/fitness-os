@@ -31,8 +31,12 @@ public final class Accent {
     }
 
     public static String palette(Context context) {
-        String p = context.getSharedPreferences(TodayWidget.PREFS, Context.MODE_PRIVATE).getString(KEY_PALETTE, "lime");
-        for (String known : PALETTES) if (known.equals(p)) return p;
+        return known(context.getSharedPreferences(TodayWidget.PREFS, Context.MODE_PRIVATE).getString(KEY_PALETTE, "lime"));
+    }
+
+    /** A saved palette name, or "lime" when it is missing or unknown. */
+    static String known(String p) {
+        for (String k : PALETTES) if (k.equals(p)) return p;
         return "lime";
     }
 

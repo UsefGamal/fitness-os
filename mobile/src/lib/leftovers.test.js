@@ -65,3 +65,31 @@ test('bad rows are ignored', () => {
   assert.equal(leftoverOn({ meal_logs: logs, leftovers: bad }, '2026-12-04', 'lunch'), null);
   assert.equal(leftoverOn({}, '2026-12-04', 'lunch'), null);
 });
+
+// Edges found by a mutation test (3 Dec 2026).
+test('cooking twice again replaces the old row, and undo removes it', () => {
+  const other = { ...opt, key: 'molokhia', name: 'Molokhia' };
+  let d = cookTwice(empty(), '2026-12-03', 'lunch', opt);
+  d = cookTwice(d, '2026-12-03', 'lunch', other); // changed their mind the same day
+  assert.equal(d.leftovers.length, 1);
+  assert.equal(leftoverOn(d, '2026-12-04', 'lunch').option.key, 'molokhia');
+  // Dinner the same day is its own row.
+  d = cookTwice(d, '2026-12-03', 'dinner', opt);
+  assert.equal(d.leftovers.length, 2);
+  // Undo takes out only that row, so the file doesn't keep dead rows.
+  const back = undoCookTwice(d, '2026-12-03', 'lunch');
+  assert.deepEqual(back.leftovers.map((l) => l.slot), ['dinner']);
+  assert.equal(cookedTwiceOn(back, '2026-12-03', 'dinner').option.key, 'koshari');
+});
+
+test('a row with a broken portion or a text kcal is ignored', () => {
+  const row = (option) => ({ from: '2026-12-03', to: '2026-12-04', slot: 'lunch', option });
+  const picked = setMeal({ meal_logs: [] }, '2026-12-04', 'lunch', { option_key: LEFTOVER_KEY });
+  const on = (option) => leftoverOn({ ...picked, leftovers: [row(option)] }, '2026-12-04', 'lunch');
+  assert.ok(on({ key: 'a', portions: [{ key: 'rice_100g', units: 1 }] }));
+  assert.equal(on({ key: 'a', portions: [{ key: 'rice_100g', units: '1' }] }), null);
+  assert.equal(on({ key: 'a', portions: [{ key: 7, units: 1 }] }), null);
+  assert.equal(on({ key: 'a', items: ['rice_100g', 3] }), null);
+  assert.equal(on({ key: 'a', items: ['rice_100g'], kcal: '600' }), null);
+  assert.equal(on({ key: 'a', items: ['rice_100g'], kcal: Infinity }), null);
+});

@@ -158,3 +158,13 @@ test('the rest picked for an exercise is remembered, by name, within limits', ()
   const long = 'x'.repeat(120);
   assert.equal(rememberedRest(rememberRest({}, long, 75).settings, long), 75);
 });
+
+// Edges found by a mutation test (3 Dec 2026).
+test('a remembered rest is a whole number of seconds from 0 to 15 minutes', () => {
+  const at = (v) => rememberedRest({ rest_by_exercise: { squat: v } }, 'Squat');
+  assert.equal(at(900), 900);
+  assert.equal(at(901), undefined);
+  assert.equal(at(-1), undefined);
+  assert.equal(at(90.5), undefined);
+  assert.equal(at('90'), undefined);
+});

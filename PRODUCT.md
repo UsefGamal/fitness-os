@@ -11,7 +11,7 @@ This is the scope for version 1: the build for a small pilot with friends, then 
 ## What v1 does
 
 - **Plan and train.** A weekly plan picked from a small set of vetted routines, a guided workout screen with prefilled weights, a rest timer that also runs in the notification shade, History, Library and Stats.
-- **Eat to the goal.** Calorie and macro targets from the person's profile and goal, the meal plan with ticks, and a weekly shopping list. Nutrition is this app's edge, so it is never traded away for gym-tracker features.
+- **Eat to the goal.** Calorie and macro targets from the person's profile and goal, the meal plan with ticks, and a weekly shopping list, and your own foods (found again by scanning their barcode). Nutrition is this app's edge, so it is never traded away for gym-tracker features.
 - **Stay safe.** A short screening on setup that switches off a calorie deficit, hides weight or caps protein when it should. Skipping the screening counts as "gated", not as "all clear".
 - **See progress.** A goal card with the weight trend and a pace inside a safe band, a weekly streak with a free skip, and badges that never reward weight loss alone.
 - **Keep the data.** Versioned data with automatic upgrades, snapshots before every upgrade or import, backups the person can save anywhere, and a reminder to back up.
@@ -30,7 +30,7 @@ This is the scope for version 1: the build for a small pilot with friends, then 
 These stay out of v1. Each one either needs a server, puts health data at risk, or costs more than it gives for a few friends.
 
 - A plan generator. Plans come from a few vetted templates.
-- Food search, barcode scanning or a food database.
+- Food search or a food database. (Scanning a barcode to find a food you saved before shipped in 1.1.83 (#272); it looks only in your own foods, never online. Reading a nutrition label with the camera is for later.)
 - Accounts, sync between phones, or any server.
 - Several profiles on one phone.
 - Leaderboards, or "streak at risk" push messages.

@@ -35,3 +35,32 @@ test('gates: too few meals, too few full days, water weeks, hidden calories', ()
   assert.equal(measuredBurn({ ...base, body_logs: logs.slice(-5), meal_logs: meals(allDays) }, SLOTS, TODAY).reason, 'weigh');
   assert.equal(measuredBurn({ ...base, safety: { hide_kcal: true }, meal_logs: meals(allDays) }, SLOTS, TODAY).reason, 'hidden');
 });
+
+// Edges found by a mutation test (3 Dec 2026).
+test('every gate says not ready, not only its reason', () => {
+  const all = { ...base, meal_logs: meals(allDays) };
+  for (const d of [
+    { ...all, safety: { hide_kcal: true } },
+    { ...all, safety: { gates: { no_deficit: true } } },
+    { ...all, profile: { date_of_birth: addDays(TODAY, -16 * 366) } },
+    { ...all, diet: { ramadan: { from: addDays(TODAY, -3), to: addDays(TODAY, 20) } } },
+  ]) assert.deepEqual(measuredBurn(d, SLOTS, TODAY), { ready: false, reason: 'hidden' });
+  assert.equal(measuredBurn({ ...all, body_logs: logs.slice(-5) }, SLOTS, TODAY).ready, false);
+  assert.equal(measuredBurn({ ...base, meal_logs: [] }, SLOTS, TODAY).ready, false);
+  assert.deepEqual(measuredBurn(all, [], TODAY), { ready: false, reason: 'meals' }, 'no meal slots');
+});
+
+test('only ticked meals in the last 28 days and in the plan\'s slots count', () => {
+  const ok = measuredBurn({ ...base, meal_logs: meals(allDays) }, SLOTS, TODAY);
+  const noise = [
+    ...meals([addDays(TODAY, -28), addDays(TODAY, 1)], 5000), // outside the window
+    ...allDays.map((d) => ({ log_date: d, meal_slot: 'lunch', completed: false, eaten: { kcal: 5000 } })),
+    ...allDays.map((d) => ({ log_date: d, meal_slot: 'snack', completed: true, eaten: { kcal: 5000 } })),
+  ];
+  const r = measuredBurn({ ...base, meal_logs: [...noise, ...meals(allDays)] }, SLOTS, TODAY);
+  assert.equal(r.eaten, ok.eaten);
+  assert.equal(r.mid, ok.mid);
+  // Exactly 21 full days is enough.
+  const part = [...meals(allDays.slice(0, 21)), ...allDays.slice(21).flatMap((d) => SLOTS.slice(0, 2).map((s) => ({ log_date: d, meal_slot: s, completed: true, eaten: { kcal: 600 } })))];
+  assert.equal(measuredBurn({ ...base, meal_logs: part }, SLOTS, TODAY).ready, true);
+});
