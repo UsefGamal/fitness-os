@@ -28,7 +28,7 @@ import { feedback } from '../store/feedback.js';
 import { content, useData } from '../store/useData.js';
 import { gateOn, kcalHidden } from '../lib/safety.js';
 import { mealWeek } from '../lib/mealWeek.js';
-import { clearAdjustments } from '../lib/targetCheck.js';
+import { undoAdjustment } from '../lib/targetCheck.js';
 import { announce, mealTickLine } from '../lib/announce.js';
 import { useToday } from '../store/today.js';
 import useViewState from '../components/useViewState.js';
@@ -291,7 +291,7 @@ function MealPlan() {
       {target.adjust && !kcalHidden(data) ? (
         <div className="row muted small" role="note" style={{ gap: 8, margin: '0 0 12px' }}>
           <span className="grow">{t(target.adjust > 0 ? 'tcheck.noteUp' : 'tcheck.note', { kcal: Math.abs(target.adjust) })}</span>
-          <button type="button" className="mini-btn" onClick={() => update(clearAdjustments)}>{t('tcheck.undo')}</button>
+          <button type="button" className="mini-btn" onClick={() => update((d) => undoAdjustment(d, today))}>{t('tcheck.undo')}</button>
         </div>
       ) : null}
       {/* SAFE-2: what the safety check means for food, beside the meals. */}

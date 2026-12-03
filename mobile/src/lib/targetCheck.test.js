@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { addDays } from './dates.js';
-import { adjustTotal, clearAdjustments, extrasPerDay, keepTarget, lowerTarget, mealsShare, raiseTarget, stepFor, targetCheckDue, trendFlat, weeklyLoss } from './targetCheck.js';
+import { adjustTotal, clearAdjustments, undoAdjustment, extrasPerDay, keepTarget, lowerTarget, mealsShare, raiseTarget, stepFor, targetCheckDue, trendFlat, weeklyLoss } from './targetCheck.js';
 
 const SLOTS = ['breakfast', 'lunch', 'dinner'];
 const TODAY = '2027-01-31';
@@ -109,6 +109,20 @@ test('losing faster than 1% a week: offer to eat more, even with few meals ticke
   const raised = raiseTarget(base({ body_logs: logs }), 150, '2027-01-25');
   assert.equal(adjustTotal(raised), 150);
   assert.equal(due(raised, cut), null);
+});
+
+test('no raise in a cut\'s first four weeks (water), and Undo drops only the newest change', () => {
+  const logs = fastLogs(0.2);
+  const fresh = base({ body_logs: logs, goals: [{ id: 'g1', set_on: '2027-01-08', direction: 'lose', ended_on: null }] });
+  assert.equal(due(fresh, cut), null);
+  let d = lowerTarget(lowerTarget(base(), 150, '2026-12-01'), 150, '2026-12-22');
+  d = raiseTarget(d, 150, '2027-01-12');
+  d = undoAdjustment(d, '2027-01-20');
+  assert.equal(adjustTotal(d), -300);
+  assert.equal(d.goals[0].kcal_check_kept_on, '2027-01-20');
+  assert.equal(due(d, cut), null);
+  d = undoAdjustment(undoAdjustment(d, TODAY), TODAY);
+  assert.equal(d.goals[0].kcal_adjust, undefined);
 });
 
 test('extras on top of the plan stop a cut', () => {

@@ -284,7 +284,7 @@ export default function Today() {
         <GoalReachedCard targets={targets} showKcal={!kcalHidden(data) && targets?.source !== 'plan'} onStart={beginMaintenance} onLater={() => update(hideGoalReached)} />
       ) : null}
       {card === 'target' ? (
-        <TargetCheckCard check={check} kcal={targets.kcal} onAccept={() => { const up = check.dir === 'up'; update((d) => (up ? raiseTarget : lowerTarget)(d, check.step, today)); announce(t('tcheck.lowered', { kcal: targets.kcal + (up ? check.step : -check.step) })); }} onKeep={() => update((d) => keepTarget(d, today))} />
+        <TargetCheckCard check={check} kcal={targets.kcal} onAccept={() => { const up = check.dir === 'up'; update((d) => (up ? raiseTarget : lowerTarget)(d, check.step, today)); announce(t('tcheck.done', { kcal: targets.kcal + (up ? check.step : -check.step) })); }} onKeep={() => update((d) => keepTarget(d, today))} />
       ) : null}
       {card === 'first' ? (
         <FirstWeekCard

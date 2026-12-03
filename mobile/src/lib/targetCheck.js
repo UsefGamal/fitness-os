@@ -105,7 +105,9 @@ export function targetCheckDue(data, { targets, slots, minKcal, today }) {
   // doesn't stop eating more.
   const loss = weeklyLoss(data.body_logs, today);
   const weight = targets.weight || data.body_logs?.[data.body_logs.length - 1]?.weight_kg;
-  if (loss != null && weight && loss > weight * FAST_SHARE[dir]) {
+  // Not in a cut's first four weeks: the early drop is mostly water.
+  const settled = !g.set_on || daysBetween(g.set_on, today) >= 28;
+  if (settled && loss != null && weight && loss > weight * FAST_SHARE[dir]) {
     const up = Math.min(step, Math.round((targets.deficit || 0) / 50) * 50);
     return up >= 50 ? { dir: 'up', step: up, kg: Math.round(loss * 10) / 10 } : null;
   }
@@ -142,7 +144,17 @@ export function keepTarget(data, today) {
   return withGoal(data, (g) => ({ ...g, kcal_check_kept_on: today }));
 }
 
-/** Undo every adjustment on the current goal (Meals, "Undo"). */
+/** Undo the newest adjustment (Meals, "Undo"), and don't ask again for
+ * three weeks, so the card doesn't come straight back. */
+export function undoAdjustment(data, today) {
+  const list = adjustments(data);
+  return withGoal(data, (g) => {
+    const { kcal_adjust: _drop, ...rest } = g;
+    return { ...rest, ...(list.length > 1 ? { kcal_adjust: list.slice(0, -1) } : {}), kcal_check_kept_on: today };
+  });
+}
+
+/** Undo every adjustment on the current goal. */
 export function clearAdjustments(data) {
   return withGoal(data, (g) => {
     const { kcal_adjust: _drop, ...rest } = g;
