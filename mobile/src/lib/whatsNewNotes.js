@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.72',
+    items: [
+      { icon: 'info', text: 'Recovery now counts your hard sets: a few need about a day, a usual session two, 10 or more three.' },
+    ],
+  },
+  {
     version: '1.1.71',
     items: [
       { icon: 'info', text: 'Spoken cues: intervals and stretches now say each move, rest and what comes next out loud, so your phone can stay on the floor.' },
