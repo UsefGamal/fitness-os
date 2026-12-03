@@ -2,7 +2,7 @@
 // Built from the Yusuf-like fixture through the real upgrade, then given
 // what newer screens read: saved foods, a water goal, safety answers and a
 // week of ticked meals (one of them "something else"). Synthetic: no real
-// person's numbers. v1-yusuf-like.json itself stays for the goldens.
+// person's numbers. v1-sample.json itself stays for the goldens.
 import { readFileSync } from 'node:fs';
 
 import { addDays } from '../src/lib/dates.js';
@@ -13,7 +13,7 @@ import { logCustomMeal, rememberFood } from '../src/lib/myFoods.js';
 import { SCREENED } from './bigFixture.mjs';
 
 const content = JSON.parse(readFileSync(new URL('../src/content.json', import.meta.url), 'utf8'));
-const v1 = JSON.parse(readFileSync(new URL('../src/lib/fixtures/v1-yusuf-like.json', import.meta.url), 'utf8'));
+const v1 = JSON.parse(readFileSync(new URL('../src/lib/fixtures/v1-sample.json', import.meta.url), 'utf8'));
 
 export const TODAY = '2026-11-06';
 

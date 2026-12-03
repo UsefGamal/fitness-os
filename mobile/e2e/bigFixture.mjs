@@ -11,7 +11,7 @@ const iso = (t) => new Date(t).toISOString().slice(0, 10);
 export const SCREENED = { screen_version: 1, screened_on: '2026-11-06', skipped: false, gates: { no_deficit: false, no_fasting_deficit: false, protein_cap: false, beginner_only: false, needs_clearance: false }, hide_kcal: false, hide_weight: false };
 
 export function bigFixture(end = '2026-11-06', years = 3) {
-  const base = JSON.parse(readFileSync(new URL('../src/lib/fixtures/v1-yusuf-like.json', import.meta.url), 'utf8'));
+  const base = JSON.parse(readFileSync(new URL('../src/lib/fixtures/v1-sample.json', import.meta.url), 'utf8'));
   const last = Date.parse(`${end}T00:00:00Z`);
   const first = last - years * 365 * DAY;
   const exIds = base.exercises.slice(0, 8).map((e) => e.id);

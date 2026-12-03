@@ -33,7 +33,7 @@ const GOLDEN = JSON.parse(fixture('golden-v1-numbers.json'));
 // before/after diff. Regenerate it with UPDATE_GOLDEN=1 npm test, and only
 // with a reason in the PR.
 const GOLDEN_FILE = new URL('./fixtures/golden-phase12-numbers.json', import.meta.url);
-const NAMES = ['v1-empty', 'v1-yusuf-like', 'v1-oldsite-export'];
+const NAMES = ['v1-empty', 'v1-sample', 'v1-oldsite-export'];
 
 /** The numbers with the targets taken out: what phase 12 must not change.
  * FIT-1 fits the meal portions to the target, so the widget's meal text
@@ -93,7 +93,7 @@ test('targets match the approved phase 12 golden', () => {
 });
 
 test('the golden really covers real numbers, not just fallbacks', () => {
-  const g = GOLDEN['v1-yusuf-like'];
+  const g = GOLDEN['v1-sample'];
   assert.equal(g[0].macros.source, 'profile');
   assert.ok(g.some((d) => d.edited), 'an edited plan day is in the window');
   assert.ok(g.some((d) => d.key === 'rest') && g.some((d) => d.key !== 'rest'));
@@ -102,7 +102,7 @@ test('the golden really covers real numbers, not just fallbacks', () => {
 });
 
 test('v1 to v2 adds every new field in one bump', () => {
-  const d = migrate(v1('v1-yusuf-like'), content);
+  const d = migrate(v1('v1-sample'), content);
   assert.equal(d.schemaVersion, CURRENT_SCHEMA);
   assert.equal('version' in d, false);
   assert.equal('plan_overrides' in d, false);
@@ -112,7 +112,7 @@ test('v1 to v2 adds every new field in one bump', () => {
   assert.equal(d.profile.week_start, 'sun');
   assert.equal(d.profile.locale, 'en');
   // The goal moved to goals[], with direction and ended_on.
-  assert.deepEqual(d.goals, [{ id: 'g1', set_on: '2026-09-01', direction: 'lose', start_weight_kg: 103, target_low_kg: 75, target_high_kg: 80, target_date: '2027-03-15', rate_pct_bw_wk: null, ended_on: null }]);
+  assert.deepEqual(d.goals, [{ id: 'g1', set_on: '2026-09-01', direction: 'lose', start_weight_kg: 96, target_low_kg: 75, target_high_kg: 80, target_date: '2027-03-15', rate_pct_bw_wk: null, ended_on: null }]);
   // Safety gates (flags only) and the hide switches, all off.
   assert.deepEqual(Object.values(d.safety.gates), [false, false, false, false, false]);
   assert.equal(d.safety.hide_kcal, false);
@@ -135,7 +135,7 @@ test('v1 to v2 adds every new field in one bump', () => {
 });
 
 test('unknown keys and later v1 fields survive the upgrade and a backup', () => {
-  const d = migrate(v1('v1-yusuf-like'), content);
+  const d = migrate(v1('v1-sample'), content);
   assert.deepEqual(d.a_key_from_the_future, { kept: true });
   for (const k of ['session_moves', 'exercise_notes', 'achievements', 'evening_plan', 'progress_photos', 'health_daily']) assert.ok(d[k], k);
   // Import keeps it too, in the _unknown bag (P14-10), and nothing else changes.
@@ -145,7 +145,7 @@ test('unknown keys and later v1 fields survive the upgrade and a backup', () => 
 });
 
 test('migrating twice is the same as once, and current data is left alone', () => {
-  for (const name of ['v1-empty', 'v1-yusuf-like']) {
+  for (const name of ['v1-empty', 'v1-sample']) {
     const once = migrate(v1(name), content);
     assert.deepEqual(migrate(once, content), once);
     assert.equal(migrate(once, content), once);
@@ -186,14 +186,14 @@ test('a truncated or broken file is refused with nothing returned', () => {
 });
 
 test('a v1 snapshot is upgraded when restored, a current one is kept as is', () => {
-  const fromV1 = parseSnapshot(fixture('v1-yusuf-like.json'), content);
-  assert.deepEqual(fromV1, migrate(parseDataFile(JSON.stringify({ ...v1('v1-yusuf-like'), format: 'fitness-os-export' }), content, { trusted: true }), content));
-  const current = migrate(v1('v1-yusuf-like'), content);
+  const fromV1 = parseSnapshot(fixture('v1-sample.json'), content);
+  assert.deepEqual(fromV1, migrate(parseDataFile(JSON.stringify({ ...v1('v1-sample'), format: 'fitness-os-export' }), content, { trusted: true }), content));
+  const current = migrate(v1('v1-sample'), content);
   assert.deepEqual(parseSnapshot(JSON.stringify({ ...current, saved_at: 5 }), content), current);
 });
 
 test('the Profile form saves body facts and the goal separately', () => {
-  let d = migrate(v1('v1-yusuf-like'), content);
+  let d = migrate(v1('v1-sample'), content);
   const form = { ...profileOf(d), height_cm: 175, goal_date: '2027-03-15' };
   d = saveProfile(d, form, '2026-11-09');
   assert.equal(d.profile.height_cm, 175);
@@ -212,15 +212,15 @@ test('the Profile form saves body facts and the goal separately', () => {
 // ── Data version 3 (V3): six optional set fields ─────────────────────
 
 const v2 = (name) => JSON.parse(fixture(`${name}.json`));
-const V2 = ['v2-yusuf-like', 'v2-friend'];
+const V2 = ['v2-sample', 'v2-friend'];
 
 test('one fixture per released data shape, and each really is that version', () => {
   for (const name of V2) assert.equal(schemaOf(v2(name)), 2, name);
   // The v2 Yusuf fixture is exactly what the v1 one became under version 2.
   // (The plan block is left out: it is a copy of the plan content of the
   // day the fixture was made, and the content is free to change.)
-  const { schemaVersion: _a, program: _p, ...fromV1 } = migrate(v1('v1-yusuf-like'), content);
-  const { schemaVersion: _b, program: _q, ...saved } = v2('v2-yusuf-like');
+  const { schemaVersion: _a, program: _p, ...fromV1 } = migrate(v1('v1-sample'), content);
+  const { schemaVersion: _b, program: _q, ...saved } = v2('v2-sample');
   assert.deepEqual(saved, fromV1);
   // The friend fixture holds the shapes that matter: a warm-up, and sets
   // as the CSV import wrote them (no rir, no is_warmup).

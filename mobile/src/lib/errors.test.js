@@ -6,7 +6,7 @@ import { bugReport, capReport, dataCounts, deviceFromUA, errorEntry, nativeEntry
 import { migrate } from './migrate.js';
 import { content } from './testContent.js';
 
-const yusuf = migrate(JSON.parse(readFileSync(new URL('./fixtures/v1-yusuf-like.json', import.meta.url), 'utf8')), content);
+const yusuf = migrate(JSON.parse(readFileSync(new URL('./fixtures/v1-sample.json', import.meta.url), 'utf8')), content);
 
 test('the ring keeps the newest twenty errors', () => {
   let ring = [];

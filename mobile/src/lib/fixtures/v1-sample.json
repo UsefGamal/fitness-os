@@ -1,7 +1,7 @@
 {
  "version": 1,
  "profile": {
-  "start_weight_kg": 103,
+  "start_weight_kg": 96,
   "activity_level": "moderate"
  },
  "exercises": [
@@ -310,7 +310,7 @@
   {
    "id": 1,
    "log_date": "2026-09-01",
-   "weight_kg": 103.0,
+   "weight_kg": 96.0,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -322,7 +322,7 @@
   {
    "id": 2,
    "log_date": "2026-09-08",
-   "weight_kg": 102.1,
+   "weight_kg": 95.1,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -334,7 +334,7 @@
   {
    "id": 3,
    "log_date": "2026-09-15",
-   "weight_kg": 101.2,
+   "weight_kg": 94.2,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -346,7 +346,7 @@
   {
    "id": 4,
    "log_date": "2026-09-22",
-   "weight_kg": 100.3,
+   "weight_kg": 93.3,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -358,7 +358,7 @@
   {
    "id": 5,
    "log_date": "2026-09-29",
-   "weight_kg": 99.4,
+   "weight_kg": 92.4,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -370,7 +370,7 @@
   {
    "id": 6,
    "log_date": "2026-10-06",
-   "weight_kg": 98.5,
+   "weight_kg": 91.5,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -382,7 +382,7 @@
   {
    "id": 7,
    "log_date": "2026-10-13",
-   "weight_kg": 97.6,
+   "weight_kg": 90.6,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -394,7 +394,7 @@
   {
    "id": 8,
    "log_date": "2026-10-20",
-   "weight_kg": 96.7,
+   "weight_kg": 89.7,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -406,7 +406,7 @@
   {
    "id": 9,
    "log_date": "2026-10-27",
-   "weight_kg": 95.8,
+   "weight_kg": 88.8,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,
@@ -418,7 +418,7 @@
   {
    "id": 10,
    "log_date": "2026-11-03",
-   "weight_kg": 94.9,
+   "weight_kg": 87.9,
    "waist_cm": null,
    "notes": null,
    "sleep_hours": null,

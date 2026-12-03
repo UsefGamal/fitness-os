@@ -17,7 +17,7 @@ globalThis.__capacitorPlugins.Health = {
   readDaily: async () => ({ days: [] }),
 };
 localStorage.clear();
-const data = JSON.parse(readFileSync(new URL('../lib/fixtures/v1-yusuf-like.json', import.meta.url), 'utf8'));
+const data = JSON.parse(readFileSync(new URL('../lib/fixtures/v1-sample.json', import.meta.url), 'utf8'));
 data.settings = { ...data.settings, health: { enabled: true, weights_since: 5, workouts_since: 0 } };
 localStorage.setItem('fitness-os-data-v1', JSON.stringify(data));
 const { useData } = await import('./useData.js');
