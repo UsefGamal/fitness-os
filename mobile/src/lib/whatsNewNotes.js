@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.79',
+    items: [
+      { icon: 'info', text: 'Barcodes: save one with a food (scan it or type the number) and next time it finds the food for you.' },
+    ],
+  },
+  {
     version: '1.1.78',
     items: [
       { icon: 'check', text: 'Supplements: add your own on Meals and tick them off each day.' },

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { t } from '../lib/i18n.js';
 import { addExtra } from '../lib/foodExtras.js';
-import { cleanFood, forgetFood, logCustomMeal, MAX_CARBS_FAT, MAX_FOOD_NAME, MAX_KCAL, MAX_PROTEIN, myFoods } from '../lib/myFoods.js';
+import { cleanBarcode, cleanFood, foodByBarcode, forgetFood, logCustomMeal, MAX_CARBS_FAT, MAX_FOOD_NAME, MAX_KCAL, MAX_PROTEIN, myFoods } from '../lib/myFoods.js';
+import { canScan, readBarcode } from '../store/barcode.js';
 import { feedback } from '../store/feedback.js';
 import Icon from './Icon.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
@@ -18,7 +19,24 @@ function Form({ data, update, date, slot, entry, adding }) {
   const [fat, setFat] = useState(entry?.fat ?? '');
   const onCarbs = (e) => setCarbs(e.target.value);
   const onFat = (e) => setFat(e.target.value);
-  const food = cleanFood({ name, kcal, protein, carbs, fat });
+  // A barcode (UX compare): scanned or typed once with a food, found again next time.
+  const [barcode, setBarcode] = useState(entry?.barcode ?? '');
+  const [scanMsg, setScanMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef(null);
+  const found = foodByBarcode(data, barcode);
+  const onPhoto = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setBusy(true);
+    const code = await readBarcode(file).catch(() => null);
+    setBusy(false);
+    if (!code) { setScanMsg(t('barcode.none')); return; }
+    setBarcode(code);
+    setScanMsg(foodByBarcode(data, code) ? '' : t('barcode.new'));
+  };
+  const food = cleanFood({ name, kcal, protein, carbs, fat, barcode });
   const saved = myFoods(data);
   const log = (f) => {
     update((d) => (adding ? addExtra(d, date, slot, f) : logCustomMeal(d, date, slot, f)));
@@ -27,6 +45,21 @@ function Form({ data, update, date, slot, entry, adding }) {
   };
   return (
     <div className="stack">
+      {canScan() ? (
+        <>
+          <button type="button" className="btn secondary" disabled={busy} onClick={() => fileRef.current?.click()}><Icon name="camera" /> {t(busy ? 'barcode.reading' : 'barcode.scan')}</button>
+          <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={onPhoto} />
+        </>
+      ) : null}
+      {found ? (
+        <div className="list">
+          <button type="button" className="list-row my-food-pick" onClick={() => log(found)}>
+            <Icon name="check" className="icon tone-accent" />
+            <div className="grow"><div>{t('barcode.found', { name: found.name })}</div><div className="meta small">{t('meals.kcalProtein', { kcal: found.kcal, protein: found.protein })}</div></div>
+          </button>
+        </div>
+      ) : null}
+      {scanMsg ? <div className="muted small" role="status">{scanMsg}</div> : null}
       {saved.length ? (
         <div>
           <div className="section-label" style={{ marginTop: 0 }}>{t('other.mine')}</div>
@@ -53,6 +86,11 @@ function Form({ data, update, date, slot, entry, adding }) {
         <label className="field grow"><span>{t('other.carbs')}</span><input type="number" inputMode="numeric" min="0" max={MAX_CARBS_FAT} value={carbs} placeholder={t('other.optional')} onChange={onCarbs} /></label>
         <label className="field grow"><span>{t('other.fat')}</span><input type="number" inputMode="numeric" min="0" max={MAX_CARBS_FAT} value={fat} placeholder={t('other.optional')} onChange={onFat} /></label>
       </div>
+      <label className="field">
+        <span>{t('barcode.label')}</span>
+        <input type="text" inputMode="numeric" value={barcode} maxLength={18} placeholder={t('other.optional')} onChange={(e) => { setBarcode(e.target.value); setScanMsg(''); }} />
+      </label>
+      {barcode && !cleanBarcode(barcode) ? <div className="muted small" role="alert">{t('barcode.check')}</div> : null}
       {food ? null : <div className="muted small" role="alert">{t('other.check')}</div>}
       <button type="button" className="btn" disabled={!food} onClick={() => log(food)}><Icon name="check" /> {t(adding ? 'extra.save' : 'other.save')}</button>
       <div className="muted small">{t('other.note')}</div>

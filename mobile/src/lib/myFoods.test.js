@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { mealLog } from './data.js';
 import { dayTotals } from './meals.js';
-import { cleanFood, clearCustomMeal, customMeals, forgetFood, logCustomMeal, MAX_MY_FOODS, myFoods, rememberFood } from './myFoods.js';
+import { cleanBarcode, cleanFood, clearCustomMeal, customMeals, foodByBarcode, forgetFood, logCustomMeal, MAX_MY_FOODS, myFoods, rememberFood } from './myFoods.js';
 
 const base = () => ({ meal_logs: [] });
 
@@ -93,4 +93,19 @@ test('carbs and fat out of range, or more than the calories can hold, are refuse
   assert.equal(cleanFood({ kcal: 700, protein: 20, carbs: 110, fat: 30 }), null);
   // 20*4 + 110*4 + 25*9 = 745 <= 750
   assert.ok(cleanFood({ kcal: 700, protein: 20, carbs: 110, fat: 25 }));
+});
+
+test('a barcode is remembered with its food and finds it again', () => {
+  assert.equal(cleanBarcode(' 622-1234 567890 '), '6221234567890');
+  assert.equal(cleanBarcode('12a45678'), null);
+  assert.equal(cleanBarcode('123'), null);
+  let d = rememberFood({}, { name: 'Greek yogurt', kcal: 120, protein: 15, barcode: '6221234567890' });
+  assert.equal(foodByBarcode(d, '6221234567890').name, 'Greek yogurt');
+  assert.equal(foodByBarcode(d, '000000'), null);
+  // Saved again without the code keeps it; another food taking the code takes it alone.
+  d = rememberFood(d, { name: 'Greek yogurt', kcal: 130, protein: 16 });
+  assert.equal(foodByBarcode(d, '6221234567890').kcal, 130);
+  d = rememberFood(d, { name: 'Skyr', kcal: 100, protein: 17, barcode: '6221234567890' });
+  assert.equal(foodByBarcode(d, '6221234567890').name, 'Skyr');
+  assert.equal(myFoods(d).filter((f) => f.barcode).length, 1);
 });

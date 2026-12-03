@@ -31,7 +31,20 @@ export function cleanFood(input) {
   // All three together can't hold more energy than the calories given.
   if (protein * 4 + (extra.carbs || 0) * 4 + (extra.fat || 0) * 9 > kcal + 50) return null;
   const name = String(input?.name ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_FOOD_NAME);
-  return { name, kcal, protein, ...extra };
+  const barcode = cleanBarcode(input?.barcode);
+  return { name, kcal, protein, ...extra, ...(barcode ? { barcode } : {}) };
+}
+
+/** A product barcode as digits (EAN-8/13, UPC-A/E: 6 to 14), or null. */
+export function cleanBarcode(raw) {
+  const digits = String(raw ?? '').replace(/[\s-]/g, '');
+  return /^\d{6,14}$/.test(digits) ? digits : null;
+}
+
+/** The saved food with this barcode (scanned once, found again), or null. */
+export function foodByBarcode(data, raw) {
+  const code = cleanBarcode(raw);
+  return code ? myFoods(data).find((f) => f.barcode === code) || null : null;
 }
 
 /** The foods this person saved, newest first. */
@@ -44,7 +57,11 @@ export function rememberFood(data, food) {
   const clean = cleanFood(food);
   if (!clean || !clean.name) return data;
   const same = (f) => f.name.toLowerCase() === clean.name.toLowerCase();
-  return { ...data, my_foods: [clean, ...myFoods(data).filter((f) => !same(f))].slice(0, MAX_MY_FOODS) };
+  const old = myFoods(data).find(same);
+  // A barcode stays with its food, and with one food only.
+  const kept = !clean.barcode && old?.barcode ? { ...clean, barcode: old.barcode } : clean;
+  const rest = myFoods(data).filter((f) => !same(f)).map((f) => (kept.barcode && f.barcode === kept.barcode ? (({ barcode: _b, ...k }) => k)(f) : f));
+  return { ...data, my_foods: [kept, ...rest].slice(0, MAX_MY_FOODS) };
 }
 
 export function forgetFood(data, name) {
