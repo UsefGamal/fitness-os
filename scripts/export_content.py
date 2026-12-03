@@ -85,7 +85,7 @@ def build_content() -> dict:
                     for words, main, helpers in interval_program.SESSION_MUSCLES
                 ],
                 "progressions": progressions.LADDERS,
-                "fitness_test": {"every_days": fitness_test.EVERY_DAYS, "items": fitness_test.ITEMS, "guide": fitness_test.GUIDE},
+                "fitness_test": {"every_days": fitness_test.EVERY_DAYS, "items": fitness_test.ITEMS, "guide": fitness_test.GUIDE, "norms": fitness_test.NORMS, "levels": fitness_test.LEVELS},
                 "exercise_photos": exercise_photos.EXERCISE_PHOTOS,
                 "cooldown": {
                     "max": cooldown_stretches.COOLDOWN_MAX,

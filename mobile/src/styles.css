@@ -1816,6 +1816,17 @@ details.warm-more[open] { padding-bottom: 16px; }
 .supp-card .chip-row { flex-wrap: wrap; overflow: visible; margin: 10px 0; }
 .supp-card .chip-btn .icon { width: 16px; height: 16px; vertical-align: -3px; }
 
+/* The fitness test's level and moves (setup and the test page). */
+.ftest-level { margin: 4px 0 16px; }
+.ftest-bars { display: flex; gap: 6px; }
+.ftest-bars span { flex: 1; height: 8px; border-radius: var(--r-xs); background: var(--surface3); }
+.ftest-bars span.on { background: var(--accent-stroke); }
+.ftest-bar-labels { display: flex; justify-content: space-between; margin-top: 6px; color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); }
+.ftest-moves { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.ftest-big { font-size: calc(var(--fs-hero) * 1.2 * var(--ts)); min-width: 3ch; }
+.ftest-level-name { display: block; font-size: calc(var(--fs-t1) * var(--ts)); margin-top: 2px; }
+.ftest-count { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 12px; }
+
 /* Design law 16: one "selected" look for every choice button (chips, presets, picks, equipment, timer tools).
    Tinted fill, accent text and a 1.5px accent edge, so the pick never rests on colour alone.
    Week days and setup cards draw the same edge with their own 1.5px border. Ticks (done) and the segmented switch stay their own. */
