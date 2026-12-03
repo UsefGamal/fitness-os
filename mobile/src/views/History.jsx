@@ -147,7 +147,7 @@ export default function History() {
         </p>
       )}
       {again && !justFinished ? (
-        <button type="button" className="btn secondary again-btn" onClick={() => navigate(again)}><Icon name="undo" /> {t('again.open')}</button>
+        <button type="button" className="btn secondary again-btn" onClick={() => navigate(again)}><Icon name="copy" /> {t('again.open')}</button>
       ) : null}
       {stretches.length ? (
         <section className="card" aria-label={t('cooldown.title')}>
