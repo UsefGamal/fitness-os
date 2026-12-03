@@ -28,10 +28,11 @@ import { feedback } from '../store/feedback.js';
 import { content, useData } from '../store/useData.js';
 import { gateOn, kcalHidden } from '../lib/safety.js';
 import { mealWeek } from '../lib/mealWeek.js';
-import { clearAdjustments } from '../lib/targetCheck.js';
+import { undoAdjustment } from '../lib/targetCheck.js';
 import { announce, mealTickLine } from '../lib/announce.js';
 import { useToday } from '../store/today.js';
 import useViewState from '../components/useViewState.js';
+import SupplementCard from '../components/SupplementCard.jsx';
 import { COOK_SLOTS, cookedTwiceOn, cookTwice, leftoverEaten, undoCookTwice } from '../lib/leftovers.js';
 
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -136,6 +137,8 @@ function Targets() {
           );
         })}
       </div>
+
+      <SupplementCard data={data} update={update} date={today} />
 
       <div className="section-label">{t('mealsSimple.foodsTitle', { g: perMeal })}</div>
       <div className="list">
@@ -290,8 +293,8 @@ function MealPlan() {
       {target.mode === 'lose' && !kcalHidden(data) && (target.reasons || []).some((r) => r === 'no_pace' || r === 'date_passed') ? <div className="row muted small" role="note" style={{ gap: 8, margin: '0 0 12px' }}><span className="grow">{t(target.reasons.includes('date_passed') ? 'meals.datePassed' : 'meals.noDate')}</span><Link to="/profile" className="mini-btn">{t('meals.pickDate')}</Link></div> : null}
       {target.adjust && !kcalHidden(data) ? (
         <div className="row muted small" role="note" style={{ gap: 8, margin: '0 0 12px' }}>
-          <span className="grow">{t('tcheck.note', { kcal: Math.abs(target.adjust) })}</span>
-          <button type="button" className="mini-btn" onClick={() => update(clearAdjustments)}>{t('tcheck.undo')}</button>
+          <span className="grow">{t(target.adjust > 0 ? 'tcheck.noteUp' : 'tcheck.note', { kcal: Math.abs(target.adjust) })}</span>
+          <button type="button" className="mini-btn" onClick={() => update((d) => undoAdjustment(d, today))}>{t('tcheck.undo')}</button>
         </div>
       ) : null}
       {/* SAFE-2: what the safety check means for food, beside the meals. */}
@@ -404,6 +407,7 @@ function MealPlan() {
         <ExtraFoods items={extras.filter((e) => e.meal_slot === EXTRA_SLOT)} hideKcal={hideKcal} onRemove={(id) => update((d) => removeExtra(d, id))} />
         <button type="button" className="btn ghost small add-food-btn" aria-label={t('extra.addTo', { meal: t('extra.slot') })} onClick={() => setAddFor(EXTRA_SLOT)}><Icon name="plus" /> {t('extra.add')}</button>
       </section>
+      <SupplementCard data={data} update={update} date={date} />
       <SwitchView to="targets" />
       {otherFor ? <OtherFoodSheet data={data} update={update} date={date} slot={otherFor} mealName={label(otherFor)} entry={custom[otherFor]} onClose={() => setOtherFor(null)} /> : null}
       {addFor ? <OtherFoodSheet data={data} update={update} date={date} slot={addFor} mealName={addFor === EXTRA_SLOT ? t('extra.slot') : label(addFor)} adding onClose={() => setAddFor(null)} /> : null}

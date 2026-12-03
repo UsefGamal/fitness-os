@@ -12,7 +12,9 @@ import { formatDate } from '../lib/dates.js';
 import { safeVideo } from '../lib/links.js';
 import { entryFor } from '../lib/catalogue.js';
 import * as D from '../lib/data.js';
-import { e1rmSeries } from '../lib/insights.js';
+import { CHART_METRICS, CHART_RANGES, exerciseSeries, inRange } from '../lib/insights.js';
+import { useToday } from '../store/today.js';
+import useViewState from '../components/useViewState.js';
 import { records } from '../lib/records.js';
 import { effectiveDay } from '../lib/planEdit.js';
 import { activePlan } from '../lib/plan.js';
@@ -62,7 +64,7 @@ export default function ExerciseDetail() {
         <div className="stat"><div className="label">Est. 1RM</div><div className="value">{best ? Math.round(best.score) : '–'}<span className="unit">kg</span></div></div>
       </div>
       <Records rec={records(data, ex.id)} />
-      {history.length > 1 ? <section className="card stack"><strong>Estimated 1RM</strong><LineChart points={e1rmSeries(data, ex.id)} label={`${ex.name} estimated one-rep max`} /></section> : null}
+      {history.length > 1 ? <ExerciseChart data={data} ex={ex} /> : null}
       {inPlan.length ? (
         <div className="card small">
           <div className="muted">In your plan</div>
@@ -119,5 +121,26 @@ function Records({ rec }) {
         <p className="muted" style={{ margin: '8px 0 0' }}>{t('records.note')}</p>
       </details>
     </>
+  );
+}
+
+/** The exercise's chart (UX compare item 15): pick what it shows and how far back. */
+function ExerciseChart({ data, ex }) {
+  const today = useToday();
+  const [metric, setMetric] = useViewState('ex-metric', 'e1rm');
+  const [range, setRange] = useViewState('ex-range', 'all');
+  const m = CHART_METRICS.includes(metric) ? metric : 'e1rm';
+  const r = CHART_RANGES.includes(range) ? range : 'all';
+  const points = inRange(exerciseSeries(data, ex.id, m), today, r);
+  return (
+    <section className="card stack">
+      <div className="seg" role="group" aria-label={t('chart.metric')}>
+        {CHART_METRICS.map((k) => <button key={k} type="button" className={m === k ? 'on' : ''} aria-pressed={m === k} onClick={() => setMetric(k)}>{t(`chart.m.${k}`)}</button>)}
+      </div>
+      {points.length < 2 ? <div className="empty small">{t('chart.fewInRange')}</div> : <LineChart points={points} unit={m === 'reps' ? t('chart.reps') : 'kg'} label={t('chart.label', { name: ex.name, what: t(`chart.long.${m}`) })} />}
+      <div className="seg" role="group" aria-label={t('chart.range')}>
+        {CHART_RANGES.map((k) => <button key={k} type="button" className={r === k ? 'on' : ''} aria-pressed={r === k} onClick={() => setRange(k)}>{t(`chart.r.${k}`)}</button>)}
+      </div>
+    </section>
   );
 }

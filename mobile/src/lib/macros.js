@@ -235,7 +235,8 @@ export function macroTargets(data, nutrition, today) {
     // Recomp keeps its own ceiling (15% of TDEE), a cut the 25% cap.
     const most = mode === 'recomp' ? Math.min(maxDeficit(t, weight, share), t * RECOMP_DEFICIT.high) : maxDeficit(t, weight, share);
     const limit = pyRound(t - most);
-    const wanted = plain.kcal + adjust;
+    // A raise (losing too fast) never goes past maintenance.
+    const wanted = adjust > 0 ? Math.min(plain.kcal + adjust, Math.max(plain.kcal, pyRound(t))) : plain.kcal + adjust;
     const kcal = Math.max(floor, limit, wanted);
     const held = kcal > wanted && kcal === limit && limit > floor;
     energy = { kcal, deficit: Math.max(0, pyRound(t) - kcal), reasons: [...new Set([...plain.reasons, ...(kcal === floor ? ['floor'] : []), ...(held ? ['capped'] : []), 'adjusted'])] };

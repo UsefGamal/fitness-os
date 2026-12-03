@@ -21,7 +21,7 @@ const tickLabel = (tk) => fromISO(tk.date).toLocaleDateString(LOCALE, tk.kind ==
  * 4 weeks / 3 months / All switch, and a table for screen readers or
  * anyone who'd rather read numbers.
  */
-export default function WeightChart({ logs, today, goalLow, goalHigh }) {
+export default function WeightChart({ logs, today, goalLow, goalHigh, marks = null }) {
   const [range, setRange] = useViewState('wchart-range', 'm3');
   const [table, setTable] = useViewState('wchart-table', false);
   const goal = goalLow && goalHigh ? { low: goalLow, high: goalHigh } : null;
@@ -62,6 +62,10 @@ export default function WeightChart({ logs, today, goalLow, goalHigh }) {
         {ticks.map((tk) => (
           <text key={tk.date} x={at(tk.date)} y={H - 6} textAnchor="middle" fontSize="10" fill="var(--chart-label)">{tickLabel(tk)}</text>
         ))}
+        {/* Milestones (UX compare item 18): a faint line for each stop still ahead, a ringed dot where the trend passed one. */}
+        {(marks || []).filter((m) => m.kg > f.lo && m.kg < f.hi && (!m.date || (m.date >= first && m.date <= end))).map((m) => (m.date
+          ? <circle key={m.kg} className="milestone-dot" cx={at(m.date)} cy={y(m.kg)} r="6" />
+          : <line key={m.kg} x1={L} x2={W - R} y1={y(m.kg)} y2={y(m.kg)} stroke="var(--accent-stroke)" strokeWidth="1" strokeDasharray="2 4" opacity="0.6" />))}
         {pts.map((p) => <circle key={p.date} cx={at(p.date)} cy={y(p.weight)} r="2.2" fill="var(--muted)" opacity="0.55" />)}
         <path d={line} fill="none" stroke="var(--accent-stroke)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
         <circle cx={at(now.date)} cy={y(now.trend)} r="4.5" fill="var(--accent-stroke)" stroke="var(--surface)" strokeWidth="2" />
@@ -70,6 +74,7 @@ export default function WeightChart({ logs, today, goalLow, goalHigh }) {
         <span><i className="key-line" aria-hidden="true" />{t('wchart.trend')}</span>
         <span><i className="key-dot" aria-hidden="true" />{t('wchart.weighIn')}</span>
         {band ? <span><i className="key-band" aria-hidden="true" />{t('wchart.goal')}</span> : null}
+        {marks?.length ? <span><i className="key-milestone" aria-hidden="true" />{t('wchart.milestones', { n: marks.filter((m) => m.date).length, all: marks.length })}</span> : null}
         {f.goal === 'below' || f.goal === 'above' ? <span className="muted">{t(f.goal === 'below' ? 'wchart.goalBelow' : 'wchart.goalAbove', { low: goalLow, high: goalHigh })}</span> : null}
       </div>
       <button type="button" className="btn ghost small" aria-expanded={table} onClick={() => setTable((v) => !v)}>{t(table ? 'wchart.hideTable' : 'wchart.showTable')}</button>

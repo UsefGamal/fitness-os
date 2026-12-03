@@ -1803,3 +1803,13 @@ details.warm-more[open] { padding-bottom: 16px; }
 .rr-track { fill: none; stroke: var(--surface3); stroke-width: 6; }
 .rr-fill { fill: none; stroke: var(--accent-stroke); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.6s; }
 .rr-left { font-size: calc(var(--fs-t2) * var(--ts)); font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+
+/* Weight milestones (UX compare item 18). */
+.milestone-line { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--muted); }
+.milestone-line.fresh { color: var(--accent); font-weight: 600; }
+.milestone-dot { fill: var(--surface); stroke: var(--accent-stroke); stroke-width: 2; }
+.key-milestone { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--accent-stroke); margin-inline-end: 6px; vertical-align: -1px; }
+
+/* Supplement ticks (UX compare). */
+.supp-card .chip-row { flex-wrap: wrap; overflow: visible; margin: 10px 0; }
+.supp-card .chip-btn .icon { width: 16px; height: 16px; vertical-align: -3px; }
