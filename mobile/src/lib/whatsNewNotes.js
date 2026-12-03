@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.82',
+    items: [
+      { icon: 'check', text: 'Supplements: add your own on Meals and tick them off each day.' },
+    ],
+  },
+  {
     version: '1.1.81',
     items: [
       { icon: 'medal', text: 'Weight milestones: stops every 2 to 5 kg on the way to your goal, shown on Home and on the weight chart.' },

@@ -32,6 +32,7 @@ import { clearAdjustments } from '../lib/targetCheck.js';
 import { announce, mealTickLine } from '../lib/announce.js';
 import { useToday } from '../store/today.js';
 import useViewState from '../components/useViewState.js';
+import SupplementCard from '../components/SupplementCard.jsx';
 import { COOK_SLOTS, cookedTwiceOn, cookTwice, leftoverEaten, undoCookTwice } from '../lib/leftovers.js';
 
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -136,6 +137,8 @@ function Targets() {
           );
         })}
       </div>
+
+      <SupplementCard data={data} update={update} date={today} />
 
       <div className="section-label">{t('mealsSimple.foodsTitle', { g: perMeal })}</div>
       <div className="list">
@@ -404,6 +407,7 @@ function MealPlan() {
         <ExtraFoods items={extras.filter((e) => e.meal_slot === EXTRA_SLOT)} hideKcal={hideKcal} onRemove={(id) => update((d) => removeExtra(d, id))} />
         <button type="button" className="btn ghost small add-food-btn" aria-label={t('extra.addTo', { meal: t('extra.slot') })} onClick={() => setAddFor(EXTRA_SLOT)}><Icon name="plus" /> {t('extra.add')}</button>
       </section>
+      <SupplementCard data={data} update={update} date={date} />
       <SwitchView to="targets" />
       {otherFor ? <OtherFoodSheet data={data} update={update} date={date} slot={otherFor} mealName={label(otherFor)} entry={custom[otherFor]} onClose={() => setOtherFor(null)} /> : null}
       {addFor ? <OtherFoodSheet data={data} update={update} date={date} slot={addFor} mealName={addFor === EXTRA_SLOT ? t('extra.slot') : label(addFor)} adding onClose={() => setAddFor(null)} /> : null}

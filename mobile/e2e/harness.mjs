@@ -147,6 +147,8 @@ export const STATES = [
   { name: 'sheet: same as yesterday', route: '/meals', data: withExtras, act: async (p) => { await toFullMeals(p); await btnNamed(p, en['repeat.open']).first().click(); } },
   { name: 'meals: cooked twice', route: '/meals', act: async (p) => { await toFullMeals(p); await btnNamed(p, en['cook.open']).first().click(); await p.getByText(en['cook.undo'], { exact: true }).first().waitFor(); } },
   { name: 'meals: leftover day', route: '/meals', act: async (p) => { await toFullMeals(p); await btnNamed(p, en['cook.open']).first().click(); await p.getByRole('button', { name: en['meals.nextDay'] }).click(); await p.getByText(/^Leftovers from/).first().waitFor(); } },
+  { name: 'meals: supplements', route: '/meals', data: (d) => ({ ...d, supplements: { list: ['Creatine 5 g', 'Vitamin D', 'Fish oil'], days: { '2026-11-06': ['Creatine 5 g'] } } }), act: async (p) => { await toFullMeals(p); await p.getByRole('button', { name: /Vitamin D/ }).scrollIntoViewIfNeeded(); } },
+  { name: 'meals: supplements edit', route: '/meals', data: (d) => ({ ...d, supplements: { list: ['Creatine 5 g', 'Vitamin D'], days: {} } }), act: async (p) => { await toFullMeals(p); await btnNamed(p, en['supp.edit']).click(); } },
   { name: 'sheet: ate something else', route: '/meals', act: async (p) => { await toFullMeals(p); await btnNamed(p, en['other.open']).first().click(); } },
   { name: "sheet: what's new", route: '/settings/about', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['whatsNew.title']}`) }).first().click() },
   { name: 'settings: search', route: '/settings', act: async (p) => { await p.getByRole('button', { name: en['settings.search'] }).click(); await p.getByRole('searchbox').fill('rest'); } },
