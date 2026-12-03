@@ -104,3 +104,48 @@ test('watch trends only use days the watch sent a number', () => {
   assert.deepEqual(more.sleep.points.map((p) => p.value), [7.5, 6.5, 7]);
   assert.deepEqual(watchTrends(null, today), { steps: null, sleep: null, rhr: null });
 });
+
+// Edges found by a mutation test (3 Dec 2026): each line fails if its rule's
+// comparison is flipped, so a changed limit can't slip through unnoticed.
+test('a worn day starts at exactly 5,000 steps', () => {
+  assert.equal(worn({ steps: 5000, active_kcal: 200 }), true);
+  assert.equal(worn({ steps: 4999, active_kcal: 200 }), false);
+  assert.equal(worn({ active_kcal: 200 }), false, 'no steps at all is not worn');
+});
+
+test('merging drops impossible watch values at their limits', () => {
+  const at = (row) => mergeDaily({}, [{ date: back(1), ...row }], today).health_daily[back(1)];
+  assert.deepEqual(at({ steps: 0, active_kcal: 0 }), { steps: 0, active_kcal: 0 }, 'zero is a real reading');
+  assert.equal(at({ steps: 200000 }), undefined);
+  assert.equal(at({ active_kcal: 10000 }), undefined);
+  assert.deepEqual(at({ sleep_min: 1439 }), { sleep_min: 1439 });
+  assert.equal(at({ sleep_min: 1440 }), undefined, 'a whole day asleep is a sync error');
+  assert.equal(at({ resting_hr: 25 }), undefined);
+  assert.deepEqual(at({ resting_hr: 26 }), { resting_hr: 26 });
+  assert.equal(at({ resting_hr: 150 }), undefined);
+  // The oldest kept day is exactly KEEP_DAYS back.
+  const kept = mergeDaily({}, [{ date: back(KEEP_DAYS), steps: 1 }, { date: back(KEEP_DAYS + 1), steps: 1 }], today).health_daily;
+  assert.deepEqual(Object.keys(kept), [back(KEEP_DAYS)]);
+});
+
+test('readiness edges: the 6-hour rule alone, heart rate alone, and the baseline', () => {
+  // Under 6 hours is short even with no history; exactly 6 is not.
+  assert.deepEqual(readiness({ [today]: { sleep_min: 359 } }, today).reasons, ['short sleep']);
+  assert.equal(readiness({ [today]: { sleep_min: 359 } }, today).level, 'caution');
+  assert.equal(readiness({ [today]: { sleep_min: 360 } }, today).level, 'good');
+  // A watch that only reads heart rate still gives a level.
+  assert.equal(readiness({ [today]: { resting_hr: 60 } }, today).level, 'good');
+  // The baseline needs five nights; with six it is the middle of the two middle nights.
+  const nights = (xs) => Object.fromEntries(xs.map((v, i) => [back(i + 1), { sleep_min: v, resting_hr: 50 + i }]));
+  assert.equal(readiness({ ...nights([480, 480, 480, 480]), [today]: { sleep_min: 420 } }, today).sleep_base, null);
+  const six = { ...nights([400, 410, 420, 430, 440, 450]), [today]: { sleep_min: 400, resting_hr: 57 } };
+  assert.equal(readiness(six, today).sleep_base, 425);
+  assert.equal(readiness(six, today).hr_base, 52.5);
+  // 90 minutes under the usual night is not yet short; 91 is.
+  assert.equal(readiness({ ...nights([500, 500, 500, 500, 500]), [today]: { sleep_min: 410 } }, today).reasons.length, 0);
+  assert.deepEqual(readiness({ ...nights([500, 500, 500, 500, 500]), [today]: { sleep_min: 409 } }, today).reasons, ['short sleep']);
+  // Heart rate 5 over the usual counts as up.
+  const hr = Object.fromEntries([1, 2, 3, 4, 5].map((i) => [back(i), { resting_hr: 55 }]));
+  assert.deepEqual(readiness({ ...hr, [today]: { resting_hr: 60 } }, today).reasons, ['resting heart rate up']);
+  assert.deepEqual(readiness({ ...hr, [today]: { resting_hr: 59 } }, today).reasons, []);
+});

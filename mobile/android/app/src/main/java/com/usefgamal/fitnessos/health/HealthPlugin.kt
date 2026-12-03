@@ -217,9 +217,10 @@ class HealthPlugin : Plugin() {
     }
 
     /**
-     * Write finished workouts: [{ id, start, end, title, kind, notes }]. Each
-     * carries a clientRecordId, so sending the same workout again updates it
-     * instead of adding a duplicate.
+     * Write finished workouts: [{ id, key, start, end, title, kind, notes }].
+     * Each carries a clientRecordId (`key`, see lib/health.js healthRecordId),
+     * so sending the same workout again updates it instead of adding a
+     * duplicate.
      */
     @PluginMethod
     fun writeWorkouts(call: PluginCall) {
@@ -238,7 +239,7 @@ class HealthPlugin : Plugin() {
                         endTime = end,
                         endZoneOffset = zone.getOffset(end),
                         metadata = Metadata.manualEntry(
-                            clientRecordId = "fitness-os-workout-${w.getInt("id")}",
+                            clientRecordId = recordId(w.optString("key"), w.getInt("id")),
                             clientRecordVersion = w.optLong("version", end.toEpochMilli()),
                         ),
                         exerciseType = exerciseType(w.optString("kind")),
@@ -257,7 +258,8 @@ class HealthPlugin : Plugin() {
     }
 
     /**
-     * Remove the records of workouts deleted in the app: { ids: [1, 2] }.
+     * Remove the records of workouts deleted in the app: { ids: [1, 2],
+     * keys: ["fitness-os-workout-ab12cd-1", ...] } (keys win when sent).
      * Only records this app wrote can be named by a clientRecordId, so
      * nothing from another app can be touched. An id with no record is
      * ignored.
@@ -266,9 +268,12 @@ class HealthPlugin : Plugin() {
     fun deleteWorkouts(call: PluginCall) {
         val c = client(call) ?: return
         val list = call.getArray("ids") ?: JSArray()
+        val keys = call.getArray("keys")
         scope.launch {
             try {
-                val ids = (0 until list.length()).map { i -> "fitness-os-workout-${list.getInt(i)}" }
+                val ids = (0 until list.length()).map { i ->
+                    recordId(keys?.optString(i, "") ?: "", list.getInt(i))
+                }
                 if (ids.isNotEmpty()) {
                     c.deleteRecords(ExerciseSessionRecord::class, emptyList(), ids)
                 }
@@ -281,16 +286,28 @@ class HealthPlugin : Plugin() {
         }
     }
 
-    private fun exerciseType(kind: String): Int = when (kind) {
-        "strength" -> ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING
-        "calisthenics" -> ExerciseSessionRecord.EXERCISE_TYPE_CALISTHENICS
-        "walking" -> ExerciseSessionRecord.EXERCISE_TYPE_WALKING
-        "biking" -> ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY
-        "rowing" -> ExerciseSessionRecord.EXERCISE_TYPE_ROWING_MACHINE
-        "elliptical" -> ExerciseSessionRecord.EXERCISE_TYPE_ELLIPTICAL
-        "stretching" -> ExerciseSessionRecord.EXERCISE_TYPE_STRETCHING
-        "tennis" -> ExerciseSessionRecord.EXERCISE_TYPE_TENNIS
-        else -> ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT
+    companion object {
+        const val RECORD_PREFIX = "fitness-os-workout-"
+
+        /** The clientRecordId for a workout: the key from the app when it is
+         * one of ours (AND-3), else the old "fitness-os-workout-<id>". */
+        @JvmStatic
+        fun recordId(key: String?, id: Int): String =
+            if (key != null && key.length <= 64 && Regex("fitness-os-workout-([a-z0-9]{1,16}-)?$id").matches(key)) key
+            else "$RECORD_PREFIX$id"
+
+        @JvmStatic
+        fun exerciseType(kind: String): Int = when (kind) {
+            "strength" -> ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING
+            "calisthenics" -> ExerciseSessionRecord.EXERCISE_TYPE_CALISTHENICS
+            "walking" -> ExerciseSessionRecord.EXERCISE_TYPE_WALKING
+            "biking" -> ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY
+            "rowing" -> ExerciseSessionRecord.EXERCISE_TYPE_ROWING_MACHINE
+            "elliptical" -> ExerciseSessionRecord.EXERCISE_TYPE_ELLIPTICAL
+            "stretching" -> ExerciseSessionRecord.EXERCISE_TYPE_STRETCHING
+            "tennis" -> ExerciseSessionRecord.EXERCISE_TYPE_TENNIS
+            else -> ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT
+        }
     }
 
     override fun handleOnDestroy() {

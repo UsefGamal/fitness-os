@@ -33,6 +33,39 @@ export function clearHealthDeletes(data, sent) {
   return { ...data, settings: { ...data.settings, health: { ...health, deleted_workouts: health.deleted_workouts.filter((id) => !gone.has(id)) } } };
 }
 
+// Health Connect keys each record on a clientRecordId. Workout ids start
+// at 1 again after Delete everything or a reinstall, so a bare id would
+// overwrite an older session's record (audit AND-3). Each data set gets its
+// own record key: a restored backup carries it, a fresh start makes a new
+// one. Copies that shared workouts before this keep the old form ('').
+const RECORD_PREFIX = 'fitness-os-workout-';
+
+function randomKey() {
+  const bytes = new Uint8Array(6);
+  globalThis.crypto.getRandomValues(bytes);
+  return [...bytes].map((b) => b.toString(36).padStart(2, '0').slice(-2)).join('');
+}
+
+/** The record key for Health Connect settings `h`: kept once set; '' (the
+ * old form) when this copy already shared workouts; otherwise a new one. */
+export function recordKeyFor(h, random = randomKey) {
+  if (typeof h?.record_key === 'string' && /^[a-z0-9]{0,16}$/.test(h.record_key)) return h.record_key;
+  return h?.enabled || h?.workouts_since > 0 ? '' : random();
+}
+
+/** The Health Connect clientRecordId of workout `id`. */
+export function healthRecordId(data, id) {
+  const key = recordKeyFor(data.settings?.health || {}, () => '');
+  return `${RECORD_PREFIX}${key ? `${key}-` : ''}${id}`;
+}
+
+// Raised when what is written for a workout changes, so a full resync
+// replaces records written before (AND-04: titles from before SEC-15 could
+// hold typed notes). Health Connect only updates a record whose version is
+// higher. Doubled in the version so a moved session (+1) of one generation
+// never equals an unmoved one of the next.
+export const RECORD_GEN = 2;
+
 const KIND = { gym: 'strength', home: 'calisthenics', recovery: 'stretching', cardio: 'walking', padel: 'other' };
 
 /** Add weigh-ins from Health Connect for dates the app has none for (the
@@ -90,8 +123,8 @@ export function healthWorkouts(data, sessionTime = '07:00', eveningTime = '20:00
       const end = w.started_at && w.finished_at > start ? w.finished_at : start + durationOf(w);
       const n = w.sets.length;
       const sets = n ? `${n} set${n === 1 ? '' : 's'}` : '';
-      return { id: w.id, start, end, title: healthTitle(w), kind: KIND[w.workout_type] || 'other', notes: sets, // A session moved off the session time (logic test H1) gets a version one
+      return { id: w.id, key: healthRecordId(data, w.id), start, end, title: healthTitle(w), kind: KIND[w.workout_type] || 'other', notes: sets, // A session moved off the session time (logic test H1) gets a version one
       // higher, so a full resync replaces the copy written at the old time.
-      version: (w.finished_at || end) + (!w.started_at && start !== at(w.log_date, sessionTime) ? 1 : 0) };
+      version: (w.finished_at || end) + 2 * RECORD_GEN + (!w.started_at && start !== at(w.log_date, sessionTime) ? 1 : 0) };
     });
 }

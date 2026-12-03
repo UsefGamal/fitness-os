@@ -79,3 +79,11 @@ test('with all 4 used, the sheet says when the next one comes back', async () =>
   assert.equal(nextPauseBack(full, '2026-12-03'), '2027-02-07');
   assert.equal(nextPauseBack(base([]), '2026-12-03'), null);
 });
+
+// Edge found by a mutation test (3 Dec 2026).
+test('undo on a past pause changes nothing, even with this week paused', () => {
+  const today = '2026-12-03';
+  const d = pauseWeek(base([], ['2026-11-11']), today, today);
+  assert.equal(unpauseWeek(d, '2026-11-11', today), d);
+  assert.deepEqual([...pausedWeeks(d)], ['2026-11-08', '2026-11-29']);
+});
