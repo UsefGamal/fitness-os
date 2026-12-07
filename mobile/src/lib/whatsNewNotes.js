@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.103',
+    items: [
+      { icon: 'check', text: 'Right after setup, Home types out one line with your plan: its days, the time and your first session. Just once.' },
+      { icon: 'info', text: 'Tap the line to see it all at once. With reduced motion it shows in full straight away.' },
+      { icon: 'timer', text: 'Setup now writes your training time the way your phone does, 12 or 24 hours, same as the time box.' },
+    ],
+  },
+  {
     version: '1.1.102',
     items: [
       { icon: 'trophy', text: 'Strength, Stamina and Mobility practice can earn a rank from E to S on Stats.' },

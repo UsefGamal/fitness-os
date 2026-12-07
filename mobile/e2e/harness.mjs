@@ -298,6 +298,22 @@ export const STATES = [
   { name: 'bars: scrolled away', route: '/stats', act: async (p) => { await p.mouse.wheel(0, 700); await p.waitForFunction(() => document.documentElement.classList.contains('bars-hidden')); } },
   { name: 'bars: scrolled back up', route: '/plan', act: async (p) => { await p.mouse.wheel(0, 700); await p.waitForTimeout(200); await p.mouse.wheel(0, -120); await p.waitForFunction(() => !document.documentElement.classList.contains('bars-hidden') && window.scrollY > 100); } },
   { name: 'stats: recovery by group', route: '/stats?tab=muscles', act: (p) => p.getByRole('button', { name: 'Recovery' }).click() },
+  // The typed welcome line (PR 6): the first Home after setup. The harness
+  // runs with reduced motion, so this one shows the whole line at once.
+  { name: 'home: welcome line reduced motion', route: '/', data: (d) => ({ ...d, setup: { ...(d.setup || {}), done_on: d.setup?.done_on || '2026-11-01', welcome_due: true } }), check: (p) => p.locator('.welcome-line .typed-text').getByText(/ at | is today|First up/).waitFor() },
+  // With motion on: the line starts typing (the harness clock stands still),
+  // and a tap shows it all.
+  { name: 'home: welcome line', route: '/', data: (d) => ({ ...d, setup: { ...(d.setup || {}), done_on: d.setup?.done_on || '2026-11-01', welcome_due: true } }), act: async (p) => {
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await p.waitForTimeout(1500); // the cleared flag is saved first
+    await p.evaluate((k) => { const d = JSON.parse(localStorage.getItem(k)); d.setup = { ...d.setup, welcome_due: true }; localStorage.setItem(k, JSON.stringify(d)); }, KEY);
+    await p.reload();
+    await p.addStyleTag({ content: '.fanfare,.intro,.toast{display:none!important}' });
+    await p.locator('.welcome-line').click();
+    // Motion off again and let the page settle, so the measures don't catch a card mid-rise.
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.waitForTimeout(1000);
+  }, check: (p) => p.locator('.welcome-line .typed-text').getByText(/ at | is today|First up/).waitFor() },
   { name: 'home: photo day', route: '/', data: (d) => ({ ...d, progress_photos: [{ id: 1, date: '2026-10-01', pose: 'front', file: 'old-front.jpg' }] }), check: (p) => p.getByRole('link', { name: new RegExp(en['photos.dueTitle']) }).waitFor() },
   { name: 'photos: line up with the last one', route: '/photos', data: (d) => ({ ...d, progress_photos: [{ id: 1, date: '2026-10-01', pose: 'front', file: 'old-front.jpg' }] }), act: async (p) => {
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');

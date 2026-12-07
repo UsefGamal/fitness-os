@@ -97,9 +97,11 @@ export function sessionDays(week) {
 
 /** The promise-to-self line above the button, from the real schedule and
  * time: { days: 'Sun, Tue, Thu', time: '7:00' | null }, or null with no
- * planned days. `varies`: no set time, so the line names days only. */
-export function promiseParts(week, time, varies = false) {
+ * planned days. `varies`: no set time, so the line names days only.
+ * `clock` writes the time the way the time field shows it (dates.js
+ * clockTime: '7:00 AM' on a 12-hour phone). */
+export function promiseParts(week, time, varies = false, clock = shortTime) {
   const days = sessionDays(week);
   if (!days.length) return null;
-  return { days: days.join(', '), time: varies ? null : shortTime(time) };
+  return { days: days.join(', '), time: varies ? null : clock(time) };
 }

@@ -1241,6 +1241,8 @@ label.field input { transition: box-shadow 300ms ease; }
 /* Story-style first-time setup (ONB-2): one question per screen. */
 .page.setup.story { min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: calc(var(--sab) + 16px); }
 .story-top { position: sticky; top: 0; z-index: 2; background: var(--bg); margin: calc(-1 * (var(--sat) + 16px)) calc(-1 * var(--gutter)) 0; padding: calc(var(--sat) + 10px) var(--gutter) 6px; }
+/* What scrolls up under the bar fades out instead of being cut flat. */
+.story-top::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 24px; pointer-events: none; background: linear-gradient(var(--bg), transparent); }
 .story-bar { display: flex; gap: 3px; height: 4px; }
 .story-bar span { flex: 1; border-radius: var(--r-pill); background: var(--surface3); transition: background-color var(--dur-std) ease; }
 .story-bar span.done { background: var(--accent-stroke); }
@@ -1886,3 +1888,9 @@ details.warm-more[open] { padding-bottom: 16px; }
 .rank-bands li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; }
 .rank-bands li.on { color: var(--accent); }
 .rank-bands li.on strong, .rank-bands li.on .muted { color: var(--accent); }
+
+/* The typed welcome line on Home (components/TypedLine.jsx): the full
+   text holds the space while the typed part grows over it. */
+.typed-line { position: relative; margin: 8px 0 0; font-size: calc(var(--fs-body) * var(--ts)); line-height: 1.4; color: var(--text); }
+.typed-ghost { visibility: hidden; }
+.typed-text { position: absolute; inset: 0; }

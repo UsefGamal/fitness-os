@@ -7,7 +7,7 @@ import { MARK } from '../lib/brand.js';
 import RulerPicker from '../components/RulerPicker.jsx';
 import Sheet from '../components/Sheet.jsx';
 import WheelPicker from '../components/WheelPicker.jsx';
-import { addDays, formatDate, formatNumber, todayISO } from '../lib/dates.js';
+import { addDays, clockTime, formatDate, formatNumber, todayISO } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import { APP } from '../lib/version.js';
 import { markSeen } from '../lib/whatsNew.js';
@@ -112,7 +112,7 @@ export default function Setup({ onDone }) {
     } catch { return null; }
   })() : null;
   const doneWeek = done?.week || null;
-  const promise = done ? promiseParts(done.thisWeek, a.session_time ?? content.training.session_time, Boolean(a.session_varies)) : null;
+  const promise = done ? promiseParts(done.thisWeek, a.session_time ?? content.training.session_time, Boolean(a.session_varies), (hm) => clockTime(hm, { am: t('time.am'), pm: t('time.pm') })) : null;
   const { at, of } = progressOf(steps, id);
   const safetyKey = id === 'safety';
 

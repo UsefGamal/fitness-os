@@ -1,15 +1,17 @@
 import { Link, useNavigate } from 'react-router';
-import { cloneElement, useEffect, useState } from 'react';
+import { cloneElement, useCallback, useEffect, useState } from 'react';
 
 import DayPicker from '../components/DayPicker.jsx';
 import Icon from '../components/Icon.jsx';
 import QuickAction from '../components/QuickAction.jsx';
 import StatTile from '../components/StatTile.jsx';
+import TypedLine from '../components/TypedLine.jsx';
 import WeighInSheet from '../components/WeighInSheet.jsx';
 import WhatsNewSheet from '../components/WhatsNewSheet.jsx';
 import WeightCard from '../components/WeightCard.jsx';
 import WorkoutCard from '../components/WorkoutCard.jsx';
 import { addDays, formatDate, longWeekday } from '../lib/dates.js';
+import { welcomeDue, welcomeLine, welcomeSeen } from '../lib/typedLine.js';
 import * as D from '../lib/data.js';
 import { pauseHolds } from '../lib/streakPause.js';
 import { weekStreaks } from '../lib/insights.js';
@@ -168,6 +170,11 @@ export default function Today() {
   const line = homeLine({ news: newsMode === 'line', backup: Boolean(backup), firstWeekAsksBackup: card === 'first' && firstSteps.some((s) => s.key === 'backup' && !s.done) });
   const name = firstName(data.profile);
   const greet = t(`home.greet.${partOfDay(new Date().getHours())}`);
+  // The typed welcome line (Arise PR 6): once, right after setup. Read on
+  // the first render only, so clearing the flag doesn't take it away.
+  const [welcome] = useState(() => (welcomeDue(data) ? welcomeLine(data, content, today) : null));
+  const welcomeShown = useCallback(() => update((d) => welcomeSeen(d)), [update]);
+  useEffect(() => { if (!welcome && welcomeDue(data)) update((d) => welcomeSeen(d)); }, [welcome, data, update]);
   const addWater = (ml) => { update((d) => D.addWater(d, today, ml)); feedback('water'); };
 
   // Home order (design laws plan #11, Yusuf's pick): on a training day the
@@ -217,6 +224,7 @@ export default function Today() {
           {name ? <><span className="greet-small">{t('home.greetName', { greet })}</span><span className="greet-name">{name} <span aria-hidden="true">👋</span></span></> : <span className="greet-name">{greet}</span>}
         </h1>
         <div className="muted small home-date">{formatDate(today)}</div>
+        {welcome ? <TypedLine className="welcome-line" text={welcome} onShown={welcomeShown} /> : null}
       </header>
 
       {data.setup?.needs_body ? (

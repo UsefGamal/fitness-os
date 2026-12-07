@@ -44,3 +44,18 @@ test('no screen formats a date or number with the phone\'s own locale', async ()
   }
   assert.deepEqual(hits, []);
 });
+
+test('clock time follows the phone: 12 or 24 hours', async () => {
+  const { clockTime, phoneHour12 } = await import('./dates.js');
+  assert.equal(clockTime('07:00', { hour12: false }), '7:00');
+  assert.equal(clockTime('19:05', { hour12: false }), '19:05');
+  assert.equal(clockTime('07:00', { hour12: true }), '7:00\u00a0AM');
+  assert.equal(clockTime('19:05', { hour12: true }), '7:05\u00a0PM');
+  assert.equal(clockTime('00:30', { hour12: true }), '12:30\u00a0AM');
+  assert.equal(clockTime('12:00', { hour12: true }), '12:00\u00a0PM');
+  assert.equal(clockTime('nope'), null);
+  assert.equal(clockTime(null), null);
+  assert.equal(phoneHour12('en-US'), true);
+  assert.equal(phoneHour12('en-GB'), false);
+  assert.equal(typeof phoneHour12(), 'boolean');
+});
