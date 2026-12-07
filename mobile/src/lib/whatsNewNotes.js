@@ -5,11 +5,19 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.101',
+    version: '1.1.102',
     items: [
       { icon: 'check', text: 'Right after setup, Home types out one line with your plan: its days, the time and your first session. Just once.' },
       { icon: 'info', text: 'Tap the line to see it all at once. With reduced motion it shows in full straight away.' },
       { icon: 'timer', text: 'Setup now writes your training time the way your phone does, 12 or 24 hours, same as the time box.' },
+    ],
+  },
+  {
+    version: '1.1.101',
+    items: [
+      { icon: 'check', text: 'New tick in the safety check and Settings > Safety: "No jumping for now".' },
+      { icon: 'play', text: 'With it on, jumps in your plan and in HIIT and Tabata become a low-impact version that counts the same.' },
+      { icon: 'heart', text: 'Pregnancy and a sore knee or ankle now swap jumps too, in Intervals as well.' },
     ],
   },
   {

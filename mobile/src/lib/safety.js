@@ -16,6 +16,9 @@
 //
 // An injury also asks where it hurts (INJURY_AREAS); the exercises that load
 // those spots are swapped by safeDay (content/safety_swaps.py, SAFE-2).
+// "No jumping for now" (safety.low_impact) is a checkbox under the
+// questions and a Settings switch, not a question: it swaps jumps for
+// low-impact moves (the 'impact' table) and only a tick turns it on.
 //
 // Under 18 is worked out from the birth date every time, not from an
 // answer, so it can't be skipped or go stale. Pure; safety.test.js.
@@ -87,6 +90,8 @@ export function applyScreening(data, answers, today, gender = data?.profile?.gen
   // Where an injury hurts: kept only with a "yes" to the injury question.
   const areas = answers?.injury === true ? injuryAreas(answers.injury_areas) : [];
   if (areas.length) next.injury_areas = areas; else delete next.injury_areas;
+  // No jumping: only a tick turns it on; answering again without it clears it.
+  if (answers?.low_impact === true) next.low_impact = true; else delete next.low_impact;
   for (const h of hides) next[h] = true;
   if (!gates.needs_clearance) delete next.clearance_seen;
   return { ...data, safety: next };
@@ -98,10 +103,61 @@ export function injuryAreas(list) {
   return INJURY_AREAS.filter((a) => on.has(a));
 }
 
-/** What the plan's day needs changing for: 'pregnancy' and the injury
- * areas, in the order content/safety_swaps.py lists them. */
+/** What the plan's day needs changing for: 'pregnancy', the injury
+ * areas, in the order content/safety_swaps.py lists them, then 'impact'
+ * when "No jumping for now" is on. */
 export function swapLimits(data, today) {
-  return [...(gateOn(data, 'pregnancy_safe', today) ? ['pregnancy'] : []), ...injuryAreas(data?.safety?.injury_areas)];
+  return [
+    ...(gateOn(data, 'pregnancy_safe', today) ? ['pregnancy'] : []),
+    ...injuryAreas(data?.safety?.injury_areas),
+    ...(lowImpact(data) ? ['impact'] : []),
+  ];
+}
+
+/** Is "No jumping for now" on? */
+export function lowImpact(data) {
+  return data?.safety?.low_impact === true;
+}
+
+/** The Settings switch for "No jumping for now". Off deletes the key, so
+ * older data and "off" look the same. */
+export function setLowImpact(data, on) {
+  const { low_impact: _drop, ...rest } = data.safety || {};
+  return { ...data, safety: on ? { ...rest, low_impact: true } : rest };
+}
+
+/** Is this move a jump (the 'impact' table names it)? Its swap is then
+ * labelled "Low-impact version", whichever limit made it. */
+function isJump(name, swaps) {
+  return Boolean(swaps?.impact?.[name]);
+}
+
+/** The safe swap for `name` among the limits' tables: the first option
+ * that isn't `taken` and isn't unsafe itself, or null. */
+function pickSwap(tables, name, taken) {
+  const flagged = (n) => tables.some(([, t]) => t[n]);
+  return tables.flatMap(([, t]) => t[name] || []).find((o) => !taken.has(o) && !flagged(o)) || null;
+}
+
+/** An interval move list (presets, content/interval_program.py) as it is
+ * safe to do: each move that loads a limit swapped as in safeDay, or left
+ * out when there is no safe one. { moves, changes }, changes as in
+ * safeDay. Intervals has no plan day, so this is its safeDay. */
+export function safeMoves(data, moves, today, swaps) {
+  const list = Array.isArray(moves) ? moves : [];
+  const limits = swapLimits(data, today);
+  if (!limits.length || !swaps) return { moves: list, changes: [] };
+  const tables = limits.map((why) => [why, swaps[why] || {}]);
+  const out = [];
+  const changes = [];
+  for (const name of list) {
+    const hit = tables.find(([, t]) => t[name]);
+    if (!hit) { if (!out.includes(name)) out.push(name); continue; }
+    const to = pickSwap(tables, name, new Set([...out, ...list]));
+    changes.push({ from: name, to, why: hit[0], ...(to && isJump(name, swaps) ? { low_impact: true } : {}) });
+    if (to) out.push(to);
+  }
+  return { moves: out, changes };
 }
 
 /** The day as it is safe to train: gentler sets (gentleDay), then each
@@ -115,17 +171,18 @@ export function safeDay(data, day, today, swaps) {
   if (!gentle || !limits.length || !swaps) return gentle;
   const tables = limits.map((why) => [why, swaps[why] || {}]);
   // Unsafe for any limit that's on: a swap must clear all of them.
-  const flagged = (name) => tables.find(([, t]) => t[name]);
   const changes = [];
   const exercises = [];
   for (const e of gentle.exercises) {
-    const hit = flagged(e.name);
+    const hit = tables.find(([, t]) => t[e.name]);
     if (!hit) { exercises.push(e); continue; }
-    const taken = new Set([...exercises, ...gentle.exercises].map((x) => x.name));
-    const options = tables.flatMap(([, t]) => t[e.name] || []);
-    const to = options.find((o) => !taken.has(o) && !flagged(o)) || null;
-    changes.push({ from: e.name, to, why: hit[0] });
-    if (to) exercises.push({ ...e, name: to, safety_swap: e.name });
+    const to = pickSwap(tables, e.name, new Set([...exercises, ...gentle.exercises].map((x) => x.name)));
+    const jump = Boolean(to) && isJump(e.name, swaps);
+    changes.push({ from: e.name, to, why: hit[0], ...(jump ? { low_impact: true } : {}) });
+    if (!to) continue;
+    // The original's note, video and alternative are about the original
+    // ("Land softly"), so they go, as in tweaks.js.
+    exercises.push({ ...e, name: to, safety_swap: e.name, video: null, note: null, alternative: null, ...(jump ? { low_impact: true } : {}) });
   }
   return changes.length ? { ...gentle, exercises, safety_changes: changes } : gentle;
 }

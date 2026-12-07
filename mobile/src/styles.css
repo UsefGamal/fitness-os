@@ -840,6 +840,10 @@ details.vol-group .wsets { padding: 0 0 12px; }
 .safety-q { background: var(--surface); border-radius: var(--r-lg); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .safety-text { font-size: calc(var(--fs-body) * var(--ts)); line-height: 1.35; }
 .safety-seg { margin: 0; }
+/* "No jumping for now": a tick row under the questions. */
+.safety-tick { flex-direction: row; align-items: center; gap: 12px; min-height: 44px; border: 0; width: 100%; text-align: start; color: var(--text); font: inherit; }
+.safety-tick .grow { display: flex; flex-direction: column; gap: 2px; }
+.safety-tick .meta { color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); }
 .safety-seg button { min-height: 44px; }
 .safety-gates { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 6px; font-size: calc(var(--fs-sub) * var(--ts)); }
 .safety-note { margin-top: 8px; color: var(--muted); }

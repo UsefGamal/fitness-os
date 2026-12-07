@@ -456,7 +456,7 @@ BAR_AND_FLOOR = routine(
     {"sunday": "bar_a", "tuesday": "bar_b", "thursday": "bar_c"},
     {
         "bar_a": session([
-            body("Pull-up", 3, "3-8", "Back", rest="2m", note="Can't do one yet? Jump up and lower slowly over 5 seconds."),
+            body("Pull-up", 3, "3-8", "Back", rest="2m", note="Can't do one yet? Step up on a box and lower slowly over 5 seconds."),
             body("Push-up", 3, "8-15", "Chest", rest="1.5m", note="From the knees is fine."),
             body("Bodyweight Squat", 3, "15-20", "Legs", rest="1m"),
             body("Hollow Hold", 3, "20-30s", "Core", rest="45s"),

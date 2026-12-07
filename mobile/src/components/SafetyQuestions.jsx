@@ -2,6 +2,7 @@ import { t } from '../lib/i18n.js';
 import { areaOfOutline, flipArea } from '../lib/injuryMap.js';
 import { INJURY_AREAS, questionsFor } from '../lib/safety.js';
 import BodyMap from './BodyMap.jsx';
+import Icon from './Icon.jsx';
 
 const PICKED = 'color-mix(in srgb, var(--orange) 80%, transparent)';
 
@@ -25,6 +26,12 @@ export default function SafetyQuestions({ answers, onChange, gender = null }) {
           ) : null}
         </div>
       ))}
+      {/* Not a question, so answeredAll and SCREEN_VERSION stay as they are.
+          Only a tick turns it on (lib/safety.js applyScreening). */}
+      <button type="button" role="checkbox" aria-checked={answers.low_impact === true} className="safety-q safety-tick" onClick={() => onChange({ ...answers, low_impact: answers.low_impact !== true })}>
+        <span className="grow"><span className="safety-text">{t('safety.lowImpact')}</span><span className="meta">{t('safety.lowImpactNote')}</span></span>
+        <span className={`check${answers.low_impact === true ? ' on' : ''}`} aria-hidden="true">{answers.low_impact === true ? <Icon name="check" /> : null}</span>
+      </button>
     </div>
   );
 }

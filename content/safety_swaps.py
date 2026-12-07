@@ -11,6 +11,12 @@ down, steadier balance. Every set also stops 3 reps short of failure
 (the beginner_only gate). Injuries: moves that put load or range on the
 sore joint go for ones that don't.
 
+No jumping ("impact", the "No jumping for now" tick): every jump or hop
+goes for a low-impact move that works the same way. The same jumps are in
+the pregnancy, knee and ankle tables too, so those limits swap them
+without the tick. The Intervals presets go through the same tables
+(safeMoves). A swap counts like the move it replaces.
+
 Every name must be in content/exercise_targets.py, so muscles and photos
 still work (tests/test_safety_swaps.py).
 """
@@ -35,6 +41,13 @@ SWAPS = {
         "45° Hip Extension": ["Romanian Deadlift", "Hip Abduction"],
         "SA Pullover": ["Lat Pulldown", "Seated Cable Row"],
         "Walking Lunge": ["Bodyweight Squat", "Leg Press"],
+        "Jump Squat": ["Bodyweight Squat", "Goblet Squat"],
+        "Star Jump": ["Bear Plank", "Battle Ropes"],
+        "Split Jump": ["Bodyweight Squat", "Step-up"],
+        "Tuck Jump": ["Bear Plank", "Pallof Press"],
+        "Box Jump": ["Step-up", "Bodyweight Squat"],
+        "Jump Rope": ["Easy Bike", "Battle Ropes"],
+        "Butt Kicks": ["Easy Bike", "Battle Ropes"],
     },
     "shoulder": {
         "Overhead Press": ["Lateral Raise in Scapula Plane"],
@@ -81,6 +94,13 @@ SWAPS = {
         "Walking Lunge": ["Glute Bridge", "Hip Abduction"],
         "Leg Press": ["Romanian Deadlift", "Glute Bridge"],
         "Leg Extension": ["Leg Curl", "Seated Leg Curl"],
+        "Jump Squat": ["Glute Bridge", "Hip Abduction"],
+        "Star Jump": ["Bear Plank", "Battle Ropes"],
+        "Split Jump": ["Glute Bridge", "Hip Abduction"],
+        "Tuck Jump": ["Dead Bug", "Bear Plank"],
+        "Box Jump": ["Glute Bridge", "Hip Abduction"],
+        "Jump Rope": ["Battle Ropes", "Easy Bike"],
+        "Butt Kicks": ["Battle Ropes", "Easy Bike"],
     },
     "ankle": {
         "Walking Lunge": ["Leg Extension", "Glute Bridge"],
@@ -90,5 +110,24 @@ SWAPS = {
         "1-Leg Standing Calf Raise": [],
         "Seated Calf Raise": [],
         "Tibia Wall": [],
+        "Jump Squat": ["Bodyweight Squat", "Goblet Squat"],
+        "Star Jump": ["Bear Plank", "Battle Ropes"],
+        "Split Jump": ["Bodyweight Squat", "Glute Bridge"],
+        "Tuck Jump": ["Dead Bug", "Bear Plank"],
+        "Box Jump": ["Bodyweight Squat", "Glute Bridge"],
+        "Jump Rope": ["Battle Ropes", "Easy Bike"],
+        "Butt Kicks": ["Battle Ropes", "Easy Bike"],
+    },
+    "impact": {
+        "Jump Squat": ["Bodyweight Squat", "Goblet Squat"],
+        "Star Jump": ["Bear Plank", "Battle Ropes"],
+        "Split Jump": ["Walking Lunge", "Step-up"],
+        "Tuck Jump": ["Dead Bug", "Bear Plank"],
+        "Box Jump": ["Step-up"],
+        "Jump Rope": ["Easy Bike", "Battle Ropes"],
+        "Butt Kicks": ["Easy Bike", "Battle Ropes"],
     },
 }
+
+# The jumps: every limit that takes jumps away must name all of them.
+JUMPS = list(SWAPS["impact"])
