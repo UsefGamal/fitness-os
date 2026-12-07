@@ -204,6 +204,17 @@ test('water goal: 3 litres by default, a personal one within sane limits', () =>
   assert.equal(D.setWaterGoal({}, 0).settings.water_goal_ml, 3000);
 });
 
+test('water goal without a set one follows the latest weigh-in (Arise PR 7)', () => {
+  const logs = [{ log_date: '2026-10-01', weight_kg: 90 }, { log_date: '2026-11-01', weight_kg: 80 }, { log_date: '2026-11-05', weight_kg: null, waist_cm: 80 }];
+  assert.equal(D.waterGoal({ body_logs: logs }), 2750, 'latest weight 80 kg, a waist-only row skipped');
+  assert.equal(D.waterGoal({ body_logs: logs, settings: { water_goal_ml: 2000 } }), 2000, 'their own number wins');
+  assert.equal(D.waterGoal({ body_logs: logs, safety: { hide_weight: true } }), 3000, 'weight hidden: 3 litres');
+  assert.equal(D.waterGoal({ body_logs: [] }), 3000, 'no weight: 3 litres');
+  assert.equal(D.waterGoal({ body_logs: [{ log_date: '2026-11-01', weight_kg: 60 }], safety: { gates: { pregnancy_safe: true } } }), 2500);
+  assert.equal(D.waterGoal({ body_logs: [{ log_date: '2026-11-01', weight_kg: 60 }], safety: { gates: { nursing_extra: true } } }), 2750);
+  assert.equal(D.waterGoal({ body_logs: [{ log_date: '2026-11-01', weight_kg: 60 }], safety: { gates: { no_deficit: true } } }), 2000, 'only the answer-only gates add');
+});
+
 test('finishing a workout leaves paused time out of its minutes (TEST-1)', () => {
   const MIN = 60000;
   let { data, workoutId } = D.startWorkout(D.emptyData(content), { date: '2026-11-12', sessionKey: null, label: 'Test' });

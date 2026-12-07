@@ -5,6 +5,16 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.104',
+    items: [
+      { icon: 'drop', text: 'Your water goal now follows your latest weigh-in (35 ml a kg), unless you set your own in Settings.' },
+      { icon: 'chart', text: 'The workout saved card says when a session raised a score, like "Strength 61 → 62". Nothing shows when none moved.' },
+      { icon: 'trophy', text: 'Lots of new badges at once? The card shows 3 and a link to the rest in Stats > Badges.' },
+      { icon: 'check', text: 'The card no longer repeats your top new best, sets or volume.' },
+      { icon: 'heart', text: 'Welcome back says how long you were away and where your Strength stands.' },
+    ],
+  },
+  {
     version: '1.1.103',
     items: [
       { icon: 'check', text: 'Right after setup, Home types out one line with your plan: its days, the time and your first session. Just once.' },

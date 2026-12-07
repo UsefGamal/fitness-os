@@ -239,7 +239,7 @@ async function comebackDay(browser) {
   await page.addStyleTag({ content: '.fanfare,.intro,.toast{display:none!important}' });
   const news = page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true });
   if (await news.isVisible({ timeout: 3000 }).catch(() => false)) { await news.click(); await page.waitForTimeout(600); }
-  const welcome = await page.getByText('Welcome back', { exact: true }).isVisible({ timeout: 8000 }).catch(() => false);
+  const welcome = await page.getByText(/^Welcome back\.?$/).isVisible({ timeout: 8000 }).catch(() => false);
   const chip = await page.getByText(/-week streak/).count();
   check('back: 20 days away opens to Welcome back, with no streak chip', welcome && chip === 0, `${welcome ? '' : 'no card '}${chip ? 'streak chip shown' : ''}`.trim());
 
@@ -257,7 +257,7 @@ async function comebackDay(browser) {
   const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).workouts.at(-1), KEY);
   await page.goto(`${URL0}#/`);
   await page.waitForTimeout(1000);
-  const after = await page.getByText('Welcome back', { exact: true }).count();
+  const after = await page.getByText(/^Welcome back\.?$/).count();
   check('back: that session is saved as easy, and Home is back to normal', saved?.easy === true && Boolean(saved.finished_at) && after === 0 && !errors.length, `easy ${saved?.easy}, card ${after}${errors.length ? `; ${errors.join('; ')}` : ''}`);
   await ctx.close();
 }

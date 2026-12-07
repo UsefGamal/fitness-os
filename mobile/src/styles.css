@@ -1606,7 +1606,10 @@ label.field input { transition: box-shadow 300ms ease; }
 .set-edit .st-input { width: 100%; }
 
 /* Badges this workout earned, inside the finish card (design laws plan #5). */
-.finish-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; justify-content: center; }
+.finish-badges { display: grid; justify-items: center; gap: 2px; margin: 0 0 14px; }
+.finish-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.finish-more { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: var(--accent); font-weight: 600; text-decoration: none; }
+.finish-rise { margin: -6px 0 14px; font-weight: 600; }
 .finish-kept { margin: -6px 0 14px; color: var(--accent); font-weight: 600; }
 button.backup-link { background: none; border: 0; font: inherit; text-align: start; cursor: pointer; }
 .backup-line > .chev { margin-inline-end: 12px; }
