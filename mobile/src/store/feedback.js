@@ -50,6 +50,7 @@ const VIBRATION = {
   meal: [10],
   water: [8],
   mealsDone: [30, 50, 30],
+  commit: [40, 60, 90],
 };
 
 // The phone's haptics engine: short, crisp taps instead of a motor buzz.
@@ -65,6 +66,7 @@ const HAPTIC = {
   meal: () => Haptics.impact({ style: ImpactStyle.Light }),
   water: () => Haptics.impact({ style: ImpactStyle.Light }),
   mealsDone: () => Haptics.notification({ type: NotificationType.Success }),
+  commit: () => Haptics.notification({ type: NotificationType.Success }),
   pr: async () => {
     await Haptics.impact({ style: ImpactStyle.Heavy });
     setTimeout(() => Haptics.impact({ style: ImpactStyle.Heavy }).catch(() => {}), 140);
@@ -171,6 +173,12 @@ export function feedback(event, { force = false, inShade = false } = {}) {
 /** A light tap for steppers and chips (haptics only, no sound). */
 export function tap() {
   buzz('tap', hapticLevel(trainingSettings(useData.getState().data)));
+}
+
+/** One Success buzz when the plan is started with a hold (no sound).
+ * Not awaited: setup never waits on the native side. */
+export function commitBuzz() {
+  try { buzz('commit', hapticLevel(trainingSettings(useData.getState().data))); } catch { /* no buzz */ }
 }
 
 /** Browsers only allow sound after a tap: call this from the first one. */

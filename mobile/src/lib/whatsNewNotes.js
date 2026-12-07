@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.100',
+    items: [
+      { icon: 'check', text: 'At the end of setup you hold the Start button for 2 seconds to start your plan, with a small buzz.' },
+      { icon: 'calendar', text: 'Above it, your plan in one line: your days and time, and "Miss one? Do the next one."' },
+      { icon: 'info', text: 'With TalkBack or a keyboard it starts at once, and a quick tap offers a plain tap instead.' },
+    ],
+  },
+  {
     version: '1.1.99',
     items: [
       { icon: 'check', text: 'The last setup screen lists your plan: workouts a week, session length, rest, calories and macros, water and goal date.' },
