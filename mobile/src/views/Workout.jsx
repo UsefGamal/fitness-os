@@ -843,6 +843,7 @@ export default function Workout() {
               <Thumb entry={xEntry} target={targets[i]} onClick={xEntry?.photos?.length ? () => setShowPhoto(!showPhoto) : null} label={t(showPhoto ? 'workout.hidePhoto' : 'workout.showPhoto')} />
               <div className="grow" style={{ minWidth: 0 }}>
                 <div className="ex-name big">{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div>
+                {x.low_impact ? <span className="chip small">{t('safety.lowImpactSwap')}</span> : null}
                 <MuscleTags target={targets[i]} />
                 <div className="ex-status">{status}</div>
                 <div className="ex-meta">{meta}</div>

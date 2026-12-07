@@ -27,6 +27,7 @@ export default function ExerciseRow({ ex, target, to }) {
         <div className="ex-name">{ex.pair ? <span className="pair">{ex.pair}</span> : null}{ex.name}</div>
         {target ? <div className="ex-target"><MuscleTags groups={groups} shapes={Boolean(showDetail)} />{showDetail ? <span className="ex-detail">{detail}</span> : null}</div> : null}
         <div className="ex-meta">{meta}</div>
+        {ex.low_impact ? <div className="ex-meta"><span className="chip small">{t('safety.lowImpactSwap')}</span></div> : null}
         {ex.swapped_from ? <div className="ex-meta">{t('plan.instead', { name: ex.swapped_from })}</div> : null}
         {ex.note ? <div className="ex-note"><Icon name="info" className="icon" /> {ex.note}</div> : null}
         {ex.film_form ? <div className="ex-meta"><Icon name="video" className="icon inline" /> {t('plan.film')}</div> : null}
