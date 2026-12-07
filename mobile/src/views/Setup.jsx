@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
+import HoldButton from '../components/HoldButton.jsx';
 import Icon from '../components/Icon.jsx';
 import InstallGuide from '../components/InstallGuide.jsx';
 import { MARK } from '../lib/brand.js';
@@ -12,6 +13,7 @@ import { APP } from '../lib/version.js';
 import { markSeen } from '../lib/whatsNew.js';
 import { isTime } from '../lib/times.js';
 import { planSummary, restText } from '../lib/planSummary.js';
+import { promiseParts } from '../lib/holdCommit.js';
 import { routineById } from '../lib/routines.js';
 import { DAY_CHOICES, GOALS, JOBS, LIMITS, bodyComplete, finishSetup, isMinor, pickRoutine, setupGoalDate, skipSetup } from '../lib/setup.js';
 import { activePlan } from '../lib/plan.js';
@@ -86,7 +88,9 @@ export default function Setup({ onDone }) {
   // the safety check takes it away, lib/fitnessLevel.js testInSetup).
   const tested = testedRoutine(a, content.training.fitness_test.items, content.training.fitness_test.norms, today);
   const setupAnswers = { ...a, ftest: steps.includes('ftest') ? { ...a.ftest, use: Boolean(tested), routine: tested } : null };
-  const finish = () => { update((d) => markSeen(finishSetup(d, content, setupAnswers, today), APP.version)); onDone(); };
+  // A hold and a tap landing together must not save setup twice.
+  const finished = useRef(false);
+  const finish = () => { if (finished.current) return; finished.current = true; update((d) => markSeen(finishSetup(d, content, setupAnswers, today), APP.version)); onDone(); };
   const skipAll = () => { update((d) => markSeen(skipSetup(d, today), APP.version)); onDone(); };
   // Restoring goes straight to the backup page, so no tour on top of it.
   const restore = () => { update((d) => finishTour(skipSetup(d, today), today, { skipped: true })); window.location.hash = '#/settings/data'; onDone(); };
@@ -101,11 +105,14 @@ export default function Setup({ onDone }) {
       const after = finishSetup(data, content, setupAnswers, today);
       const T = activePlan(after, content);
       // The next seven days, from today.
-      const week = [...weekView(today, T, [], after), ...weekView(addDays(today, 7), T, [], after)].filter((d) => d.date >= today).slice(0, 7);
-      return { week, sum: planSummary(after, content, setupAnswers, today) };
+      const thisWeek = weekView(today, T, [], after);
+      const week = [...thisWeek, ...weekView(addDays(today, 7), T, [], after)].filter((d) => d.date >= today).slice(0, 7);
+      // The promise line names the training days in week order (Hold to commit).
+      return { week, thisWeek, sum: planSummary(after, content, setupAnswers, today) };
     } catch { return null; }
   })() : null;
   const doneWeek = done?.week || null;
+  const promise = done ? promiseParts(done.thisWeek, a.session_time ?? content.training.session_time, Boolean(a.session_varies)) : null;
   const { at, of } = progressOf(steps, id);
   const safetyKey = id === 'safety';
 
@@ -327,7 +334,12 @@ export default function Setup({ onDone }) {
           </button>
         </div>
         <p className="muted small" style={{ margin: '12px 4px 0' }}>{t('setup.changeLater')}</p>
-        {nextBtn(finish, false, t('setup.go'))}
+        {promise ? (
+          <p id="story-promise" className="story-promise">
+            {promise.time ? t('story.promise', promise) : t('story.promiseNoTime', promise)}
+          </p>
+        ) : null}
+        <HoldButton onCommit={finish} describedBy={promise ? 'story-promise' : undefined} />
       </>
     );
   }
