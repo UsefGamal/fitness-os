@@ -105,21 +105,39 @@ const lightTheme = (d) => ({ ...d, settings: { ...d.settings, theme: 'light' } }
 // A fresh phone, so setup shows (lib/setup.js needsSetup).
 const freshInstall = (d) => ({ ...d, setup: undefined, profile: undefined, goals: [], workouts: [], body_logs: [] });
 /** Walk setup up to the fitness test offer (lib/fitnessLevel.js), with a
- * clear safety check: `stage` 'offer', 'squats' or 'result'. */
-async function toSetupTest(p, stage) {
+ * clear safety check: `stage` 'offer', 'squats' or 'result'; or on to the
+ * plan-ready screen with 'done'. `o`: { goal: 'lose' (with a goal weight),
+ * noBody: skip height and weight, noCheck: skip the safety check }. */
+async function toSetupTest(p, stage, o = {}) {
   const card = async (name) => { await p.getByRole('button', { name }).first().click(); await p.waitForTimeout(400); };
   await btnNamed(p, en['setup.start']).click();
   // Shorter setup (#288): sex and age share a screen, height and weight share one.
   await card(new RegExp(`^${en['setup.male']}`));
-  for (let i = 0; i < 2; i += 1) await btnNamed(p, en['setup.next']).click();
-  for (const no of await p.locator('.safety-q').getByRole('button', { name: en['safety.no'], exact: true }).all()) await no.click();
   await btnNamed(p, en['setup.next']).click();
+  await btnNamed(p, o.noBody ? en['story.skip'] : en['setup.next']).click();
   await p.waitForTimeout(400);
-  await card(new RegExp(`^${en['setup.goal.maintain']}`));
+  if (o.noCheck) {
+    await btnNamed(p, en['story.skipSafety']).click();
+  } else {
+    for (const no of await p.locator('.safety-q').getByRole('button', { name: en['safety.no'], exact: true }).all()) await no.click();
+    await btnNamed(p, en['setup.next']).click();
+  }
+  await p.waitForTimeout(400);
+  await card(new RegExp(`^${en[`setup.goal.${o.goal || 'maintain'}`]}`));
+  if (o.goal === 'lose' && !o.noBody) {
+    await btnNamed(p, en['setup.next']).click(); // goal weight
+    await p.waitForTimeout(400);
+    if (!o.noCheck) { await btnNamed(p, en['setup.next']).click(); await p.waitForTimeout(400); } // the goal line
+  }
   await card(new RegExp(`^${en['setup.gym']}`));
   await card(new RegExp(`^${en['setup.expNew']}`));
   await btnNamed(p, en['setup.next']).click();
   await card(new RegExp(`^${en['job.desk']}`));
+  if (stage === 'done') {
+    if (await btnNamed(p, en['ftest.offerStart']).count()) await btnNamed(p, en['story.skip']).click();
+    await btnNamed(p, en['setup.go']).waitFor();
+    return;
+  }
   await btnNamed(p, en['ftest.offerStart']).waitFor();
   if (stage === 'offer') return;
   await btnNamed(p, en['ftest.offerStart']).click();
@@ -281,6 +299,11 @@ export const STATES = [
   { name: 'setup: fitness check offer', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'offer') },
   { name: 'setup: fitness check squats', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'squats') },
   { name: 'setup: fitness level and plan', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'result') },
+  // The plan-ready screen (Arise, Dec 2026): every row, no body answers, the check skipped.
+  { name: 'setup: plan ready full', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'done', { goal: 'lose' }) },
+  { name: 'setup: plan ready no body', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'done', { noBody: true }) },
+  { name: 'setup: plan ready check skipped', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'done', { noCheck: true }) },
+  { name: 'light: plan ready', route: '/', data: (d) => lightTheme(freshInstall(d)), act: (p) => toSetupTest(p, 'done', { goal: 'lose' }) },
   { name: 'fitness test: level and plan', route: '/stats/fitness-test', data: strongTest, check: (p) => p.locator('[data-ftest="level"]').waitFor() },
   { name: 'light: fitness test level', route: '/stats/fitness-test', data: (d) => lightTheme(strongTest(d)), check: (p) => p.locator('[data-ftest="level"]').waitFor() },
   { name: 'stats: body measurements', route: '/stats/body/measurements' },

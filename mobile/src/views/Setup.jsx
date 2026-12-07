@@ -6,12 +6,12 @@ import { MARK } from '../lib/brand.js';
 import RulerPicker from '../components/RulerPicker.jsx';
 import Sheet from '../components/Sheet.jsx';
 import WheelPicker from '../components/WheelPicker.jsx';
-import { addDays, formatDate, todayISO } from '../lib/dates.js';
+import { addDays, formatDate, formatNumber, todayISO } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import { APP } from '../lib/version.js';
 import { markSeen } from '../lib/whatsNew.js';
 import { isTime } from '../lib/times.js';
-import { macroTargets } from '../lib/macros.js';
+import { planSummary, restText } from '../lib/planSummary.js';
 import { routineById } from '../lib/routines.js';
 import { DAY_CHOICES, GOALS, JOBS, LIMITS, bodyComplete, finishSetup, isMinor, pickRoutine, setupGoalDate, skipSetup } from '../lib/setup.js';
 import { activePlan } from '../lib/plan.js';
@@ -94,16 +94,18 @@ export default function Setup({ onDone }) {
   const planned = routineById(content, pickRoutine(a));
   const routine = (setupAnswers.ftest?.use && routineById(content, setupAnswers.ftest.routine)) || planned;
   const goalDate = (a.goal === 'lose' || a.goal === 'recomp') && !noCut ? setupGoalDate(a.weight_kg, a.goal_kg, today) : null;
-  const preview = id === 'done' && bodyComplete(a, today) ? macroTargets(finishSetup(data, content, setupAnswers, today), content.nutrition, today) : null;
-  // "Your plan is ready" (BeFit item 12): the coming week the answers make.
-  const doneWeek = id === 'done' ? (() => {
+  // "Your plan is ready" (BeFit item 12, Arise Dec 2026): the coming week
+  // and what the answers made, all from one finishSetup run.
+  const done = id === 'done' ? (() => {
     try {
       const after = finishSetup(data, content, setupAnswers, today);
       const T = activePlan(after, content);
       // The next seven days, from today.
-      return [...weekView(today, T, [], after), ...weekView(addDays(today, 7), T, [], after)].filter((d) => d.date >= today).slice(0, 7);
+      const week = [...weekView(today, T, [], after), ...weekView(addDays(today, 7), T, [], after)].filter((d) => d.date >= today).slice(0, 7);
+      return { week, sum: planSummary(after, content, setupAnswers, today) };
     } catch { return null; }
   })() : null;
+  const doneWeek = done?.week || null;
   const { at, of } = progressOf(steps, id);
   const safetyKey = id === 'safety';
 
@@ -300,19 +302,17 @@ export default function Setup({ onDone }) {
             <WeekStrip week={doneWeek} />
           </>
         ) : null}
-        <div className="list" style={doneWeek ? { marginTop: 12 } : undefined}>
-          <div className="list-row"><Icon name="dumbbell" /><div className="grow"><div>{routine?.name}</div><div className="meta small">{t('setup.daysAWeek', { n: routine?.days })}</div></div></div>
-          {preview ? (
-            <div className="list-row"><Icon name="meals" /><div className="grow"><div>{t('setup.protein', { g: preview.protein })}</div><div className="meta small">{t('setup.kcal', { kcal: preview.kcal })}</div></div></div>
-          ) : (
-            <div className="list-row"><Icon name="user" /><div className="grow"><div>{t('setup.noBody')}</div><div className="meta small">{t('setup.noBodyNote')}</div></div></div>
-          )}
-          {goalDate ? (
-            <div className="list-row"><Icon name="trend" /><div className="grow"><div>{t('story.doneGoal', { kg: a.goal_kg })}</div><div className="meta small">{t('story.doneGoalDate', { date: formatDate(goalDate) })}</div></div></div>
-          ) : null}
-          {a.screening === null ? (
-            <div className="list-row"><Icon name="lock" /><div className="grow"><div>{t('story.doneSafetySkipped')}</div><div className="meta small">{t('safety.skipNote')}</div></div></div>
-          ) : null}
+        <div className="list story-plan" style={doneWeek ? { marginTop: 12 } : undefined}>
+          {planRows(done?.sum, routine, a, today).map((r) => (
+            <div key={r.key} className="list-row" data-plan={r.key}>
+              <Icon name={r.icon} />
+              <div className="grow">
+                <div>{r.text}</div>
+                {r.meta ? <div className="meta small">{r.meta}</div> : null}
+                {r.note ? <div className="meta small">{r.note}</div> : null}
+              </div>
+            </div>
+          ))}
         </div>
         <div className="story-done-time">
           <label className="field">
@@ -321,10 +321,10 @@ export default function Setup({ onDone }) {
               <input type="time" step="300" value={a.session_time ?? content.training.session_time} onChange={(e) => isTime(e.target.value) && set('session_time', e.target.value)} />
             )}
           </label>
-          <label className="story-check">
-            <input type="checkbox" checked={Boolean(a.session_varies)} onChange={(e) => set('session_varies', e.target.checked)} />
+          <button type="button" className="story-check" aria-pressed={Boolean(a.session_varies)} onClick={() => set('session_varies', !a.session_varies)}>
+            <span className={`check${a.session_varies ? ' on' : ''}`} aria-hidden="true">{a.session_varies ? <Icon name="check" /> : null}</span>
             <span>{t('setup.varies')}</span>
-          </label>
+          </button>
         </div>
         <p className="muted small" style={{ margin: '12px 4px 0' }}>{t('setup.changeLater')}</p>
         {nextBtn(finish, false, t('setup.go'))}
@@ -380,4 +380,32 @@ function GoalChart({ from, to, date }) {
       </svg>
     </figure>
   );
+}
+
+/** The plan-ready list, one row per thing the answers gave. A missing
+ * number leaves its row out. */
+function planRows(sum, routine, a, today) {
+  const s = sum || {};
+  const rows = [];
+  const perWeek = s.perWeek ?? routine?.days ?? null;
+  if (perWeek) {
+    const differ = s.chosenDays && s.chosenDays !== perWeek ? t('story.plan.daysDiffer', { chosen: s.chosenDays, n: perWeek }) : null;
+    rows.push({ key: 'week', icon: 'dumbbell', text: t(perWeek === 1 ? 'story.plan.perWeekOne' : 'story.plan.perWeek', { n: perWeek }), meta: routine?.name || null, note: differ });
+  }
+  if (s.sessionMin) {
+    const [lo, hi] = s.sessionMin;
+    rows.push({ key: 'session', icon: 'timer', text: lo === hi ? t('story.plan.sessionOne', { min: lo }) : t('story.plan.session', { lo, hi }) });
+  }
+  const main = restText(s.restMain, t);
+  const other = restText(s.restOther, t);
+  if (main) rows.push({ key: 'rest', icon: 'pause', text: other && other !== main ? t('story.plan.rest', { main, other }) : t('story.plan.restSame', { rest: main }) });
+  if (s.kcal) {
+    rows.push({ key: 'food', icon: 'meals', text: t('story.plan.macros', { kcal: formatNumber(s.kcal), protein: s.protein }), meta: t('story.plan.macrosMeta', { carbs: s.carbs, fat: s.fat }) });
+  } else if (!bodyComplete(a, today)) {
+    rows.push({ key: 'food', icon: 'user', text: t('setup.noBody'), meta: t('setup.noBodyNote') });
+  }
+  if (s.waterMl) rows.push({ key: 'water', icon: 'drop', text: t('story.plan.water', { l: formatNumber(s.waterMl / 1000) }), meta: t('story.plan.waterNote') });
+  if (s.goal) rows.push({ key: 'goal', icon: 'trend', text: t('story.doneGoal', { kg: s.goal.kg }), meta: t('story.doneGoalDate', { date: formatDate(s.goal.date) }) });
+  if (a.screening === null) rows.push({ key: 'safety', icon: 'lock', text: t('story.doneSafetySkipped'), meta: t('safety.skipNote') });
+  return rows;
 }

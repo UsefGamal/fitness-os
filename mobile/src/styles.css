@@ -1610,6 +1610,8 @@ button.backup-link { background: none; border: 0; font: inherit; text-align: sta
 .ex-thumb.map-sm { padding: 3px; }
 .ex-thumb.map-sm img { width: 100%; height: 100%; object-fit: contain; }
 .story-done-time { margin-top: 16px; }
+.story-done-time input[type=time] { min-height: 48px; font-size: max(16px, calc(var(--fs-body) * var(--ts))); }
+button.story-check { width: 100%; background: none; border: 0; padding: 0; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 
 /* Home and Plan simplify (Nov 2026): one card pattern. A card title
    (semibold body size) with a quiet item on its right, then the content,

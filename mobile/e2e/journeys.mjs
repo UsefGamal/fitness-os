@@ -149,6 +149,7 @@ async function setup(page) {
   if (!d.setup?.done_on || d.setup.skipped) throw new Error('setup was not saved as done');
   if (d.profile?.height_cm !== 178) throw new Error('the body answers were not saved');
   if (d.safety?.screen_version == null) throw new Error('the safety check was not saved');
+  if (d.settings?.water_goal_ml !== 2750) throw new Error(`water goal from 82 kg should be 2750 ml, got ${d.settings?.water_goal_ml}`);
   if (!(await page.locator('.home .session-card, .home .workout-card, .home [class*=session]').count())) throw new Error('Home has no session card');
   if (await page.getByRole('heading', { name: en['whatsNew.title'] }).count()) throw new Error("a new person is shown What's new");
 }
