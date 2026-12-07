@@ -1,0 +1,130 @@
+import { useMemo, useState } from 'react';
+
+import Icon from './Icon.jsx';
+import Sheet from './Sheet.jsx';
+import { hm } from '../lib/activity.js';
+import { bodyScores, SCORE_KEYS } from '../lib/bodyScores.js';
+import { entryFor } from '../lib/catalogue.js';
+import { dayMonth, formatNumber } from '../lib/dates.js';
+import { t } from '../lib/i18n.js';
+import { useCatalogue } from '../store/catalogue.js';
+import { content } from '../store/useData.js';
+
+const liftNames = (lifts) => {
+  const names = lifts.map((l) => t(`scores.lift.${l}`));
+  return names.length > 1 ? t('scores.and', { a: names.slice(0, -1).join(', '), b: names[names.length - 1] }) : names[0];
+};
+
+/** The meta line under a score: where it came from, or what to log. */
+function metaOf(key, s) {
+  if (s.value == null) return t(`scores.do.${s.missing}`);
+  const b = s.basis || {};
+  if (b.held) return t('scores.from.held', { date: dayMonth(b.held.since) });
+  if (b.kind === 'lifts') return t('scores.from.lifts', { lifts: liftNames(b.lifts) });
+  if (b.kind === 'test') return t('scores.from.test', { date: dayMonth(b.date) });
+  if (key === 'stamina') return b.watch ? t('scores.from.staminaWatch') : `${t('scores.from.stamina')} · ${t('scores.noWatch')}`;
+  if (key === 'recovery') return b.watch ? t('scores.from.recoveryWatch') : `${t('scores.from.recovery')} · ${t('scores.noWatch')}`;
+  return t('scores.from.mobility');
+}
+
+/** "up 8 since 8 Sep", "Compare from 3 Mar", or Recovery's "7-day avg 68". */
+function sideOf(key, s) {
+  if (s.value == null) return null;
+  if (key === 'recovery') return s.avg7 != null ? t('scores.avg7', { n: s.avg7 }) : null;
+  if (s.then == null) return s.compareFrom ? t('scores.first', { date: dayMonth(s.compareFrom) }) : null;
+  const d = s.value - s.then;
+  const date = dayMonth(s.since);
+  return d > 0 ? t('scores.vs90.up', { n: d, date }) : d < 0 ? t('scores.vs90.down', { n: -d, date }) : t('scores.vs90.same', { date });
+}
+
+/** One line of the sheet for a part of a score. */
+function partLine(p) {
+  switch (p.key) {
+    case 'aerobic': return [t('scores.part.aerobic', { n: p.minutes, goal: p.goal }), t('scores.part.aerobicMeta')];
+    case 'steady': return [t('scores.part.steady', { n: p.weeks }), null];
+    case 'watch': return [t('scores.part.watch', { steps: formatNumber(p.steps) }), p.hrLow ? t('scores.part.watchHr') : null];
+    case 'stretch': return [t('scores.part.stretch', { n: p.days, goal: p.goal }), null];
+    case 'cooldown': return [t('scores.part.cooldown', { n: p.done, of: p.of }), null];
+    case 'sleep': return [t('scores.part.sleep', { time: hm(p.minutes) }), p.short ? t('scores.part.sleepMeta', { n: p.short }) : null];
+    case 'load': return [t('scores.part.load', { n: p.of - p.over, of: p.of }), null];
+    case 'deload': return [t('scores.part.deload', { n: p.weeks }), t('scores.part.deloadMeta')];
+    case 'effort': return [p.rpe != null ? t('scores.part.effort', { rpe: p.rpe }) : t('scores.part.effortNone'), t(p.pain ? 'scores.part.pain' : 'scores.part.noPain')];
+    default: return [p.key, null];
+  }
+}
+
+function ScoreSheet({ k, s, onClose }) {
+  const b = s.value != null ? s.basis || {} : {};
+  let rows = [];
+  if (b.kind === 'lifts') rows = b.parts.map((p) => ({ key: p.key, label: t('scores.part.lift', { lift: t(`scores.liftName.${p.key}`), ratio: p.ratio }), meta: t('scores.part.liftMeta'), pts: t('scores.now', { n: p.value }) }));
+  else if (b.kind === 'test') rows = [{ key: 'test', label: t('scores.part.test', { date: dayMonth(b.date), level: t(`ftest.level.${b.level}`) }), meta: null, pts: t('scores.now', { n: s.value }) }];
+  else if (b.parts) rows = b.parts.map((p) => { const [label, meta] = partLine(p); return { key: p.key, label, meta, pts: t('scores.outOf', { n: Math.round(p.points), max: p.max }) }; });
+  const rescaled = (k === 'stamina' || k === 'recovery') && s.value != null && !b.watch;
+  return (
+    <Sheet title={t('scores.sheetTitle')} onClose={onClose}>
+      <div className="score-sheet-head">
+        <strong>{t(`scores.${k}`)}</strong>
+        <span className={s.value == null ? 'muted' : 'score-num'}>{s.value == null ? t('scores.notEnough') : <bdi>{t('scores.now', { n: s.value })}</bdi>}</span>
+      </div>
+      {s.value == null ? <p className="muted small">{t('scores.notEnoughSheet', { do: t(`scores.do.${s.missing}`) })}</p> : null}
+      {rows.length ? (
+        <div className="list score-parts">
+          {rows.map((r) => (
+            <div key={r.key} className="list-row">
+              <div className="grow"><div>{r.label}</div>{r.meta ? <div className="meta">{r.meta}</div> : null}</div>
+              <span className="muted small"><bdi>{r.pts}</bdi></span>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {rescaled ? <p className="muted small">{t('scores.rescaled')}</p> : null}
+      {b.held ? <p className="muted small">{t('scores.heldNote', { date: dayMonth(b.held.since) })}</p> : null}
+      {k === 'mobility' ? <p className="small">{t('scores.practiceNote')}</p> : null}
+      <p className="muted small">{t(`scores.how.${k}`)}</p>
+      {k === 'strength' ? <p className="muted small">{t('scores.how.strengthTest')}</p> : null}
+    </Sheet>
+  );
+}
+
+/** Stats > Overview's first card: four scores from the logs (lib/bodyScores.js).
+ * Recomputed only when the logs it reads change, never on each render. */
+export default function BodyScores({ data, today }) {
+  const { catalogue } = useCatalogue();
+  const [open, setOpen] = useState(null);
+  const { workouts, body_logs: bodyLogs, health_daily: daily, fitness_tests: tests, profile, safety, exercises, program } = data;
+  const scores = useMemo(() => {
+    const entryOf = catalogue ? (name) => entryFor(name, content.training, catalogue.byId) : () => null;
+    const slim = { workouts, body_logs: bodyLogs, health_daily: daily, fitness_tests: tests, profile, safety, exercises, program };
+    return bodyScores(slim, today, content.training, entryOf);
+  }, [workouts, bodyLogs, daily, tests, profile, safety, exercises, program, today, catalogue]);
+  return (
+    <>
+      <div className="section-head score-head">
+        <h2 className="section-title">{t('scores.title')}</h2>
+        <span className="muted small">{t('scores.sub')}</span>
+      </div>
+      <div className="list" data-scores="">
+        {SCORE_KEYS.map((k) => {
+          const s = scores[k];
+          const name = t(`scores.${k}`);
+          const side = sideOf(k, s);
+          const meta = metaOf(k, s);
+          return (
+            <button key={k} type="button" className="list-row score-row" data-score={k} onClick={() => setOpen(k)}>
+              <div className="grow">
+                <div className="score-line">
+                  <span>{name}</span>
+                  {s.value == null ? <span className="muted">{t('scores.notEnough')}</span> : <strong className="score-num"><bdi>{s.value}</bdi><span className="sr-only"> {t('scores.of100')}</span></strong>}
+                  {side ? <span className="muted small">{side}</span> : null}
+                </div>
+                <div className="meta">{meta}</div>
+              </div>
+              <Icon name="chev" className="icon chev" />
+            </button>
+          );
+        })}
+      </div>
+      {open ? <ScoreSheet k={open} s={scores[open]} onClose={() => setOpen(null)} /> : null}
+    </>
+  );
+}

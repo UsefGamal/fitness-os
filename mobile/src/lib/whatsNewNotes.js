@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.98',
+    items: [
+      { icon: 'chart', text: 'Stats now opens with four body scores from 0 to 100: Strength, Stamina, Mobility practice and Recovery.' },
+      { icon: 'info', text: 'Each one comes only from what you logged. Tap a score to see how it is worked out.' },
+      { icon: 'check', text: 'Not enough logs yet? It says so, and tells you the one thing to log.' },
+    ],
+  },
+  {
     version: '1.1.97',
     items: [
       { icon: 'person', text: 'Shorter first setup: your name is on the first screen, sex and age share one, height and weight share one.' },
