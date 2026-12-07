@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { sessionIcs, sessionMinutes } from './calendar.js';
+import { sessionIcs, sessionMinutes, workSeconds } from './calendar.js';
+import { content } from './testContent.js';
 
 const NOW = new Date('2026-11-10T08:00:00Z');
 
@@ -29,8 +30,34 @@ test('sessionIcs folds long lines and refuses bad input', () => {
   assert.throws(() => sessionIcs({ date: '11/11/2026', time: '07:00', title: 'x' }));
 });
 
-test('sessionMinutes estimates from sets and cardio', () => {
+test('sessionMinutes counts work, rest, warm-up sets and cardio', () => {
   assert.equal(sessionMinutes(null), 60);
-  assert.equal(sessionMinutes({ exercises: [{ sets: 4 }, { sets: 3 }, { sets: 3 }], cardio_after: { minutes: 10 } }), 60);
-  assert.equal(sessionMinutes({ exercises: [{ sets: 1 }] }), 30);
+  // 3 x (40 s + 120 s) - 120 = 360 s, + 8 min warm-up = 14 -> 15.
+  assert.equal(sessionMinutes({ exercises: [{ sets: 3, reps: '8-12', rest: '2m' }] }), 15);
+  // rest_sec wins over the text; cardio after adds its minutes.
+  assert.equal(sessionMinutes({ exercises: [{ sets: 3, reps: '8-12', rest: '2m', rest_sec: 60 }], cardio_after: { minutes: 15 } }), 25);
+  // 3 x (20 s + 180 s) - 180 = 7 min; two warm-up sets of 8 at 1 min rest
+  // add about 3 min; + 8 = 18 -> 20.
+  assert.equal(sessionMinutes({ exercises: [{ sets: 3, reps: '5', rest: '3m', warm_up_sets: '2', warm_up_reps: '8', warm_up_rest: '1m' }] }), 20);
+  // Two exercises of 4 min each, a change-over minute and 8 min warm-up = 17 -> 15.
+  const two = sessionMinutes({ exercises: [{ sets: 3, reps: '10', rest: '1m' }, { sets: 3, reps: '10', rest: '1m' }] });
+  assert.equal(two, 15);
+});
+
+test('workSeconds reads reps, timed sets and per side', () => {
+  assert.equal(workSeconds('8-12'), 40);
+  assert.equal(workSeconds('40s'), 40);
+  assert.equal(workSeconds('10 per leg'), 80);
+  assert.equal(workSeconds('20-30s per side'), 50);
+  assert.equal(workSeconds('AMRAP'), 40);
+});
+
+test('beginner routines land near 45 min a session', () => {
+  for (const id of ['starter-2', 'starter-3']) {
+    const r = content.training.routines.find((x) => x.id === id);
+    for (const day of r.program) {
+      const m = sessionMinutes(day);
+      assert.ok(m >= 35 && m <= 60, `${id} ${day.key}: ${m} min`);
+    }
+  }
 });

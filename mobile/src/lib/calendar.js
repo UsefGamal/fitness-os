@@ -1,6 +1,7 @@
 // "Add to calendar" on the Plan page: one session as an .ics event
 // (RFC 5545). Floating local time, so it lands at 07:00 on the phone
 // whatever the time zone. Pure, tested in calendar.test.js.
+import { restSeconds } from './schedule.js';
 
 const esc = (s) => String(s ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 
@@ -52,11 +53,44 @@ export function sessionIcs({ date, time, minutes = 60, title, description = '', 
   return `${lines.map(fold).join('\r\n')}\r\n`;
 }
 
-/** Rough session length: about 3 minutes a working set plus the warm-up
- * and any cardio after, rounded up to 15 minutes. */
+// Session length (Arise review, Dec 2026): from the session's own sets,
+// reps and rest, so Plan, Home and the plan-ready screen say the same.
+const SEC_PER_REP = 4;
+const WARMUP_MIN = 8;
+// Walking to the next machine and setting it up.
+const CHANGE_SEC = 60;
+// A rep count we can't read counts as 40 s of work.
+const UNKNOWN_WORK_SEC = 40;
+
+/** Seconds of work in one set: '8-12' -> 40 (10 reps at 4 s), '40s' -> 40,
+ * '10 per leg' -> 80, '20-30s per side' -> 50. */
+export function workSeconds(reps) {
+  const text = String(reps ?? '');
+  const m = /^\s*(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*(s\b|sec)?/.exec(text);
+  if (!m) return UNKNOWN_WORK_SEC;
+  const lo = Number(m[1]);
+  const mid = (lo + Number(m[2] ?? lo)) / 2;
+  const sides = /per (leg|side|arm)/i.test(text) ? 2 : 1;
+  return (m[3] ? mid : mid * SEC_PER_REP) * sides;
+}
+
+const restOf = (e) => (Number.isFinite(Number(e.rest_sec)) && e.rest_sec != null ? Number(e.rest_sec) : restSeconds(e.rest) ?? 0);
+
+/** Minutes for one session: per exercise, sets x (work + rest) less the
+ * last rest, plus its warm-up sets, a minute to change over, about 8 min of
+ * warm-up and any cardio after; rounded to 5. 60 with no session. */
 export function sessionMinutes(day) {
   if (!day) return 60;
-  const sets = (day.exercises || []).reduce((n, e) => n + (Number(e.sets) || 0), 0);
-  const total = sets * 3 + 10 + (day.cardio_after?.minutes || 0);
-  return Math.max(30, Math.ceil(total / 15) * 15);
+  const exercises = day.exercises || [];
+  let sec = 0;
+  for (const e of exercises) {
+    const sets = Number(e.sets) || 0;
+    const rest = restOf(e);
+    if (sets > 0) sec += sets * (workSeconds(e.reps) + rest) - rest;
+    const warm = Number.parseInt(e.warm_up_sets, 10) || 0;
+    if (warm > 0) sec += warm * (workSeconds(e.warm_up_reps ?? 8) + (restSeconds(e.warm_up_rest) ?? 60));
+  }
+  sec += Math.max(0, exercises.length - 1) * CHANGE_SEC;
+  const total = sec / 60 + WARMUP_MIN + (Number(day.cardio_after?.minutes) || 0);
+  return Math.max(10, Math.round(total / 5) * 5);
 }

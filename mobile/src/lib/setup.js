@@ -3,7 +3,7 @@
 // a phone with data skips it. Five short screens (welcome, about you, goal,
 // training, done); every one can be skipped. Pure helpers; setup.test.js.
 
-import { logBody } from './data.js';
+import { logBody, setWaterGoal, waterFromWeight } from './data.js';
 import { addDays } from './dates.js';
 import { saveProfile } from './macros.js';
 import { levelFromSetup } from './levels.js';
@@ -150,6 +150,10 @@ export function finishSetup(data, content, a, today) {
   d = setTraining(d, { level: tested ? (tested.level === 'intermediate' ? 'intermediate' : 'beginner') : levelFromSetup(a.experience) });
   d = a.screening ? applyScreening(d, a.screening, today, a.gender ?? null) : skipScreening(d, today);
   d = questsOffForNew(d);
+  // A personal water goal from the weight given (35 ml a kilo). Without a
+  // weight, or with weight hidden, the 3000 ml default stays.
+  const water = d.safety?.hide_weight === true || !(a.weight_kg > 0) || bodyErrors({ weight_kg: a.weight_kg }, today).weight_kg ? null : waterFromWeight(a.weight_kg, a.screening);
+  if (water) d = setWaterGoal(d, water);
   return {
     ...d,
     safety: { ...(d.safety || {}), hide_kcal: body ? Boolean(d.safety?.hide_kcal) : true },

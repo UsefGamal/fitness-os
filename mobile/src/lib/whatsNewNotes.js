@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.99',
+    items: [
+      { icon: 'check', text: 'The last setup screen lists your plan: workouts a week, session length, rest, calories and macros, water and goal date.' },
+      { icon: 'drop', text: 'A new water goal comes from your weight (35 ml a kg) instead of 3 L for everyone.' },
+      { icon: 'timer', text: 'Session times on Home and Plan now count your real sets and rest, so they match the plan.' },
+      { icon: 'lock', text: 'Calories stay hidden on that screen when you chose to hide them.' },
+    ],
+  },
+  {
     version: '1.1.98',
     items: [
       { icon: 'chart', text: 'Stats now opens with four body scores from 0 to 100: Strength, Stamina, Mobility practice and Recovery.' },

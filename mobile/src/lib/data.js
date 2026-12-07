@@ -397,6 +397,24 @@ export function waterGoal(data) {
   return Math.min(WATER_GOAL.max, Math.max(WATER_GOAL.min, Math.round(ml)));
 }
 
+// Water from weight (Arise review, Dec 2026): 35 ml a kilo, more while
+// pregnant or breastfeeding (EFSA 2010).
+export const WATER_ML_PER_KG = 35;
+export const WATER_EXTRA = { pregnant: 300, breastfeeding: 700 };
+
+/** The daily water goal from a weight, or null without one. Only a "yes"
+ * adds the pregnancy or breastfeeding extra; a skipped answer adds none.
+ * Rounded to the 250 ml step, within 1000-6000. */
+export function waterFromWeight(weightKg, screening = null) {
+  const kg = Number(weightKg);
+  if (!(kg > 0)) return null;
+  let ml = kg * WATER_ML_PER_KG;
+  if (screening?.pregnant === true) ml += WATER_EXTRA.pregnant;
+  if (screening?.breastfeeding === true) ml += WATER_EXTRA.breastfeeding;
+  const stepped = Math.round(ml / WATER_GOAL.step) * WATER_GOAL.step;
+  return Math.min(WATER_GOAL.max, Math.max(WATER_GOAL.min, stepped));
+}
+
 export function setWaterGoal(data, ml) {
   const goal = waterGoal({ settings: { water_goal_ml: ml } });
   return { ...data, settings: { ...data.settings, water_goal_ml: goal } };
