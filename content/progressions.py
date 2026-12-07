@@ -51,7 +51,7 @@ LADDERS = [
             {"name": "Table Row", "cue": "Lie under a sturdy table, grip the edge, knees bent, pull your chest up to it."},
             {"name": "Inverted Row", "cue": "Under a low bar or table, legs straight, body stiff, pull the chest to the bar."},
             {"name": "Feet-elevated Inverted Row", "cue": "The same row with your feet on a chair. Body stays in one line."},
-            {"name": "Pull-up Negative", "cue": "Jump or step to the top of a pull-up and lower yourself over 5 seconds."},
+            {"name": "Pull-up Negative", "cue": "Step up on a box to the top of a pull-up and lower yourself over 5 seconds."},
             {"name": "Pull-up", "cue": "Hang with straight arms, pull until your chin clears the bar, lower all the way."},
         ],
     },

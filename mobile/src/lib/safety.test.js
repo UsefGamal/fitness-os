@@ -6,7 +6,7 @@ import { macroTargets, saveProfile } from './macros.js';
 import {
   GATES, SKIP_GATES, PROTEIN_CAP_G_PER_KG, QUESTIONS, SCREEN_VERSION, allowedDirections, answeredAll, applyScreening, capProtein,
   celebratesWeightLoss, gateOn, gentleDay, gentleRir, gatesOn, isMinorNow, kcalHidden, markClearanceSeen, needsScreening, safeMode,
-  NURSING_KCAL, questionsFor, recheckForSex, safeDay, swapLimits, unsafeFor, screeningResult, screeningState, setHide, showClearance, skipScreening,
+  NURSING_KCAL, lowImpact, questionsFor, recheckForSex, safeDay, safeMoves, setLowImpact, swapLimits, unsafeFor, screeningResult, screeningState, setHide, showClearance, skipScreening,
 } from './safety.js';
 import { content } from './testContent.js';
 
@@ -249,6 +249,62 @@ test('injury areas swap what loads them, and only with a yes to the injury quest
   assert.equal(two.exercises[0].name, 'Glute Bridge', 'a swap must be safe for every area: not Leg Press (knee) or Romanian Deadlift (lower back)');
   const fixed = applyScreening(knee, NO, TODAY);
   assert.equal(fixed.safety.injury_areas, undefined, 'answering no again clears the areas');
+});
+
+test('impact swaps apply: jumps become their low-impact version, labelled, sets kept', () => {
+  const d = applyScreening(adult(), { ...NO, low_impact: true }, TODAY);
+  assert.equal(lowImpact(d), true);
+  assert.deepEqual(swapLimits(d, TODAY), ['impact']);
+  const plan = day('Jump Squat', 'Box Jump', 'Push-up');
+  plan.exercises[0].note = 'Land softly; plain squats are fine.';
+  const out = safeDay(d, plan, TODAY, SWAPS);
+  assert.deepEqual(out.exercises.map((e) => e.name), ['Bodyweight Squat', 'Step-up', 'Push-up']);
+  assert.equal(out.exercises[0].low_impact, true);
+  assert.equal(out.exercises[0].sets, 3, 'counts like the move it replaces');
+  assert.equal(out.exercises[0].note, null, "the jump's note goes with it");
+  assert.equal(out.exercises[2].low_impact, undefined);
+  assert.deepEqual(out.safety_changes[0], { from: 'Jump Squat', to: 'Bodyweight Squat', why: 'impact', low_impact: true });
+  assert.equal(unsafeFor(d, 'Tuck Jump', TODAY, SWAPS), 'impact');
+});
+
+test('skip check leaves low_impact off; recheck without the tick clears it', () => {
+  assert.equal(lowImpact(skipScreening(adult(), TODAY)), false);
+  assert.equal(lowImpact(applyScreening(adult(), NO, TODAY)), false);
+  const on = applyScreening(adult(), { ...NO, low_impact: true }, TODAY);
+  assert.equal(lowImpact(skipScreening(on, TODAY)), true, 'Not now keeps a tick already given');
+  const again = applyScreening(on, NO, TODAY);
+  assert.equal(again.safety.low_impact, undefined);
+  assert.deepEqual(swapLimits(again, TODAY), []);
+});
+
+test('the Settings switch turns no jumping on and off', () => {
+  const on = setLowImpact(adult(), true);
+  assert.equal(on.safety.low_impact, true);
+  const off = setLowImpact(on, false);
+  assert.equal('low_impact' in off.safety, false);
+});
+
+test('intervals presets swapped: HIIT and Tabata keep their rounds without a jump', () => {
+  const preset = (key) => content.training.intervals.preset_moves[key];
+  const isJump = (m) => Boolean(SWAPS.impact[m]);
+  const d = applyScreening(adult(), { ...NO, low_impact: true }, TODAY);
+  for (const key of ['hiit', 'tabata', 'hiit45']) {
+    const { moves, changes } = safeMoves(d, preset(key), TODAY, SWAPS);
+    assert.equal(moves.length, preset(key).length, `${key}: same number of moves`);
+    assert.ok(!moves.some(isJump), `${key}: ${moves}`);
+    assert.equal(new Set(moves).size, moves.length, `${key}: no move twice`);
+    assert.ok(changes.length > 0 && changes.every((c) => c.low_impact));
+  }
+  assert.deepEqual(safeMoves(d, preset('hiit'), TODAY, SWAPS).moves, ['Bodyweight Squat', 'Mountain Climbers', 'Push-up', 'Bear Plank', 'Walking Lunge']);
+  // Pregnancy and knee swap the jumps without the tick.
+  const preg = applyScreening(her(), { ...NO, pregnant: true }, TODAY);
+  assert.ok(!safeMoves(preg, preset('tabata'), TODAY, SWAPS).moves.some(isJump));
+  const knee = applyScreening(adult(), { ...NO, injury: true, injury_areas: ['knee'] }, TODAY);
+  const kneeHiit = safeMoves(knee, preset('hiit'), TODAY, SWAPS).moves;
+  assert.ok(!kneeHiit.some(isJump) && !kneeHiit.includes('Bodyweight Squat') && !kneeHiit.includes('Walking Lunge'), String(kneeHiit));
+  // No limit: the list as it is.
+  const none = applyScreening(adult(), NO, TODAY);
+  assert.deepEqual(safeMoves(none, preset('hiit'), TODAY, SWAPS), { moves: preset('hiit'), changes: [] });
 });
 
 test('no limits: the day is the gentle day, untouched', () => {

@@ -122,6 +122,8 @@ test('an import that loosens a safety limit is flagged, and the phone answers ca
   assert.deepEqual(loosenedGates(file, here), [], 'tightening asks nothing');
   assert.deepEqual(loosenedGates(here, here), []);
   assert.deepEqual(keepSafety(here, file).safety, here.safety);
+  const noJumps = { ...here, safety: { ...here.safety, low_impact: true } };
+  assert.ok(loosenedGates(noJumps, file).includes('low_impact'), 'a file without No jumping asks first');
   assert.equal(keepSafety(here, file).workouts, file.workouts);
 });
 

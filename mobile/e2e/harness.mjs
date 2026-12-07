@@ -158,6 +158,7 @@ const eightWeeks = (d) => {
   const extra = Array.from({ length: 8 }, (_, i) => ({ id: 9000 + i, log_date: `2026-09-${String(2 + i * 3).padStart(2, '0')}`, workout_type: 'gym', started_at: null, finished_at: `2026-09-${String(2 + i * 3).padStart(2, '0')}T08:00:00`, sets: [], block_id: id }));
   return { ...d, program: { ...d.program, blocks }, workouts: [...extra, ...d.workouts.map((w) => ({ ...w, block_id: id }))] };
 };
+const noJumps = (d) => ({ ...d, safety: { ...(d.safety || SCREENED), low_impact: true } });
 const gated = (d) => ({ ...d, safety: { ...SCREENED, gates: { ...SCREENED.gates, no_deficit: true, protein_cap: true, beginner_only: true, needs_clearance: true } } });
 const trainedFriday = (d) => ({ ...d, workouts: [...d.workouts, { ...d.workouts[0], id: 9999, log_date: '2026-11-06', started_at: null, finished_at: '2026-11-06T08:00:00', sets: [] }] });
 const toFullMeals = async (page) => {
@@ -469,6 +470,11 @@ export const STATES = [
   { name: 'challenge: Home line', route: '/', data: withChallenge('2026-11-01'), check: (p) => p.locator('.challenge-line').waitFor() },
   { name: 'quests off: Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings?.modules, quests: false } } }) },
   { name: 'safety limits on: Home', route: '/', data: gated },
+  // No jumping for now (PR 4): the Settings switch on, a jump in the plan
+  // swapped and labelled, and the HIIT preset's jumps swapped.
+  { name: 'safety: no jumps on', route: '/settings/safety', data: noJumps, check: (p) => p.locator('[aria-pressed="true"]', { hasText: en['safety.lowImpact'] }).waitFor() },
+  { name: 'plan: jump swapped', route: '/plan', data: (d) => noJumps(onRoutine('circuit-20')(d)), act: (p) => p.locator('.week-day').nth(4).click(), check: (p) => p.locator('.ex-row .chip', { hasText: en['safety.lowImpactSwap'] }).first().waitFor() },
+  { name: 'intervals: hiit low impact', route: '/intervals', data: noJumps, check: (p) => p.locator('.list-row .chip', { hasText: en['safety.lowImpactSwap'] }).first().waitFor() },
   // Strength level on a barbell lift's page: bench 100 kg × 1 at 92 kg bodyweight.
   {
     name: 'exercise: strength level',

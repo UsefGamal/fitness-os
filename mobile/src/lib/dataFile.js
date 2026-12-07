@@ -206,7 +206,7 @@ export function loosenedGates(current, incoming) {
   const now = current?.safety || {};
   const next = incoming?.safety || {};
   const out = Object.keys(now.gates || {}).filter((k) => now.gates[k] === true && next.gates?.[k] !== true);
-  for (const k of ['hide_kcal', 'hide_weight']) if (now[k] === true && next[k] !== true) out.push(k);
+  for (const k of ['hide_kcal', 'hide_weight', 'low_impact']) if (now[k] === true && next[k] !== true) out.push(k);
   return out;
 }
 
