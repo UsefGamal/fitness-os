@@ -134,7 +134,17 @@ async function setUp(page, { where = null, fitness = null } = {}) {
   await card(new RegExp(`^${en['job.desk']}`));
   if (fitness) await fitness(page);
   else await btn(page, en['ftest.offerLater']).click(); // the fitness check, offered after a clear safety check
-  await btn(page, en['setup.go']).click(); // the time is on this screen, filled in
+  // The time is on this screen, filled in. A short tap only shows the hint;
+  // holding about 2 s starts the plan.
+  const hold = btn(page, en['story.hold']);
+  await hold.click();
+  await btn(page, en['story.holdHint']).waitFor();
+  if (await page.locator('.home').count()) throw new Error('a short tap started the plan');
+  const box = await hold.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(2300);
+  await page.mouse.up();
   await page.locator('.home').first().waitFor({ timeout: 10000 });
   // The guided tour plays once after setup (ONB-3); skipping it ends it.
   await page.locator('.tour-card').waitFor({ timeout: 5000 });

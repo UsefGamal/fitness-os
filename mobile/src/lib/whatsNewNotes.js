@@ -5,11 +5,19 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.100',
+    version: '1.1.101',
     items: [
       { icon: 'check', text: 'New tick in the safety check and Settings > Safety: "No jumping for now".' },
       { icon: 'play', text: 'With it on, jumps in your plan and in HIIT and Tabata become a low-impact version that counts the same.' },
       { icon: 'heart', text: 'Pregnancy and a sore knee or ankle now swap jumps too, in Intervals as well.' },
+    ],
+  },
+  {
+    version: '1.1.100',
+    items: [
+      { icon: 'check', text: 'At the end of setup you hold the Start button for 2 seconds to start your plan, with a small buzz.' },
+      { icon: 'calendar', text: 'Above it, your plan in one line: your days and time, and "Miss one? Do the next one."' },
+      { icon: 'info', text: 'With TalkBack or a keyboard it starts at once, and a quick tap offers a plain tap instead.' },
     ],
   },
   {

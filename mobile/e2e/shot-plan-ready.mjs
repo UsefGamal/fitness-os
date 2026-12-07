@@ -48,7 +48,7 @@ async function walk(p, o) {
   await btn(p, en['setup.next']).click();
   await card(new RegExp(`^${en[`job.${o.job}`]}`));
   if (await btn(p, en['ftest.offerLater']).count()) await btn(p, en['ftest.offerLater']).click();
-  await btn(p, en['setup.go']).waitFor();
+  await btn(p, en['story.hold']).waitFor();
   await p.waitForTimeout(500);
 }
 

@@ -17,6 +17,7 @@ import { availableParallelism } from 'node:os';
 
 import { chromium } from 'playwright';
 
+import { HOLD_COMMIT_MS } from '../src/lib/holdCommit.js';
 import en from '../src/i18n/en.js';
 import { SCREENED } from './bigFixture.mjs';
 import { harnessPerson } from './harnessPerson.mjs';
@@ -135,7 +136,8 @@ async function toSetupTest(p, stage, o = {}) {
   await card(new RegExp(`^${en['job.desk']}`));
   if (stage === 'done') {
     if (await btnNamed(p, en['ftest.offerStart']).count()) await btnNamed(p, en['story.skip']).click();
-    await btnNamed(p, en['setup.go']).waitFor();
+    await btnNamed(p, en['story.hold']).waitFor();
+    if (o.hold) await holdDown(p, o.hold);
     return;
   }
   await btnNamed(p, en['ftest.offerStart']).waitFor();
@@ -149,6 +151,29 @@ async function toSetupTest(p, stage, o = {}) {
   // The plank left out: two strong moves are Strong, so a plan for people who have trained is offered.
   await btnNamed(p, en['story.skip']).click();
   await btnNamed(p, en['ftest.usePlan']).waitFor();
+}
+/** Press the hold-to-start button for `ms`, then let go. `keep`: leave it
+ * held, stopped `ms` in, so the checks see the hold mid-way: the commit
+ * timer (HOLD_COMMIT_MS) never fires and the ring's clock stands still.
+ * (A paused Playwright clock would also stop axe's own timers.) */
+async function holdDown(p, { ms, keep = false }) {
+  const box = await btnNamed(p, en['story.hold']).boundingBox();
+  await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  if (keep) {
+    await p.evaluate((holdMs) => {
+      const st = window.setTimeout;
+      window.setTimeout = (fn, wait, ...rest) => (wait === holdMs ? 0 : st(fn, wait, ...rest));
+    }, HOLD_COMMIT_MS);
+    await p.mouse.down();
+    await p.waitForTimeout(ms);
+    await p.evaluate(() => { const now = performance.now(); performance.now = () => now; });
+    await p.waitForTimeout(100);
+    return;
+  }
+  await p.mouse.down();
+  await p.waitForTimeout(ms);
+  await p.mouse.up();
+  await p.waitForTimeout(200);
 }
 /** A strong test a week ago, on the starting plan. */
 const strongTest = (d) => ({ ...d, fitness_tests: [{ date: '2026-10-30', results: { pushups: { value: 35, move: 'Push-up' }, squats: { value: 48, move: 'Bodyweight Squat' }, plank: { value: 95, move: 'Plank' } } }] });
@@ -304,6 +329,8 @@ export const STATES = [
   { name: 'setup: plan ready full', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'done', { goal: 'lose' }) },
   { name: 'setup: plan ready no body', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'done', { noBody: true }) },
   { name: 'setup: plan ready check skipped', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'done', { noCheck: true }) },
+  { name: 'setup: holding commit', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'done', { hold: { ms: 1000, keep: true } }) },
+  { name: 'setup: hold released early', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'done', { hold: { ms: 300 } }) },
   { name: 'light: plan ready', route: '/', data: (d) => lightTheme(freshInstall(d)), act: (p) => toSetupTest(p, 'done', { goal: 'lose' }) },
   { name: 'fitness test: level and plan', route: '/stats/fitness-test', data: strongTest, check: (p) => p.locator('[data-ftest="level"]').waitFor() },
   { name: 'light: fitness test level', route: '/stats/fitness-test', data: (d) => lightTheme(strongTest(d)), check: (p) => p.locator('[data-ftest="level"]').waitFor() },
