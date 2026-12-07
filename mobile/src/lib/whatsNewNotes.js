@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.102',
+    items: [
+      { icon: 'trophy', text: 'Strength, Stamina and Mobility practice can earn a rank from E to S on Stats.' },
+      { icon: 'check', text: 'A rank comes from holding a score for 3 weeks, so one good week is not enough. It never goes down.' },
+      { icon: 'chart', text: 'The score beside the letter is always today\'s. Tap it for the ranks and what is next.' },
+      { icon: 'star', text: 'Quests keeps your points and badges, without the "Level" line.' },
+    ],
+  },
+  {
     version: '1.1.101',
     items: [
       { icon: 'check', text: 'New tick in the safety check and Settings > Safety: "No jumping for now".' },

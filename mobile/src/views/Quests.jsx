@@ -15,9 +15,9 @@ import { useToday } from '../store/today.js';
 
 const Q = content.quests;
 const GROUPS = [
-  { key: 'daily', label: "Today's habits", note: 'Tick these yourself. They reset every day.' },
-  { key: 'weekly', label: 'This week', note: null },
-  { key: 'once', label: 'Milestones', note: 'Earned once, from what you log.' },
+  { key: 'daily', label: 'quests.group.daily', note: 'quests.group.dailyNote' },
+  { key: 'weekly', label: 'quests.group.weekly', note: null },
+  { key: 'once', label: 'quests.group.once', note: 'quests.group.onceNote' },
 ];
 
 export default function Quests() {
@@ -41,44 +41,45 @@ export default function Quests() {
 
   return (
     <div className="page">
-      <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
-      <h1 className="page-title" style={{ marginTop: 4 }}>Quests</h1>
+      <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> {t('quests.back')}</button>
+      <h1 className="page-title" style={{ marginTop: 4 }}>{t('quests.title')}</h1>
       <HabitsSection data={data} today={today} training={training} quests={Q} update={update} />
       <ChallengeEntry ch={ch} st={chState} today={today} />
       <section className="card">
         <div className="row between">
           <div>
-            <div className="muted small">Level {badge.level}{badge.current ? ` · ${badge.current.name}` : ''}</div>
-            <div className="hero-num">{points} <span className="muted" style={{ fontSize: 'calc(var(--fs-sub) * var(--ts))', fontWeight: 600 }}>points</span></div>
+            {/* No "Level N" (round 2): points are what you did, ranks on Stats are what you can do. */}
+            {badge.current ? <div className="muted small">{badge.current.name}</div> : null}
+            <div className="hero-num">{points} <span className="muted" style={{ fontSize: 'calc(var(--fs-sub) * var(--ts))', fontWeight: 600 }}>{t('quests.points')}</span></div>
           </div>
           <Icon name="star" className="icon" />
         </div>
         {badge.next ? (
           <>
             <div className="progress" style={{ margin: '10px 0 6px' }}><span style={{ transform: `scaleX(${(badge.pct) / 100})` }} /></div>
-            <div className="muted small">{badge.next.threshold - points} to {badge.next.name}</div>
+            <div className="muted small">{t('quests.toNext', { n: badge.next.threshold - points, name: badge.next.name })}</div>
           </>
-        ) : <div className="muted small">Every badge earned.</div>}
+        ) : <div className="muted small">{t('quests.allBadges')}</div>}
       </section>
       {GROUPS.map((g) => (
         <div key={g.key}>
-          <div className="section-label">{g.label}</div>
+          <div className="section-label">{t(g.label)}</div>
           <div className="list">
-            {list.filter((t) => t.frequency === g.key && !picked.has(t.key)).map((t) => {
-              const on = done.has(t.key);
+            {list.filter((q) => q.frequency === g.key && !picked.has(q.key)).map((q) => {
+              const on = done.has(q.key);
               const inner = (
                 <>
                   <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
-                  <div className="grow">{t.label}</div>
-                  <span className="meta">+{t.points}</span>
+                  <div className="grow">{q.label}</div>
+                  <span className="meta">+{q.points}</span>
                 </>
               );
               return g.key === 'daily' ? (
-                <button key={t.key} type="button" className="list-row" aria-pressed={on} onClick={() => update((d) => toggleDaily(d, today, t.key, Q))}>{inner}</button>
-              ) : <div key={t.key} className="list-row">{inner}</div>;
+                <button key={q.key} type="button" className="list-row" aria-pressed={on} onClick={() => update((d) => toggleDaily(d, today, q.key, Q))}>{inner}</button>
+              ) : <div key={q.key} className="list-row">{inner}</div>;
             })}
           </div>
-          <p className="muted small" style={{ margin: '-4px 16px 12px' }}>{g.note ?? t('quests.weeklyNote', { day: t(startsMonday(data) ? 'week.monday' : 'week.sunday') })}</p>
+          <p className="muted small" style={{ margin: '-4px 16px 12px' }}>{g.note ? t(g.note) : t('quests.weeklyNote', { day: t(startsMonday(data) ? 'week.monday' : 'week.sunday') })}</p>
         </div>
       ))}
     </div>

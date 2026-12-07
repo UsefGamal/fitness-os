@@ -4,8 +4,9 @@
 //
 //   tick  a set, a meal or water logged: short and soft, every time
 //   done  a workout saved, every meal of the day ticked
-//   rare  a real personal best (never a first-time baseline), later the
-//         week kept and the goal reached
+//   rare  a real personal best (never a first-time baseline), a rank
+//         letter earned (lib/ranks.js), later the week kept and the goal
+//         reached
 //
 // Rules from the panel's psychology review: the same event always gets the
 // same reward, nothing random, nothing escalates within a session, unticking
@@ -20,6 +21,7 @@ export const TIERS = {
   mealsDone: 'done',
   workoutSaved: 'done',
   pr: 'rare',
+  rankUp: 'rare',
 };
 
 export const REWARD_LEVELS = { off: 'Off', gentle: 'Gentle', full: 'Full' };
