@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import BodyMap from '../components/BodyMap.jsx';
+import BodyScores from '../components/BodyScores.jsx';
 import WeighInSheet from '../components/WeighInSheet.jsx';
 import WeightPace from '../components/WeightPace.jsx';
 import { goalProgress } from '../lib/progress.js';
@@ -35,7 +36,7 @@ import { useCatalogue } from '../store/catalogue.js';
 import { t } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
 import { doneThisWeek, GUIDE, muscleRows, plannedThisWeek } from '../lib/weeklySets.js';
-import { activeDays, BADGE_FILTERS, badgeCounts, badgeSections, badgeState, daysSince, firstLoadDates, groupStatus, groupVolume, latestBadge, recordSummary, seriesChange, sessionsLast7, SPECIAL_BADGES, statsTabs } from '../lib/statsView.js';
+import { activeDays, BADGE_FILTERS, badgeCounts, badgeSections, badgeState, daysSince, firstLoadDates, groupStatus, groupVolume, latestBadge, recordSummary, seriesChange, SPECIAL_BADGES, statsTabs } from '../lib/statsView.js';
 import { content, useData } from '../store/useData.js';
 import PullRefresh from '../components/PullRefresh.jsx';
 import { healthSettings, syncHealth } from '../store/phoneSync.js';
@@ -61,7 +62,7 @@ function FitnessTestRow({ data, today }) {
   );
 }
 
-/** The shared header: two numbers, consistency with the calendar folded
+/** The shared header: the four body scores, consistency with the calendar folded
  * away, and the two links. */
 function Summary({ data, update, today }) {
   const [pausing, setPausing] = useState(false);
@@ -72,10 +73,7 @@ function Summary({ data, update, today }) {
   const kept = useMemo(() => keptWhileCutting(data, today), [data, today]);
   return (
     <>
-      <div className="tile-grid">
-        <div className="stat-tile macro"><div className="stat-tile-label">{t('stats.sessions7')}</div><div className="macro-value">{sessionsLast7(data.workouts, today)}</div></div>
-        <div className="stat-tile macro"><div className="stat-tile-label">{t('stats.streak')}</div><div className="macro-value">{t('stats.weeks', { n: weeks.current })}</div></div>
-      </div>
+      <BodyScores data={data} today={today} />
       {weeks.current > 0 || weeks.week.paused ? (
         <div className="row between pause-row">
           <span className="muted small">{t(!weeks.week.paused ? 'pause.hint' : weeks.week.done >= weeks.week.need ? 'pause.keptNow' : 'pause.pausedNow')}</span>

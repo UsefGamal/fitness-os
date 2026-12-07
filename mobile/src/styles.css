@@ -607,6 +607,13 @@ details.explain > div:first-of-type { margin-top: 0 !important; }
 .section-title { font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 700; letter-spacing: -0.02em; margin: 24px 4px 12px; }
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 24px 4px 12px; }
 .section-head .section-title { margin: 0; }
+/* Body scores (Stats > Overview): one list, the number in plain text. */
+.score-head { margin-top: 4px; flex-wrap: wrap; }
+.score-row { min-height: 60px; }
+.score-line { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 2px; }
+.score-num { font-weight: 700; font-variant-numeric: tabular-nums; }
+.score-parts .list-row { padding-inline: 0; }
+.score-sheet-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 4px 0 12px; }
 .see-all { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-block: -12px; margin-inline: 0 -8px; padding: 0 8px; color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); }
 .see-all .icon { width: 16px; height: 16px; }
 .icon-btn.round { background: var(--surface); color: var(--text); }

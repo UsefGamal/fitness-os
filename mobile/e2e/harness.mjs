@@ -164,6 +164,24 @@ const withChallenge = (start) => (d) => {
   };
 };
 
+/** Body scores (lib/bodyScores.js) with every score shown: 20 weeks of barbell
+ * squat and bench getting heavier, cardio twice a week, stretching after
+ * most sessions, and a weigh-in before them. */
+const withScores = (d) => {
+  const id = (name) => d.exercises.find((e) => e.name === name)?.id;
+  const day = (i) => new Date(Date.UTC(2026, 10, 6 - i)).toISOString().slice(0, 10);
+  const at = (date) => Date.parse(`${date}T08:00:00Z`);
+  const extra = [];
+  for (let i = 140; i >= 1; i -= 3) {
+    const kg = 60 + Math.round((140 - i) / 6) * 2.5;
+    extra.push({ id: 7000 + i, log_date: day(i), workout_type: 'gym', duration_min: 55, notes: 'Full body', session_rpe: 7, is_deload: false, pain_note: null, result: null, session_key: null, started_at: null, finished_at: at(day(i)), checklist_items: [],
+      sets: [1, 2, 3].flatMap((n) => [{ id: 700000 + i * 10 + n, exercise_id: id('Back Squat'), set_number: n, reps: 5, weight_kg: kg + 20, rpe: 8 }, { id: 700005 + i * 10 + n, exercise_id: id('Bench Press'), set_number: n, reps: 5, weight_kg: kg, rpe: 8 }]) });
+    if (i % 2) extra.push({ id: 7500 + i, log_date: day(i), workout_type: 'recovery', duration_min: 10, notes: 'Recovery', session_rpe: null, is_deload: false, pain_note: null, result: null, session_key: null, started_at: null, finished_at: at(day(i)) + 1, checklist_items: [], sets: [] });
+    else extra.push({ id: 7500 + i, log_date: day(i - 1), workout_type: 'cardio', duration_min: 35, notes: 'Easy Run', session_rpe: 6, is_deload: false, pain_note: null, result: null, session_key: null, started_at: null, finished_at: at(day(i - 1)), checklist_items: [], sets: [] });
+  }
+  return { ...d, workouts: [...extra, ...d.workouts], body_logs: [{ id: 6999, log_date: day(145), weight_kg: 95 }, ...d.body_logs] };
+};
+
 /** Start today's session on /workout (or the first one on a rest day). */
 const startSession = async (p) => {
   // A rest day (the starting plan rests on this Friday) asks for a session first.
@@ -236,6 +254,10 @@ export const STATES = [
     await p.locator('input[type=file]').setInputFiles({ name: 'new.png', mimeType: 'image/png', buffer: png });
     await p.getByRole('dialog', { name: en['photos.checkTitle'] }).waitFor();
   } },
+  { name: 'stats: body scores', route: '/stats', data: withScores, check: (p) => p.locator('[data-score="strength"] .score-num').waitFor() },
+  { name: 'stats: body scores not enough data', route: '/stats', data: firstWeek, check: (p) => p.locator('[data-score="strength"]').getByText(en['scores.notEnough']).waitFor() },
+  { name: 'stats: score sheet', route: '/stats', data: withScores, act: async (p) => { await p.locator('[data-score="stamina"]').click(); await p.getByRole('dialog', { name: en['scores.sheetTitle'] }).waitFor(); } },
+  { name: 'light: body scores', route: '/stats', data: (d) => lightTheme(withScores(d)), check: (p) => p.locator('[data-score="strength"] .score-num').waitFor() },
   { name: 'stats: weight milestones', route: '/stats?tab=body', check: (p) => p.getByText(/^Milestones \d+ of \d+$/).first().waitFor() },
   { name: 'stats: recovery counts hard sets', route: '/stats?tab=muscles', data: (d) => { for (const w of d.workouts) if (w.id === 3) { w.log_date = '2026-11-05'; w.sets = [...w.sets, ...w.sets, ...w.sets, ...w.sets, ...w.sets].map((s, i) => ({ ...s, id: 9000 + i })); } return d; }, act: (p) => p.getByRole('button', { name: 'Recovery' }).click() },
   { name: 'stats: body', route: '/stats?tab=body' },
