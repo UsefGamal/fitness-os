@@ -226,6 +226,12 @@ const withScores = (d) => {
   return { ...d, workouts: [...extra, ...d.workouts], body_logs: [{ id: 6999, log_date: day(145), weight_kg: 95 }, ...d.body_logs] };
 };
 
+/** withScores plus kept ranks (settings.ranks, lib/ranks.js). */
+const withRanks = (d) => {
+  const s = withScores(d);
+  return { ...s, settings: { ...s.settings, ranks: { strength: { letter: 'C', on: '2026-10-20' }, stamina: { letter: 'D', on: '2026-09-29' }, mobility: { letter: 'B', on: '2026-10-13' } } } };
+};
+
 /** Start today's session on /workout (or the first one on a rest day). */
 const startSession = async (p) => {
   // A rest day (the starting plan rests on this Friday) asks for a session first.
@@ -315,6 +321,9 @@ export const STATES = [
   { name: 'stats: body scores not enough data', route: '/stats', data: firstWeek, check: (p) => p.locator('[data-score="strength"]').getByText(en['scores.notEnough']).waitFor() },
   { name: 'stats: score sheet', route: '/stats', data: withScores, act: async (p) => { await p.locator('[data-score="stamina"]').click(); await p.getByRole('dialog', { name: en['scores.sheetTitle'] }).waitFor(); } },
   { name: 'light: body scores', route: '/stats', data: (d) => lightTheme(withScores(d)), check: (p) => p.locator('[data-score="strength"] .score-num').waitFor() },
+  { name: 'stats: ranks', route: '/stats', data: withRanks, check: (p) => p.locator('[data-score="strength"] .score-rank').waitFor() },
+  { name: 'stats: rank sheet', route: '/stats', data: withRanks, act: async (p) => { await p.locator('[data-score="strength"]').click(); await p.getByRole('dialog', { name: en['scores.sheetTitle'] }).locator('.rank-bands').waitFor(); } },
+  { name: 'quests: no level line', route: '/quests', check: async (p) => { await p.getByText(en['quests.points'], { exact: true }).waitFor(); if (await p.getByText(/^Level \d+/).count()) throw new Error('Level N is back on Quests'); } },
   { name: 'stats: weight milestones', route: '/stats?tab=body', check: (p) => p.getByText(/^Milestones \d+ of \d+$/).first().waitFor() },
   { name: 'stats: recovery counts hard sets', route: '/stats?tab=muscles', data: (d) => { for (const w of d.workouts) if (w.id === 3) { w.log_date = '2026-11-05'; w.sets = [...w.sets, ...w.sets, ...w.sets, ...w.sets, ...w.sets].map((s, i) => ({ ...s, id: 9000 + i })); } return d; }, act: (p) => p.getByRole('button', { name: 'Recovery' }).click() },
   { name: 'stats: body', route: '/stats?tab=body' },

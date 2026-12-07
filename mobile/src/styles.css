@@ -1879,6 +1879,16 @@ details.warm-more[open] { padding-bottom: 16px; }
   background: var(--accent-dim); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 
+/* Ranks (lib/ranks.js): the letter beside a score, and the band table in its sheet. */
+.score-rank { font-weight: 700; }
+.rank-part { margin: 0 0 12px; }
+.rank-head { font-weight: 600; }
+.rank-bands-label { margin: 12px 0 6px; }
+.rank-bands { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 4px; }
+.rank-bands li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; }
+.rank-bands li.on { color: var(--accent); }
+.rank-bands li.on strong, .rank-bands li.on .muted { color: var(--accent); }
+
 /* The typed welcome line on Home (components/TypedLine.jsx): the full
    text holds the space while the typed part grows over it. */
 .typed-line { position: relative; margin: 8px 0 0; font-size: calc(var(--fs-body) * var(--ts)); line-height: 1.4; color: var(--text); }

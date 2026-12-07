@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import Icon from './Icon.jsx';
 import Sheet from './Sheet.jsx';
@@ -7,8 +7,9 @@ import { bodyScores, SCORE_KEYS } from '../lib/bodyScores.js';
 import { entryFor } from '../lib/catalogue.js';
 import { dayMonth, formatNumber } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
+import { BAND_MIN, bandsFor, CAP, nextStep, RANK_KEYS, rankSeries, storedRank, syncRanks } from '../lib/ranks.js';
 import { useCatalogue } from '../store/catalogue.js';
-import { content } from '../store/useData.js';
+import { content, useData } from '../store/useData.js';
 
 const liftNames = (lifts) => {
   const names = lifts.map((l) => t(`scores.lift.${l}`));
@@ -53,7 +54,44 @@ function partLine(p) {
   }
 }
 
-function ScoreSheet({ k, s, onClose }) {
+/** "12 to B", "Keep 60+ for 3 weekly checks to reach B", or the top line. */
+function nextLine(k, step) {
+  if (!step) return null;
+  if (step.kind === 'top') return t(CAP[k] === 'S' ? 'rank.top' : 'rank.topPractice', { letter: CAP[k] });
+  if (step.kind === 'gap') return t('rank.next', { n: step.n, letter: step.letter });
+  return t('rank.hold', { min: step.min, weeks: step.weeks, letter: step.letter });
+}
+
+/** The rank part of the sheet: the kept letter, today's score, the next
+ * step, the band table and what a letter means. */
+function RankPart({ k, s, rank }) {
+  if (!RANK_KEYS.includes(k)) return <p className="muted small">{t('rank.noneRecovery')}</p>;
+  const letters = bandsFor(k);
+  const top = (i) => (i + 1 < letters.length ? BAND_MIN[letters[i + 1]] - 1 : 100);
+  // With no score today the head above already says "Not enough data yet".
+  const key = s.value == null ? (rank?.on ? 'rank.reachedOnly' : 'rank.letter') : rank?.on ? 'rank.reached' : 'rank.kept';
+  const head = rank ? t(key, { letter: rank.letter, date: rank.on ? dayMonth(rank.on) : '', now: s.value }) : t('rank.none');
+  const step = nextLine(k, nextStep(k, rank?.letter || null, s.value));
+  return (
+    <div className="rank-part">
+      <div className="rank-head"><bdi>{head}</bdi></div>
+      {step ? <div className="muted small">{step}</div> : null}
+      <div className="section-label rank-bands-label">{t('rank.bands')}</div>
+      <ol className="rank-bands" aria-label={t('rank.bands')}>
+        {letters.map((l, i) => (
+          <li key={l} className={rank?.letter === l ? 'on' : undefined} aria-current={rank?.letter === l ? 'true' : undefined}>
+            <strong>{l}</strong>
+            <span className="muted small"><bdi>{t('rank.range', { lo: BAND_MIN[l], hi: top(i) })}</bdi></span>
+          </li>
+        ))}
+      </ol>
+      <p className="muted small">{t(k === 'strength' ? 'rank.meaning.strength' : 'rank.meaning.guide')}</p>
+      {k === 'mobility' ? <p className="muted small">{t('rank.capNote')}</p> : null}
+    </div>
+  );
+}
+
+function ScoreSheet({ k, s, rank, onClose }) {
   const b = s.value != null ? s.basis || {} : {};
   let rows = [];
   if (b.kind === 'lifts') rows = b.parts.map((p) => ({ key: p.key, label: t('scores.part.lift', { lift: t(`scores.liftName.${p.key}`), ratio: p.ratio }), meta: t('scores.part.liftMeta'), pts: t('scores.now', { n: p.value }) }));
@@ -61,12 +99,13 @@ function ScoreSheet({ k, s, onClose }) {
   else if (b.parts) rows = b.parts.map((p) => { const [label, meta] = partLine(p); return { key: p.key, label, meta, pts: t('scores.outOf', { n: Math.round(p.points), max: p.max }) }; });
   const rescaled = (k === 'stamina' || k === 'recovery') && s.value != null && !b.watch;
   return (
-    <Sheet title={t('scores.sheetTitle')} onClose={onClose}>
+    <Sheet title={t('scores.sheetTitle')} onClose={onClose} focusBody>
       <div className="score-sheet-head">
         <strong>{t(`scores.${k}`)}</strong>
         <span className={s.value == null ? 'muted' : 'score-num'}>{s.value == null ? t('scores.notEnough') : <bdi>{t('scores.now', { n: s.value })}</bdi>}</span>
       </div>
       {s.value == null ? <p className="muted small">{t('scores.notEnoughSheet', { do: t(`scores.do.${s.missing}`) })}</p> : null}
+      <RankPart k={k} s={s} rank={rank} />
       {rows.length ? (
         <div className="list score-parts">
           {rows.map((r) => (
@@ -97,6 +136,17 @@ export default function BodyScores({ data, today }) {
     const slim = { workouts, body_logs: bodyLogs, health_daily: daily, fitness_tests: tests, profile, safety, exercises, program };
     return bodyScores(slim, today, content.training, entryOf);
   }, [workouts, bodyLogs, daily, tests, profile, safety, exercises, program, today, catalogue]);
+  // Ranks (lib/ranks.js): keep any letter earned, the way Today syncs habits.
+  // Never during a workout, so a rank-up waits for the finish card (Fanfare).
+  const update = useData((st) => st.update);
+  const activeWorkoutId = useData((st) => st.activeWorkoutId);
+  const series = useMemo(() => rankSeries({ workouts, body_logs: bodyLogs, health_daily: daily, fitness_tests: tests, profile, safety, exercises }, today, content.training), [workouts, bodyLogs, daily, tests, profile, safety, exercises, today]);
+  useEffect(() => {
+    if (activeWorkoutId) return;
+    const cur = useData.getState().data;
+    if (syncRanks(cur, today, content.training, series).ups.length) update((d) => syncRanks(d, today, content.training, series).data);
+  }, [series, today, activeWorkoutId, update]);
+  const ranks = Object.fromEntries(RANK_KEYS.map((k) => [k, storedRank(data, k)]));
   return (
     <>
       <div className="section-head score-head">
@@ -115,6 +165,7 @@ export default function BodyScores({ data, today }) {
                 <div className="score-line">
                   <span>{name}</span>
                   {s.value == null ? <span className="muted">{t('scores.notEnough')}</span> : <strong className="score-num"><bdi>{s.value}</bdi><span className="sr-only"> {t('scores.of100')}</span></strong>}
+                  {ranks[k] ? <><span className="score-rank" data-rank={ranks[k].letter} aria-hidden="true">· {ranks[k].letter}</span><span className="sr-only">{t('rank.letter', { letter: ranks[k].letter })}</span></> : null}
                   {side ? <span className="muted small">{side}</span> : null}
                 </div>
                 <div className="meta">{meta}</div>
@@ -124,7 +175,7 @@ export default function BodyScores({ data, today }) {
           );
         })}
       </div>
-      {open ? <ScoreSheet k={open} s={scores[open]} onClose={() => setOpen(null)} /> : null}
+      {open ? <ScoreSheet k={open} s={scores[open]} rank={ranks[open] || null} onClose={() => setOpen(null)} /> : null}
     </>
   );
 }

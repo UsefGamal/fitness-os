@@ -14,6 +14,7 @@ test('Off plays nothing, Gentle keeps ticks quiet, rare is never quieter than do
   assert.ok(rewardScale('set', { level: 'gentle' }) < rewardScale('set', { level: 'full' }));
   for (const level of ['gentle', 'full']) {
     assert.ok(rewardScale('pr', { level }) >= rewardScale('workoutSaved', { level }));
+    assert.equal(rewardScale('rankUp', { level }), rewardScale('pr', { level }));
     assert.ok(rewardScale('workoutSaved', { level }) > rewardScale('meal', { level }));
   }
   assert.equal(rewardScale('restDone'), 0);

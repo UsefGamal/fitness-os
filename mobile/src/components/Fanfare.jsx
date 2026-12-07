@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 
 import { newBadges, recordBadges } from '../lib/achievements.js';
 import { todayISO } from '../lib/dates.js';
+import { rankSeries, syncRanks } from '../lib/ranks.js';
 import { feedback } from '../store/feedback.js';
 import { useFinishBadges } from '../store/finishBadges.js';
 import { t } from '../lib/i18n.js';
-import { useData } from '../store/useData.js';
+import { content, useData } from '../store/useData.js';
 import Icon from './Icon.jsx';
 
 const BADGE_CHECK_DELAY_MS = 600;
@@ -17,7 +18,11 @@ const BADGE_CHECK_DELAY_MS = 600;
  * is finished or discarded, so it never covers the rest timer (E6-S1).
  * On the finish card the badges join that card instead of covering it, and
  * elsewhere the card sits at the top with no dim layer, away from Start and
- * the thumb (design laws plan #4, #5). */
+ * the thumb (design laws plan #4, #5).
+ * A rank letter earned (lib/ranks.js) is kept here too, never while a
+ * workout runs. It never gets the card: on the finish card it joins the
+ * badge row with the 'rare' chime, anywhere else it is kept quietly and
+ * shows on Stats. The first check (no settings.ranks yet) is quiet. */
 export default function Fanfare() {
   const location = useLocation();
   const onFinish = location.pathname.startsWith('/history/') && Boolean(location.state?.finished);
@@ -27,6 +32,10 @@ export default function Fanfare() {
   const activeWorkoutId = useData((s) => s.activeWorkoutId);
   const [queued, setQueued] = useState([]);
   const [shown, setShown] = useState(null);
+  const finishRef = useRef(onFinish);
+  useEffect(() => { finishRef.current = onFinish; }, [onFinish]);
+  // The inputs the ranks were last checked with: a water tap re-checks nothing.
+  const rankInputs = useRef(null);
 
   // Checking every badge reads the whole history, so it waits until saves
   // pause (FEEL-1): logging a set stays one short task, and a run of quick
@@ -37,10 +46,25 @@ export default function Fanfare() {
       const today = todayISO();
       const fresh = newBadges(now, today);
       const first = !now.achievements;
-      if (!fresh.length && !first) return;
-      update((d) => recordBadges({ ...d, achievements: d.achievements || {} }, fresh.map((b) => b.id), today));
-      if (first || !fresh.length) return;
-      setQueued((q) => [...q, ...fresh]);
+      if (fresh.length || first) update((d) => recordBadges({ ...d, achievements: d.achievements || {} }, fresh.map((b) => b.id), today));
+      const queue = first ? [] : [...fresh];
+      const inputs = [now.workouts, now.body_logs, now.health_daily, now.fitness_tests, now.profile, now.safety, now.exercises, now.settings?.ranks, today];
+      const same = rankInputs.current && inputs.every((x, i) => x === rankInputs.current[i]);
+      if (!useData.getState().activeWorkoutId && !same) {
+        rankInputs.current = inputs;
+        const series = rankSeries(now, today, content.training);
+        const ranks = syncRanks(now, today, content.training, series);
+        const firstRanks = !now.settings?.ranks;
+        if (ranks.ups.length || firstRanks) {
+          // The first check writes the key, even empty, so a later rise is no longer "first".
+          update((d) => {
+            const r = syncRanks(d, today, content.training, series).data;
+            return r.settings?.ranks ? r : { ...r, settings: { ...(r.settings || {}), ranks: {} } };
+          });
+          if (!firstRanks && finishRef.current) queue.push(...ranks.ups.map((u) => ({ id: `rank-${u.key}-${u.letter}`, rank: true, label: t('rank.up', { name: t(`scores.${u.key}`), letter: u.letter }), note: '' })));
+        }
+      }
+      if (queue.length) setQueued((q) => [...q, ...queue]);
     }, BADGE_CHECK_DELAY_MS);
     return () => clearTimeout(id);
   }, [data, update]);
@@ -50,11 +74,14 @@ export default function Fanfare() {
     if (onFinish) {
       addFinish(queued);
       setQueued([]);
-      feedback('pr');
+      feedback(queued.every((b) => b.rank) ? 'rankUp' : 'pr');
       return;
     }
-    setShown(queued);
+    // A rank-up never gets its own card: off the finish card it is already kept.
+    const cards = queued.filter((b) => !b.rank);
     setQueued([]);
+    if (!cards.length) return;
+    setShown(cards);
     feedback('pr');
   }, [activeWorkoutId, queued, onFinish, addFinish]);
 
