@@ -184,7 +184,26 @@ export function safeDay(data, day, today, swaps) {
     // ("Land softly"), so they go, as in tweaks.js.
     exercises.push({ ...e, name: to, safety_swap: e.name, video: null, note: null, alternative: null, ...(jump ? { low_impact: true } : {}) });
   }
-  return changes.length ? { ...gentle, exercises, safety_changes: changes } : gentle;
+  if (!changes.length) return gentle;
+  const focus = focusAfterJumps(gentle.focus, changes);
+  return { ...gentle, exercises, safety_changes: changes, ...(focus !== gentle.focus ? { focus } : {}) };
+}
+
+/** The day's focus line with each swapped jump named as its low-impact
+ * version ("Lunges, star jumps" -> "Lunges, bear planks"). A plain "jumps"
+ * left over takes the first swap's name. Other swaps leave it alone. */
+export function focusAfterJumps(focus, changes) {
+  if (typeof focus !== 'string' || !focus) return focus;
+  const jumps = (changes || []).filter((c) => c.low_impact && c.to);
+  if (!jumps.length) return focus;
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const as = (match, to, plural) => {
+    const word = to.toLowerCase() + (plural ? 's' : '');
+    return /^[A-Z]/.test(match) ? word[0].toUpperCase() + word.slice(1) : word;
+  };
+  let out = focus;
+  for (const c of jumps) out = out.replace(new RegExp(`\\b${esc(c.from)}(s?)\\b`, 'gi'), (m, s) => as(m, c.to, Boolean(s)));
+  return out.replace(/\bjump(s?)\b/gi, (m, s) => as(m, jumps[0].to, Boolean(s)));
 }
 
 /** Does this exercise load a limit that is on (pregnancy, an injury
@@ -314,5 +333,6 @@ export function setHide(data, key, on) {
 export function screeningState(data, today) {
   if (needsScreening(data)) return 'none';
   if (data.safety?.skipped) return 'skipped';
-  return gatesOn(data, today).length ? 'limits' : 'clear';
+  // No jumping and injury swaps are limits too, not only the gates.
+  return gatesOn(data, today).length || swapLimits(data, today).length ? 'limits' : 'clear';
 }

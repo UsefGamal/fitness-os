@@ -306,7 +306,7 @@ export default function Setup({ onDone }) {
         {doneWeek ? (
           <>
             <div className="section-label">{t('story.doneWeek')}</div>
-            <WeekStrip week={doneWeek} />
+            <div className="story-week"><WeekStrip week={doneWeek} /></div>
           </>
         ) : null}
         <div className="list story-plan" style={doneWeek ? { marginTop: 12 } : undefined}>

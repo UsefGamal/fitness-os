@@ -8,7 +8,7 @@ import { sessionMinutes } from './calendar.js';
 import { macroTargets } from './macros.js';
 import { activePlan } from './plan.js';
 import { effectiveDay } from './planEdit.js';
-import { gateOn, kcalHidden } from './safety.js';
+import { gateOn, kcalHidden, safeDay } from './safety.js';
 import { restSeconds } from './schedule.js';
 import { bodyComplete, isMinor, setupGoalDate } from './setup.js';
 
@@ -21,10 +21,12 @@ const median = (xs) => {
 const restOf = (e) => (e.rest_sec != null && Number.isFinite(Number(e.rest_sec)) ? Number(e.rest_sec) : restSeconds(e.rest));
 
 /** The plan's training days this week, as their sessions. */
-function plannedDays(after, content) {
+// The days as they will be played: with the safety swaps, like the Plan
+// sheet and the session, so the minutes agree everywhere.
+function plannedDays(after, content, today) {
   const T = activePlan(after, content);
   const keys = (T.trainer_plan?.schedule || []).filter((d) => d.session && d.session !== 'rest').map((d) => d.session);
-  return keys.map((k) => effectiveDay(k, T, after)).filter((d) => d && (d.exercises || []).length);
+  return keys.map((k) => safeDay(after, effectiveDay(k, T, after), today, content.training.safety_swaps?.swaps)).filter((d) => d && (d.exercises || []).length);
 }
 
 /** `after`: finishSetup's result. `a`: the setup answers. Returns
@@ -40,7 +42,7 @@ export function planSummary(after, content, a = {}, today) {
   out.perWeek = count || null;
   out.chosenDays = Number.isInteger(a.days) && a.days > 0 ? a.days : null;
 
-  const days = plannedDays(after, content);
+  const days = plannedDays(after, content, today);
   if (days.length) {
     const mins = days.map(sessionMinutes);
     out.sessionMin = [Math.min(...mins), Math.max(...mins)];

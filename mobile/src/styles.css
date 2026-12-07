@@ -417,6 +417,8 @@ details.more > summary::-webkit-details-marker { display: none; }
 .sheet { position: relative; background: var(--surface); border-radius: var(--r-xl) var(--r-xl) 0 0; padding: 4px 16px calc(var(--sab) + 18px); max-height: 82vh; display: flex; flex-direction: column;
   max-width: 560px; width: 100%; margin: 0 auto; animation: sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1); transition: transform 180ms ease; }
 .sheet-body { overflow-y: auto; }
+/* The sheet's own padding is the gap at the end; a last paragraph adds none. */
+.sheet-body > :last-child { margin-bottom: 0; }
 .sheet-handle { display: flex; justify-content: center; padding: 8px 0 12px; touch-action: none; cursor: grab; }
 .sheet-handle span { width: 40px; height: 5px; border-radius: var(--r-pill); background: var(--faint); }
 .sheet:focus { outline: none; }
@@ -496,7 +498,6 @@ details.more > summary::-webkit-details-marker { display: none; }
 .ach-split .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-inline-end: 6px; vertical-align: 1px; }
 .ach-split .dot.earned { background: var(--accent-fill); }
 .ach-split .dot.progress { background: transparent; border: 2px solid var(--accent-stroke); }
-.ach-split .dot.locked { background: var(--surface3); }
 .badge-filter { margin: 12px 0 4px; }
 .badge-filter button { font-size: calc(var(--fs-foot) * var(--ts)); }
 .badge-cat-head { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin: 10px 0 6px; padding: 0 4px; border: 0; background: none; color: var(--text); text-align: start; font: inherit; }
@@ -1632,6 +1633,8 @@ button.backup-link { background: none; border: 0; font: inherit; text-align: sta
 /* Workout list (design laws #13): a small muscle picture when there is no photo. */
 .ex-thumb.map-sm { padding: 3px; }
 .ex-thumb.map-sm img { width: 100%; height: 100%; object-fit: contain; }
+/* Outside a card the strip lines up with the list under it. */
+.story-week .week { margin-inline: 0; }
 .story-done-time { margin-top: 16px; }
 .story-done-time input[type=time] { min-height: 48px; font-size: max(16px, calc(var(--fs-body) * var(--ts))); }
 button.story-check { width: 100%; background: none; border: 0; padding: 0; color: var(--text); font: inherit; text-align: start; cursor: pointer; }

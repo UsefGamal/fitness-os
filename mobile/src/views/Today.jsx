@@ -42,7 +42,7 @@ import { content, useData } from '../store/useData.js';
 import { hasScreenLock, widgetStatus } from '../store/native.js';
 import { SESSIONS, SessionSheet } from './Session.jsx';
 import { useToday } from '../store/today.js';
-import { kcalHidden, markClearanceSeen } from '../lib/safety.js';
+import { kcalHidden, markClearanceSeen, safeDay } from '../lib/safety.js';
 import { homeCard } from '../lib/homeCard.js';
 import { photosLater } from '../lib/photos.js';
 import { homeLine, homeOrder, whatsNewMode } from '../lib/interrupts.js';
@@ -253,7 +253,7 @@ export default function Today() {
       <WorkoutCard
         next={next}
         day={nextDay}
-        minutes={nextDay ? sessionMinutes(nextDay) : null}
+        minutes={nextDay ? sessionMinutes(safeDay(data, nextDay, today, content.training.safety_swaps?.swaps)) : null}
         time={sessionAt(times)}
         todays={todays}
         changed={isChangedOn(today, moves)}

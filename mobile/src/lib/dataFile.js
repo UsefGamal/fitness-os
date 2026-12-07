@@ -207,6 +207,9 @@ export function loosenedGates(current, incoming) {
   const next = incoming?.safety || {};
   const out = Object.keys(now.gates || {}).filter((k) => now.gates[k] === true && next.gates?.[k] !== true);
   for (const k of ['hide_kcal', 'hide_weight', 'low_impact']) if (now[k] === true && next[k] !== true) out.push(k);
+  // An injury area here that the file doesn't have would bring its moves back.
+  const areas = new Set(Array.isArray(next.injury_areas) ? next.injury_areas : []);
+  if (Array.isArray(now.injury_areas) && now.injury_areas.some((a) => !areas.has(a))) out.push('injury_areas');
   return out;
 }
 

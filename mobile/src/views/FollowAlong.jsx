@@ -30,17 +30,18 @@ function source(src, data) {
     const day = effectiveDay(arg, T, data);
     if (!day) return null;
     const lines = kind === 'warmup' ? day.warmup : day.cooldown || [];
-    return { title: `${day.label} ${kind === 'warmup' ? 'warm-up' : 'cool-down'}`, lines };
+    // A cool-down saves as a stretch session, so it counts for Mobility.
+    return { title: `${day.label} ${kind === 'warmup' ? 'warm-up' : 'cool-down'}`, lines, ...(kind === 'cooldown' ? { log: 'recovery' } : {}) };
   }
   if (kind === 'stretch') {
     const w = data.workouts.find((x) => x.id === Number(arg));
     const lines = w ? cooldownLines(workedMuscles(w, data.exercises, content.training), content.training.cooldown) : [];
-    return lines.length ? { title: t('cooldown.title'), lines } : null;
+    return lines.length ? { title: t('cooldown.title'), lines, log: 'recovery' } : null;
   }
   if (kind === 'home-warmup' || kind === 'home-cooldown') {
     const day = T.home_program[Number(arg)];
     if (!day) return null;
-    return { title: `${day.label} ${kind === 'home-warmup' ? 'warm-up' : 'cool-down'}`, lines: kind === 'home-warmup' ? day.warmup : day.cooldown };
+    return { title: `${day.label} ${kind === 'home-warmup' ? 'warm-up' : 'cool-down'}`, lines: kind === 'home-warmup' ? day.warmup : day.cooldown, ...(kind === 'home-cooldown' ? { log: 'recovery' } : {}) };
   }
   return null;
 }
@@ -147,7 +148,7 @@ export default function FollowAlong() {
   };
   const save = () => {
     const mins = Math.max(1, Math.round(elapsedMs / 60000));
-    update((d) => D.logSession(d, { date: todayISO(), type: 'recovery', label: src.title, durationMin: mins, checklist: src.lines.map((l) => ({ item_name: l, completed: true })) }));
+    update((d) => D.logSession(d, { date: todayISO(), type: src.log, label: src.title, durationMin: mins, checklist: src.lines.map((l) => ({ item_name: l, completed: true })) }));
     setSaved(true);
   };
   const photo = (name) => {

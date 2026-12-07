@@ -5,6 +5,17 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.104',
+    items: [
+      { icon: 'check', text: 'Stats is calmer: Recovery now also shows the muscles not trained for a week, and the Library link lives on Plan.' },
+      { icon: 'heart', text: 'Settings > Safety is one row to tap, and it says limits are on when only No jumping or an injury is.' },
+      { icon: 'info', text: 'Restoring a backup asks first before it drops an injury area, like the other limits.' },
+      { icon: 'timer', text: 'A cool-down or stretch you follow along can be saved to History, so it counts for Mobility practice.' },
+      { icon: 'chart', text: 'Big calorie targets cap carbs at 5 g per kg; the rest goes to fat.' },
+      { icon: 'calendar', text: 'With No jumping on, the day\'s focus line names the low-impact moves too.' },
+    ],
+  },
+  {
     version: '1.1.103',
     items: [
       { icon: 'check', text: 'Right after setup, Home types out one line with your plan: its days, the time and your first session. Just once.' },

@@ -10,7 +10,8 @@
 //             one), same floors.
 // Protein is 2.0 / 1.8 / 1.6 / 2.2 g per kg of GOAL weight (lose /
 // maintain / gain / recomp) and fat 0.8 g/kg of goal weight (E3-S3);
-// carbs fill the rest.
+// carbs fill the rest, up to 5 g/kg; past that the extra goes to fat (to
+// 35% of kcal), then back to carbs (carbsAndFat).
 // content/tdee.py is the frozen old maths (2 g/kg of current weight, a flat
 // 1200 floor); this file has moved on from it on purpose.
 // Phone only, and only when switched on in Settings: with enough days of
@@ -37,6 +38,8 @@ export const GAIN_SURPLUS = 300;
 export const PROTEIN_G_PER_KG = { lose: 2.0, maintain: 1.8, gain: 1.6, recomp: 2.2 };
 export const DIRECTIONS = ['lose', 'recomp', 'maintain', 'gain'];
 const FAT_G_PER_KG = 0.8;
+export const CARB_MAX_G_PER_KG = 5;
+const FAT_MAX_SHARE = 0.35; // of the day's kcal
 const MIN_BMI = 18.5;
 
 /** The goal being worked towards: the latest one that hasn't ended.
@@ -147,10 +150,24 @@ export function targetKcal(tdeeKcal, ratePerWeek, weightKg = Infinity, gender = 
   return energyTarget({ tdee: tdeeKcal, rate: ratePerWeek, weight: weightKg, gender }).kcal;
 }
 
+/** Carbs and fat for the kcal left after protein. Fat starts at 0.8 g/kg
+ * and carbs fill the rest, up to 5 g/kg (the top of the 3-5 g/kg range for
+ * people who train about an hour a day). Past that the extra goes to fat,
+ * up to 35% of the day's kcal, and only then back to carbs, so a big
+ * gainer no longer gets over 600 g of carbs. */
+export function carbsAndFat(kcal, protein, refWeightKg) {
+  const fat = pyRound(refWeightKg * FAT_G_PER_KG);
+  const left = Math.max(kcal - protein * 4 - fat * 9, 0);
+  const cap = refWeightKg * CARB_MAX_G_PER_KG;
+  if (left / 4 <= cap) return { carbs: pyRound(left / 4), fat };
+  const fatMax = Math.max(fat, Math.floor((kcal * FAT_MAX_SHARE) / 9));
+  const fatTo = Math.min(fatMax, pyRound(fat + (left - cap * 4) / 9));
+  return { carbs: pyRound(Math.max(kcal - protein * 4 - fatTo * 9, 0) / 4), fat: fatTo };
+}
+
 export function macroSplit(kcal, refWeightKg, mode = 'lose') {
   const protein = pyRound(refWeightKg * (PROTEIN_G_PER_KG[mode] ?? PROTEIN_G_PER_KG.lose));
-  const fat = pyRound(refWeightKg * FAT_G_PER_KG);
-  const carbs = pyRound(Math.max(kcal - protein * 4 - fat * 9, 0) / 4);
+  const { carbs, fat } = carbsAndFat(kcal, protein, refWeightKg);
   return { protein, carbs, fat, fiber: pyRound((kcal / 1000) * 14), kcal };
 }
 
@@ -251,7 +268,7 @@ export function macroTargets(data, nutrition, today) {
   const gated = [...(mode !== asked ? ['no_deficit'] : []), ...(capped ? ['protein_cap'] : []), ...(nursing ? ['nursing_extra'] : [])];
   return {
     ...split,
-    ...(capped ? { protein, carbs: pyRound(Math.max(energy.kcal - protein * 4 - split.fat * 9, 0) / 4) } : {}),
+    ...(capped ? { protein, ...carbsAndFat(energy.kcal, protein, goalMid ?? weight) } : {}),
     ...(gated.length ? { gated } : {}),
     source: activeAvg != null ? 'watch' : 'profile',
     mode,

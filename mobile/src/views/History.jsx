@@ -32,8 +32,8 @@ function SetEditor({ set, onSave, onCancel, onDelete }) {
         <div className="grow"><Stepper label="reps" value={r} onChange={setR} min={1} max={100} /></div>
       </div>
       <div className="row">
-        <button type="button" className="btn small grow" onClick={() => onSave({ weight_kg: w, reps: r })}>Save set</button>
-        <button type="button" className="btn ghost small" onClick={onCancel}>Cancel</button>
+        <button type="button" className="btn small grow" onClick={() => onSave({ weight_kg: w, reps: r })}>{t('history.saveSet')}</button>
+        <button type="button" className="btn ghost small" onClick={onCancel}>{t('common.cancel')}</button>
       </div>
       <button type="button" className="btn ghost small" style={{ color: 'var(--danger)' }} onClick={onDelete}><Icon name="trash" /> {t('history.deleteSet', { n: set.set_number })}</button>
     </div>
@@ -130,7 +130,7 @@ export default function History() {
           <button type="button" className="btn hero" onClick={() => { clearEarned(); navigate('/', { replace: true }); }}>{t('finish.done')}</button>
         </section>
       ) : (
-        <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
+        <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> {t('common.back')}</button>
       )}
       <div className="plan-head">
         <h1 className="page-title" style={{ marginTop: 4 }}>{w.notes || w.workout_type}</h1>
@@ -139,12 +139,12 @@ export default function History() {
       {editDate ? (
         <div className="row" style={{ margin: '-8px 0 16px' }}>
           <input type="date" value={w.log_date} max={todayISO()} aria-label={t('aria.workoutDate')} onChange={(e) => e.target.value && update((d) => D.editWorkout(d, w.id, { log_date: e.target.value }))} />
-          <button type="button" className="btn small" onClick={() => setEditDate(false)}>Done</button>
+          <button type="button" className="btn small" onClick={() => setEditDate(false)}>{t('common.done')}</button>
         </div>
       ) : (
         <p className="page-sub">
           {formatDate(w.log_date)}{w.duration_min ? ` · ${w.duration_min} min` : ''}{w.session_rpe ? ` · RPE ${w.session_rpe}` : ''}{' '}
-          <button type="button" className="btn ghost small" style={{ display: 'inline-flex', minHeight: 44, padding: '0 6px' }} onClick={() => setEditDate(true)}>Change date</button>
+          <button type="button" className="btn ghost small" style={{ display: 'inline-flex', minHeight: 44, padding: '0 6px' }} onClick={() => setEditDate(true)}>{t('history.changeDate')}</button>
         </p>
       )}
       {again && !justFinished ? (
@@ -159,11 +159,11 @@ export default function History() {
         </section>
       ) : null}
       <div className="stat-grid">
-        <div className="stat"><div className="label">Sets</div><div className="value">{w.sets.length}</div></div>
-        <div className="stat"><div className="label">Volume</div><div className="value">{Math.round(volume).toLocaleString(LOCALE)}<span className="unit">kg</span></div></div>
+        <div className="stat"><div className="label">{t('history.sets')}</div><div className="value">{w.sets.length}</div></div>
+        <div className="stat"><div className="label">{t('history.volume')}</div><div className="value">{Math.round(volume).toLocaleString(LOCALE)}<span className="unit">kg</span></div></div>
       </div>
       {!sum && cmp?.last ? <section className="card"><Compare cmp={cmp} data={data} w={w} /></section> : null}
-      {w.pain_note ? <div className="card small"><span className="chip warn">Pain note</span> {w.pain_note}</div> : null}
+      {w.pain_note ? <div className="card small"><span className="chip warn">{t('history.painNote')}</span> {w.pain_note}</div> : null}
       {groups.map((g) => (
         <section key={g.exercise_id} className="card">
           <strong>{g.name}</strong>

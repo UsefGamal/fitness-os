@@ -53,6 +53,19 @@ test('macro split: protein 2.0 / 1.8 / 1.6 g per kg of goal weight', () => {
   assert.equal(macroSplit(2800, 80, 'gain').protein, 128);
 });
 
+test('a big gainer: carbs stop at 5 g/kg, fat takes the rest up to 35% of kcal', () => {
+  const m = macroSplit(3985, 115, 'gain');
+  assert.ok(m.carbs <= 115 * 5 + 2, `carbs ${m.carbs}`);
+  assert.ok(m.carbs < 600, 'not the old 605 g');
+  assert.ok(m.fat * 9 <= 3985 * 0.35, `fat ${m.fat}`);
+  assert.ok(Math.abs(m.protein * 4 + m.carbs * 4 + m.fat * 9 - 3985) <= 6, 'kcal still add up');
+  // Past both limits, the rest goes back to carbs, so the kcal still add up.
+  const huge = macroSplit(5000, 110, 'gain');
+  assert.ok(huge.fat * 9 <= 5000 * 0.35 && Math.abs(huge.protein * 4 + huge.carbs * 4 + huge.fat * 9 - 5000) <= 6);
+  // Under the carb limit nothing changes: fat stays 0.8 g/kg.
+  assert.equal(macroSplit(2200, 70, 'maintain').fat, 56);
+});
+
 test('goal weights under BMI 18.5 are refused', () => {
   assert.deepEqual(goalIssues({ height_cm: 173, goal_weight_low_kg: 55 }), ['bmi']);
   assert.deepEqual(goalIssues({ height_cm: 173, goal_weight_low_kg: 56 }), []);

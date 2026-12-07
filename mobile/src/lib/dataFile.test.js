@@ -124,6 +124,11 @@ test('an import that loosens a safety limit is flagged, and the phone answers ca
   assert.deepEqual(keepSafety(here, file).safety, here.safety);
   const noJumps = { ...here, safety: { ...here.safety, low_impact: true } };
   assert.ok(loosenedGates(noJumps, file).includes('low_impact'), 'a file without No jumping asks first');
+  const knee = { ...here, safety: { ...here.safety, injury_areas: ['knee', 'shoulder'] } };
+  assert.ok(loosenedGates(knee, file).includes('injury_areas'), 'a file without the injury areas asks first');
+  assert.ok(loosenedGates(knee, { ...file, safety: { ...file.safety, injury_areas: ['knee'] } }).includes('injury_areas'), 'one area dropped asks too');
+  assert.ok(!loosenedGates(knee, knee).includes('injury_areas'));
+  assert.deepEqual(keepSafety(knee, file).safety.injury_areas, ['knee', 'shoulder']);
   assert.equal(keepSafety(here, file).workouts, file.workouts);
 });
 

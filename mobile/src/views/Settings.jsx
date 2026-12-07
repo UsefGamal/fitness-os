@@ -492,11 +492,10 @@ export default function Settings() {
       {show('safety') ? (<>
       <div className="section-label">{t('safety.section')}</div>
       <div className="list">
-        <div className="list-row"><div className="grow"><div>{t('safety.title')}</div><div className="meta">{t(`safety.state.${screeningState(data, todayISO())}`)}</div></div></div>
-        <button type="button" className="list-row" onClick={() => setScreening(true)}><Icon name="check" /><div className="grow">{t(data.safety?.skipped ? 'safety.answer' : 'safety.again')}</div><Icon name="chev" className="icon chev" /></button>
+        <button type="button" className="list-row" onClick={() => setScreening(true)}><div className="grow"><div>{t('safety.title')}</div><div className="meta">{t(`safety.state.${screeningState(data, todayISO())}`)}</div></div><Icon name="chev" className="icon chev" /></button>
         <Toggle on={lowImpact(data)} title={t('safety.lowImpact')} note={t('safety.lowImpactNote')} onClick={() => update((d) => setLowImpact(d, !lowImpact(d)))} />
       </div>
-      {gatesOn(data, todayISO()).length ? (
+      {gatesOn(data, todayISO()).length || data.safety?.injury_areas?.length ? (
         <section className="card">
           <div className="muted small" style={{ marginBottom: 6 }}>{t('safety.limitsOn')}</div>
           <ul className="safety-gates">
