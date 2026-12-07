@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.107',
+    items: [
+      { icon: 'info', text: 'Under the hood: newer Android building blocks (Capacitor 9). Everything should work the same.' },
+    ],
+  },
+  {
     version: '1.1.106',
     items: [
       { icon: 'info', text: 'Behind the scenes: build tools updated. Nothing changes in how the app looks or works.' },
