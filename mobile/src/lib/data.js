@@ -388,13 +388,21 @@ export function waterOn(data, date) {
   return data.hydration_logs.filter((h) => h.log_date === date).reduce((sum, h) => sum + h.ml, 0);
 }
 
-// Personal water goal (E3-S10): 3 litres unless the person sets their own.
+// Personal water goal (E3-S10): the person's own number when they set one.
+// Without one it comes from the latest weigh-in (35 ml a kilo, below), and
+// it is 3 litres only with no weight or with weight hidden (Arise PR 7).
 export const WATER_GOAL = { default: 3000, min: 1000, max: 6000, step: 250 };
 
 export function waterGoal(data) {
   const ml = Number(data?.settings?.water_goal_ml);
-  if (!Number.isFinite(ml) || ml <= 0) return WATER_GOAL.default;
-  return Math.min(WATER_GOAL.max, Math.max(WATER_GOAL.min, Math.round(ml)));
+  if (Number.isFinite(ml) && ml > 0) return Math.min(WATER_GOAL.max, Math.max(WATER_GOAL.min, Math.round(ml)));
+  if (data?.safety?.hide_weight === true) return WATER_GOAL.default;
+  const logs = data?.body_logs || [];
+  let kg = null;
+  for (let i = logs.length - 1; i >= 0 && kg == null; i -= 1) if (logs[i]?.weight_kg > 0) kg = logs[i].weight_kg;
+  // Only a kept "yes" (the answer-only gates) adds the pregnancy or nursing extra.
+  const gates = data?.safety?.gates || {};
+  return waterFromWeight(kg, { pregnant: gates.pregnancy_safe === true, breastfeeding: gates.nursing_extra === true }) ?? WATER_GOAL.default;
 }
 
 // Water from weight (Arise review, Dec 2026): 35 ml a kilo, more while
