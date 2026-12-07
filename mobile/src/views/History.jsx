@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
@@ -14,6 +14,8 @@ import { starterJustDone, starterProgress, STARTER_SESSIONS } from '../lib/start
 import { workoutSummary } from '../lib/summary.js';
 import { keptWeekBy } from '../lib/weekStats.js';
 import { useFinishBadges } from '../store/finishBadges.js';
+import { finishChips } from '../lib/finishChips.js';
+import { scoreRises } from '../lib/scoreMoments.js';
 import { compareToLast, setsText } from '../lib/lastTime.js';
 import { cooldownLines, cooldownMinutes, workedMuscles } from '../lib/cooldown.js';
 import { MUSCLE } from '../lib/muscles.js';
@@ -52,6 +54,8 @@ export default function History() {
   const earned = useFinishBadges((st) => st.list);
   const clearEarned = useFinishBadges((st) => st.clear);
   useEffect(() => clearEarned, [clearEarned]);
+  // A score this session raised (Arise PR 7): one line, only when one rose.
+  const rises = useMemo(() => (justFinished ? scoreRises(data, Number(id), content.training) : []), [justFinished, data, id]);
   const [editing, setEditing] = useState(null);
   const [editDate, setEditDate] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -75,6 +79,10 @@ export default function History() {
   // number, then what comes next.
   const comingUp = sum ? nextSessionAfter(w.log_date, activePlan(data, content), data.session_moves || []) : null;
   const topBest = sum?.bests?.[0] || null;
+  // The hero shows the top best; the list holds only the others (Arise PR 8 #5).
+  const otherBests = sum ? sum.bests.slice(1) : [];
+  // A backlog of badges (an upgrade with old logs) shows a few and "+N more".
+  const chips = finishChips(earned);
   // Against the last run of the same session (charts step 3).
   const cmp = w.session_key ? compareToLast(data, w) : null;
   // Starter fortnight: say where a beginner is after this session.
@@ -102,11 +110,15 @@ export default function History() {
           <p className="muted" style={{ margin: '2px 0 14px' }}>{t(sum.weekSessions === 1 ? 'finish.weekOne' : 'finish.week', { n: sum.weekSessions })}</p>
           {starterNote ? <p className="starter-line" style={{ margin: '-6px 0 14px' }}>{starterNote}</p> : null}
           {kept ? <p className="finish-kept small">{kept >= 2 ? t('finish.kept', { n: kept }) : t('finish.keptOne')}</p> : null}
-          {earned.length ? (
-            <div className="finish-badges" role="list" aria-label={t('finish.badges')}>
-              {earned.map((b) => <span key={b.id} role="listitem" className="chip accent"><Icon name="trophy" className="icon" /> {b.label}</span>)}
+          {chips.shown.length ? (
+            <div className="finish-badges">
+              <div className="finish-chips" role="list" aria-label={t('finish.badges')}>
+                {chips.shown.map((b) => <span key={b.id} role="listitem" className="chip accent"><Icon name="trophy" className="icon" /> {b.label}</span>)}
+              </div>
+              {chips.more ? <Link to="/stats?tab=badges" className="finish-more small" onClick={clearEarned}>{t('finish.moreBadges', { n: chips.more })}</Link> : null}
             </div>
           ) : null}
+          {rises.length ? <p className="finish-rise small">{rises.map((r, i) => <span key={r.key}>{i ? ' · ' : ''}<bdi>{t('finish.scoreUp', { name: t(`scores.${r.key}`), from: r.from, to: r.to })}</bdi></span>)}</p> : null}
           {topBest ? (
             <div className="finish-hero">
               <span className="muted small">{t('finish.newBest', { name: topBest.name })}</span>
@@ -120,10 +132,10 @@ export default function History() {
           </div>
           {sum.ranLong ? <p className="muted small" style={{ margin: '10px 0 0' }}>{t('finish.ranLong')}</p> : null}
           {cmp?.last ? <Compare cmp={cmp} data={data} w={w} /> : null}
-          {sum.bests.length ? (
+          {otherBests.length ? (
             <div className="finish-bests">
-              <div className="muted small">{t(sum.bests.length === 1 ? 'finish.bestOne' : 'finish.bests', { n: sum.bests.length })}</div>
-              {sum.bests.map((b) => <div key={b.name} className="row between"><span>{b.name}</span><strong>{t('workout.setLine', { kg: b.kg, reps: b.reps })}</strong></div>)}
+              <div className="muted small">{t('finish.alsoBests')}</div>
+              {otherBests.map((b) => <div key={b.name} className="row between"><span>{b.name}</span><strong>{t('workout.setLine', { kg: b.kg, reps: b.reps })}</strong></div>)}
             </div>
           ) : null}
           {comingUp ? <p className="finish-next small"><Icon name="calendar" className="icon" /> {t('finish.next', { label: comingUp.label, date: formatDate(comingUp.onDate) })}</p> : null}
@@ -158,10 +170,13 @@ export default function History() {
           <Link className="btn secondary" style={{ marginTop: 10 }} to={`/follow?src=stretch:${w.id}`}><Icon name="play" /> {t('cooldown.start')}</Link>
         </section>
       ) : null}
-      <div className="stat-grid">
-        <div className="stat"><div className="label">{t('history.sets')}</div><div className="value">{w.sets.length}</div></div>
-        <div className="stat"><div className="label">{t('history.volume')}</div><div className="value">{Math.round(volume).toLocaleString(LOCALE)}<span className="unit">kg</span></div></div>
-      </div>
+      {/* The finish card already shows sets and volume (Arise PR 8 #6). */}
+      {!sum ? (
+        <div className="stat-grid">
+          <div className="stat"><div className="label">{t('history.sets')}</div><div className="value">{w.sets.length}</div></div>
+          <div className="stat"><div className="label">{t('history.volume')}</div><div className="value">{Math.round(volume).toLocaleString(LOCALE)}<span className="unit">kg</span></div></div>
+        </div>
+      ) : null}
       {!sum && cmp?.last ? <section className="card"><Compare cmp={cmp} data={data} w={w} /></section> : null}
       {w.pain_note ? <div className="card small"><span className="chip warn">{t('history.painNote')}</span> {w.pain_note}</div> : null}
       {groups.map((g) => (

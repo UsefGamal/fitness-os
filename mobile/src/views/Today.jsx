@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router';
-import { cloneElement, useCallback, useEffect, useState } from 'react';
+import { cloneElement, useCallback, useEffect, useMemo, useState } from 'react';
 
 import DayPicker from '../components/DayPicker.jsx';
 import Icon from '../components/Icon.jsx';
@@ -46,6 +46,7 @@ import { kcalHidden, markClearanceSeen, safeDay } from '../lib/safety.js';
 import { homeCard } from '../lib/homeCard.js';
 import { photosLater } from '../lib/photos.js';
 import { homeLine, homeOrder, whatsNewMode } from '../lib/interrupts.js';
+import { awayScore } from '../lib/scoreMoments.js';
 import { comeback, hideBack, missedYesterday, showBack, skipMissed, skipToday, stillTime } from '../lib/comeback.js';
 import { dismissWrap, weekShortLine, weekStats, wrapWeek } from '../lib/weekStats.js';
 import { WrapCard, WrapSheet } from '../components/WrapUp.jsx';
@@ -135,6 +136,14 @@ export default function Today() {
   const targets = macroTargets(data, content.nutrition, today);
   const check = targetCheckDue(data, { targets, slots: content.nutrition.meal_slots, minKcal: MIN_KCAL[profileOf(data).gender] ?? MIN_KCAL.female, today });
   const card = homeCard(data, content, today, { back: showBack(data, today), goal: goalCard, target: Boolean(check), first: showFirstWeek(data, today, firstSteps) });
+  // The honest comeback (Arise PR 7): how long, and where a score stands.
+  // Held or eased, never "you lost".
+  const isBack = card === 'back';
+  const away = useMemo(() => (isBack ? awayScore(data, today, content.training) : null), [isBack, data, today]);
+  const awayText = !away ? null
+    : !away.key ? t('back.away', { n: away.days })
+      : away.now >= away.then ? t('back.held', { n: away.days, name: t(`scores.${away.key}`), score: away.now })
+        : t('back.eased', { n: away.days, name: t(`scores.${away.key}`), score: away.now, then: away.then });
   const beginMaintenance = () => {
     update((d) => startMaintenance(d, today, { fromKcal: targets.kcal, tdeeKcal: targets.tdee ?? targets.kcal, weightKg: progress?.trend }));
     announce(t('maint.started'));
@@ -282,7 +291,7 @@ export default function Today() {
       {card === 'back' ? (
         // A thin line, no second Start: the workout card above has it (one screen, one main action).
         <div className="backup-line back-line" role="status">
-          <span className="grow back-text"><strong>{t('back.title')}</strong> <span className="muted">{t(back.level === 'short' ? 'back.short' : back.level === 'fresh' ? 'back.fresh' : 'back.easy')}</span></span>
+          <span className="grow back-text"><strong>{t(awayText ? 'back.titleDot' : 'back.title')}</strong>{awayText ? <> {awayText}</> : null} <span className="muted">{t(back.level === 'short' ? 'back.short' : back.level === 'fresh' ? 'back.fresh' : 'back.easy')}</span></span>
           <button type="button" className="icon-btn" aria-label={t('back.hide')} onClick={() => update((d) => hideBack(d, today))}><Icon name="x" /></button>
         </div>
       ) : null}

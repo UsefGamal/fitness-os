@@ -5,7 +5,7 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.104',
+    version: '1.1.105',
     items: [
       { icon: 'check', text: 'Stats is calmer: Recovery now also shows the muscles not trained for a week, and the Library link lives on Plan.' },
       { icon: 'heart', text: 'Settings > Safety is one row to tap, and it says limits are on when only No jumping or an injury is.' },
@@ -13,6 +13,16 @@ export const WHATS_NEW = [
       { icon: 'timer', text: 'A cool-down or stretch you follow along can be saved to History, so it counts for Mobility practice.' },
       { icon: 'chart', text: 'Big calorie targets cap carbs at 5 g per kg; the rest goes to fat.' },
       { icon: 'calendar', text: 'With No jumping on, the day\'s focus line names the low-impact moves too.' },
+    ],
+  },
+  {
+    version: '1.1.104',
+    items: [
+      { icon: 'drop', text: 'Your water goal now follows your latest weigh-in (35 ml a kg), unless you set your own in Settings.' },
+      { icon: 'chart', text: 'The workout saved card says when a session raised a score, like "Strength 61 → 62". Nothing shows when none moved.' },
+      { icon: 'trophy', text: 'Lots of new badges at once? The card shows 3 and a link to the rest in Stats > Badges.' },
+      { icon: 'check', text: 'The card no longer repeats your top new best, sets or volume.' },
+      { icon: 'heart', text: 'Welcome back says how long you were away and where your Strength stands.' },
     ],
   },
   {

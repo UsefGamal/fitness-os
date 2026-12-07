@@ -187,6 +187,11 @@ const eightWeeks = (d) => {
 const noJumps = (d) => ({ ...d, safety: { ...(d.safety || SCREENED), low_impact: true } });
 const withKnee = (d) => ({ ...d, safety: { ...(d.safety || SCREENED), injury_areas: ['knee'] } });
 const gated = (d) => ({ ...d, safety: { ...SCREENED, gates: { ...SCREENED.gates, no_deficit: true, protein_cap: true, beginner_only: true, needs_clearance: true } } });
+// Arise PR 7: Back Squat (exercise 28) on 20 Oct, 26 Oct and today, heavier
+// today, so Strength has a score and today's session raises it.
+const squatSets = (wid, kg) => [1, 2, 3].map((n) => ({ id: wid * 10 + n, exercise_id: 28, set_number: n, reps: 5, weight_kg: kg, rpe: 8, is_warmup: false }));
+const squatDay = (id, date, kg) => ({ id, log_date: date, workout_type: 'gym', duration_min: 50, notes: 'Lower', session_rpe: 7, is_deload: false, pain_note: null, result: null, session_key: null, started_at: Date.parse(`${date}T07:00:00Z`), finished_at: Date.parse(`${date}T07:50:00Z`), checklist_items: [], sets: squatSets(id, kg) });
+const squatDays = (d) => ({ ...d, workouts: [...d.workouts, squatDay(9100, '2026-10-20', 100), squatDay(9101, '2026-10-26', 100), squatDay(9102, '2026-11-06', 115)] });
 const trainedFriday = (d) => ({ ...d, workouts: [...d.workouts, { ...d.workouts[0], id: 9999, log_date: '2026-11-06', started_at: null, finished_at: '2026-11-06T08:00:00', sets: [] }] });
 const toFullMeals = async (page) => {
   const full = btnNamed(page, en['mealsSimple.toPlan']);
@@ -503,6 +508,12 @@ export const STATES = [
     },
   },
   { name: 'empty week on Plan', route: '/plan', data: restWeek },
+  // Arise PR 7: the finish card with a badge backlog (an upgrade with old
+  // logs: 3 chips and "+N more"), and with a score that rose.
+  // 7002 is withScores' last gym session.
+  { name: 'finish: badge backlog', route: '/history/7002', finished: true, data: (d) => ({ ...withScores(d), achievements: {} }), check: (p) => p.locator('.finish-more').waitFor() },
+  { name: 'finish: score rose', route: '/history/9102', finished: true, data: squatDays, check: (p) => p.locator('.finish-rise').waitFor() },
+  { name: 'home: welcome back with a score', route: '/', data: (d) => { const s = squatDays(d); return { ...s, workouts: s.workouts.filter((w) => w.log_date <= '2026-10-26') }; }, check: (p) => p.getByText(/held at/).waitFor() },
   // BACK-1: the last workout 11 days ago; and the session time long gone
   // (the starting plan rests on Fridays, so a session is put on it).
   { name: 'welcome back on Home', route: '/', data: (d) => ({ ...d, workouts: d.workouts.filter((w) => w.log_date <= '2026-10-26') }), check: (p) => p.getByText(en['back.title']).waitFor() },
@@ -908,6 +919,9 @@ export async function run({ shots = false } = {}) {
         await ctx.clock.setFixedTime(state.now || NOW);
         await withInsets(ctx);
         await ctx.addInitScript(([k, d]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, d); } catch { /* fresh */ } }, [KEY, JSON.stringify(data)]);
+        // `finished`: open the route the way Finish does (router state), so
+        // the finish card shows from the first paint.
+        if (state.finished) await ctx.addInitScript(() => { window.history.replaceState({ usr: { finished: true }, key: 'fin', idx: 0 }, '', window.location.href); });
         const page = await ctx.newPage();
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
