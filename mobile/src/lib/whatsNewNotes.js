@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.106',
+    items: [
+      { icon: 'info', text: 'Behind the scenes: build tools updated. Nothing changes in how the app looks or works.' },
+    ],
+  },
+  {
     version: '1.1.105',
     items: [
       { icon: 'check', text: 'Stats is calmer: Recovery now also shows the muscles not trained for a week, and the Library link lives on Plan.' },
