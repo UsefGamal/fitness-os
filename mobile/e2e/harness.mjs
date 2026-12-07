@@ -310,6 +310,9 @@ export const STATES = [
     await p.reload();
     await p.addStyleTag({ content: '.fanfare,.intro,.toast{display:none!important}' });
     await p.locator('.welcome-line').click();
+    // Motion off again and let the page settle, so the measures don't catch a card mid-rise.
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.waitForTimeout(1000);
   }, check: (p) => p.locator('.welcome-line .typed-text').getByText(/ at | is today|First up/).waitFor() },
   { name: 'home: photo day', route: '/', data: (d) => ({ ...d, progress_photos: [{ id: 1, date: '2026-10-01', pose: 'front', file: 'old-front.jpg' }] }), check: (p) => p.getByRole('link', { name: new RegExp(en['photos.dueTitle']) }).waitFor() },
   { name: 'photos: line up with the last one', route: '/photos', data: (d) => ({ ...d, progress_photos: [{ id: 1, date: '2026-10-01', pose: 'front', file: 'old-front.jpg' }] }), act: async (p) => {
