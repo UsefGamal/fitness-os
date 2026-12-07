@@ -37,7 +37,7 @@ import { Health, installer, isNative, signingCode } from '../store/native.js';
 import { healthSettings, syncHealth } from '../store/phoneSync.js';
 import { enableReminders, scheduleReminders } from '../store/notify.js';
 import { content, flushSave, useData } from '../store/useData.js';
-import { gatesOn, isMinorNow, screeningState, setHide } from '../lib/safety.js';
+import { gatesOn, isMinorNow, lowImpact, screeningState, setHide, setLowImpact } from '../lib/safety.js';
 import Screening from './Screening.jsx';
 import RamadanSettings from '../components/RamadanSettings.jsx';
 import ReminderCheck from '../components/ReminderCheck.jsx';
@@ -494,6 +494,7 @@ export default function Settings() {
       <div className="list">
         <div className="list-row"><div className="grow"><div>{t('safety.title')}</div><div className="meta">{t(`safety.state.${screeningState(data, todayISO())}`)}</div></div></div>
         <button type="button" className="list-row" onClick={() => setScreening(true)}><Icon name="check" /><div className="grow">{t(data.safety?.skipped ? 'safety.answer' : 'safety.again')}</div><Icon name="chev" className="icon chev" /></button>
+        <Toggle on={lowImpact(data)} title={t('safety.lowImpact')} note={t('safety.lowImpactNote')} onClick={() => update((d) => setLowImpact(d, !lowImpact(d)))} />
       </div>
       {gatesOn(data, todayISO()).length ? (
         <section className="card">

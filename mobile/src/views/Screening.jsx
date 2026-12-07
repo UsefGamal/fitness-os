@@ -12,7 +12,10 @@ import { useData } from '../store/useData.js';
 export default function Screening({ onDone, onCancel }) {
   const update = useData((s) => s.update);
   const gender = useData((s) => s.data?.profile?.gender ?? null);
-  const [answers, setAnswers] = useState({});
+  // "No jumping for now" starts as it is now, so answering again keeps it
+  // unless it is unticked.
+  const wasLowImpact = useData((s) => s.data?.safety?.low_impact === true);
+  const [answers, setAnswers] = useState(() => (wasLowImpact ? { low_impact: true } : {}));
   const ready = answeredAll(answers, gender);
   const save = () => { update((d) => applyScreening(d, answers, todayISO(), gender)); onDone?.(); };
   const skip = () => { update((d) => skipScreening(d, todayISO())); onDone?.(); };

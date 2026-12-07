@@ -2,17 +2,21 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
 import Icon from '../components/Icon.jsx';
+import SafetyChanges from '../components/SafetyChanges.jsx';
 import Sheet, { useCloseSheet } from '../components/Sheet.jsx';
 import { entryFor, photoSrc, thumbOf } from '../lib/catalogue.js';
 import { intervalLines, moveAt, workBefore, MAX_MOVES, movePool, nextMove, PHASE_LABEL, presetMoves, roundsDone, toggleMove } from '../lib/intervals.js';
+import { todayISO } from '../lib/dates.js';
+import { safeMoves, unsafeFor } from '../lib/safety.js';
 import { clock, INTERVAL_PRESETS, intervalSteps, normalizeIntervals, totalSeconds } from '../lib/training.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { unlockAudio } from '../store/feedback.js';
 import { elapsedOf, positionOf, useIntervalRun } from '../store/intervalRun.js';
-import { content } from '../store/useData.js';
+import { content, useData } from '../store/useData.js';
 import { t } from '../lib/i18n.js';
 
 const T = content.training;
+const SWAPS = T.safety_swaps?.swaps;
 
 function Num({ label, value, onChange, unit }) {
   return (
@@ -52,11 +56,19 @@ function SetUp() {
   const photoOf = usePhotoOf();
   // ?preset=tabata opens with that preset picked (the 8 PM session links here).
   const [config, setConfig] = useState(() => INTERVAL_PRESETS.find((p) => p.key === params.get('preset')) || INTERVAL_PRESETS[0]);
-  const [moves, setMoves] = useState(() => presetMoves(T, config.key));
+  // The preset's moves go through the safety check like a plan day (no
+  // jumping, pregnancy, knee, ankle): a jump becomes its low-impact version.
+  const data = useData((s) => s.data);
+  const safePreset = (key) => safeMoves(data, presetMoves(T, key), todayISO(), SWAPS);
+  const [first] = useState(() => safePreset(config.key));
+  const [moves, setMoves] = useState(first.moves);
+  const [changes, setChanges] = useState(first.changes);
   const [adding, setAdding] = useState(false);
   const steps = intervalSteps(config);
   const total = totalSeconds(steps);
-  const pickPreset = (p) => { setConfig(p); setMoves(presetMoves(T, p.key)); };
+  const pickPreset = (p) => { const safe = safePreset(p.key); setConfig(p); setMoves(safe.moves); setChanges(safe.changes); };
+  const lowImpact = new Set(changes.filter((c) => c.low_impact && moves.includes(c.to)).map((c) => c.to));
+  const unsafe = (m) => Boolean(unsafeFor(data, m, todayISO(), SWAPS));
   const custom = (field) => (v) => setConfig((c) => ({ ...c, key: 'custom', label: 'Custom intervals', note: '', [field]: v }));
   const clean = normalizeIntervals(config);
   const start = () => {
@@ -78,11 +90,12 @@ function SetUp() {
       </div>
 
       <div className="section-label">{t('intervals.moves')}</div>
+      <SafetyChanges changes={changes} />
       <div className="list">
         {moves.map((m, i) => (
           <div key={m} className="list-row">
             <MoveThumb src={photoOf(m, true)} />
-            <div className="grow"><div>{m}</div><div className="meta">{t('intervals.roundsOf', { list: roundsList(steps, moves, i) })}</div></div>
+            <div className="grow"><div>{m}{lowImpact.has(m) ? <> <span className="chip small">{t('safety.lowImpactSwap')}</span></> : null}</div><div className="meta">{t('intervals.roundsOf', { list: roundsList(steps, moves, i) })}</div></div>
             <button type="button" className="icon-btn" aria-label={t('intervals.removeMove', { name: m })} onClick={() => setMoves((ms) => ms.filter((x) => x !== m))}><Icon name="x" /></button>
           </div>
         ))}
@@ -91,7 +104,7 @@ function SetUp() {
           <div className="grow"><div>{t('intervals.addMove')}</div><div className="meta">{moves.length ? t('intervals.addMeta') : t('intervals.noMoves')}</div></div>
         </button>
       </div>
-      {adding ? <MovesSheet moves={moves} photoOf={photoOf} onToggle={(m) => setMoves((ms) => toggleMove(ms, m))} onClose={() => setAdding(false)} /> : null}
+      {adding ? <MovesSheet moves={moves} photoOf={photoOf} hide={unsafe} onToggle={(m) => setMoves((ms) => toggleMove(ms, m))} onClose={() => setAdding(false)} /> : null}
 
       <div className="section-label">Adjust</div>
       <section className="card stack">
@@ -118,20 +131,22 @@ function roundsList(steps, moves, i) {
   return out.length > 4 ? `${out.slice(0, 3).join(', ')} … ${out[out.length - 1]}` : out.join(', ') || '–';
 }
 
-function MovesSheet({ moves, photoOf, onToggle, onClose }) {
+function MovesSheet({ moves, photoOf, hide, onToggle, onClose }) {
   return (
     <Sheet title={t('intervals.addMove')} onClose={onClose}>
-      <MovesList moves={moves} photoOf={photoOf} onToggle={onToggle} onClose={onClose} />
+      <MovesList moves={moves} photoOf={photoOf} hide={hide} onToggle={onToggle} onClose={onClose} />
     </Sheet>
   );
 }
 
-function MovesList({ moves, photoOf, onToggle, onClose }) {
+/** Every move the timer offers, less those a safety limit takes away
+ * (as the Workout swap list does, audit TRN-8). */
+function MovesList({ moves, photoOf, hide, onToggle, onClose }) {
   const close = useCloseSheet(onClose);
   return (
     <>
       <div className="list">
-        {movePool(T).map((m) => {
+        {movePool(T).filter((m) => !hide(m)).map((m) => {
           const on = moves.includes(m);
           return (
             <button key={m} type="button" className="list-row" aria-pressed={on} onClick={() => onToggle(m)}>

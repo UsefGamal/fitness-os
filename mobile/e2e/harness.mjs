@@ -17,6 +17,7 @@ import { availableParallelism } from 'node:os';
 
 import { chromium } from 'playwright';
 
+import { HOLD_COMMIT_MS } from '../src/lib/holdCommit.js';
 import en from '../src/i18n/en.js';
 import { SCREENED } from './bigFixture.mjs';
 import { harnessPerson } from './harnessPerson.mjs';
@@ -135,7 +136,8 @@ async function toSetupTest(p, stage, o = {}) {
   await card(new RegExp(`^${en['job.desk']}`));
   if (stage === 'done') {
     if (await btnNamed(p, en['ftest.offerStart']).count()) await btnNamed(p, en['story.skip']).click();
-    await btnNamed(p, en['setup.go']).waitFor();
+    await btnNamed(p, en['story.hold']).waitFor();
+    if (o.hold) await holdDown(p, o.hold);
     return;
   }
   await btnNamed(p, en['ftest.offerStart']).waitFor();
@@ -150,6 +152,29 @@ async function toSetupTest(p, stage, o = {}) {
   await btnNamed(p, en['story.skip']).click();
   await btnNamed(p, en['ftest.usePlan']).waitFor();
 }
+/** Press the hold-to-start button for `ms`, then let go. `keep`: leave it
+ * held, stopped `ms` in, so the checks see the hold mid-way: the commit
+ * timer (HOLD_COMMIT_MS) never fires and the ring's clock stands still.
+ * (A paused Playwright clock would also stop axe's own timers.) */
+async function holdDown(p, { ms, keep = false }) {
+  const box = await btnNamed(p, en['story.hold']).boundingBox();
+  await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  if (keep) {
+    await p.evaluate((holdMs) => {
+      const st = window.setTimeout;
+      window.setTimeout = (fn, wait, ...rest) => (wait === holdMs ? 0 : st(fn, wait, ...rest));
+    }, HOLD_COMMIT_MS);
+    await p.mouse.down();
+    await p.waitForTimeout(ms);
+    await p.evaluate(() => { const now = performance.now(); performance.now = () => now; });
+    await p.waitForTimeout(100);
+    return;
+  }
+  await p.mouse.down();
+  await p.waitForTimeout(ms);
+  await p.mouse.up();
+  await p.waitForTimeout(200);
+}
 /** A strong test a week ago, on the starting plan. */
 const strongTest = (d) => ({ ...d, fitness_tests: [{ date: '2026-10-30', results: { pushups: { value: 35, move: 'Push-up' }, squats: { value: 48, move: 'Bodyweight Squat' }, plank: { value: 95, move: 'Plank' } } }] });
 const eightWeeks = (d) => {
@@ -158,6 +183,7 @@ const eightWeeks = (d) => {
   const extra = Array.from({ length: 8 }, (_, i) => ({ id: 9000 + i, log_date: `2026-09-${String(2 + i * 3).padStart(2, '0')}`, workout_type: 'gym', started_at: null, finished_at: `2026-09-${String(2 + i * 3).padStart(2, '0')}T08:00:00`, sets: [], block_id: id }));
   return { ...d, program: { ...d.program, blocks }, workouts: [...extra, ...d.workouts.map((w) => ({ ...w, block_id: id }))] };
 };
+const noJumps = (d) => ({ ...d, safety: { ...(d.safety || SCREENED), low_impact: true } });
 const gated = (d) => ({ ...d, safety: { ...SCREENED, gates: { ...SCREENED.gates, no_deficit: true, protein_cap: true, beginner_only: true, needs_clearance: true } } });
 const trainedFriday = (d) => ({ ...d, workouts: [...d.workouts, { ...d.workouts[0], id: 9999, log_date: '2026-11-06', started_at: null, finished_at: '2026-11-06T08:00:00', sets: [] }] });
 const toFullMeals = async (page) => {
@@ -312,6 +338,8 @@ export const STATES = [
   { name: 'setup: plan ready full', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'done', { goal: 'lose' }) },
   { name: 'setup: plan ready no body', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'done', { noBody: true }) },
   { name: 'setup: plan ready check skipped', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'done', { noCheck: true }) },
+  { name: 'setup: holding commit', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'done', { hold: { ms: 1000, keep: true } }) },
+  { name: 'setup: hold released early', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'done', { hold: { ms: 300 } }) },
   { name: 'light: plan ready', route: '/', data: (d) => lightTheme(freshInstall(d)), act: (p) => toSetupTest(p, 'done', { goal: 'lose' }) },
   { name: 'fitness test: level and plan', route: '/stats/fitness-test', data: strongTest, check: (p) => p.locator('[data-ftest="level"]').waitFor() },
   { name: 'light: fitness test level', route: '/stats/fitness-test', data: (d) => lightTheme(strongTest(d)), check: (p) => p.locator('[data-ftest="level"]').waitFor() },
@@ -478,6 +506,11 @@ export const STATES = [
   { name: 'challenge: Home line', route: '/', data: withChallenge('2026-11-01'), check: (p) => p.locator('.challenge-line').waitFor() },
   { name: 'quests off: Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings?.modules, quests: false } } }) },
   { name: 'safety limits on: Home', route: '/', data: gated },
+  // No jumping for now (PR 4): the Settings switch on, a jump in the plan
+  // swapped and labelled, and the HIIT preset's jumps swapped.
+  { name: 'safety: no jumps on', route: '/settings/safety', data: noJumps, check: (p) => p.locator('[aria-pressed="true"]', { hasText: en['safety.lowImpact'] }).waitFor() },
+  { name: 'plan: jump swapped', route: '/plan', data: (d) => noJumps(onRoutine('circuit-20')(d)), act: (p) => p.locator('.week-day').nth(4).click(), check: (p) => p.locator('.ex-row .chip', { hasText: en['safety.lowImpactSwap'] }).first().waitFor() },
+  { name: 'intervals: hiit low impact', route: '/intervals', data: noJumps, check: (p) => p.locator('.list-row .chip', { hasText: en['safety.lowImpactSwap'] }).first().waitFor() },
   // Strength level on a barbell lift's page: bench 100 kg × 1 at 92 kg bodyweight.
   {
     name: 'exercise: strength level',
