@@ -152,7 +152,7 @@ export default function Plan() {
   const [shareMsg, setShareMsg] = useState('');
   const night = eveningOn(data, picked.date);
   const trainingDays = T.trainer_plan.schedule.filter((e) => e.session !== 'rest').length;
-  const typical = sessionMinutes(day || P.effectiveDay(firstTraining.key, T, data));
+  const typical = sessionMinutes(day || safeDay(data, P.effectiveDay(firstTraining.key, T, data), today, content.training.safety_swaps?.swaps));
   const weekDays = () => week.map((w) => ({ date: w.date, day: w.key === 'rest' ? null : P.effectiveDay(w.key, T, data), evening: eveningOn(data, w.date) }));
   const shareWeek = async () => {
     const r = await shareText('My training week', weekText(weekDays(), { time: sessionAt(times) || '', eveningTime: times.evening_time }));

@@ -23,6 +23,7 @@ import { SCREENED } from './bigFixture.mjs';
 import { harnessPerson } from './harnessPerson.mjs';
 import { addExercise, createSession, setDays } from '../src/lib/myRoutine.js';
 import { startRoutine } from '../src/lib/routines.js';
+import { toDataFile } from '../src/lib/dataFile.js';
 import { fillSet, kgCell } from './setPick.mjs';
 
 const require = createRequire(import.meta.url);
@@ -184,6 +185,7 @@ const eightWeeks = (d) => {
   return { ...d, program: { ...d.program, blocks }, workouts: [...extra, ...d.workouts.map((w) => ({ ...w, block_id: id }))] };
 };
 const noJumps = (d) => ({ ...d, safety: { ...(d.safety || SCREENED), low_impact: true } });
+const withKnee = (d) => ({ ...d, safety: { ...(d.safety || SCREENED), injury_areas: ['knee'] } });
 const gated = (d) => ({ ...d, safety: { ...SCREENED, gates: { ...SCREENED.gates, no_deficit: true, protein_cap: true, beginner_only: true, needs_clearance: true } } });
 // Arise PR 7: Back Squat (exercise 28) on 20 Oct, 26 Oct and today, heavier
 // today, so Strength has a score and today's session raises it.
@@ -538,6 +540,20 @@ export const STATES = [
   { name: 'safety: no jumps on', route: '/settings/safety', data: noJumps, check: (p) => p.locator('[aria-pressed="true"]', { hasText: en['safety.lowImpact'] }).waitFor() },
   { name: 'plan: jump swapped', route: '/plan', data: (d) => noJumps(onRoutine('circuit-20')(d)), act: (p) => p.locator('.week-day').nth(4).click(), check: (p) => p.locator('.ex-row .chip', { hasText: en['safety.lowImpactSwap'] }).first().waitFor() },
   { name: 'intervals: hiit low impact', route: '/intervals', data: noJumps, check: (p) => p.locator('.list-row .chip', { hasText: en['safety.lowImpactSwap'] }).first().waitFor() },
+  // Minimalist pass (PR 8): a restore that would drop an injury area asks
+  // first, the Safety card lists areas on their own, and a stretch
+  // cool-down finished with Save to History.
+  { name: 'sheet: restore asks about injury areas', route: '/settings/data', data: withKnee, act: async (p) => {
+    await p.locator('input[type=file][accept*=json]').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(toDataFile({ ...harnessPerson(), safety: SCREENED })) });
+    await p.getByText(en['import.gate.injury_areas']).waitFor();
+    await p.getByRole('button', { name: en['import.useFileSafety'] }).scrollIntoViewIfNeeded();
+  } },
+  { name: 'safety: injury areas only', route: '/settings/safety', data: withKnee, check: (p) => p.getByText(en['safety.state.limits']).waitFor() },
+  { name: 'follow: cool-down done', route: '/follow?src=stretch:9001', data: doneBefore, act: async (p) => {
+    await p.getByRole('button', { name: /^Start / }).click();
+    await p.clock.setFixedTime(new Date(NOW.getTime() + 60 * 60000));
+    await p.getByRole('button', { name: 'Save to History' }).waitFor();
+  } },
   // Strength level on a barbell lift's page: bench 100 kg × 1 at 92 kg bodyweight.
   {
     name: 'exercise: strength level',

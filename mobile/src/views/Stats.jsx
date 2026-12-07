@@ -47,7 +47,7 @@ import useViewState from '../components/useViewState.js';
 // Body map volume shades, matched to the 10-20 guide (BI-17): fainter is
 // fewer sets; the legend names each step, so shade is never the only cue.
 const BAND_FILL = { none: null, low: 'color-mix(in srgb, var(--accent) 30%, transparent)', good: 'color-mix(in srgb, var(--accent) 65%, transparent)', high: 'var(--accent)' };
-const MODES = [['volume', 'Volume'], ['recovery', 'Recovery'], ['untrained', 'Untrained']];
+const MODES = [['volume', 'Volume'], ['recovery', 'Recovery']];
 
 /** The fitness test's row: when the next one is due (lib/fitnessTest.js). */
 function FitnessTestRow({ data, today }) {
@@ -110,7 +110,6 @@ function Summary({ data, update, today }) {
       <div className="list">
         <Link to="/history" className="list-row"><Icon name="calendar" /><div className="grow"><div>{t('stats.history')}</div><div className="meta">{t('stats.historyMeta', { n: data.workouts.length })}</div></div><Icon name="chev" className="icon chev" /></Link>
         <FitnessTestRow data={data} today={today} />
-        <Link to="/library" className="list-row"><Icon name="book" /><div className="grow">{t('plan.library')}</div><Icon name="chev" className="icon chev" /></Link>
       </div>
     </>
   );
@@ -121,7 +120,6 @@ const STATUS_FILL = { recovering: 'var(--blue)', ready: 'var(--accent)', untrain
 const LEGEND = {
   volume: [['high', BAND_FILL.high, 'mvol.lg.high'], ['good', BAND_FILL.good, 'mvol.lg.good'], ['low', BAND_FILL.low, 'mvol.lg.low'], ['none', null, 'stats.lg.none']],
   recovery: [['ready', STATUS_FILL.ready, 'stats.st.ready'], ['recovering', STATUS_FILL.recovering, 'stats.st.recovering'], ['untrained', STATUS_FILL.untrained, 'stats.st.untrained'], ['none', null, 'stats.st.none']],
-  untrained: [['untrained', STATUS_FILL.untrained, 'stats.st.untrained'], ['ok', null, 'stats.lg.trained']],
 };
 const STATUS_ICON = { ready: 'check', recovering: 'timer', untrained: 'alert', none: 'minus' };
 
@@ -136,7 +134,9 @@ function Legend({ mode }) {
 }
 
 function Muscles({ data, today }) {
-  const [mode, setMode] = useViewState('muscle-mode', 'volume');
+  const [kept, setMode] = useViewState('muscle-mode', 'volume');
+  // "Untrained" was its own mode; the Recovery list marks those groups too.
+  const mode = kept === 'recovery' || kept === 'untrained' ? 'recovery' : 'volume';
   const [group, setGroup] = useViewState('muscle-group', null);
   // The 16 groups (BeFit item 17), read from every set logged: an
   // exercise's main muscles count in full, its helpers by half.
@@ -160,10 +160,8 @@ function Muscles({ data, today }) {
   const GROUPS = GROUPS16.map((g) => g.key);
   const last = Object.fromEntries(GROUPS.map((g) => [g, stats[g].last]));
   const status = Object.fromEntries(GROUPS.map((g) => [g, groupStatus(recoveryOf(last[g], today, extra, stats[g].lastSets), last[g])]));
-  const fill = Object.fromEntries(GROUPS.map((g) => [g, mode === 'volume' ? BAND_FILL[vol.groups[g].band]
-    : mode === 'recovery' ? STATUS_FILL[status[g]] : status[g] === 'untrained' || status[g] === 'none' ? STATUS_FILL.untrained : null]));
+  const fill = Object.fromEntries(GROUPS.map((g) => [g, mode === 'volume' ? BAND_FILL[vol.groups[g].band] : STATUS_FILL[status[g]]]));
   const pick = (g) => setGroup(group === g ? null : g);
-  const untrained = GROUPS.filter((g) => status[g] === 'untrained' || status[g] === 'none');
   return (
     <>
       <section className="card">
@@ -197,23 +195,6 @@ function Muscles({ data, today }) {
         </section>
       ) : null}
 
-      {mode === 'untrained' ? (
-        <section className="card">
-          <h2 className="section-title" style={{ margin: '0 0 8px' }}>{t('stats.untrainedTitle')}</h2>
-          {untrained.length ? (
-            <div className="list inset">
-              {untrained.map((g) => (
-                <button key={g} type="button" className="list-row" onClick={() => pick(g)} aria-expanded={group === g}>
-                  <span className="status-dot st-untrained"><Icon name="alert" className="icon" /></span>
-                  <div className="grow"><div>{GROUP16[g].label}</div><div className="meta">{last[g] ? t('stats.lastOn', { date: formatDate(last[g]) }) : t('stats.neverTrained')}</div></div>
-                  <Icon name="chev" className="icon chev" />
-                </button>
-              ))}
-            </div>
-          ) : <p className="small" style={{ margin: 0 }}><Icon name="check" className="icon inline" /> {t('stats.allTrained')}</p>}
-          {group && untrained.includes(group) ? <GroupExercises data={data} group={group} groupsOf={groupsOf} /> : null}
-        </section>
-      ) : null}
     </>
   );
 }
@@ -359,7 +340,7 @@ function GroupExercises({ data, group, groupsOf }) {
     <div className="list" style={{ marginTop: 12, background: 'var(--surface2)' }}>
       {list.map((e) => (
         <Link key={e.id} to={`/library/${e.id}`} className="list-row">
-          <div className="grow"><div>{e.name}</div><div className="meta">{last.get(e.id) ? `Last ${formatDate(last.get(e.id))}` : 'Not done yet'}</div></div>
+          <div className="grow"><div>{e.name}</div><div className="meta">{last.get(e.id) ? t('stats.lastOn', { date: formatDate(last.get(e.id)) }) : t('stats.notDoneYet')}</div></div>
           <Icon name="chev" className="icon chev" />
         </Link>
       ))}
@@ -484,7 +465,6 @@ function Badges({ data, today }) {
           <div className="ach-split">
             <span><b className="dot earned" aria-hidden="true" />{t('badge.nEarned', { n: counts.earned })}</span>
             <span><b className="dot progress" aria-hidden="true" />{t('badge.nProgress', { n: counts.progress })}</span>
-            <span><b className="dot locked" aria-hidden="true" />{t('badge.nLocked', { n: counts.locked })}</span>
           </div>
         </div>
         <div className="progress" style={{ margin: '10px 0 8px' }} role="progressbar" aria-label={t('stats.achievements')} aria-valuemin={0} aria-valuemax={all.length} aria-valuenow={counts.earned}><span style={{ transform: `scaleX(${all.length ? counts.earned / all.length : 0})` }} /></div>

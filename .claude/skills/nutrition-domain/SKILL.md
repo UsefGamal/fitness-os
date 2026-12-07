@@ -23,7 +23,7 @@ The app's targets and meal plan follow one set of rules. Changing them, even tow
    - *lose:* the deficit for the pace to the goal weight by the goal date, capped at 25% of TDEE (`max_deficit_share` from `scripts/export_content.py`, one limit for everyone), 1000 kcal a day and 1% of body weight a week, and never below 1500 kcal (men) / 1200 (women);
    - *recomp:* a small deficit of 10-15% of TDEE (12.5% default), same floors;
    - *maintain:* TDEE; *gain:* TDEE + 300 kcal.
-3. **Protein** 2.0 / 2.2 / 1.8 / 1.6 g per kg of **goal** weight (lose / recomp / maintain / gain); **fat** 0.8 g/kg of goal weight; carbs fill the rest.
+3. **Protein** 2.0 / 2.2 / 1.8 / 1.6 g per kg of **goal** weight (lose / recomp / maintain / gain); **fat** 0.8 g/kg of goal weight; carbs fill the rest, up to 5 g/kg of goal weight. Past that the extra goes to fat (up to 35% of kcal), then back to carbs (`carbsAndFat`).
 4. **Safety gates win** (`safety.js`): a gated person gets no deficit, capped protein (1.2 g/kg), or hidden numbers; nursing adds 400 kcal. Skipped screening counts as gated.
 5. **Ramadan** caps the deficit at 15% (`ramadan.js`); after the goal, **maintenance** steps calories back up (`maintenance.js`).
 6. Never hand-pick a number (no flat "500 kcal deficit"). The target, the pace band and the goal date all come from the same maths, so they can't disagree.

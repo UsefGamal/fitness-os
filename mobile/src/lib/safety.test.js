@@ -6,7 +6,7 @@ import { macroTargets, saveProfile } from './macros.js';
 import {
   GATES, SKIP_GATES, PROTEIN_CAP_G_PER_KG, QUESTIONS, SCREEN_VERSION, allowedDirections, answeredAll, applyScreening, capProtein,
   celebratesWeightLoss, gateOn, gentleDay, gentleRir, gatesOn, isMinorNow, kcalHidden, markClearanceSeen, needsScreening, safeMode,
-  NURSING_KCAL, lowImpact, questionsFor, recheckForSex, safeDay, safeMoves, setLowImpact, swapLimits, unsafeFor, screeningResult, screeningState, setHide, showClearance, skipScreening,
+  NURSING_KCAL, focusAfterJumps, lowImpact, questionsFor, recheckForSex, safeDay, safeMoves, setLowImpact, swapLimits, unsafeFor, screeningResult, screeningState, setHide, showClearance, skipScreening,
 } from './safety.js';
 import { content } from './testContent.js';
 
@@ -117,6 +117,8 @@ test('skipped is gated: every limit on and kcal hidden, until the check is done'
   assert.equal(screeningState(done, TODAY), 'clear');
   assert.equal(screeningState(adult(), TODAY), 'none');
   assert.equal(screeningState(applyScreening(adult(), { ...NO, injury: true }, TODAY), TODAY), 'limits');
+  assert.equal(screeningState(setLowImpact(done, true), TODAY), 'limits', 'No jumping alone is a limit');
+  assert.equal(screeningState({ ...done, safety: { ...done.safety, injury_areas: ['knee'] } }, TODAY), 'limits');
 });
 
 test('no_deficit: a cut becomes maintenance in the calorie maths', () => {
@@ -265,6 +267,18 @@ test('impact swaps apply: jumps become their low-impact version, labelled, sets 
   assert.equal(out.exercises[2].low_impact, undefined);
   assert.deepEqual(out.safety_changes[0], { from: 'Jump Squat', to: 'Bodyweight Squat', why: 'impact', low_impact: true });
   assert.equal(unsafeFor(d, 'Tuck Jump', TODAY, SWAPS), 'impact');
+});
+
+test('the focus line follows the jump swaps', () => {
+  const d = applyScreening(adult(), { ...NO, low_impact: true }, TODAY);
+  const plan = { ...day('Walking Lunge', 'Star Jump', 'Glute Bridge'), focus: 'Lunges, star jumps, rows, glutes' };
+  assert.equal(safeDay(d, plan, TODAY, SWAPS).focus, 'Lunges, bear planks, rows, glutes');
+  const squats = { ...day('Jump Squat', 'Push-up'), focus: 'Jump squats, push-ups, bridges, core' };
+  assert.equal(safeDay(d, squats, TODAY, SWAPS).focus, 'Bodyweight squats, push-ups, bridges, core');
+  const box = { ...day('Romanian Deadlift', 'Box Jump'), focus: 'Single-leg, hinge, jumps, calves' };
+  assert.equal(safeDay(d, box, TODAY, SWAPS).focus, 'Single-leg, hinge, step-ups, calves');
+  assert.equal(safeDay(applyScreening(adult(), NO, TODAY), box, TODAY, SWAPS).focus, 'Single-leg, hinge, jumps, calves', 'no limit, no change');
+  assert.equal(focusAfterJumps(undefined, [{ from: 'Box Jump', to: 'Step-up', low_impact: true }]), undefined);
 });
 
 test('skip check leaves low_impact off; recheck without the tick clears it', () => {
