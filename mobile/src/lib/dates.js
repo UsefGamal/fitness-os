@@ -95,6 +95,29 @@ export function dateTime(at, locale = LOCALE) {
   return new Date(at).toLocaleString(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
+/** Whether the phone writes times on a 12-hour clock ("7:00 AM"): its
+ * locale's hour cycle, the same setting a time field follows. Pass a
+ * locale to test one. */
+export function phoneHour12(locale = undefined) {
+  try {
+    const hc = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hourCycle;
+    return hc === 'h12' || hc === 'h11';
+  } catch { return false; }
+}
+
+/** A clock time for a person to read, the way their time fields show it:
+ * '19:05' -> '7:05 PM' on a 12-hour phone, '19:05' on a 24-hour one, and
+ * '07:00' -> '7:00'. `am` and `pm` are the words (t('time.am')). null for
+ * anything that isn't HH:MM. */
+export function clockTime(hhmm, { hour12 = phoneHour12(), am = 'AM', pm = 'PM' } = {}) {
+  const m = typeof hhmm === 'string' ? /^(\d{1,2}):(\d{2})$/.exec(hhmm) : null;
+  if (!m) return null;
+  const h = Number(m[1]);
+  if (!hour12) return `${h}:${m[2]}`;
+  // A no-break space, so '7:00' and 'AM' never land on two lines.
+  return `${h % 12 || 12}:${m[2]}\u00a0${h < 12 ? am : pm}`;
+}
+
 /** 12345 as "12,345". */
 export function formatNumber(n, locale = LOCALE) {
   return Number(n).toLocaleString(locale);
