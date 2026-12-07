@@ -1,7 +1,7 @@
 // Sounds and haptics for workout moments, in one place (SA-01: on a phone
 // that is on silent, vibrate or Do Not Disturb, sounds go only to headphones):
 //   feedback('restStart' | 'countdown' | 'restDone' | 'stop' | 'workoutStart'
-//            | 'workoutSaved' | 'pr' | 'work' | 'rest' | 'test')
+//            | 'workoutSaved' | 'pr' | 'rankUp' | 'work' | 'rest' | 'test')
 // Sounds are synthesised (no audio files to license or bundle) and follow
 // Settings → Training. On the phone they are played natively (TonePlayer via
 // the RestTimer plugin): the WebView's Web Audio stays muted until a tap and
@@ -36,6 +36,8 @@ const SOUNDS = {
   water: [[1047, 0, 0.04], [1397, 0.035, 0.05]],
   mealsDone: [[659, 0, 0.1], [880, 0.08, 0.1], [1319, 0.16, 0.22]],
 };
+// A rank letter earned plays the same 'rare' chime as a personal best.
+SOUNDS.rankUp = SOUNDS.pr;
 
 // Browser fallback patterns (ms) when there is no native haptics engine.
 const VIBRATION = {
@@ -51,6 +53,7 @@ const VIBRATION = {
   water: [8],
   mealsDone: [30, 50, 30],
 };
+VIBRATION.rankUp = VIBRATION.pr;
 
 // The phone's haptics engine: short, crisp taps instead of a motor buzz.
 const HAPTIC = {
@@ -70,6 +73,7 @@ const HAPTIC = {
     setTimeout(() => Haptics.impact({ style: ImpactStyle.Heavy }).catch(() => {}), 140);
   },
 };
+HAPTIC.rankUp = HAPTIC.pr;
 
 /** Buzz for an event at a vibration level (Settings > Training: Off,
  * Light, Strong; lib/rewards.js hapticFor). */

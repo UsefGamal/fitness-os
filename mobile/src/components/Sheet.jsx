@@ -20,8 +20,9 @@ export function useCloseSheet(fallback) {
  * close (X) button, Android back, or a drag down on the handle (P14-16: it
  * slides down and the scrim fades out, in SHEET_CLOSE_MS; with reduced
  * motion both only fade). Focus moves into the sheet and back to what had
- * it when the sheet closes. */
-export default function Sheet({ title, onClose, children }) {
+ * it when the sheet closes. `focusBody`: a sheet with nothing to tap in a
+ * long body lets the keyboard focus the body, so it can still scroll. */
+export default function Sheet({ title, onClose, children, focusBody = false }) {
   const [dy, setDy] = useState(0);
   const [closing, setClosing] = useState(false);
   const start = useRef(null);
@@ -79,7 +80,7 @@ export default function Sheet({ title, onClose, children }) {
             <h2 style={{ margin: 0 }}>{title}</h2>
             <button type="button" className="icon-btn sheet-x" aria-label={t('aria.close')} onClick={close}><Icon name="x" /></button>
           </div>
-          <div className="sheet-body">{children}</div>
+          <div className="sheet-body" tabIndex={focusBody ? 0 : undefined}>{children}</div>
         </div>
       </div>
     </CloseContext.Provider>

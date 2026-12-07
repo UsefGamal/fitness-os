@@ -1,5 +1,5 @@
 {
-  "total": 164,
+  "total": 160,
   "files": {
     "src/views/BodyHistory.jsx": 0,
     "src/views/Catalogue.jsx": 3,
@@ -20,7 +20,7 @@
     "src/views/Photos.jsx": 8,
     "src/views/Plan.jsx": 9,
     "src/views/Profile.jsx": 14,
-    "src/views/Quests.jsx": 4,
+    "src/views/Quests.jsx": 0,
     "src/views/Routines.jsx": 0,
     "src/views/Screening.jsx": 0,
     "src/views/Session.jsx": 12,
