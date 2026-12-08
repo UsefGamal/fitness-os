@@ -33,7 +33,7 @@ export async function shareFile(title, uri) {
 }
 
 // Files this app handed to the share sheet before (backups, copies, CSVs).
-const SHARED = /^fitness-os-[\w.-]+\.(json|csv|txt|ics|png)$/;
+const SHARED = /^fitness-os-[\w.-]+\.(json|csv|txt|ics|png|enc)$/;
 
 /** Delete earlier shared files from the cache (pentest JS-03). The newest
  * is kept until the next share, because the app it went to may still be
@@ -67,6 +67,30 @@ export async function shareTextFile(title, filename, text) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return 'downloaded';
+}
+
+/** Send a full backup through the share sheet (audit Q175). Like
+ * shareTextFile, the file goes to the app's cache, never to shared
+ * storage, so no storage permission is needed on any Android version.
+ * Returns 'shared' (a target was picked), 'cancelled', 'failed' (the file
+ * could not be written or the sheet would not open), or 'downloaded' in a
+ * browser. */
+export async function shareBackupFile(title, filename, text) {
+  if (!Capacitor.isNativePlatform()) return shareTextFile(title, filename, text);
+  let uri;
+  try {
+    const { Directory, Encoding, Filesystem } = await import('@capacitor/filesystem');
+    await clearSharedCopies(Filesystem, Directory, filename);
+    ({ uri } = await Filesystem.writeFile({ path: filename, directory: Directory.Cache, encoding: Encoding.UTF8, data: text }));
+  } catch {
+    return 'failed';
+  }
+  try {
+    await Share.share({ title, url: uri, dialogTitle: title });
+    return 'shared';
+  } catch (err) {
+    return /cancel/i.test(String(err?.message || err)) ? 'cancelled' : 'failed';
+  }
 }
 
 /** An image as a data: URL, for files that must stand on their own. */

@@ -23,9 +23,10 @@ test('each step ticks itself from the data', () => {
     workouts: [{ id: 1, finished_at: '2026-11-15T07:40:00' }],
     meal_logs: [{ log_date: '2026-11-15', meal_slot: 'breakfast', completed: true }],
     body_logs: [{ log_date: '2026-11-15', weight_kg: 90 }],
-    settings: { last_backup_at: 1 },
+    settings: { last_sent_at: 1 },
   });
   assert.deepEqual(doneOf(firstWeekSteps(d)), { workout: true, meal: true, weigh: true, backup: true, widget: false });
+  assert.equal(doneOf(firstWeekSteps(fresh({ settings: { last_backup_at: 1 } }))).backup, false, 'a Documents save alone stays on the phone');
   assert.equal(doneOf(firstWeekSteps(d, { widgetCount: 1 })).widget, true);
   assert.equal(doneOf(firstWeekSteps(markWidgetDone(d))).widget, true);
 });

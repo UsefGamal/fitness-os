@@ -28,8 +28,10 @@ import { widgetPrivate } from '../lib/widget.js';
 import { isEncrypted } from '../lib/backupCrypto.js';
 import { unlockBackup } from '../store/autoBackup.js';
 import { UnlockSheet } from '../components/PassphraseSheets.jsx';
-import { ImportError, keepSafety, loosenedGates, MAX_FILE_BYTES, parseDataFile, summarize, toDataFile, toShareCopy } from '../lib/dataFile.js';
+import { ImportError, keepSafety, loosenedGates, MAX_FILE_BYTES, parseDataFile, summarize, toShareCopy } from '../lib/dataFile.js';
 import { saveExport } from '../store/mirror.js';
+import { exportBackup, sendBackup } from '../store/sendBackup.js';
+import { offPhoneDays } from '../lib/sendBackup.js';
 import { slotLabel } from '../lib/meals.js';
 import { isTime, leadText, REMIND_CHOICES, sessionTimeOn, setDayTime, setTimes, shiftTime, timesOf, WEEKDAYS } from '../lib/times.js';
 import { BEDTIME_LEAD } from '../lib/reminders.js';
@@ -60,11 +62,11 @@ function extrasText(list) {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
 }
 
-function lastBackupText(data) {
-  const at = data.settings?.last_backup_at;
-  if (!at) return 'No backup yet';
-  const days = Math.floor((Date.now() - at) / 86400000);
-  return days === 0 ? 'Last backup today' : `Last backup ${n(days, 'day')} ago`;
+/** Q175: when the last copy left the phone (sent, or automatic backup). */
+function lastSentText(data) {
+  const days = offPhoneDays(data);
+  if (days == null) return t('send.never');
+  return days === 0 ? t('send.lastToday') : days === 1 ? t('send.lastYesterday') : t('send.lastDays', { days });
 }
 
 export default function Settings() {
@@ -269,14 +271,24 @@ export default function Settings() {
     if (r === 'copied') setMsg(t('settings.shareCopied'));
   };
 
+  // Q175: Export backup saves to Documents on this phone, so it then
+  // offers Send backup. When Documents refuses (Android 8-10), the share
+  // sheet opens straight away instead.
+  const [offer, setOffer] = useState(null);
+  const offerRef = useRef(null);
+  useEffect(() => { if (offer) offerRef.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); }, [offer]);
+  const sendNow = async () => {
+    const r = await sendBackup();
+    if (r === 'shared') setOffer({ text: t('send.done'), done: true });
+    else if (r === 'failed') setOffer({ text: t('send.failed') });
+  };
   const exportNow = async () => {
-    try {
-      const where = await saveExport(`fitness-os-backup-${todayISO()}.json`, toDataFile(data));
-      update((d) => ({ ...d, settings: { ...d.settings, last_backup_at: Date.now() } }));
-      setMsg(where ? 'Saved to Documents on your phone.' : 'Backup downloaded.');
-    } catch {
-      setMsg('Could not save the backup. Check storage permission and try again.');
-    }
+    const out = await exportBackup();
+    setMsg('');
+    if (out.saved) setOffer({ text: `${t(out.saved === 'documents' ? 'send.offerSaved' : 'send.offerDownloaded')} ${t('send.offerWhy')}` });
+    else if (out.sent === 'shared') setOffer({ text: t('send.done'), done: true });
+    else if (isNative()) setOffer({ text: `${t('send.saveFailed')} ${t('send.offerWhy')}` });
+    else setOffer({ text: t('send.exportFailed') });
   };
 
   // P14-14: a copy to show someone, without health data; never restorable.
@@ -300,6 +312,14 @@ export default function Settings() {
     setMsg(on ? `Reminders on: ${leadText(t.remind_before)} each ${t.session_time} session and at meal times.` : 'Reminders off.');
   };
 
+  const offerCard = offer ? (
+    <section ref={offerRef} className="card stack send-offer" role="status" aria-label={t('send.title')}>
+      <div className="small">{offer.text}</div>
+      {offer.done ? null : <button type="button" className="btn" onClick={sendNow}><Icon name="upload" /> {t('send.title')}</button>}
+      <button type="button" className="btn ghost" onClick={() => setOffer(null)}>{t(offer.done ? 'send.ok' : 'send.notNow')}</button>
+    </section>
+  ) : null;
+
   if (screening) return <Screening onDone={() => setScreening(false)} onCancel={() => setScreening(false)} />;
   return (
     <div className="page">
@@ -313,7 +333,7 @@ export default function Settings() {
 
       {show('install') ? <InstallGuide /> : null}
       {show('help') ? <HelpPage /> : null}
-      {show('privacy') ? <PrivacyPage data={data} onExport={exportNow} /> : null}
+      {show('privacy') ? <><PrivacyPage data={data} onExport={exportNow} />{offerCard}</> : null}
 
       {show('data') ? (<>
       <section className="card data-summary" aria-label={t('settings.data')}>
@@ -323,10 +343,13 @@ export default function Settings() {
       <DataHealth data={data} today={todayISO()} />
       <div className="section-label">{t('set.groupBackup')}</div>
       <div className="list">
-        <button type="button" className="list-row" onClick={exportNow}><Icon name="download" /><div className="grow"><div>{t('set.exportBackup')}</div><div className="meta">{lastBackupText(data)}</div></div><Icon name="chev" className="icon chev" /></button>
+        <button type="button" className="list-row" onClick={sendNow}><Icon name="upload" /><div className="grow"><div>{t('send.title')}</div><div className="meta">{lastSentText(data)}</div></div><Icon name="chev" className="icon chev" /></button>
+        <button type="button" className="list-row" onClick={exportNow}><Icon name="download" /><div className="grow"><div>{t('set.exportBackup')}</div><div className="meta">{t('set.exportNote')}</div></div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={() => fileRef.current?.click()}><Icon name="upload" /><div className="grow">{t('set.importBackup')}</div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={() => navigate('/snapshots')}><Icon name="undo" /><div className="grow"><div>{t('set.snapshots')}</div><div className="meta">{t('set.snapshotsNote')}</div></div><Icon name="chev" className="icon chev" /></button>
       </div>
+      {/* Q175: under the row that was tapped, so it is seen. */}
+      {offerCard}
       <div className="section-label">{t('set.groupImport')}</div>
       <div className="list">
         <button type="button" className="list-row" onClick={() => setCsvOut(true)}><Icon name="download" /><div className="grow"><div>{t('set.exportCsv')}</div><div className="meta">{t('set.exportCsvNote')}</div></div><Icon name="chev" className="icon chev" /></button>

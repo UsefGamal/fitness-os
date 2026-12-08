@@ -2,14 +2,25 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import en from '../i18n/en.js';
-import { DELETE_WORD, deleteConfirmed, HELP_KEYS, healthIdsToDelete, PRIVACY_KEYS, privacyState } from './privacy.js';
+import { DELETE_WORD, deleteConfirmed, HELP_KEYS, helpAnswerKey, healthIdsToDelete, PRIVACY_KEYS, privacyState } from './privacy.js';
 
-test('ten help answers, each with a question and an answer', () => {
-  assert.equal(HELP_KEYS.length, 10);
+test('eleven help answers, each with a question and an answer', () => {
+  assert.equal(HELP_KEYS.length, 11);
   for (const k of HELP_KEYS) {
     assert.ok(en[`help.${k}.q`], k);
-    assert.ok(en[`help.${k}.a`], k);
+    assert.ok(en[helpAnswerKey(k)], k);
+    assert.ok(en[helpAnswerKey(k, { autoBackup: true })], k);
   }
+});
+
+test('help only mentions automatic backup where the build has it (Q175)', () => {
+  assert.doesNotMatch(en[helpAnswerKey('backup')], /Automatic backup/);
+  assert.match(en[helpAnswerKey('backup', { autoBackup: true })], /Automatic backup/);
+  for (const k of HELP_KEYS) assert.doesNotMatch(en[helpAnswerKey(k)], /Automatic backup/, k);
+  assert.match(en['help.backup.a'], /Send backup/);
+  assert.match(en['help.newPhone.a'], /Send backup/);
+  const lost = en[helpAnswerKey('lost')];
+  for (const must of [/Send backup/, /passphrase/, /Photos are never in backups/]) assert.match(lost, must);
 });
 
 test('every privacy row has a title, a line and a state', () => {

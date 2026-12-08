@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.110',
+    items: [
+      { icon: 'upload', text: 'Send backup: put a copy in your email, Drive or a chat with yourself, so it survives a lost phone.' },
+      { icon: 'info', text: 'The backup reminder now counts only copies that left the phone, and Settings says when the last one did.' },
+      { icon: 'check', text: 'If the phone won\'t save to Documents (older Android), Export backup opens the share sheet instead.' },
+      { icon: 'book', text: 'Help has a new answer: what to do if you lose your phone.' },
+    ],
+  },
+  {
     version: '1.1.107',
     items: [
       { icon: 'info', text: 'Under the hood: newer Android building blocks (Capacitor 9). Everything should work the same.' },
