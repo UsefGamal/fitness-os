@@ -71,8 +71,7 @@ export default function Snapshots() {
           </div>
           {loosened.length ? (
             <div className="stack" style={{ gap: 6 }} role="group" aria-labelledby="snap-still-true">
-              <strong id="snap-still-true">{t('import.stillTrue')}</strong>
-              <div className="muted small">{t('snap.stillTrueNote')}</div>
+              <div className="small" id="snap-still-true">{t('snap.stillTrueNote')}</div>
               <ul className="small" style={{ margin: 0, paddingInlineStart: 18 }}>
                 {loosened.map((g) => <li key={g}>{t(`import.gate.${g}`)}</li>)}
               </ul>

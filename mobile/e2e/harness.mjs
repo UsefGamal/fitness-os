@@ -656,8 +656,13 @@ export const STATES = [
   {
     name: 'profile: calories hidden',
     route: '/profile',
-    data: (d) => ({ ...gated(d), safety: { ...gated(d).safety, hide_kcal: true } }),
-    check: async (p) => { const text = await p.locator('#root').innerText(); if (/kcal|BMR/.test(text)) throw new Error(`kcal shown while hidden: ${text.match(/.{0,30}(kcal|BMR).{0,10}/)[0]}`); },
+    // No cut and breastfeeding too: their notes name calories unless hidden.
+    data: (d) => ({ ...gated(d), safety: { ...gated(d).safety, gates: { ...gated(d).safety.gates, nursing_extra: true }, hide_kcal: true } }),
+    check: async (p) => {
+      const text = await p.locator('#root').innerText();
+      if (/calorie|kcal|BMR/i.test(text)) throw new Error(`kcal shown while hidden: ${text.match(/.{0,30}(calorie|kcal|BMR).{0,10}/i)[0]}`);
+      await p.getByText(en['safety.gateNoKcal.nursing_extra'], { exact: false }).first().waitFor();
+    },
   },
   // Audit privacy F2: a snapshot from before the limits asks first, like an import.
   {

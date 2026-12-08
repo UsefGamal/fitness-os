@@ -20,6 +20,9 @@ const ACTIVITY_LABELS = {
   very_active: 'Very active: hard exercise and a physical job',
 };
 
+// Gate notes that name calories have a calorie-free twin for hide_kcal (audit F5).
+const NO_KCAL_GATES = new Set(['no_deficit', 'nursing_extra']);
+
 const num = (v) => (v === '' || v == null ? null : Number(v));
 
 export default function Profile() {
@@ -83,7 +86,7 @@ export default function Profile() {
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
       <h1 className="page-title" style={{ marginTop: 4 }}>Profile</h1>
-      <p className="page-sub">{hideKcal ? t('profile.subNoKcal') : 'Your stats set the daily calorie and macro targets.'}</p>
+      <p className="page-sub">{t(hideKcal ? 'profile.subNoKcal' : 'profile.sub')}</p>
 
       <section className="card">
         <div className="muted small">Daily target{preview.source === 'plan' ? ' (the plan\'s default until your profile is filled in and you log a weigh-in)' : ''}</div>
@@ -96,8 +99,8 @@ export default function Profile() {
             <span className="hero-num">{preview.kcal}</span><span className="muted">kcal</span>
           </div>
         )}
-        <div className="muted small">{hideKcal ? t('profile.macrosNoKcal', preview) : `Protein ${preview.protein} g · carbs ${preview.carbs} g · fat ${preview.fat} g · fiber ${preview.fiber} g`}</div>
-        {preview.gated?.length ? <div className="small safety-note">{preview.gated.map((g) => t(`safety.gate.${g}`)).join(' ')}</div> : null}
+        <div className="muted small">{t(hideKcal ? 'profile.macrosNoKcal' : 'profile.macros', preview)}</div>
+        {preview.gated?.length ? <div className="small safety-note">{preview.gated.map((g) => t(hideKcal && NO_KCAL_GATES.has(g) ? `safety.gateNoKcal.${g}` : `safety.gate.${g}`)).join(' ')}</div> : null}
         {preview.source !== 'plan' && !hideKcal ? (
           <details className="explain">
             <summary>{t('profile.how')}</summary>
@@ -145,7 +148,7 @@ export default function Profile() {
         </label>
         <label className="field"><span>{t('profile.direction')}</span>
           <select value={p.direction || 'lose'} onChange={set('direction')}>{DIRECTIONS.map((k) => <option key={k} value={k}>{t(`profile.dir.${k}`)}</option>)}</select>
-          {preview.gated?.includes('no_deficit') ? <span className="muted small">{t('safety.noCutGoal')}</span> : null}
+          {preview.gated?.includes('no_deficit') ? <span className="muted small">{t(hideKcal ? 'safety.noCutGoalNoKcal' : 'safety.noCutGoal')}</span> : null}
         </label>
         <label className="field"><span>Start weight (kg, blank = first weigh-in)</span><input type="number" inputMode="decimal" step="0.1" value={p.start_weight_kg ?? ''} onChange={set('start_weight_kg')} /></label>
         <div className="row">

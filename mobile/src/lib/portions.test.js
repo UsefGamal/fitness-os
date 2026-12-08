@@ -8,6 +8,7 @@ import {
   CLAMP, DAY_TOLERANCE, OPTION_TOLERANCE, dayKcal, isProteinFood, optionChoices, planDayFor, planFit, planKcal,
   pluralName, portionText, portionsOf, scaleDay, scaleFactor, scaleOption, stepOf,
 } from './portions.js';
+import { macroTargets } from './macros.js';
 import { QUESTIONS, applyScreening } from './safety.js';
 import { shoppingList } from './shopping.js';
 import { widgetDays } from './widget.js';
@@ -229,9 +230,13 @@ test('audit F2: kidney yes with no profile shrinks the plan toward the cap', () 
   assert.equal(fit.cap, true);
   assert.ok(fit.capRatio < 1);
   assert.equal(fit.state, 'scaled');
-  const { day } = planDayFor(TODAY, d, N, TODAY, fit);
-  const protein = day.meals.reduce((sum, m) => sum + m.options[0].protein, 0);
-  assert.ok(protein < 173 * 0.8, `day protein ${protein} g`);
+  // Every day of the fortnight stays near the 72 g target: at most 1.5x.
+  const target = macroTargets(d, N, TODAY).protein;
+  for (let i = 0; i < 14; i += 1) {
+    const { day } = planDayFor(addDays(TODAY, i), d, N, TODAY, fit);
+    const protein = day.meals.reduce((sum, m) => sum + m.options[0].protein, 0);
+    assert.ok(protein <= target * 1.5, `day ${i}: ${protein} g against ${target} g`);
+  }
 });
 
 test('a 1,500 kcal friend: smaller days, scaled shopping, scaled widget text', () => {
