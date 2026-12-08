@@ -7,6 +7,7 @@ import android.os.Handler;
 import android.os.Looper;
 
 import androidx.activity.BackEventCompat;
+import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 
 import com.getcapacitor.BridgeActivity;
@@ -36,6 +37,10 @@ public class AppActivity extends BridgeActivity {
         registerPlugin(AppIconPlugin.class);
         registerPlugin(SpeechPlugin.class);
         super.onCreate(savedInstanceState);
+        // Capacitor 9 no longer draws behind the bars by itself on Android
+        // 14 and older; Android 15+ always does. The page pads with the
+        // safe-area insets either way.
+        EdgeToEdge.enable(this);
         fixTextZoom();
         addPredictiveBack();
     }
