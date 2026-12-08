@@ -20,7 +20,8 @@ test('help only mentions automatic backup where the build has it (Q175)', () => 
   assert.match(en['help.backup.a'], /Send backup/);
   assert.match(en['help.newPhone.a'], /Send backup/);
   const lost = en[helpAnswerKey('lost')];
-  for (const must of [/Send backup/, /passphrase/, /Photos are never in backups/]) assert.match(lost, must);
+  for (const must of [/Send backup/, /passphrase/, /Photos aren't in backups/, /Import backup/]) assert.match(lost, must);
+  assert.ok(lost.split(/\s+/).length <= 40, 'a short answer');
 });
 
 test('every privacy row has a title, a line and a state', () => {

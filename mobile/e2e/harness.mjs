@@ -604,6 +604,22 @@ export const STATES = [
     route: '/settings/help',
     act: async (p) => { await p.getByText(en['help.update.q']).click(); await p.getByText(en['help.update.a']).waitFor({ timeout: 5000 }); },
   },
+  // Q175: the new answer, on its own.
+  {
+    name: 'help: lost phone answer',
+    route: '/settings/help',
+    act: async (p) => { await p.getByText(en['help.lost.q']).click(); await p.getByText(en['help.lost.a']).waitFor({ timeout: 5000 }); },
+  },
+  // Q175: Export a backup first says what happened inside the sheet.
+  {
+    name: 'sheet: delete everything, exported',
+    route: '/settings/privacy',
+    act: async (p) => {
+      await btnNamed(p, new RegExp(`^${en['wipe.title']}`)).click();
+      await btnNamed(p, en['wipe.export']).click();
+      await p.getByText(en['send.offerDownloaded']).waitFor({ timeout: 5000 });
+    },
+  },
   {
     name: 'sheet: delete everything',
     route: '/settings/privacy',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { exportWithFallback, markSent, offPhoneAt, offPhoneDays, sendFileName, sentOff } from './sendBackup.js';
+import { exportOffer, exportWithFallback, markSent, offPhoneAt, offPhoneDays, onceAtATime, sendFileName, sentOff, shareOutcome } from './sendBackup.js';
 
 const DAY = 86400000;
 const now = Date.UTC(2026, 11, 8, 10);
@@ -58,4 +58,42 @@ test('exportWithFallback: when Documents refuses on a phone, the share sheet ope
 test('sentOff: only a pick in the share sheet', () => {
   assert.equal(sentOff('shared'), true);
   for (const r of ['cancelled', 'failed', 'downloaded', null, undefined]) assert.equal(sentOff(r), false);
+});
+
+test('shareOutcome: only a named target counts as sent', () => {
+  assert.equal(shareOutcome({ activityType: 'com.google.android.gm/.ComposeActivityGmailExternal' }), 'shared');
+  for (const r of [{ activityType: '' }, { activityType: '  ' }, {}, null, undefined, { activityType: 5 }]) assert.equal(shareOutcome(r), 'cancelled');
+});
+
+test('onceAtATime: a second tap while the first runs does not start another', async () => {
+  let calls = 0;
+  let open;
+  const send = onceAtATime(() => { calls += 1; return new Promise((r) => { open = r; }); });
+  const a = send();
+  const b = send();
+  await Promise.resolve();
+  assert.equal(calls, 1);
+  open('shared');
+  assert.deepEqual(await Promise.all([a, b]), ['shared', 'shared']);
+  const c = send();
+  await Promise.resolve();
+  assert.equal(calls, 2, 'once it is done, the next tap runs again');
+  open('cancelled');
+  assert.equal(await c, 'cancelled');
+});
+
+test('onceAtATime: a throw frees it for the next tap', async () => {
+  let calls = 0;
+  const send = onceAtATime(async () => { calls += 1; if (calls === 1) throw new Error('boom'); return 'shared'; });
+  await assert.rejects(send());
+  assert.equal(await send(), 'shared');
+});
+
+test('exportOffer: what shows after Export backup', () => {
+  assert.deepEqual(exportOffer({ saved: 'documents', sent: null }, { native: true }), { keys: ['send.offerSaved', 'send.offerWhy'], done: false });
+  assert.deepEqual(exportOffer({ saved: 'downloaded', sent: null }, { native: false }), { keys: ['send.offerDownloaded', 'send.offerWhy'], done: false });
+  assert.deepEqual(exportOffer({ saved: null, sent: 'shared' }, { native: true }), { keys: ['send.done'], done: true });
+  assert.deepEqual(exportOffer({ saved: null, sent: 'cancelled' }, { native: true }), { keys: ['send.saveFailed', 'send.offerWhy'], done: false });
+  assert.deepEqual(exportOffer({ saved: null, sent: 'failed' }, { native: false }), { keys: ['send.exportFailed'], done: false });
+  assert.deepEqual(exportOffer({ saved: 'documents', sent: null }, { native: true, why: false }), { keys: ['send.offerSaved'], done: false }, 'the Delete everything sheet has no Send row to point at');
 });

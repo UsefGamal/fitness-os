@@ -63,3 +63,35 @@ export async function exportWithFallback({ save, send, native }) {
 /** Did this send result put a copy off the phone? Only a pick in the
  * share sheet does; a cancel, a failure or a browser download does not. */
 export const sentOff = (result) => result === 'shared';
+
+/** What a resolved Share.share() means. The Android plugin resolves with
+ * an empty activityType when the app was stopped while the sheet was open
+ * (screen off, a call, Home) and the person then backed out, so only a
+ * named target counts as sent. Picking an app and then throwing its draft
+ * away still counts: the app can't see that. */
+export const shareOutcome = (result) => (typeof result?.activityType === 'string' && result.activityType.trim() ? 'shared' : 'cancelled');
+
+/** One run at a time: a second call while the first is still going gets
+ * the same promise instead of starting another (a double tap on Send
+ * backup would rewrite the file the share sheet is reading, and the plugin
+ * refuses a second share while one is open). */
+export function onceAtATime(fn) {
+  let running = null;
+  return (...args) => {
+    if (!running) running = Promise.resolve().then(() => fn(...args)).finally(() => { running = null; });
+    return running;
+  };
+}
+
+/** The words after Export backup: i18n keys joined by a space, and
+ * whether the copy is already off the phone. Under the Send backup row the
+ * card adds send.offerWhy, which points at that row; in the Delete
+ * everything sheet it does not.
+ * @returns {{ keys: string[], done: boolean }} */
+export function exportOffer(out, { native, why = true }) {
+  const plus = (k) => (why ? [k, 'send.offerWhy'] : [k]);
+  if (out.saved) return { keys: plus(out.saved === 'documents' ? 'send.offerSaved' : 'send.offerDownloaded'), done: false };
+  if (sentOff(out.sent)) return { keys: ['send.done'], done: true };
+  if (native) return { keys: plus('send.saveFailed'), done: false };
+  return { keys: ['send.exportFailed'], done: false };
+}

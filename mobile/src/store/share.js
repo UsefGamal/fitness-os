@@ -3,6 +3,8 @@
 import { Capacitor } from '@capacitor/core';
 import { Share } from '@capacitor/share';
 
+import { shareOutcome } from '../lib/sendBackup.js';
+
 /** Share text; returns 'shared' | 'copied' | 'cancelled'. */
 export async function shareText(title, text) {
   try {
@@ -72,7 +74,7 @@ export async function shareTextFile(title, filename, text) {
 /** Send a full backup through the share sheet (audit Q175). Like
  * shareTextFile, the file goes to the app's cache, never to shared
  * storage, so no storage permission is needed on any Android version.
- * Returns 'shared' (a target was picked), 'cancelled', 'failed' (the file
+ * Returns 'shared' (a target was named), 'cancelled', 'failed' (the file
  * could not be written or the sheet would not open), or 'downloaded' in a
  * browser. */
 export async function shareBackupFile(title, filename, text) {
@@ -86,8 +88,9 @@ export async function shareBackupFile(title, filename, text) {
     return 'failed';
   }
   try {
-    await Share.share({ title, url: uri, dialogTitle: title });
-    return 'shared';
+    // Resolving is not enough: a back-out after the app was stopped
+    // resolves too, with no target (lib/sendBackup.js shareOutcome).
+    return shareOutcome(await Share.share({ title, url: uri, dialogTitle: title }));
   } catch (err) {
     return /cancel/i.test(String(err?.message || err)) ? 'cancelled' : 'failed';
   }

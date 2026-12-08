@@ -31,7 +31,7 @@ import { UnlockSheet } from '../components/PassphraseSheets.jsx';
 import { ImportError, keepSafety, loosenedGates, MAX_FILE_BYTES, parseDataFile, summarize, toShareCopy } from '../lib/dataFile.js';
 import { saveExport } from '../store/mirror.js';
 import { exportBackup, sendBackup } from '../store/sendBackup.js';
-import { offPhoneDays } from '../lib/sendBackup.js';
+import { exportOffer, offPhoneDays } from '../lib/sendBackup.js';
 import { slotLabel } from '../lib/meals.js';
 import { isTime, leadText, REMIND_CHOICES, sessionTimeOn, setDayTime, setTimes, shiftTime, timesOf, WEEKDAYS } from '../lib/times.js';
 import { BEDTIME_LEAD } from '../lib/reminders.js';
@@ -271,25 +271,28 @@ export default function Settings() {
     if (r === 'copied') setMsg(t('settings.shareCopied'));
   };
 
-  // Q175: Export backup saves to Documents on this phone, so it then
-  // offers Send backup. When Documents refuses (Android 8-10), the share
-  // sheet opens straight away instead.
+  // Q175: Export backup saves to Documents on this phone, so the card
+  // under the Backups rows then points at Send backup. When Documents
+  // refuses (Android 8-10), the share sheet opens straight away instead.
   const [offer, setOffer] = useState(null);
   const offerRef = useRef(null);
-  useEffect(() => { if (offer) offerRef.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); }, [offer]);
+  // The Backups group from its label down, so the Send backup row the card
+  // points at is in view with the card under it.
+  const backupsRef = useRef(null);
+  useEffect(() => { if (offer) (backupsRef.current || offerRef.current)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); }, [offer]);
   const sendNow = async () => {
     const r = await sendBackup();
-    if (r === 'shared') setOffer({ text: t('send.done'), done: true });
-    else if (r === 'failed') setOffer({ text: t('send.failed') });
+    if (r === 'shared') setOffer({ text: t('send.done'), ok: true });
+    else if (r === 'failed') setOffer({ text: t('send.failed'), ok: true });
   };
   const exportNow = async () => {
-    const out = await exportBackup();
+    const o = exportOffer(await exportBackup(), { native: isNative() });
     setMsg('');
-    if (out.saved) setOffer({ text: `${t(out.saved === 'documents' ? 'send.offerSaved' : 'send.offerDownloaded')} ${t('send.offerWhy')}` });
-    else if (out.sent === 'shared') setOffer({ text: t('send.done'), done: true });
-    else if (isNative()) setOffer({ text: `${t('send.saveFailed')} ${t('send.offerWhy')}` });
-    else setOffer({ text: t('send.exportFailed') });
+    setOffer({ text: o.keys.map((k) => t(k)).join(' '), ok: o.done });
   };
+  // Delete everything's "Export a backup first": the words go in the
+  // sheet, not in a card behind it.
+  const exportInSheet = async () => exportOffer(await exportBackup(), { native: isNative(), why: false }).keys.map((k) => t(k)).join(' ');
 
   // P14-14: a copy to show someone, without health data; never restorable.
   const shareCopy = async () => {
@@ -315,8 +318,7 @@ export default function Settings() {
   const offerCard = offer ? (
     <section ref={offerRef} className="card stack send-offer" role="status" aria-label={t('send.title')}>
       <div className="small">{offer.text}</div>
-      {offer.done ? null : <button type="button" className="btn" onClick={sendNow}><Icon name="upload" /> {t('send.title')}</button>}
-      <button type="button" className="btn ghost" onClick={() => setOffer(null)}>{t(offer.done ? 'send.ok' : 'send.notNow')}</button>
+      <button type="button" className="btn ghost" onClick={() => setOffer(null)}>{t(offer.ok ? 'send.ok' : 'send.notNow')}</button>
     </section>
   ) : null;
 
@@ -333,7 +335,7 @@ export default function Settings() {
 
       {show('install') ? <InstallGuide /> : null}
       {show('help') ? <HelpPage /> : null}
-      {show('privacy') ? <><PrivacyPage data={data} onExport={exportNow} />{offerCard}</> : null}
+      {show('privacy') ? <PrivacyPage data={data} onExport={exportInSheet} /> : null}
 
       {show('data') ? (<>
       <section className="card data-summary" aria-label={t('settings.data')}>
@@ -341,9 +343,9 @@ export default function Settings() {
         <div className="meta"><Icon name="lock" /> {t('set.stored')}</div>
       </section>
       <DataHealth data={data} today={todayISO()} />
-      <div className="section-label">{t('set.groupBackup')}</div>
+      <div ref={backupsRef} className="section-label send-anchor">{t('set.groupBackup')}</div>
       <div className="list">
-        <button type="button" className="list-row" onClick={sendNow}><Icon name="upload" /><div className="grow"><div>{t('send.title')}</div><div className="meta">{lastSentText(data)}</div></div><Icon name="chev" className="icon chev" /></button>
+        <button type="button" className="list-row" onClick={sendNow}><Icon name="share" /><div className="grow"><div>{t('send.title')}</div><div className="meta">{lastSentText(data)}</div></div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={exportNow}><Icon name="download" /><div className="grow"><div>{t('set.exportBackup')}</div><div className="meta">{t('set.exportNote')}</div></div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={() => fileRef.current?.click()}><Icon name="upload" /><div className="grow">{t('set.importBackup')}</div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={() => navigate('/snapshots')}><Icon name="undo" /><div className="grow"><div>{t('set.snapshots')}</div><div className="meta">{t('set.snapshotsNote')}</div></div><Icon name="chev" className="icon chev" /></button>
