@@ -369,7 +369,7 @@ async function snapshotLimits(page) {
   await page.goto(`${URL0}#/snapshots`);
   // An update snapshot from this start may be newer: ours is the oldest.
   await page.locator('.list-row').last().click();
-  await page.getByText(en['import.stillTrue']).waitFor();
+  await page.getByText(en['snap.stillTrueNote']).waitFor();
   await page.getByText(en['import.gate.protein_cap']).waitFor();
   await page.getByText(en['import.gate.hide_kcal']).waitFor();
   if (await btn(page, en['snap.restore']).count()) throw new Error('offered a plain restore that drops the limits');
