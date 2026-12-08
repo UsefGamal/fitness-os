@@ -214,11 +214,11 @@ export default function Settings() {
   // asks first, with this phone's answers kept by default.
   const loosened = pendingImport ? loosenedGates(data, pendingImport) : [];
   const confirmImport = async (keep = false) => {
-    const t = summarize(pendingImport);
+    const c = summarize(pendingImport);
     const done = await replaceAll(keep ? keepSafety(data, pendingImport) : pendingImport, 'import');
     setPendingImport(null);
     if (!done) { setMsg(t('snap.noRoom')); return; }
-    setMsg(`Imported ${n(t.workouts, 'workout')}, ${n(t.sets, 'set')}, ${n(t.weighIns, 'weigh-in')} and ${n(t.meals, 'meal')}. What was here before is kept in Snapshots.`);
+    setMsg(`Imported ${n(c.workouts, 'workout')}, ${n(c.sets, 'set')}, ${n(c.weighIns, 'weigh-in')} and ${n(c.meals, 'meal')}. What was here before is kept in Snapshots.`);
   };
 
   const readCsv = (text, unit) => {

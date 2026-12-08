@@ -222,6 +222,18 @@ test('golden: Yusuf at 1,939 kcal and anyone without a profile see the plan exac
   assert.equal(planFit(emptyData(content), N, TODAY).state, 'same');
 });
 
+test('audit F2: kidney yes with no profile shrinks the plan toward the cap', () => {
+  const no = Object.fromEntries(QUESTIONS.map((q) => [q.key, false]));
+  const d = applyScreening(emptyData(content), { ...no, kidney: true }, TODAY);
+  const fit = planFit(d, N, TODAY);
+  assert.equal(fit.cap, true);
+  assert.ok(fit.capRatio < 1);
+  assert.equal(fit.state, 'scaled');
+  const { day } = planDayFor(TODAY, d, N, TODAY, fit);
+  const protein = day.meals.reduce((sum, m) => sum + m.options[0].protein, 0);
+  assert.ok(protein < 173 * 0.8, `day protein ${protein} g`);
+});
+
 test('a 1,500 kcal friend: smaller days, scaled shopping, scaled widget text', () => {
   const friend = personAt(1500);
   const fit = planFit(friend.d, N, TODAY);

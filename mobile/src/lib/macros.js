@@ -41,6 +41,10 @@ const FAT_G_PER_KG = 0.8;
 export const CARB_MAX_G_PER_KG = 5;
 const FAT_MAX_SHARE = 0.35; // of the day's kcal
 const MIN_BMI = 18.5;
+// The weight the protein cap is counted on when the profile has none
+// (audit F2): BMI 25 at the person's height, else this. 60 kg gives 72 g.
+const CAP_REF_BMI = 25;
+const CAP_REF_KG = 60;
 
 /** The goal being worked towards: the latest one that hasn't ended.
  * @param {import('../types').Data} data
@@ -215,7 +219,15 @@ export function macroTargets(data, nutrition, today) {
   const age = p.date_of_birth ? daysBetween(p.date_of_birth, today) / 365.25 : NaN;
   if (weight == null || !p.height_cm || !p.gender || !(age >= 10 && age <= 100)) {
     const m = nutrition.macro_targets;
-    return { ...m, kcal: pyRound(m.protein * 4 + m.carbs * 4 + m.fat * 9), source: 'plan' };
+    const kcal = pyRound(m.protein * 4 + m.carbs * 4 + m.fat * 9);
+    // The safety gates hold here too (audit F2): the kidney answer or a
+    // skipped check caps the plan's protein, counted on the weight we know,
+    // else a reference weight. Carbs take up the kcal it frees.
+    const goalKnown = p.goal_weight_low_kg != null && p.goal_weight_high_kg != null ? (p.goal_weight_low_kg + p.goal_weight_high_kg) / 2 : null;
+    const ref = weight ?? goalKnown ?? (p.height_cm > 0 ? CAP_REF_BMI * (p.height_cm / 100) ** 2 : CAP_REF_KG);
+    const protein = capProtein(data, m.protein, ref, today);
+    if (protein >= m.protein) return { ...m, kcal, source: 'plan' };
+    return { ...m, protein, carbs: m.carbs + (m.protein - protein), kcal, gated: ['protein_cap'], source: 'plan' };
   }
   const hasGoal = p.goal_weight_low_kg != null && p.goal_weight_high_kg != null && p.goal_date;
   // The goal weight counts with or without a date (a reached goal never cuts).

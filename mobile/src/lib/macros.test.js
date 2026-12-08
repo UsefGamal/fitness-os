@@ -96,6 +96,33 @@ test('falls back to the plan band with no weight, or a silly age', () => {
   assert.equal(macroTargets(d, N, '2026-11-04').protein, 185);
 });
 
+test('audit F2: the protein cap holds on the plan fallback too', () => {
+  const no = Object.fromEntries(QUESTIONS.map((q) => [q.key, false]));
+  // Kidney "yes", a weigh-in but no birth date: capped on that weight.
+  const d = emptyData(content);
+  d.body_logs = [{ id: 1, log_date: '2026-11-04', weight_kg: 80 }];
+  const kidney = applyScreening(d, { ...no, kidney: true }, '2026-11-04');
+  const k = macroTargets(kidney, N, '2026-11-04');
+  assert.equal(k.source, 'plan');
+  assert.equal(k.protein, 96, '1.2 g x 80 kg');
+  assert.deepEqual(k.gated, ['protein_cap']);
+  assert.equal(k.kcal, macroTargets(d, N, '2026-11-04').kcal, 'carbs take up the freed kcal');
+  assert.equal(k.protein * 4 + k.carbs * 4 + k.fat * 9, k.kcal);
+  // Kidney "yes" with no weight at all: a height gives BMI 25, else 60 kg.
+  const bare = applyScreening(emptyData(content), { ...no, kidney: true }, '2026-11-04');
+  assert.equal(macroTargets(bare, N, '2026-11-04').protein, 72);
+  bare.profile = { height_cm: 180 };
+  assert.equal(macroTargets(bare, N, '2026-11-04').protein, 97, '1.2 x 81 kg (BMI 25 at 180 cm)');
+  // Skipped check, empty profile: capped, never the plan's 185 g.
+  const skipped = macroTargets(skipScreening(emptyData(content), '2026-11-04'), N, '2026-11-04');
+  assert.equal(skipped.protein, 72);
+  assert.deepEqual(skipped.gated, ['protein_cap']);
+  // No gate: the plan's band as before.
+  const clear = applyScreening(emptyData(content), no, '2026-11-04');
+  assert.equal(macroTargets(clear, N, '2026-11-04').protein, 185);
+  assert.equal(macroTargets(clear, N, '2026-11-04').gated, undefined);
+});
+
 test('works out real targets from the profile and the latest weigh-in', () => {
   const d = emptyData(content);
   d.profile = { height_cm: 180, date_of_birth: '1994-01-01', gender: 'male', activity_level: 'moderate', start_weight_kg: 90, goal_weight_low_kg: 80, goal_weight_high_kg: 82, goal_date: '2027-11-04' };

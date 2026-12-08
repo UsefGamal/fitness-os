@@ -8,7 +8,7 @@ import { ACTIVITY, DIRECTIONS, GAIN_SURPLUS, PROTEIN_G_PER_KG, goalIssues, macro
 import { activePlan } from '../lib/plan.js';
 import { weekView } from '../lib/schedule.js';
 import { JOBS, activityFor, settleSetup } from '../lib/setup.js';
-import { recheckForSex } from '../lib/safety.js';
+import { kcalHidden, recheckForSex } from '../lib/safety.js';
 import { content, useData } from '../store/useData.js';
 import { useToday } from '../store/today.js';
 
@@ -68,6 +68,9 @@ export default function Profile() {
   // A date that has passed is a note, not a block: the targets stay at a safe pace either way.
   const pastDate = Boolean(p.goal_date && p.goal_date <= today && (p.direction || 'lose') !== 'maintain');
   const safeDate = preview.source !== 'plan' ? safeGoalDate(preview) : null;
+  // Calories hidden (eating answer, or a skipped check): protein only, the
+  // same rule as Meals (audit F5). No kcal, BMR or deficit here either.
+  const hideKcal = kcalHidden(data);
 
   const save = (e) => {
     e.preventDefault();
@@ -80,16 +83,22 @@ export default function Profile() {
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
       <h1 className="page-title" style={{ marginTop: 4 }}>Profile</h1>
-      <p className="page-sub">Your stats set the daily calorie and macro targets.</p>
+      <p className="page-sub">{hideKcal ? t('profile.subNoKcal') : 'Your stats set the daily calorie and macro targets.'}</p>
 
       <section className="card">
         <div className="muted small">Daily target{preview.source === 'plan' ? ' (the plan\'s default until your profile is filled in and you log a weigh-in)' : ''}</div>
-        <div className="row" style={{ alignItems: 'baseline', gap: 6, margin: '4px 0 8px' }}>
-          <span className="hero-num">{preview.kcal}</span><span className="muted">kcal</span>
-        </div>
-        <div className="muted small">Protein {preview.protein} g · carbs {preview.carbs} g · fat {preview.fat} g · fiber {preview.fiber} g</div>
+        {hideKcal ? (
+          <div className="row" style={{ alignItems: 'baseline', gap: 6, margin: '4px 0 8px' }}>
+            <span className="hero-num">{preview.protein}</span><span className="muted">{t('profile.proteinDay')}</span>
+          </div>
+        ) : (
+          <div className="row" style={{ alignItems: 'baseline', gap: 6, margin: '4px 0 8px' }}>
+            <span className="hero-num">{preview.kcal}</span><span className="muted">kcal</span>
+          </div>
+        )}
+        <div className="muted small">{hideKcal ? t('profile.macrosNoKcal', preview) : `Protein ${preview.protein} g · carbs ${preview.carbs} g · fat ${preview.fat} g · fiber ${preview.fiber} g`}</div>
         {preview.gated?.length ? <div className="small safety-note">{preview.gated.map((g) => t(`safety.gate.${g}`)).join(' ')}</div> : null}
-        {preview.source !== 'plan' ? (
+        {preview.source !== 'plan' && !hideKcal ? (
           <details className="explain">
             <summary>{t('profile.how')}</summary>
         {preview.source !== 'plan' && preview.mode === 'maintain' ? <div className="muted small" style={{ marginTop: 8 }}>{t('profile.maintain', preview)}</div> : null}

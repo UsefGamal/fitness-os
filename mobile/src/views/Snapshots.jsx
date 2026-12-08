@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router';
 
 import Icon from '../components/Icon.jsx';
 import { dateTime } from '../lib/dates.js';
-import { ImportError, parseSnapshot, summarize } from '../lib/dataFile.js';
+import { ImportError, keepSafety, loosenedGates, parseSnapshot, summarize } from '../lib/dataFile.js';
 import { t } from '../lib/i18n.js';
 import { listSnapshots, readSnapshot } from '../store/snapshots.js';
 import { content, useData } from '../store/useData.js';
@@ -19,6 +19,7 @@ function when(at) {
 }
 
 export default function Snapshots() {
+  const data = useData((s) => s.data);
   const replaceAll = useData((s) => s.replaceAll);
   const navigate = useNavigate();
   const [list, setList] = useState(null);
@@ -43,9 +44,12 @@ export default function Snapshots() {
     }
   };
 
-  const restore = async () => {
+  // Like an import (P14-10, audit privacy F2): a snapshot that would switch
+  // off a safety limit this phone has on asks first, keeping them by default.
+  const loosened = picked ? loosenedGates(data, picked.data) : [];
+  const restore = async (keep = false) => {
     const c = summarize(picked.data);
-    const done = await replaceAll(picked.data, 'restore');
+    const done = await replaceAll(keep ? keepSafety(data, picked.data) : picked.data, 'restore');
     setPicked(null);
     if (!done) { setMsg(t('snap.noRoom')); return; }
     setMsg(t('snap.restored', { workouts: n(c.workouts, 'workout'), weighIns: n(c.weighIns, 'weighIn') }));
@@ -65,7 +69,19 @@ export default function Snapshots() {
           <div className="muted small">
             {t('snap.detail', { workouts: n(summarize(picked.data).workouts, 'workout'), sets: n(summarize(picked.data).sets, 'set'), weighIns: n(summarize(picked.data).weighIns, 'weighIn') })}
           </div>
-          <button type="button" className="btn" onClick={restore}>{t('snap.restore')}</button>
+          {loosened.length ? (
+            <div className="stack" style={{ gap: 6 }} role="group" aria-labelledby="snap-still-true">
+              <strong id="snap-still-true">{t('import.stillTrue')}</strong>
+              <div className="muted small">{t('snap.stillTrueNote')}</div>
+              <ul className="small" style={{ margin: 0, paddingInlineStart: 18 }}>
+                {loosened.map((g) => <li key={g}>{t(`import.gate.${g}`)}</li>)}
+              </ul>
+              <button type="button" className="btn" onClick={() => restore(true)}>{t('snap.keepSafety')}</button>
+              <button type="button" className="btn ghost" onClick={() => restore(false)}>{t('snap.useSnapSafety')}</button>
+            </div>
+          ) : (
+            <button type="button" className="btn" onClick={() => restore(false)}>{t('snap.restore')}</button>
+          )}
           <button type="button" className="btn ghost" onClick={() => setPicked(null)}>{t('common.cancel')}</button>
         </section>
       ) : null}
