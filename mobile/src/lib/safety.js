@@ -328,6 +328,15 @@ export function intervalGate(data, today) {
   return gateOn(data, 'beginner_only', today) || gateOn(data, 'needs_clearance', today) ? 'gentle' : null;
 }
 
+/** The data the Intervals screen checks its moves with: while sets are
+ * gentle (or held for the doctor note), jumps go too, as if "No jumping
+ * for now" were on (coach review, PR #305). Only for checking: never
+ * saved. */
+export function intervalSafetyData(data, today) {
+  if (!intervalGate(data, today) || lowImpact(data)) return data;
+  return { ...data, safety: { ...(data.safety || {}), low_impact: true } };
+}
+
 export function markClearanceSeen(data) {
   return { ...data, safety: { ...(data.safety || {}), clearance_seen: true } };
 }

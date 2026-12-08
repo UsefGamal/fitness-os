@@ -5,9 +5,9 @@ import Icon from '../components/Icon.jsx';
 import SafetyChanges from '../components/SafetyChanges.jsx';
 import Sheet, { useCloseSheet } from '../components/Sheet.jsx';
 import { entryFor, photoSrc, thumbOf } from '../lib/catalogue.js';
-import { gentleIntervals, intervalLines, moveAt, workBefore, MAX_MOVES, movePool, nextMove, PHASE_LABEL, presetMoves, roundsDone, toggleMove } from '../lib/intervals.js';
+import { gentleIntervals, gentlerThan, intervalLines, plainName, moveAt, workBefore, MAX_MOVES, movePool, nextMove, PHASE_LABEL, presetMoves, roundsDone, toggleMove } from '../lib/intervals.js';
 import { todayISO } from '../lib/dates.js';
-import { intervalGate, markClearanceSeen, safeMoves } from '../lib/safety.js';
+import { intervalGate, intervalSafetyData, markClearanceSeen, safeMoves } from '../lib/safety.js';
 import { allowedFor, safetyRules } from '../lib/exerciseSafety.js';
 import { clock, INTERVAL_PRESETS, intervalSteps, normalizeIntervals, totalSeconds } from '../lib/training.js';
 import { useCatalogue } from '../store/catalogue.js';
@@ -62,12 +62,23 @@ function SetUp() {
   // checked; beginner_only or needs_clearance makes every set gentler.
   const gate = intervalGate(data, todayISO());
   const gentle = gate !== null;
-  const shown = (p) => (gentle ? gentleIntervals(p) : p);
+  // Gentle sets drop the jumps too, as "No jumping for now" would (coach
+  // review): checked with low_impact on, never saved.
+  const checkData = intervalSafetyData(data, todayISO());
+  // A preset the cap changes loses its old numbers: "HIIT, gentler", not
+  // "HIIT 45/15" over a 30/30 line.
+  const nameOf = (p) => (gentle && gentlerThan(p) ? t('intervals.gentlerName', { name: plainName(p.label) }) : p.label);
+  const shown = (p) => (gentle ? { ...gentleIntervals(p), label: nameOf(p) } : p);
+  const metaOf = (p) => {
+    if (!gentle || !(shown(p).rest > 0)) return p.note;
+    const g = shown(p);
+    return g.sets > 1 ? t('intervals.gentleMetaSets', { work: g.work, rest: g.rest, sets: g.sets, rounds: g.rounds }) : t('intervals.gentleMeta', { work: g.work, rest: g.rest });
+  };
   // ?preset=tabata opens with that preset picked (the 8 PM session links here).
   const [config, setConfig] = useState(() => shown(INTERVAL_PRESETS.find((p) => p.key === params.get('preset')) || INTERVAL_PRESETS[0]));
   // The preset's moves go through the safety check like a plan day (no
   // jumping, pregnancy, knee, ankle): a jump becomes its low-impact version.
-  const safePreset = (key) => safeMoves(data, presetMoves(T, key), todayISO(), SWAPS);
+  const safePreset = (key) => safeMoves(checkData, presetMoves(T, key), todayISO(), SWAPS);
   const [first] = useState(() => safePreset(config.key));
   const [moves, setMoves] = useState(first.moves);
   const [changes, setChanges] = useState(first.changes);
@@ -77,7 +88,7 @@ function SetUp() {
   const total = totalSeconds(steps);
   const pickPreset = (p) => { const safe = safePreset(p.key); setConfig(shown(p)); setMoves(safe.moves); setChanges(safe.changes); };
   const lowImpact = new Set(changes.filter((c) => c.low_impact && moves.includes(c.to)).map((c) => c.to));
-  const rules = safetyRules(data, todayISO(), T.safety_swaps, null);
+  const rules = safetyRules(checkData, todayISO(), T.safety_swaps, null);
   const unsafe = (m) => !allowedFor(rules, m);
   const custom = (field) => (v) => setConfig((c) => ({ ...c, key: 'custom', label: 'Custom intervals', note: '', [field]: v }));
   const start = () => {
@@ -92,7 +103,7 @@ function SetUp() {
       <div className="list">
         {INTERVAL_PRESETS.map((p) => (
           <button key={p.key} type="button" className="list-row" aria-pressed={config.key === p.key} onClick={() => pickPreset(p)}>
-            <div className="grow"><div>{p.label}</div><div className="meta">{gentle && shown(p).rest > 0 ? t('intervals.gentleMeta', { work: shown(p).work, rest: shown(p).rest }) : p.note} · {clock(totalSeconds(intervalSteps(shown(p))))}</div></div>
+            <div className="grow"><div>{nameOf(p)}</div><div className="meta">{metaOf(p)} · {clock(totalSeconds(intervalSteps(shown(p))))}</div></div>
             <span className={`check${config.key === p.key ? ' on' : ''}`}>{config.key === p.key ? <Icon name="check" /> : null}</span>
           </button>
         ))}
@@ -122,12 +133,15 @@ function SetUp() {
         <div className="row"><Num label="Work" unit="s" value={config.work} onChange={custom('work')} /><Num label="Rest" unit="s" value={config.rest} onChange={custom('rest')} /><Num label="Rounds" value={config.rounds} onChange={custom('rounds')} /></div>
         <div className="row"><Num label="Sets" value={config.sets} onChange={custom('sets')} /><Num label="Between sets" unit="s" value={config.setRest} onChange={custom('setRest')} /></div>
         <div className="row"><Num label="Warm-up" unit="s" value={config.warmup} onChange={custom('warmup')} /><Num label="Cool-down" unit="s" value={config.cooldown} onChange={custom('cooldown')} /></div>
+        {gentle && (clean.work !== Number(config.work) || clean.rest !== Number(config.rest) || clean.setRest !== Number(config.setRest)) ? (
+          <div className="small intervals-capped" role="note"><Icon name="info" className="icon" /> <span>{t('intervals.gentleCapped', { work: clean.work, rest: clean.rest })}</span></div>
+        ) : null}
         <div className="muted small">{clean.sets > 1 ? `${clean.sets} sets of ` : ''}{clean.rounds} × {clean.work} s work{clean.rest ? ` / ${clean.rest} s rest` : ''} · {clock(total)} in total</div>
       </section>
       <p className="muted small" style={{ margin: '0 4px 12px' }}>{t('intervals.savedNote')}</p>
       {gate === 'clearance' ? (
         <section className="card stack intervals-gate" role="note">
-          <div className="row"><Icon name="alert" className="icon" /> <span><strong>{t('intervals.clearance')}</strong> <span className="muted">{t('intervals.clearanceWhy')}</span></span></div>
+          <div className="row intervals-gate-text"><Icon name="alert" className="icon" /> <span><strong>{t('intervals.clearance')}</strong> <span className="muted">{t('intervals.clearanceWhy')}</span></span></div>
           <button type="button" className="btn secondary" onClick={() => update(markClearanceSeen)}>{t('intervals.clearanceDone')}</button>
         </section>
       ) : (

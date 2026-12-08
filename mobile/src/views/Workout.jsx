@@ -539,7 +539,7 @@ export default function Workout() {
             {build.filter((b) => b.status !== 'keep').map((b) => (
               <div key={b.orig} className="small">
                 {b.status === 'swap' ? <>{b.name} <span className="muted">→</span> <strong>{b.to.name}</strong></> : null}
-                {b.status === 'none' ? <>{b.name} <span className="muted">· {b.limited ? t('build.noneSafe') : 'no match without more equipment, skip it or do it as planned'}</span></> : null}
+                {b.status === 'none' ? <>{b.name} <span className="muted">· {b.limited ? t('build.noneSafe') : t('build.none')}</span></> : null}
                 {b.status === 'unknown' ? <span className="muted">{b.name} · kept (can't tell its equipment)</span> : null}
               </div>
             ))}
@@ -1091,7 +1091,7 @@ export default function Workout() {
                 <Icon name="chev" className="icon chev" />
               </button>
             ))}
-            {!swapOptions.length ? <div className="list-row muted">{swapAllBlocked() ? t('swap.noneSafe', { name: ex.name }) : 'No close matches in the exercise library.'}</div> : null}
+            {!swapOptions.length ? <div className="list-row muted">{swapAllBlocked() ? t('swap.noneSafe', { name: ex.name }) : t('swap.none')}</div> : null}
           </div>
         </Sheet>
       ) : null}

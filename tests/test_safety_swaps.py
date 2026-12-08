@@ -93,3 +93,19 @@ def test_nothing_supine_is_kept_in_pregnancy():
     assert lying
     for m in lying:
         assert m in SWAPS["pregnancy"], m
+
+
+def test_review_panel_swaps():
+    """The review panel's calls on PR #305: hanging, lying face up and
+    pubic-joint load go in pregnancy; loaded overhead goes for a shoulder;
+    the Copenhagen lever goes for a knee."""
+    want = {
+        "pregnancy": {"Pull-up": "Lat Pulldown", "Chin-up": "Lat Pulldown",
+                      "Inverted Row": "Seated Cable Row", "Copenhagen Plank": "Side Plank"},
+        "shoulder": {"1-Arm Overhead Cable Extension": "Triceps Pushdown"},
+        "knee": {"Copenhagen Plank": "Side Plank"},
+    }
+    for limit, pairs in want.items():
+        for name, first in pairs.items():
+            assert SWAPS[limit][name][0] == first, f"{limit}: {name}"
+            assert name not in FINE[limit]

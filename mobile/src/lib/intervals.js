@@ -116,3 +116,16 @@ export function gentleIntervals(config) {
   const sets = Number(config.sets) || 1;
   return { ...config, work, rest: Math.max(Number(config.rest) || 0, work), setRest: sets > 1 ? Math.max(Number(config.setRest) || 0, GENTLE_SET_REST_S) : config.setRest, gentle: true };
 }
+
+/** Does the gentle cap change this preset's work or rest? (Tabata and
+ * HIIT 45/15 do; HIIT 30/30 and EMOM don't.) */
+export function gentlerThan(preset) {
+  const g = gentleIntervals(preset);
+  return g.work !== Number(preset.work) || g.rest !== Number(preset.rest);
+}
+
+/** A preset's name without the numbers it no longer runs: "HIIT 45/15"
+ * -> "HIIT", for the "HIIT, gentler" label. */
+export function plainName(label) {
+  return String(label || '').replace(/\s*\d+\s*\/\s*\d+\s*$/, '');
+}

@@ -7,9 +7,9 @@ export const WHATS_NEW = [
   {
     version: '1.1.109',
     items: [
-      { icon: 'heart', text: 'Swaps keep your safety limits: no jumps with No jumping on, nothing that loads a sore spot, no expert moves for beginners.' },
+      { icon: 'heart', text: 'Swaps keep your safety limits: no jumps, nothing that loads a sore spot, no advanced moves before you\'re ready.' },
       { icon: 'heart', text: 'More moves are swapped for an injury or pregnancy, like Hollow Hold, Goblet Squat, Chair Dip, Chin-up and Easy Run.' },
-      { icon: 'timer', text: 'Intervals follow your safety check too: gentler rounds, and a doctor note first when the check suggests one.' },
+      { icon: 'timer', text: 'Intervals follow your safety check too: gentler rounds with no jumps, and a doctor note first when the check suggests one.' },
       { icon: 'check', text: 'Bodyweight home moves like Walking Lunge no longer ask you to add kg.' },
     ],
   },

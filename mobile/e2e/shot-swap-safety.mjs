@@ -47,22 +47,54 @@ const SHOTS = [
     await p.getByRole('button', { name: /^Swap .* for a similar exercise$/ }).first().click();
     await p.waitForTimeout(600);
   }],
+  // Every close match is a jump: the sheet says nothing fits the limits.
+  ['2b-swap-sheet-nothing-fits', '/workout', (d) => limits({ low_impact: true })(startRoutine(d, CONTENT, 'circuit-20', '2026-11-04')), async (p) => {
+    if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('.list').last().locator('a, button').first().click();
+    await p.getByRole('button', { name: /^Start / }).first().click();
+    await p.locator('.ex-card.collapsed', { hasText: 'Mountain Climbers' }).first().click();
+    await p.locator('.tbtn[aria-haspopup="dialog"]').first().click();
+    await p.getByRole('button', { name: en['workout.swap'], exact: true }).click();
+    await p.waitForTimeout(800);
+  }],
+  // The native "Swap for" picker, opened out as a list so it can be seen.
+  ['3b-plan-swap-picker-shoulder', '/plan', (d) => limits({ injury_areas: ['shoulder'] })(d), async (p) => {
+    await p.getByRole('button', { name: en['plan.edit'], exact: true }).first().click();
+    await p.waitForTimeout(800);
+    const sel = p.locator('.ex-card', { hasText: 'DB Chest Press' }).locator('select').first();
+    await sel.evaluate((el) => { el.setAttribute('size', '12'); el.style.height = 'auto'; });
+    await sel.scrollIntoViewIfNeeded();
+    await p.evaluate(() => window.scrollBy(0, 120));
+  }],
   ['5-intervals-doctor-note', '/intervals', limits(heart), async (p) => {
     await p.getByRole('button', { name: en['intervals.clearanceDone'] }).scrollIntoViewIfNeeded();
   }],
   ['6-intervals-gentle', '/intervals', limits({ ...heart, clearance_seen: true }), null],
+  ['7-intervals-gentle-moves', '/intervals', limits({ ...heart, clearance_seen: true }), async (p) => {
+    await p.getByText(en['intervals.moves']).first().scrollIntoViewIfNeeded();
+    await p.evaluate(() => window.scrollBy(0, 200));
+  }],
+  // Work typed as 60: the Adjust card says it runs as 30 and why.
+  ['8-intervals-gentle-adjust', '/intervals', limits({ ...heart, clearance_seen: true }), async (p) => {
+    const work = p.getByLabel(/^Work/).first();
+    await work.fill('60');
+    await work.blur();
+    await p.getByText(/^Runs as/).scrollIntoViewIfNeeded();
+    await p.evaluate(() => window.scrollBy(0, 150));
+  }],
 ];
 
 for (const width of [360, 412]) {
   for (const theme of ['dark', 'light']) {
-    for (const [name, route, data, act] of SHOTS) {
-      const ctx = await browser.newContext({ viewport: { width, height: 800 }, deviceScaleFactor: 2, hasTouch: true, reducedMotion: 'reduce', colorScheme: theme });
+    for (const [name, route, data, act] of SHOTS.filter(([n]) => !process.env.ONLY || n.startsWith(process.env.ONLY))) {
+      const ctx = await browser.newContext({ viewport: { width, height: 800 }, deviceScaleFactor: 3, hasTouch: true, reducedMotion: 'reduce', colorScheme: theme });
       await ctx.clock.setFixedTime(new Date('2026-11-06T07:00:00Z'));
       const d = data(harnessPerson());
       d.settings = { ...d.settings, theme };
       await ctx.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ['fitness-os-data-v1', JSON.stringify(d)]);
       await ctx.addInitScript(() => {
-        const put = () => { const s = document.createElement('style'); s.textContent = ':root{--sat:32px!important;--sab:48px!important}.fanfare,.popup-dim,.intro,.toast{display:none!important}'; document.head.append(s); };
+        const put = () => { const s = document.createElement('style'); s.textContent = ':root{--sat:32px!important;--sab:48px!important}.fanfare,.popup-dim,.intro,.toast{display:none!important}'
+          // The phone's status and nav bars, painted so text under them shows.
+          + 'html::before,html::after{content:"";position:fixed;left:0;right:0;z-index:2147483647;pointer-events:none;background:rgba(200,0,80,.45)}html::before{top:0;height:32px}html::after{bottom:0;height:48px}'; document.head.append(s); };
         if (document.head) put(); else document.addEventListener('DOMContentLoaded', put);
       });
       const page = await ctx.newPage();

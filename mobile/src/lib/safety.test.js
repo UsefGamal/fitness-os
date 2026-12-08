@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { emptyData } from './data.js';
 import { macroTargets, saveProfile } from './macros.js';
 import {
-  intervalGate,
+  intervalGate, intervalSafetyData,
   GATES, SKIP_GATES, PROTEIN_CAP_G_PER_KG, QUESTIONS, SCREEN_VERSION, allowedDirections, answeredAll, applyScreening, capProtein,
   celebratesWeightLoss, gateOn, gentleDay, gentleRir, gatesOn, isMinorNow, kcalHidden, markClearanceSeen, needsScreening, safeMode,
   NURSING_KCAL, focusAfterJumps, lowImpact, questionsFor, recheckForSex, safeDay, safeMoves, setLowImpact, swapLimits, unsafeFor, screeningResult, screeningState, setHide, showClearance, skipScreening,
@@ -365,4 +365,15 @@ test('intervals: the doctor note blocks hard intervals, then gentle ones (Q187)'
   // A skipped check has its own banner: gentle, not blocked.
   assert.equal(intervalGate({ safety: { screen_version: 1, skipped: true, gates: { needs_clearance: true, beginner_only: true } } }, '2026-12-08'), 'gentle');
   assert.equal(intervalGate({ safety: { screen_version: 1, gates: {} } }, '2026-12-08'), null);
+});
+
+test('intervals: gentle sets take jumps away too, without saving the switch', () => {
+  const swaps = content.training.safety_swaps.swaps;
+  const heart = { safety: { screen_version: 1, clearance_seen: true, gates: { needs_clearance: true } } };
+  const checked = intervalSafetyData(heart, TODAY);
+  assert.equal(lowImpact(checked), true);
+  assert.equal(lowImpact(heart), false);
+  assert.ok(!safeMoves(checked, ['Jump Squat'], TODAY, swaps).moves.includes('Jump Squat'));
+  const plain = { safety: { screen_version: 1, gates: {} } };
+  assert.equal(intervalSafetyData(plain, TODAY), plain);
 });

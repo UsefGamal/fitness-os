@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { gentleIntervals, GENTLE_WORK_S, intervalLines, intervalLog, MAX_MOVES, moveAt, movePool, nextMove, presetMoves, roundsDone, toggleMove, workBefore } from './intervals.js';
+import { gentleIntervals, gentlerThan, GENTLE_WORK_S, plainName, intervalLines, intervalLog, MAX_MOVES, moveAt, movePool, nextMove, presetMoves, roundsDone, toggleMove, workBefore } from './intervals.js';
 import { content } from './testContent.js';
 import { INTERVAL_PRESETS, intervalSteps } from './training.js';
 
@@ -91,4 +91,15 @@ test('gentle intervals: short work, as much rest, a minute between sets (Q187)',
   // A hard custom set is softened the same way.
   const c = gentleIntervals({ work: 90, rest: 10, rounds: 5, sets: 1, setRest: 0 });
   assert.deepEqual([c.work, c.rest, c.setRest], [30, 30, 0]);
+});
+
+test('gentle labels: only presets the cap changes, without their old numbers', () => {
+  const by = Object.fromEntries(INTERVAL_PRESETS.map((p) => [p.key, p]));
+  assert.equal(gentlerThan(by.tabata), true);
+  assert.equal(gentlerThan(by.hiit45), true);
+  assert.equal(gentlerThan(by.hiit), false);
+  assert.equal(gentlerThan(by.emom), false);
+  assert.equal(plainName('HIIT 45/15'), 'HIIT');
+  assert.equal(plainName('Tabata'), 'Tabata');
+  assert.equal(plainName(undefined), '');
 });

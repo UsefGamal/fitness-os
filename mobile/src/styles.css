@@ -1900,3 +1900,10 @@ details.warm-more[open] { padding-bottom: 16px; }
 .typed-line { position: relative; margin: 8px 0 0; font-size: calc(var(--fs-body) * var(--ts)); line-height: 1.4; color: var(--text); }
 .typed-ghost { visibility: hidden; }
 .typed-text { position: absolute; inset: 0; }
+
+/* Intervals: the doctor note's icon sits by its first line, and the gentle
+   cap line in Adjust (PR #305 review). */
+.intervals-gate-text { align-items: flex-start; }
+.intervals-gate-text .icon { flex: none; margin-top: 2px; }
+.intervals-capped { display: flex; gap: 6px; align-items: flex-start; color: var(--text); }
+.intervals-capped .icon { flex: none; margin-top: 2px; }

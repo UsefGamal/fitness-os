@@ -184,6 +184,15 @@ const eightWeeks = (d) => {
   const extra = Array.from({ length: 8 }, (_, i) => ({ id: 9000 + i, log_date: `2026-09-${String(2 + i * 3).padStart(2, '0')}`, workout_type: 'gym', started_at: null, finished_at: `2026-09-${String(2 + i * 3).padStart(2, '0')}T08:00:00`, sets: [], block_id: id }));
   return { ...d, program: { ...d.program, blocks }, workouts: [...extra, ...d.workouts.map((w) => ({ ...w, block_id: id }))] };
 };
+// Mountain Climbers and its closest catalogue matches (free-exercise-db
+// fields the swap sheet reads): every match is a jump.
+const climber = (id, name, equipment, force, secondary) => ({ id, name, level: 'beginner', equipment, category: 'plyometrics', force, mechanic: 'compound', primary: ['quadriceps'], secondary });
+const CLIMBER_CATALOGUE = [
+  climber('Mountain_Climbers', 'Mountain Climbers', null, 'pull', ['chest', 'hamstrings', 'shoulders']),
+  climber('Star_Jump', 'Star Jump', 'body only', 'push', ['calves', 'glutes', 'hamstrings', 'shoulders']),
+  climber('Quick_Leap', 'Quick Leap', 'other', 'push', ['calves', 'hamstrings']),
+  climber('Rocket_Jump', 'Rocket Jump', 'body only', 'push', ['calves', 'hamstrings']),
+];
 const noJumps = (d) => ({ ...d, safety: { ...(d.safety || SCREENED), low_impact: true } });
 const withKnee = (d) => ({ ...d, safety: { ...(d.safety || SCREENED), injury_areas: ['knee'] } });
 const gated = (d) => ({ ...d, safety: { ...SCREENED, gates: { ...SCREENED.gates, no_deficit: true, protein_cap: true, beginner_only: true, needs_clearance: true } } });
@@ -554,6 +563,26 @@ export const STATES = [
       await p.locator('.tbtn[aria-haspopup="dialog"]').first().click();
       await btnNamed(p, en['workout.swap']).click();
     },
+  },
+  // Every close match breaks a limit: the sheet says so instead of "no
+  // close matches" (Mountain Climbers' neighbours are all jumps). A small
+  // catalogue stands in for the bundled one, which preview doesn't serve.
+  {
+    name: 'sheet: swap, nothing fits the limits',
+    route: '/workout',
+    data: (d) => noJumps(onRoutine('circuit-20')(d)),
+    act: async (p) => {
+      await p.route('**/exercise-db/index.json', (r) => r.fulfill({ json: { exercises: CLIMBER_CATALOGUE } }));
+      await p.reload();
+      await p.waitForTimeout(700);
+      // A timed circuit has no kg cell for startSession to wait on.
+      if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('.list').last().locator('a, button').first().click();
+      await p.getByRole('button', { name: /^Start / }).first().click();
+      await p.locator('.ex-card.collapsed', { hasText: 'Mountain Climbers' }).first().click();
+      await p.locator('.tbtn[aria-haspopup="dialog"]').first().click();
+      await btnNamed(p, en['workout.swap']).click();
+    },
+    check: (p) => p.getByText(en['swap.noneSafe'].replace('{name}', 'Mountain Climbers')).waitFor(),
   },
   { name: 'plan: edit with limits', route: '/plan', data: (d) => noJumps(withKnee(d)), act: (p) => btnNamed(p, en['plan.edit']).first().click(), check: (p) => p.getByText(/Swap for/).first().waitFor() },
   // Minimalist pass (PR 8): a restore that would drop an injury area asks

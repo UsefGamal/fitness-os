@@ -128,3 +128,92 @@ test('nothing to judge: no rules or no name is allowed', () => {
   assert.equal(blockedBy(null, 'Back Squat'), null);
   assert.equal(blockedBy(rules({ areas: ['knee'] }), ''), null);
 });
+
+// Review panel on PR #305 (coach probes on the 876-entry catalogue).
+const P = {
+  smithRow: cat('Smith Machine Bent Over Row', 'beginner', 'machine', 'strength', ['middle back'], { force: 'pull' }),
+  inclineRow: cat('Dumbbell Incline Row', 'beginner', 'dumbbell', 'strength', ['middle back'], { force: 'pull', instructions: ['Lie face down on an incline bench with a dumbbell in each hand.'] }),
+  tbar: cat('T-Bar Row with Handle', 'beginner', 'barbell', 'strength', ['middle back'], { force: 'pull' }),
+  longBar: cat('One-Arm Long Bar Row', 'beginner', 'barbell', 'strength', ['middle back'], { force: 'pull' }),
+  benchMidRow: cat('Straight Bar Bench Mid Rows', 'beginner', 'barbell', 'strength', ['middle back'], { force: 'pull' }),
+  kbRow: cat('Two-Arm Kettlebell Row', 'intermediate', 'kettlebells', 'strength', ['middle back'], { force: 'pull', instructions: ['Bend your knees slightly and then push your butt out as you bend over to get in the starting position.'] }),
+  oneArmRow: cat('One-Arm Dumbbell Row', 'beginner', 'dumbbell', 'strength', ['middle back'], { force: 'pull', instructions: ['Place the right leg on the bench, bend your torso forward and place your right hand on the other end of the bench.'] }),
+  midRow: cat('Bodyweight Mid Row', 'intermediate', 'other', 'strength', ['middle back'], { force: 'pull', instructions: ['Take a grip on a pull-up apparatus. From a hanging position, tuck your knees.'] }),
+  pullups: cat('Pullups', 'beginner', 'body only', 'strength', ['lats'], { force: 'pull' }),
+  chins: cat('Mixed Grip Chin', 'intermediate', 'other', 'strength', ['middle back'], { force: 'pull' }),
+  chinStretch: cat('Chin To Chest Stretch', 'beginner', 'body only', 'stretching', ['neck'], { force: 'static' }),
+  rackPull: cat('Rack Pulls', 'intermediate', 'barbell', 'powerlifting', ['lower back'], { force: 'pull' }),
+  pushPress: cat('Double Kettlebell Push Press', 'intermediate', 'kettlebells', 'strength', ['shoulders']),
+  highPull: cat('Kettlebell Sumo High Pull', 'intermediate', 'kettlebells', 'strength', ['traps'], { force: 'pull' }),
+  pulleyRow: cat('Kneeling High Pulley Row', 'beginner', 'cable', 'strength', ['lats'], { force: 'pull' }),
+  ohSquat: cat('One-Arm Overhead Kettlebell Squats', 'intermediate', 'kettlebells', 'strength', ['quadriceps']),
+  thruster: cat('Kettlebell Thruster', 'intermediate', 'kettlebells', 'strength', ['shoulders']),
+  neckPress: cat('Neck Press', 'intermediate', 'barbell', 'strength', ['chest']),
+  plyoPush: cat('Plyo Push-up', 'beginner', 'body only', 'plyometrics', ['chest']),
+  plyoKb: cat('Plyo Kettlebell Pushups', 'intermediate', 'kettlebells', 'strength', ['chest']),
+  depthPush: cat('Incline Push-Up Depth Jump', 'beginner', 'body only', 'plyometrics', ['chest']),
+  inclineDb: cat('Incline Dumbbell Press', 'beginner', 'dumbbell', 'strength', ['chest'], { instructions: ['Lie back on an incline bench with a dumbbell in each hand.'] }),
+  smithSquat: cat('Smith Machine Squat', 'beginner', 'machine', 'strength', ['quadriceps']),
+  weightedSquat: cat('Weighted Squat', 'intermediate', 'other', 'strength', ['quadriceps']),
+  kbFront: cat('Front Squats With Two Kettlebells', 'intermediate', 'kettlebells', 'strength', ['quadriceps']),
+  renegade: cat('Alternating Renegade Row', 'expert', 'kettlebells', 'strength', ['middle back'], { force: 'pull' }),
+  getUp: cat('Kettlebell Turkish Get-Up (Squat style)', 'intermediate', 'kettlebells', 'strength', ['shoulders']),
+  goblet: cat('Goblet Squat', 'beginner', 'kettlebells', 'strength', ['quadriceps']),
+  bike: cat('Bicycling, Stationary', 'beginner', 'machine', 'cardio', ['quadriceps']),
+  recumbent: cat('Recumbent Bike', 'beginner', 'machine', 'cardio', ['quadriceps']),
+  rower: cat('Rowing, Stationary', 'intermediate', 'machine', 'cardio', ['quadriceps']),
+  stepMill: cat('Step Mill', 'intermediate', 'machine', 'cardio', ['quadriceps']),
+};
+const blocked = (r, e) => !allowedFor(r, e.name, e);
+
+test('pregnancy: bent-over, face-down incline and hanging rows go; supported rows stay', () => {
+  const r = rules({ pregnant: true });
+  for (const e of [P.smithRow, P.inclineRow, P.tbar, P.longBar, P.benchMidRow, P.kbRow, P.midRow, P.pullups, P.chins]) assert.ok(blocked(r, e), e.name);
+  for (const e of [P.oneArmRow, P.pulleyRow, P.chinStretch, P.inclineDb]) assert.ok(!blocked(r, e), e.name);
+});
+
+test('pregnancy: rack pulls, push press, high pulls, overhead squats and thrusters go', () => {
+  const r = rules({ pregnant: true });
+  for (const e of [P.rackPull, P.pushPress, P.highPull, P.ohSquat, P.thruster, P.smithSquat]) assert.ok(blocked(r, e), e.name);
+});
+
+test('pregnancy: the plan swaps for hanging, face-up and pubic-load moves', () => {
+  const r = rules({ pregnant: true });
+  for (const n of ['Pull-up', 'Chin-up', 'Inverted Row', 'Copenhagen Plank']) assert.equal(blockedBy(r, n), 'pregnancy', n);
+  for (const n of ['Lat Pulldown', 'NG Lat Pulldown', 'Seated Cable Row', 'Side Plank']) assert.ok(allowedFor(r, n), n);
+});
+
+test('shoulder: neck press and plyo push-ups go; incline dumbbell press stays', () => {
+  const r = rules({ areas: ['shoulder'] });
+  for (const e of [P.neckPress, P.plyoPush, P.plyoKb, P.depthPush]) assert.equal(blockedBy(r, e.name, e), 'shoulder', e.name);
+  assert.ok(!blocked(r, P.inclineDb));
+  assert.equal(blockedBy(r, '1-Arm Overhead Cable Extension'), 'shoulder');
+  assert.ok(allowedFor(r, 'Triceps Pushdown'));
+});
+
+test('elbow and wrist: plyo push-ups land on the wrists', () => {
+  const r = rules({ areas: ['elbow_wrist'] });
+  for (const e of [P.plyoPush, P.plyoKb, P.depthPush]) assert.ok(blocked(r, e), e.name);
+});
+
+test('lower back: smith and loaded squats, renegade rows and get-ups go; goblet squat stays', () => {
+  const r = rules({ areas: ['lower_back'] });
+  for (const e of [P.smithSquat, P.weightedSquat, P.kbFront, P.renegade, P.getUp, P.smithRow]) assert.ok(blocked(r, e), e.name);
+  assert.ok(!blocked(r, P.goblet));
+});
+
+test('hip: thrusters go', () => {
+  assert.ok(blocked(rules({ areas: ['hip'] }), P.thruster));
+});
+
+test('knee: exercise bikes and rowing machines stay, like Easy Bike and Easy Row', () => {
+  const r = rules({ areas: ['knee'] });
+  for (const e of [P.bike, P.recumbent, P.rower]) assert.ok(!blocked(r, e), e.name);
+  assert.ok(blocked(r, P.stepMill));
+  assert.equal(blockedBy(r, 'Copenhagen Plank'), 'knee');
+  assert.ok(allowedFor(r, 'Side Plank'));
+});
+
+test('ankle: the step mill goes', () => {
+  assert.ok(blocked(rules({ areas: ['ankle'] }), P.stepMill));
+});
