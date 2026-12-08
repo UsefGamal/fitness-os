@@ -540,6 +540,22 @@ export const STATES = [
   { name: 'safety: no jumps on', route: '/settings/safety', data: noJumps, check: (p) => p.locator('[aria-pressed="true"]', { hasText: en['safety.lowImpact'] }).waitFor() },
   { name: 'plan: jump swapped', route: '/plan', data: (d) => noJumps(onRoutine('circuit-20')(d)), act: (p) => p.locator('.week-day').nth(4).click(), check: (p) => p.locator('.ex-row .chip', { hasText: en['safety.lowImpactSwap'] }).first().waitFor() },
   { name: 'intervals: hiit low impact', route: '/intervals', data: noJumps, check: (p) => p.locator('.list-row .chip', { hasText: en['safety.lowImpactSwap'] }).first().waitFor() },
+  // Swap safety (audit C-F1-F3, Q187): Intervals holds hard sets back
+  // until the doctor note is answered, then runs gentler rounds; the swap
+  // places read the person's limits (knee + no jumping here).
+  { name: 'intervals: doctor note first', route: '/intervals', data: gated, check: (p) => p.getByRole('button', { name: en['intervals.clearanceDone'] }).waitFor() },
+  { name: 'intervals: gentle rounds', route: '/intervals', data: (d) => ({ ...gated(d), safety: { ...gated(d).safety, clearance_seen: true } }), check: (p) => p.getByText(en['intervals.gentle']).waitFor() },
+  {
+    name: 'sheet: swap with limits',
+    route: '/workout',
+    data: (d) => noJumps(withKnee(d)),
+    act: async (p) => {
+      await startSession(p);
+      await p.locator('.tbtn[aria-haspopup="dialog"]').first().click();
+      await btnNamed(p, en['workout.swap']).click();
+    },
+  },
+  { name: 'plan: edit with limits', route: '/plan', data: (d) => noJumps(withKnee(d)), act: (p) => btnNamed(p, en['plan.edit']).first().click(), check: (p) => p.getByText(/Swap for/).first().waitFor() },
   // Minimalist pass (PR 8): a restore that would drop an injury area asks
   // first, the Safety card lists areas on their own, and a stretch
   // cool-down finished with Save to History.

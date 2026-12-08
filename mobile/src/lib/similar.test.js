@@ -87,4 +87,7 @@ test('swap picks: closest or by group, never what the day already has', async ()
   // No catalogue entry: a group still lists something; no group lists nothing.
   assert.deepEqual(swapPicks(null, list, { group: 'chest' }).map((x) => x.id), ['bench', 'db', 'push']);
   assert.deepEqual(swapPicks(null, list), []);
+  // The person's limits leave entries out before the list is cut.
+  assert.deepEqual(swapPicks(bench, list, { limit: 1, allow: (x) => x.id !== 'db' }).map((x) => x.id), ['push']);
+  assert.deepEqual(swapPicks(bench, list, { group: 'back', allow: (x) => x.id !== 'row' }).map((x) => x.id), ['pd']);
 });

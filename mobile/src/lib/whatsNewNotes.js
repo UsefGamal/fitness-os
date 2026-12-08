@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.109',
+    items: [
+      { icon: 'heart', text: 'Swaps keep your safety limits: no jumps with No jumping on, nothing that loads a sore spot, no expert moves for beginners.' },
+      { icon: 'heart', text: 'More moves are swapped for an injury or pregnancy, like Hollow Hold, Goblet Squat, Chair Dip, Chin-up and Easy Run.' },
+      { icon: 'timer', text: 'Intervals follow your safety check too: gentler rounds, and a doctor note first when the check suggests one.' },
+      { icon: 'check', text: 'Bodyweight home moves like Walking Lunge no longer ask you to add kg.' },
+    ],
+  },
+  {
     version: '1.1.107',
     items: [
       { icon: 'info', text: 'Under the hood: newer Android building blocks (Capacitor 9). Everything should work the same.' },

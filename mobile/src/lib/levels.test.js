@@ -50,3 +50,9 @@ test('exercises already in the session are skipped, and the list is capped', () 
   assert.equal(r.length, 2);
   assert.equal(r.some((x) => x.entry.id === 'pushup'), false);
 });
+
+test('the person\'s limits leave options out before the cap', () => {
+  const r = swapOptions(bench, all, { allow: (x) => x.id !== 'pushup', limit: 50 });
+  assert.equal(r.some((x) => x.entry.id === 'pushup'), false);
+  assert.ok(r.length > 0);
+});

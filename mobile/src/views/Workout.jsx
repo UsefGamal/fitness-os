@@ -20,7 +20,7 @@ import { isRecoveryWeek, recoveryDay, withoutRecovery } from '../lib/recovery.js
 import { afterComeback, comeback, comebackTarget } from '../lib/comeback.js';
 import { activePlan } from '../lib/plan.js';
 import { BARS, isBarbell, plateText, platesPerSide, warmupSets } from '../lib/plates.js';
-import { fixedStep, holdRange, isBodyweight, progressionTarget, RPE_CHOICES, stepFor } from '../lib/progression.js';
+import { bodyweightFor, fixedStep, holdRange, progressionTarget, RPE_CHOICES, stepFor } from '../lib/progression.js';
 import { stepCount, stepKg } from '../lib/setStep.js';
 import { neighbours } from '../lib/progressions.js';
 import { exerciseGroups, GROUP16, GROUPS16 } from '../lib/muscleGroups.js';
@@ -49,7 +49,8 @@ import { t } from '../lib/i18n.js';
 import { announce, setLoggedLine } from '../lib/announce.js';
 import { isShortSession } from '../lib/summary.js';
 import { setChange, setsText as lastText } from '../lib/lastTime.js';
-import { gateOn, safeDay, unsafeFor } from '../lib/safety.js';
+import { gateOn, safeDay } from '../lib/safety.js';
+import { allowedFor, safetyRules } from '../lib/exerciseSafety.js';
 import SafetyChanges from '../components/SafetyChanges.jsx';
 import { setFields, setLabel, TYPE_LETTER, typeChoices, withType } from '../lib/sets.js';
 import { EFFORT, logBarMode, startMode } from '../lib/workoutFlow.js';
@@ -314,7 +315,7 @@ export default function Workout() {
     const history = D.exerciseHistory(data, exRow.id).filter((h) => h.workoutId !== active.id);
     const sessions = withoutRecovery(history, data.workouts).map((h) => h.sets.filter(D.isWorkSet)).filter((s) => s.length);
     const step = stepFor(entry, { barbell });
-    const plain = progressionTarget(ex.reps, ex.sets, sessions, { step, bodyweight: entry ? isBodyweight(entry) : null, bar: fixedStep(entry, { barbell }) });
+    const plain = progressionTarget(ex.reps, ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }) });
     // The first session back after a gap is lighter (BACK-1); a short gap
     // only holds the weight (audit TRN-1).
     const level = active.comeback || (active.easy ? back?.level : null);
@@ -395,7 +396,7 @@ export default function Workout() {
         const restS = st.logs?.restS || st.total;
         // "Log set" on Rest over logs the numbers on this screen.
         // Never a 0 kg set for a weighted lift (a fresh start has no weight yet).
-        const loadKnown = isTimed || weight > 0 || (entry ? isBodyweight(entry) : false);
+        const loadKnown = isTimed || weight > 0 || bodyweightFor(ex, entry) === true;
         const chain = exRow && !ex.pair && restS > 0 && loadKnown ? shadeLogChain({
           workoutId: active.id, exerciseId: exRow.id, logged: sets.length, workDone: work, setsPlanned: ex.sets, reps, weightKg: weight,
           timed: isTimed, workout: day.label, done, planned, step: stepFor(entry, { barbell }),
@@ -428,7 +429,11 @@ export default function Workout() {
   }, [active?.id, dayNames, data.workouts.length, data.exercises]);
   // Easier and harder versions of a bodyweight move (content/progressions.py).
   // Steps that load a limit that is on are left out (audit TRN-8).
-  const unsafe = (name) => Boolean(unsafeFor(data, name, today, content.training.safety_swaps?.swaps));
+  // One answer for plan names and catalogue entries alike: the person's
+  // limits and level (lib/exerciseSafety.js, audit C-F1/C-F2).
+  const rules = safetyRules(data, today, content.training.safety_swaps, settings.level);
+  const limitsKey = `${rules.limits.join()}|${rules.beginner}`;
+  const unsafe = (name) => !allowedFor(rules, name, catalogue ? entryFor(name, content.training, catalogue.byId) : null);
   const ladderAll = ex ? neighbours(ex.name, content.training.progressions) : null;
   const ladderSteps = ladderAll ? { ...ladderAll, easier: ladderAll.easier && !unsafe(ladderAll.easier.name) ? ladderAll.easier : null, harder: ladderAll.harder && !unsafe(ladderAll.harder.name) ? ladderAll.harder : null } : null;
   // Swap (BeFit item 10): the closest matches, or any of the 16 groups,
@@ -436,8 +441,12 @@ export default function Workout() {
   const swapOptions = useMemo(() => {
     if (!catalogue || (!entry && !swapGroup)) return [];
     const skip = (day?.exercises || []).map((x) => x.name);
-    return swapPicks(entry, catalogue.exercises, { group: swapGroup, skip, limit: swapGroup ? 12 : 8 });
-  }, [entry, catalogue, swapGroup, day]);
+    return swapPicks(entry, catalogue.exercises, { group: swapGroup, skip, limit: swapGroup ? 12 : 8, allow: (e) => allowedFor(rules, e.name, e) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entry, catalogue, swapGroup, day, limitsKey]);
+  // The list came out empty: because of the limits (there were matches),
+  // or because nothing is close? Only asked with the sheet open and empty.
+  const swapAllBlocked = () => Boolean(catalogue && (entry || swapGroup)) && swapPicks(entry, catalogue.exercises, { group: swapGroup, skip: (day?.exercises || []).map((x) => x.name), limit: 1 }).length > 0;
   // Its own groups lead the chips.
   const swapGroups = useMemo(() => {
     const own = ex ? exerciseGroups({ name: ex.swapped_from || ex.name, muscle_group: exRow?.muscle_group }, content.training, entry).main : [];
@@ -473,7 +482,7 @@ export default function Workout() {
 
   // With limited equipment, swap what can't be done for the closest match.
   const owned = ownedKinds(settings);
-  const build = !active && owned && planDay && catalogue ? buildSession(planDay, { training: T, catalogue, owned }) : null;
+  const build = !active && owned && planDay && catalogue ? buildSession(planDay, { training: T, catalogue, owned, allow: (n, e) => allowedFor(rules, n, e), level: settings.level }) : null;
   const swaps = build && useBuild ? buildSwaps(build) : {};
   // Do this again (UX-14): that time's swaps, when still the same session and safe.
   const carried = againFrom ? againSwaps(againFrom, day, { doneNames: new Set(againFrom.sets.map((x) => data.exercises.find((e) => e.id === x.exercise_id)?.name).filter(Boolean)), unsafe }) : {};
@@ -530,7 +539,7 @@ export default function Workout() {
             {build.filter((b) => b.status !== 'keep').map((b) => (
               <div key={b.orig} className="small">
                 {b.status === 'swap' ? <>{b.name} <span className="muted">→</span> <strong>{b.to.name}</strong></> : null}
-                {b.status === 'none' ? <>{b.name} <span className="muted">· no match without more equipment, skip it or do it as planned</span></> : null}
+                {b.status === 'none' ? <>{b.name} <span className="muted">· {b.limited ? t('build.noneSafe') : 'no match without more equipment, skip it or do it as planned'}</span></> : null}
                 {b.status === 'unknown' ? <span className="muted">{b.name} · kept (can't tell its equipment)</span> : null}
               </div>
             ))}
@@ -1076,13 +1085,13 @@ export default function Workout() {
                 <Icon name="chev" className="icon chev" />
               </button>
             ) : null}
-            {swapOptions.filter((o) => !unsafe(o.name)).map((o) => (
+            {swapOptions.map((o) => (
               <button key={o.id} type="button" className="list-row" onClick={() => swapTo(o)}>
                 <div className="grow"><div>{o.name}</div><div className="meta">{swapGroup ? `${targetText(o)} · ${o.equipment || 'body only'}` : o.equipment || 'body only'}</div></div>
                 <Icon name="chev" className="icon chev" />
               </button>
             ))}
-            {!swapOptions.length ? <div className="list-row muted">No close matches in the exercise library.</div> : null}
+            {!swapOptions.length ? <div className="list-row muted">{swapAllBlocked() ? t('swap.noneSafe', { name: ex.name }) : 'No close matches in the exercise library.'}</div> : null}
           </div>
         </Sheet>
       ) : null}

@@ -27,7 +27,7 @@ Double progression, shown as a `reason` under the weight on the workout screen:
 
 ## Safety
 
-The setup screening can limit training (`safety.js`): beginner-only, gentler RIR (3+) and swaps away from injured areas (shoulder, elbow/wrist, lower back, hip, knee, ankle via `content/safety_swaps.py`). New training logic must go through `safeDay()` so those limits hold.
+The setup screening can limit training (`safety.js`): beginner-only, gentler RIR (3+) and swaps away from injured areas (shoulder, elbow/wrist, lower back, hip, knee, ankle via `content/safety_swaps.py`). New training logic must go through `safeDay()` so those limits hold. Anything that offers or makes a swap (Build a session, swap sheets, Plan > Edit, My routine, Intervals) checks each option with `exerciseSafety.js` `allowedFor()`, which knows catalogue names too and keeps expert moves from beginners. Every routine move is either swapped or listed in `FINE` for every limit in `safety_swaps.py` (`tests/test_safety_swaps.py`), so a new move must be reviewed there. Intervals read `intervalGate()`: the doctor note first, then gentler rounds.
 
 ## Other sessions
 

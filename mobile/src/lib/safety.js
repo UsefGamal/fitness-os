@@ -318,6 +318,16 @@ export function showClearance(data, today) {
   return gateOn(data, 'needs_clearance', today) && data?.safety?.skipped !== true && data?.safety?.clearance_seen !== true;
 }
 
+/** How the Intervals screen may run today (audit Q187): 'clearance'
+ * while the "check with your doctor" note is still open (no hard
+ * intervals until the person says they have checked), 'gentle' while
+ * beginner_only or needs_clearance is on (shorter work, as much rest),
+ * else null. The plan does the same with gentleDay and the Today note. */
+export function intervalGate(data, today) {
+  if (showClearance(data, today)) return 'clearance';
+  return gateOn(data, 'beginner_only', today) || gateOn(data, 'needs_clearance', today) ? 'gentle' : null;
+}
+
 export function markClearanceSeen(data) {
   return { ...data, safety: { ...(data.safety || {}), clearance_seen: true } };
 }

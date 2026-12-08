@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { emptyData } from './data.js';
 import { macroTargets, saveProfile } from './macros.js';
 import {
+  intervalGate,
   GATES, SKIP_GATES, PROTEIN_CAP_G_PER_KG, QUESTIONS, SCREEN_VERSION, allowedDirections, answeredAll, applyScreening, capProtein,
   celebratesWeightLoss, gateOn, gentleDay, gentleRir, gatesOn, isMinorNow, kcalHidden, markClearanceSeen, needsScreening, safeMode,
   NURSING_KCAL, focusAfterJumps, lowImpact, questionsFor, recheckForSex, safeDay, safeMoves, setLowImpact, swapLimits, unsafeFor, screeningResult, screeningState, setHide, showClearance, skipScreening,
@@ -354,4 +355,14 @@ test('TRN-8: a swap picked in a workout is checked against the limits that are o
   assert.equal(unsafeFor(d, name, TODAY, swaps), area);
   assert.equal(unsafeFor(adult(), name, TODAY, swaps), null);
   assert.equal(unsafeFor(d, 'Not An Exercise', TODAY, swaps), null);
+});
+
+test('intervals: the doctor note blocks hard intervals, then gentle ones (Q187)', () => {
+  const heart = { safety: { screen_version: 1, gates: { needs_clearance: true, beginner_only: true } } };
+  assert.equal(intervalGate(heart, '2026-12-08'), 'clearance');
+  assert.equal(intervalGate({ safety: { ...heart.safety, clearance_seen: true } }, '2026-12-08'), 'gentle');
+  assert.equal(intervalGate({ safety: { screen_version: 1, gates: { beginner_only: true } } }, '2026-12-08'), 'gentle');
+  // A skipped check has its own banner: gentle, not blocked.
+  assert.equal(intervalGate({ safety: { screen_version: 1, skipped: true, gates: { needs_clearance: true, beginner_only: true } } }, '2026-12-08'), 'gentle');
+  assert.equal(intervalGate({ safety: { screen_version: 1, gates: {} } }, '2026-12-08'), null);
 });

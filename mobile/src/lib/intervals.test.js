@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { intervalLines, intervalLog, MAX_MOVES, moveAt, movePool, nextMove, presetMoves, roundsDone, toggleMove, workBefore } from './intervals.js';
+import { gentleIntervals, GENTLE_WORK_S, intervalLines, intervalLog, MAX_MOVES, moveAt, movePool, nextMove, presetMoves, roundsDone, toggleMove, workBefore } from './intervals.js';
 import { content } from './testContent.js';
 import { INTERVAL_PRESETS, intervalSteps } from './training.js';
 
@@ -76,4 +76,19 @@ test('adding and taking out moves', () => {
   assert.deepEqual(toggleMove(['a', 'b'], 'a'), ['b']);
   const full = Array.from({ length: MAX_MOVES }, (_, i) => `m${i}`);
   assert.equal(toggleMove(full, 'x'), full);
+});
+
+test('gentle intervals: short work, as much rest, a minute between sets (Q187)', () => {
+  const by = Object.fromEntries(INTERVAL_PRESETS.map((p) => [p.key, gentleIntervals(p)]));
+  assert.deepEqual([by.tabata.work, by.tabata.rest], [20, 20]);
+  assert.deepEqual([by.hiit.work, by.hiit.rest], [30, 30]);
+  assert.deepEqual([by.hiit45.work, by.hiit45.rest, by.hiit45.setRest], [30, 30, 60]);
+  assert.deepEqual([by.emom.work, by.emom.rest], [60, 0]);
+  for (const p of Object.values(by)) {
+    assert.equal(p.gentle, true);
+    if (p.key !== 'emom') assert.ok(p.work <= GENTLE_WORK_S && p.rest >= p.work, p.key);
+  }
+  // A hard custom set is softened the same way.
+  const c = gentleIntervals({ work: 90, rest: 10, rounds: 5, sets: 1, setRest: 0 });
+  assert.deepEqual([c.work, c.rest, c.setRest], [30, 30, 0]);
 });
