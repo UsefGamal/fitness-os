@@ -153,10 +153,12 @@ export function finishSetup(data, content, a, today) {
   const FT = content.training?.fitness_test;
   if (FT && a.ftest?.results) d = saveTest(d, today, a.ftest.results, FT.items);
   const tested = a.ftest?.use === true ? routineById(content, a.ftest.routine) : null;
-  const routine = tested ? tested.id : pickRoutine(a, { beginnerOnly: setupBeginnerOnly(a, today) });
+  const gated = setupBeginnerOnly(a, today);
+  const routine = tested ? tested.id : pickRoutine(a, { beginnerOnly: gated });
   d = startRoutine(d, content, routine, today);
   if (goal === 'gain') d = withMainSet(d);
-  d = setTraining(d, { level: tested ? (tested.level === 'intermediate' ? 'intermediate' : 'beginner') : levelFromSetup(a.experience) });
+  // A beginner-only person is a beginner everywhere: swaps, how-to, RIR line (T-01).
+  d = setTraining(d, { level: gated ? 'beginner' : tested ? (tested.level === 'intermediate' ? 'intermediate' : 'beginner') : levelFromSetup(a.experience) });
   d = a.screening ? applyScreening(d, a.screening, today, a.gender ?? null) : skipScreening(d, today);
   d = questsOffForNew(d);
   // A personal water goal from the weight given (35 ml a kilo). Without a

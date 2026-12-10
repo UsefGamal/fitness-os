@@ -121,7 +121,7 @@ test('under 18: no deficit, whatever goal was picked', () => {
 test('setup saves the level: new is beginner, some experience is intermediate', () => {
   const base = { gender: 'male', birth_year: 1995, height_cm: 178, weight_kg: 80, goal: 'maintain' };
   assert.equal(finishSetup(emptyData(content), content, { ...base, experience: 'new' }, '2026-11-11').settings.training.level, 'beginner');
-  assert.equal(finishSetup(emptyData(content), content, { ...base, experience: 'some' }, '2026-11-11').settings.training.level, 'intermediate');
+  assert.equal(finishSetup(emptyData(content), content, { ...base, experience: 'some', screening: ALL_NO }, '2026-11-11').settings.training.level, 'intermediate');
 });
 
 test('setup keeps the weight as the first weigh-in, the name and the training time (UX-30, UX-31)', () => {
@@ -229,6 +229,7 @@ test('beginner-only answers always get a starter routine, whatever experience wa
   // Under 18, or the safety check skipped: a starter too.
   assert.equal(finishSetup(emptyData(content), content, { ...some, birth_year: 2010, screening: ALL_NO }, TODAY).setup.routine, 'starter-3');
   assert.equal(finishSetup(emptyData(content), content, { ...some }, TODAY).setup.routine, 'starter-3');
+  assert.equal(finishSetup(emptyData(content), content, { ...some, screening: yes('heart') }, TODAY).settings.training.level, 'beginner');
   // All "no": what they said still counts.
   assert.equal(finishSetup(emptyData(content), content, { ...some, screening: ALL_NO }, TODAY).setup.routine, 'upper-lower-4');
 });
