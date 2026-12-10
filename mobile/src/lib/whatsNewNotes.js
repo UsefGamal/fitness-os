@@ -11,6 +11,7 @@ export const WHATS_NEW = [
       { icon: 'book', text: 'Tap a meal to see what is in it, swap it, open the recipe, cook twice or add food.' },
       { icon: 'plus', text: 'Snacks, drinks and supplements are one "Add something else" row at the end.' },
       { icon: 'chart', text: 'The last 7 days of meals moved to Stats, and the simple Meals view is gone.' },
+      { icon: 'undo', text: 'Took off something you logged by mistake? Undo puts it back.' },
     ],
   },
   {

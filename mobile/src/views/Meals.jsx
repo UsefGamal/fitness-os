@@ -10,7 +10,8 @@ import { t } from '../lib/i18n.js';
 import { macroTargets } from '../lib/macros.js';
 import { dayDrift } from '../lib/macroCheck.js';
 import { dayTotals, eatenMeals, pickOption, slotLabel, tickMeal } from '../lib/meals.js';
-import { addChoices, rowNotes, sheetActions, startTime } from '../lib/mealsList.js';
+import { addChoices, customUndo, rowNotes, sheetActions, startTime } from '../lib/mealsList.js';
+import Toast from '../components/Toast.jsx';
 import MealSheet from '../components/MealSheet.jsx';
 import Sheet from '../components/Sheet.jsx';
 import { dayFor, shownOption } from '../lib/mealLibrary.js';
@@ -39,6 +40,7 @@ const pad2 = (n) => String(n).padStart(2, '0');
 const clock = () => { const n = new Date(); return `${pad2(n.getHours())}:${pad2(n.getMinutes())}`; };
 
 const N = content.nutrition;
+const UNDO_MS = 7000;
 
 /** Day totals plus the extra foods (UX-13). */
 function plusExtras(totals, x) {
@@ -53,7 +55,7 @@ function ExtraFoods({ items, kcalLine, onRemove }) {
     <div className="mrow-extras">
       {items.map((e) => (
         <div key={e.id} className="mrow-extra">
-          <span className="grow"><span className="mrow-extra-name">{t('extra.plus', { name: e.name || t('other.unnamed') })}</span> <span className="muted">{kcalLine(e.kcal, e.protein)}</span></span>
+          <span className="grow"><span className="mrow-extra-name">{t('extra.plus', { name: e.name || t('other.unnamed') })}</span> <span className="muted nowrap">{kcalLine(e.kcal, e.protein)}</span></span>
           <button type="button" className="icon-btn" aria-label={t('extra.remove', { name: e.name || t('other.unnamed') })} onClick={() => onRemove(e.id)}><Icon name="x" /></button>
         </div>
       ))}
@@ -116,6 +118,13 @@ export default function Meals() {
   const [open, setOpen] = useState(null); // red-team 3b: the slot whose sheet is open
   const [choosing, setChoosing] = useState(false); // the "Add something else" chooser
   const [suppEdit, setSuppEdit] = useState(false);
+  // Ticking off an "ate something else" row clears it: Undo puts it back.
+  const [undo, setUndo] = useState(null); // { date, slot, name, changes }
+  useEffect(() => {
+    if (!undo) return undefined;
+    const id = setTimeout(() => setUndo(null), UNDO_MS);
+    return () => clearTimeout(id);
+  }, [undo]);
   const supps = useRef(null);
   useEffect(() => { if (suppEdit) supps.current?.scrollIntoView?.({ block: 'center' }); }, [suppEdit]);
   const kcalLine = (kcal, protein) => t(hideKcal ? 'meals.proteinOnly' : 'meals.kcalProtein', { kcal, protein });
@@ -139,6 +148,8 @@ export default function Meals() {
     const { log, opt } = r;
     const ev = mealTickEvent({ nowDone: !log?.completed, doneBefore: done, slots: N.meal_slots.length });
     update((d) => (log?.custom ? clearCustomMeal(d, date, meal.slot) : tickMeal(d, date, meal.slot, opt, !log?.completed)));
+    const back = customUndo(log);
+    if (back) setUndo({ date, slot: meal.slot, name: log.custom.name || t('other.unnamed'), changes: back });
     if (ev) feedback(ev);
     announce(mealTickLine({ meal: label(meal.slot), eaten: !log?.completed, done: done + (log?.completed ? -1 : 1), total: N.meal_slots.length }));
   };
@@ -290,7 +301,7 @@ export default function Meals() {
           <div className="msheet-acts">
             {addChoices({ canRepeat }).map((id) => (
               <button key={id} type="button" className="msheet-act" onClick={() => choose(id)}>
-                <Icon name={id === 'food' ? 'plus' : id === 'supplement' ? 'check' : 'copy'} className="icon lead" />
+                <Icon name={id === 'food' ? 'plus' : id === 'supplement' ? 'drop' : 'copy'} className="icon lead" />
                 <span className="grow">
                   <span className="msheet-act-title">{id === 'repeat' ? t(date === today ? 'repeat.open' : 'repeat.openPast') : t(`add.${id}`)}</span>
                   {id === 'repeat' ? null : <span className="muted small msheet-act-sub">{t(`add.${id}Sub`)}</span>}
@@ -300,6 +311,12 @@ export default function Meals() {
             ))}
           </div>
         </Sheet>
+      ) : null}
+      {undo ? (
+        <Toast className="undo-toast" role="status" ms={UNDO_MS} onDismiss={() => setUndo(null)}>
+          {t('meals.otherCleared', { name: undo.name })}
+          <button type="button" className="undo" onClick={() => { const u = undo; update((d) => D.setMeal(d, u.date, u.slot, u.changes)); setUndo(null); }}><Icon name="undo" className="icon" /> {t('workout.undo')}</button>
+        </Toast>
       ) : null}
       {otherFor ? <OtherFoodSheet data={data} update={update} date={date} slot={otherFor} mealName={label(otherFor)} entry={custom[otherFor]} onClose={() => setOtherFor(null)} /> : null}
       {addFor ? <OtherFoodSheet data={data} update={update} date={date} slot={addFor} mealName={addFor === EXTRA_SLOT ? t('extra.slot') : label(addFor)} adding onClose={() => setAddFor(null)} /> : null}

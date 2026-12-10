@@ -104,6 +104,14 @@ const withExtras = (d) => ({
   food_extras: [{ id: 1, log_date: '2026-11-06', meal_slot: 'lunch', name: 'Greek yoghurt', kcal: 150, protein: 15 }, { id: 2, log_date: '2026-11-06', meal_slot: 'extra', name: 'Protein shake', kcal: 160, protein: 30 }],
 });
 const lightTheme = (d) => ({ ...d, settings: { ...d.settings, theme: 'light' } });
+// Lunch cooked twice today, then something else eaten instead (red-team 3b).
+const cookedThenOther = (d) => ({
+  ...d,
+  meal_logs: [...(d.meal_logs || []).filter((m) => !(m.meal_slot === 'lunch' && ['2026-11-06', '2026-11-07'].includes(m.log_date))),
+    { id: 9902, log_date: '2026-11-06', meal_slot: 'lunch', completed: true, option_key: null, drink_key: null, custom: { name: 'Koshari from the shop', kcal: 700, protein: 22 }, eaten: null },
+    { id: 9903, log_date: '2026-11-07', meal_slot: 'lunch', completed: false, option_key: 'leftover', drink_key: null }],
+  leftovers: [{ from: '2026-11-06', to: '2026-11-07', slot: 'lunch', option: { name: 'Chicken and rice', kcal: 600, protein: 50, carbs: 60, fat: 15, fiber: 5, items: ['grilled_chicken_breast_200g', 'white_rice_150g'] } }],
+});
 // A fresh phone, so setup shows (lib/setup.js needsSetup).
 const freshInstall = (d) => ({ ...d, setup: undefined, profile: undefined, goals: [], workouts: [], body_logs: [] });
 /** Walk setup up to the fitness test offer (lib/fitnessLevel.js), with a
@@ -273,6 +281,8 @@ export const STATES = [
   { name: 'meals: first supplement from the chooser', route: '/meals', act: async (p) => { await addElse(p, en['add.supplement']); await p.getByRole('textbox', { name: en['supp.name'] }).waitFor(); } },
   { name: 'sheet: food found by barcode', route: '/meals', data: (d) => ({ ...d, my_foods: (d.my_foods || []).map((f, i) => (i === 0 ? { ...f, barcode: '6221234567891' } : f)) }), act: async (p) => { await mealAction(p, en['other.open']); await p.getByRole('textbox', { name: en['barcode.label'] }).fill('6221234567891'); await p.getByText(/^Found: /).waitFor(); } },
   { name: 'sheet: ate something else', route: '/meals', act: (p) => mealAction(p, en['other.open']) },
+  { name: 'sheet: something else eaten, cooked twice', route: '/meals', data: cookedThenOther, act: (p) => openMeal(p, 2), check: async (p) => { await p.locator('.msheet-act', { hasText: en['cook.undoRow'] }).waitFor(); await p.locator('.msheet-act', { hasText: en['meals.changeOther'] }).waitFor(); } },
+  { name: 'meals: undo something else', route: '/meals', data: cookedThenOther, act: async (p) => { await p.addStyleTag({ content: '.toast.undo-toast{display:flex!important}' }); await p.getByRole('button', { name: 'Lunch eaten' }).click(); }, check: (p) => p.locator('.undo-toast .undo').waitFor() },
   { name: 'stats: meals last 7 days', route: '/stats', check: (p) => p.getByText(en['mweek.title']).waitFor() },
   { name: "sheet: what's new", route: '/settings/about', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['whatsNew.title']}`) }).first().click() },
   { name: 'settings: search', route: '/settings', act: async (p) => { await p.getByRole('button', { name: en['settings.search'] }).click(); await p.getByRole('searchbox').fill('rest'); } },

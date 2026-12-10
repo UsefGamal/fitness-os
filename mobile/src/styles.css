@@ -1943,14 +1943,11 @@ details.warm-more[open] { padding-bottom: 16px; }
 .mrow-extra .icon-btn { flex: none; }
 .mrow-extra-head { padding: 12px 16px 0; padding-inline-start: 76px; font-size: calc(var(--fs-foot) * var(--ts)); color: var(--muted); }
 .mrow-extra-head + .mrow-extras { margin-top: 0; }
-.msheet-head { display: flex; align-items: center; gap: 12px; margin: -4px 4px 4px; }
-.msheet-head .thumb { width: 60px; height: 60px; border-radius: var(--r-sm); }
-.msheet-label { font-size: calc(var(--fs-foot) * var(--ts)); color: var(--muted); text-transform: uppercase; letter-spacing: 0.02em; margin: 16px 4px 4px; }
-.msheet-items { margin: 0 4px; }
-.msheet-item { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: calc(var(--fs-sub) * var(--ts)); }
-.msheet-item + .msheet-item { border-top: var(--hair); }
-.msheet-item .muted { flex: none; font-variant-numeric: tabular-nums; }
-.msheet-total { margin: 6px 4px 0; }
+.msheet-head { display: flex; align-items: center; gap: 12px; margin: 0 4px 4px; }
+.msheet-head .thumb { width: 52px; height: 52px; border-radius: var(--r-sm); }
+.msheet-label { font-size: calc(var(--fs-foot) * var(--ts)); color: var(--muted); text-transform: uppercase; letter-spacing: 0.02em; margin: 12px 4px 4px; }
+.msheet-items { margin: 0 4px; font-size: calc(var(--fs-sub) * var(--ts)); line-height: 1.5; }
+.msheet-item .muted { white-space: nowrap; }
 .btn.msheet-swap { margin-top: 16px; }
 .msheet-acts { margin-top: 10px; background: var(--surface2); border-radius: var(--r-md); overflow: hidden; }
 :root[data-theme="light"] .msheet-acts { background: var(--bg); }

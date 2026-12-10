@@ -11,7 +11,7 @@
 //              goes in lighter and counts as a drop, a superset for today
 //   resume     a reload in the middle of a workout keeps it
 //   weigh-in   save a weight from Home
-//   ate-else   "I ate something else" on Meals, and the food is remembered
+//   ate-else   "I ate something else" on Meals, Undo after the tick, and the food is remembered
 //   restore    export, wipe, restore: the data is the same
 //   gate       data with no safety check shows the check first
 //
@@ -284,9 +284,15 @@ async function ateElse(page) {
   const lunch = d.meal_logs.find((m) => m.log_date === '2026-11-08' && m.meal_slot === 'lunch');
   if (!lunch?.completed) throw new Error('lunch is not marked as eaten');
   if (!JSON.stringify(lunch).includes('Koshari') || !JSON.stringify(lunch).includes('600')) throw new Error('the meal did not keep the name and calories');
+  // The tick takes it off; Undo puts it back as it was.
+  await page.getByRole('button', { name: 'Lunch eaten' }).click();
+  await page.locator('.undo-toast .undo').click();
+  await settle(page);
+  const back = (await read(page)).meal_logs.find((m) => m.log_date === '2026-11-08' && m.meal_slot === 'lunch');
+  if (!back?.completed || back.custom?.name !== 'Koshari' || back.custom?.kcal !== 600) throw new Error('Undo did not bring the food back');
   // Open it again: the food is offered under "Your foods".
   await lunchRow.click();
-  await btn(page, en['other.change']).click();
+  await btn(page, en['meals.changeOther']).click();
   await page.getByText(en['other.mine'], { exact: true }).waitFor();
   await page.getByRole('button', { name: /Koshari/ }).first().waitFor();
 }
