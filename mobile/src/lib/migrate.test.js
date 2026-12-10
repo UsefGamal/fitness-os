@@ -327,3 +327,15 @@ test('the three-year file is no bigger in version 3', () => {
   assert.equal(big.schemaVersion, 3);
   assert.equal(big.workouts.flatMap((w) => w.sets).some((s) => SET_FIELDS.some((k) => k in s)), false);
 });
+
+test('red-team 4.4: a broken schemaVersion is never read as v1, so goals stay', () => {
+  for (const bad of ['3', 2.5, 0, -1, null, 'x']) {
+    const d = { ...emptyData(content), goals: [{ id: 'g1', direction: 'lose', start_weight_kg: 95 }], schemaVersion: bad };
+    assert.ok(schemaOf(d) >= 2, `${JSON.stringify(bad)} reads as v2 or newer`);
+    const up = migrate(d, content);
+    assert.equal(up.schemaVersion, CURRENT_SCHEMA);
+    assert.deepEqual(up.goals, d.goals, `${JSON.stringify(bad)} keeps goals`);
+  }
+  assert.equal(schemaOf({ schemaVersion: '3' }), 3);
+  assert.throws(() => migrate({ schemaVersion: '4' }, content), NewerSchemaError);
+});

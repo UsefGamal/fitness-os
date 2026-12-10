@@ -26,8 +26,25 @@ export class NewerSchemaError extends Error {
 }
 
 /** The schema version of any copy: v2+ has schemaVersion, v1 had version. */
+/** True when a copy's schemaVersion, if it has one, is a whole number
+ * (or one written as text) of 1 or more. Import refuses any other. */
+export function schemaReadable(raw) {
+  if (!raw || !('schemaVersion' in raw)) return true;
+  const v = raw.schemaVersion;
+  return (Number.isInteger(v) && v >= 1) || (typeof v === 'string' && /^\s*[1-9]\d*\s*$/.test(v));
+}
+
 export function schemaOf(raw) {
-  if (raw && Number.isInteger(raw.schemaVersion)) return raw.schemaVersion;
+  if (raw && 'schemaVersion' in raw) {
+    // Only v2+ ever wrote schemaVersion, so a broken one ("3", 2.5, 0, -1,
+    // null) is never read as v1: that would reset goals to the old v1
+    // defaults (red-team 4.4). A whole number in a string counts; anything
+    // else is taken as v2, whose upgrade to v3 changes nothing but the number.
+    const v = typeof raw.schemaVersion === 'string' && /^\s*\d+\s*$/.test(raw.schemaVersion) ? Number(raw.schemaVersion) : raw.schemaVersion;
+    if (Number.isInteger(v) && v >= 2) return v;
+    if (typeof v === 'number' && Number.isFinite(v) && v > 2) return Math.floor(v);
+    return 2;
+  }
   if (raw && Number.isInteger(raw.version)) return raw.version;
   return 1;
 }
@@ -164,5 +181,6 @@ export function migrate(raw, content) {
     data = STEPS[version](data, content);
     version += 1;
   }
-  return data;
+  // "3" or 3.7 is stored as the number 3 from now on.
+  return data.schemaVersion === version ? data : { ...data, schemaVersion: version };
 }

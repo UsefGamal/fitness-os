@@ -14,7 +14,7 @@
 //   folder, so "Delete photo" can never remove the data file;
 // - drops fitness test rows without a date or a sensible number.
 import { seedExercises, defaultSettings } from './data.js';
-import { CURRENT_SCHEMA, migrate, NewerSchemaError, schemaOf } from './migrate.js';
+import { CURRENT_SCHEMA, migrate, NewerSchemaError, schemaOf, schemaReadable } from './migrate.js';
 import { cleanTests } from './fitnessTest.js';
 import { cleanSet } from './sets.js';
 import { pantryList } from './pantry.js';
@@ -99,7 +99,7 @@ export function parseDataFile(text, content, { trusted = false } = {}) {
     throw new ImportError('That isn\'t a Tafra data file. Use Settings > Data & backups > "Export backup" in the app.');
   }
   const version = schemaOf(raw);
-  if (version < 1) throw new ImportError("That file's version can't be read, so nothing was changed.");
+  if (version < 1 || !schemaReadable(raw)) throw new ImportError("That file's version can't be read, so nothing was changed.");
   if (version > CURRENT_SCHEMA) throw new ImportError(new NewerSchemaError(version).message);
   for (const key of LISTS) {
     if (!Array.isArray(raw[key])) throw new ImportError(`The file is missing its ${key.replace('_', ' ')}, so nothing was changed.`);
@@ -143,7 +143,52 @@ export function parseDataFile(text, content, { trusted = false } = {}) {
   const current = migrate(cleaned, content);
   // V3: the six set fields are checked on every import. A wrong type, a
   // huge number or a long string is dropped, which means the default.
-  return { ...current, workouts: current.workouts.map((w) => ({ ...w, sets: w.sets.filter(isObject).map(cleanSet) })) };
+  // Red-team 4: reps, kg and weigh-ins outside what the app can log are
+  // dropped, so one bad number can't break a chart or a suggestion.
+  return {
+    ...current,
+    workouts: current.workouts.map((w) => ({ ...w, sets: w.sets.filter(isObject).map(cleanSet).map(setInRange).filter(Boolean) })),
+    body_logs: current.body_logs.map(bodyLogInRange).filter(Boolean),
+  };
+}
+
+// The widest the app itself can log, with room to spare: reps also hold
+// seconds on a timed set; 1000 kg is above any lift.
+export const SET_LIMITS = { reps: [0, 86400], weight_kg: [0, 1000], rpe: [1, 10], rir: [0, 10] };
+// The same safe ranges as the weigh-in sheet and the Body form.
+export const BODY_LIMITS = { weight_kg: [20, 400], waist_cm: [10, 300], chest_cm: [10, 300], arm_cm: [10, 300], hips_cm: [10, 300], thigh_cm: [10, 300], sleep_hours: [0, 24] };
+
+/** A number in [lo, hi] (a number written as text counts), else undefined. */
+/** @param {any} v @param {number[]} range */
+function inRange(v, [lo, hi]) {
+  const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v;
+  return typeof n === 'number' && Number.isFinite(n) && n >= lo && n <= hi ? n : undefined;
+}
+
+/** A set with its numbers checked: null when reps or kg is impossible;
+ * a bad RPE or RIR becomes empty. */
+export function setInRange(set) {
+  const reps = inRange(set.reps, SET_LIMITS.reps);
+  if (reps === undefined) return null;
+  const out = { ...set, reps };
+  if (set.weight_kg != null) {
+    const kg = inRange(set.weight_kg, SET_LIMITS.weight_kg);
+    if (kg === undefined) return null;
+    out.weight_kg = kg;
+  }
+  for (const k of ['rpe', 'rir']) if (k in set && set[k] != null) out[k] = inRange(set[k], SET_LIMITS[k]) ?? null;
+  return out;
+}
+
+/** A weigh-in with its numbers checked: null without a weight the app
+ * accepts; a measurement out of range becomes empty. */
+export function bodyLogInRange(row) {
+  if (!isObject(row) || typeof row.log_date !== 'string') return null;
+  const kg = inRange(row.weight_kg, BODY_LIMITS.weight_kg);
+  if (kg === undefined) return null;
+  const out = { ...row, weight_kg: kg };
+  for (const [k, range] of Object.entries(BODY_LIMITS)) if (k !== 'weight_kg' && out[k] != null) out[k] = inRange(out[k], range) ?? null;
+  return out;
 }
 
 export function summarize(data) {

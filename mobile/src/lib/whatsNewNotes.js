@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.114',
+    items: [
+      { icon: 'check', text: 'Importing a backup now skips sets and weigh-ins with impossible numbers.' },
+      { icon: 'check', text: 'A backup with an odd version number no longer resets your goals.' },
+    ],
+  },
+  {
     version: '1.1.109',
     items: [
       { icon: 'heart', text: 'Swaps keep your safety limits: no jumps, nothing that loads a sore spot, no advanced moves before you\'re ready.' },
