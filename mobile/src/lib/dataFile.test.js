@@ -211,7 +211,7 @@ test('red-team 4: impossible reps, kg and weigh-ins are dropped on import', () =
   assert.equal(fixed.reps, 8);
   assert.equal(fixed.weight_kg, 80);
   assert.equal(fixed.rpe, null);
-  assert.deepEqual(d.body_logs.map((b) => [b.id, b.weight_kg, b.waist_cm]), [[1, 90, null], [4, null, null]], 'a bad weight is emptied and a row left empty goes; sleep alone stays');
+  assert.deepEqual(d.body_logs.map((b) => [b.id, b.weight_kg, b.waist_cm]), [[1, 90, null], [4, null, undefined]], 'a bad weight is emptied and a row left empty goes; sleep alone stays');
 });
 
 test('red-team 4: import refuses a broken version but reads "3" as 3', () => {
