@@ -7,7 +7,7 @@ import { clock } from '../lib/fitnessTest.js';
 import { fitnessLevel, LEVELS, routineForLevel, TEST_KEYS } from '../lib/fitnessLevel.js';
 import { t } from '../lib/i18n.js';
 import { routineById } from '../lib/routines.js';
-import { pickRoutine } from '../lib/setup.js';
+import { pickRoutine, setupBeginnerOnly } from '../lib/setup.js';
 import { content } from '../store/useData.js';
 
 const FT = content.training.fitness_test;
@@ -113,7 +113,7 @@ function Result({ a, today, beginnerOnly, onNext }) {
       </>
     );
   }
-  const planned = routineById(content, pickRoutine(a));
+  const planned = routineById(content, pickRoutine(a, { beginnerOnly: setupBeginnerOnly(a, today) }));
   const fits = routineById(content, routineForLevel(a, lvl.level, { beginnerOnly }));
   const differs = fits && planned && fits.id !== planned.id;
   const up = fits?.level === 'intermediate' && planned?.level !== 'intermediate';
