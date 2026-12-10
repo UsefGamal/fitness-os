@@ -46,6 +46,13 @@ test('check-in: a better plan once the person has trained 8 weeks', () => {
   assert.equal(betterRoutine(D.emptyData(content), content), null);
 });
 
+test('check-in: no step up with a beginner-only limit on (T-01)', () => {
+  for (const g of ['beginner_only', 'needs_clearance', 'pregnancy_safe']) {
+    assert.equal(betterRoutine({ ...on('starter-3'), safety: { gates: { [g]: true } } }, content, '2026-11-10'), null, g);
+  }
+  assert.equal(betterRoutine(on('starter-3'), content, '2026-11-10'), 'full-body-3');
+});
+
 test('check-in: every exercise of the plan, once, in week order', () => {
   const d = on('upper-lower-4');
   const list = checkInExercises(d, content);
