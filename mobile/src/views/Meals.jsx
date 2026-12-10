@@ -228,7 +228,7 @@ export default function Meals() {
       {gateOn(data, 'protein_cap', today) ? <p className="muted small safety-food" role="note">{t('safety.food.kidney')}</p> : null}
       {gateOn(data, 'steady_carbs', today) ? <p className="muted small safety-food" role="note">{t('safety.food.diabetes')}</p> : null}
       {fit.state === 'far' || fit.kcalFar ? <p className="muted small" role="note">{t(hideKcal ? 'meals.farPlanNoKcal' : 'meals.farPlan', { plan: fit.plan })}</p> : null}
-      {dayDrift(totals, target, undefined, { proteinCap: gateOn(data, 'protein_cap', today) }).filter((r) => !(hideKcal && r.key === 'kcal') && (fit.state !== 'far' || (r.key === 'protein' && r.over))).map((r) => (
+      {(own ? dayDrift(totals, target, undefined, { proteinCap: gateOn(data, 'protein_cap', today) }) : []).filter((r) => !(hideKcal && r.key === 'kcal') && (fit.state !== 'far' || (r.key === 'protein' && r.over))).map((r) => (
         <div key={r.key} className="warn" role="note">
           {r.label} with these picks: {r.total} {r.unit}, {Math.round(Math.abs(r.diff) * 100)}% {r.over ? 'over' : 'under'} your {r.target} {r.unit} target.
           {day.is_refeed && r.key === 'kcal' && r.over ? ' It is a refeed day, so a little over is planned.' : r.key === 'protein' && !r.over ? ' Swap a meal for a higher-protein one from the library, or add a protein snack.' : ''}
