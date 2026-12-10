@@ -165,6 +165,20 @@ test('recovery: needs 4 sessions over 2 weeks, works with no watch', () => {
   assert.ok(tired.value < s.value);
 });
 
+test('recovery: light days on rest days add up to 10 points; a cool-down after the gym does not', () => {
+  const base = days(6, 3).map((d) => gym(d, lift(1, 100), { session_rpe: 7 }));
+  const part = (w) => scoreAt('recovery', person({ workouts: w }), TODAY, T).basis.parts.find((p) => p.key === 'light');
+  assert.deepEqual([part(base).points, part(base).max], [0, 10]);
+  const cooled = [...base, ...base.map((w) => session(w.log_date, 'recovery'))];
+  assert.equal(part(cooled).days, 0);
+  const one = [...base, session(addDays(TODAY, -1), 'recovery')];
+  assert.equal(part(one).points, 5);
+  const two = [...one, session(addDays(TODAY, -8), 'recovery')];
+  assert.equal(part(two).points, 10);
+  const lots = [...two, session(addDays(TODAY, -2), 'recovery'), session(addDays(TODAY, -9), 'recovery')];
+  assert.equal(part(lots).points, 10);
+});
+
 test('recovery: a deload week is not read as decline', () => {
   const weeks = Array.from({ length: 10 }, (_, i) => addDays(TODAY, -7 * (i + 1)));
   const w = weeks.flatMap((d) => [gym(d, lift(1, 100), { session_rpe: 7 }), gym(addDays(d, 2), lift(1, 100), { session_rpe: 7 })]);

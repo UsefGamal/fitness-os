@@ -363,6 +363,7 @@ export const STATES = [
   { name: 'stats: body scores', route: '/stats', data: withScores, check: (p) => p.locator('[data-score="strength"] .score-num').waitFor() },
   { name: 'stats: body scores not enough data', route: '/stats', data: firstWeek, check: (p) => p.locator('[data-score="strength"]').getByText(en['scores.notEnough']).waitFor() },
   { name: 'stats: score sheet', route: '/stats', data: withScores, act: async (p) => { await p.locator('[data-score="stamina"]').click(); await p.getByRole('dialog', { name: en['scores.sheetTitle'] }).waitFor(); } },
+  { name: 'stats: recovery score sheet', route: '/stats', data: withScores, act: async (p) => { await p.locator('[data-score="recovery"]').click(); await p.getByRole('dialog', { name: en['scores.sheetTitle'] }).waitFor(); } },
   { name: 'light: body scores', route: '/stats', data: (d) => lightTheme(withScores(d)), check: (p) => p.locator('[data-score="strength"] .score-num').waitFor() },
   { name: 'stats: ranks', route: '/stats', data: withRanks, check: (p) => p.locator('[data-score="strength"] .score-rank').waitFor() },
   { name: 'stats: rank sheet', route: '/stats', data: withRanks, act: async (p) => { await p.locator('[data-score="strength"]').click(); await p.getByRole('dialog', { name: en['scores.sheetTitle'] }).locator('.rank-bands').waitFor(); } },

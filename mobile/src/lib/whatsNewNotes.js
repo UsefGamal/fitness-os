@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.121',
+    items: [
+      { icon: 'heart', text: "Your Recovery score now counts a light recovery day on a rest day, about one a week." },
+    ],
+  },
+  {
     version: '1.1.119',
     items: [
       { icon: 'bell', text: "Reminders are re-planned when you reopen the app after a flight or allowing exact alarms." },
