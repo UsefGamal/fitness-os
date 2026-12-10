@@ -5,7 +5,7 @@
 // uses (lib/setup.js pickRoutine). It is a rough guide, never a diagnosis.
 // Pure; fitnessLevel.test.js.
 import { isExperienced, runningRoutine, daysAWeek } from './splitFit.js';
-import { gateOn, screeningResult } from './safety.js';
+import { beginnerOnlyOn, screeningResult } from './safety.js';
 import { pickRoutine } from './setup.js';
 
 export const LEVELS = ['starting', 'building', 'strong'];
@@ -75,7 +75,7 @@ export function experienceFor(level, said, { beginnerOnly = false } = {}) {
 
 /** The routine id that fits the setup answers and the level. */
 export function routineForLevel({ where = 'gym', days = 3, experience = 'new' } = {}, level, opts = {}) {
-  return pickRoutine({ where, days, experience: experienceFor(level, experience, opts) });
+  return pickRoutine({ where, days, experience: experienceFor(level, experience, opts) }, opts);
 }
 
 /** Is the test offered in setup? Not when the safety check was skipped, nor
@@ -108,7 +108,7 @@ export function suggestionAfterTest(data, content, results, today) {
     { where, days: daysAWeek(data, content), experience: isExperienced(data, today) ? 'some' : 'new' },
     lvl.level,
     // A doctor's OK still to come, or pregnancy: never a step up.
-    { beginnerOnly: ['beginner_only', 'needs_clearance', 'pregnancy_safe'].some((g) => gateOn(data, g, today)) },
+    { beginnerOnly: beginnerOnlyOn(data, today) },
   );
   return { ...lvl, routine: now && id !== now.id ? id : null };
 }

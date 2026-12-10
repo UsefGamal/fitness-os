@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.123',
+    items: [
+      { icon: 'heart', text: "If your safety answers call for an easy start, Tafra only picks or suggests beginner plans." },
+    ],
+  },
+  {
     version: '1.1.122',
     items: [
       { icon: 'chart', text: "New mobility check in Stats > Fitness test: three quick moves that now count in your Mobility score." },
