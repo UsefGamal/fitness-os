@@ -128,3 +128,43 @@ export function clock(seconds) {
   const s = Math.max(0, Math.floor(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
+
+/** Every item a test can hold: the three fitness moves and the mobility
+ * check (red-team 3c). For cleaning and saving.
+ * @param {any} FT content.training.fitness_test */
+export function testItems(FT) {
+  return [...(FT?.items || []), ...(FT?.mobility || [])];
+}
+
+/** How long a mobility check counts for the Mobility score. */
+export const CHECK_DAYS = 84;
+
+/** The latest mobility check on or before `date` and at most CHECK_DAYS old:
+ * { date, levels: { key: 0-2 }, share: 0-1, weak: [item] } (weak = not full
+ * range, weakest first), or null.
+ * @param {any} data @param {string} date @param {any[]} mobility */
+export function latestMobility(data, date, mobility) {
+  const items = mobility || [];
+  if (!items.length) return null;
+  const tests = testList(data).filter((x) => x.date <= date && daysBetween(x.date, date) < CHECK_DAYS);
+  for (let i = tests.length - 1; i >= 0; i -= 1) {
+    const levels = {};
+    for (const item of items) {
+      const v = Number(tests[i].results[item.key]?.value);
+      if (Number.isInteger(v) && v >= 0 && v <= item.max) levels[item.key] = v;
+    }
+    const keys = Object.keys(levels);
+    if (!keys.length) continue;
+    const share = keys.reduce((a, k) => a + levels[k] / items.find((x) => x.key === k).max, 0) / keys.length;
+    const weak = items.filter((x) => x.key in levels && levels[x.key] < x.max).sort((a, b) => levels[a.key] / a.max - levels[b.key] / b.max);
+    return { date: tests[i].date, levels, share, weak };
+  }
+  return null;
+}
+
+/** True once any saved test holds a mobility answer (lifts the Mobility
+ * rank cap above B, lib/ranks.js). */
+export function hasMobilityCheck(data, mobility) {
+  const keys = (mobility || []).map((x) => x.key);
+  return testList(data).some((x) => keys.some((k) => x.results[k] != null));
+}

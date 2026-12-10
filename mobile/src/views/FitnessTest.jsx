@@ -9,7 +9,7 @@ import { LevelBars } from '../components/SetupFitnessTest.jsx';
 import TestTimer from '../components/TestTimer.jsx';
 import Toast from '../components/Toast.jsx';
 import { formatDate } from '../lib/dates.js';
-import { deleteTest, nextDue, saveTest, series, summary, testList } from '../lib/fitnessTest.js';
+import { deleteTest, nextDue, saveTest, series, summary, testItems, testList } from '../lib/fitnessTest.js';
 import { suggestionAfterTest } from '../lib/fitnessLevel.js';
 import { t } from '../lib/i18n.js';
 import { routineById, startRoutine } from '../lib/routines.js';
@@ -56,7 +56,7 @@ export default function FitnessTest() {
         notes={{ clearance, easy }}
         onCancel={() => setTaking(false)}
         onSave={(date, inputs) => {
-          update((d) => saveTest(d, date, inputs, FT.items));
+          update((d) => saveTest(d, date, inputs, testItems(FT)));
           setTaking(false);
           setToast(t('ftest.saved'));
         }}
@@ -122,7 +122,7 @@ export default function FitnessTest() {
               <div key={test.date} className="list-row">
                 <div className="grow">
                   <div>{formatDate(test.date)}</div>
-                  <div className="meta">{FT.items.filter((i) => test.results[i.key]).map((i) => `${i.label} ${test.results[i.key].value}`).join(' · ')}</div>
+                  <div className="meta">{testItems(FT).filter((i) => test.results[i.key]).map((i) => `${i.label} ${i.choices ? i.choices[test.results[i.key].value] ?? '' : test.results[i.key].value}`).join(' · ')}</div>
                 </div>
                 <button type="button" className="btn ghost small" aria-label={t('ftest.delete')} onClick={() => setDeleting(test.date)}><Icon name="trash" /></button>
               </div>
@@ -185,7 +185,7 @@ function Trends({ data, rows }) {
 function TestForm({ data, today, notes, onCancel, onSave }) {
   const last = useMemo(() => Object.fromEntries(summary(data, FT.items).map((r) => [r.item.key, r.latest])), [data]);
   const [date, setDate] = useState(today);
-  const [inputs, setInputs] = useState(() => Object.fromEntries(FT.items.map((i) => [i.key, { value: null, move: last[i.key]?.move ?? i.moves[0] }])));
+  const [inputs, setInputs] = useState(() => Object.fromEntries(testItems(FT).map((i) => [i.key, { value: null, move: last[i.key]?.move ?? i.moves[0] }])));
   const [error, setError] = useState('');
   useKeepAwake(true);
   const set = (key, patch) => { setError(''); setInputs((all) => ({ ...all, [key]: { ...all[key], ...patch } })); };
@@ -200,7 +200,7 @@ function TestForm({ data, today, notes, onCancel, onSave }) {
       <h1 className="page-title">{t('ftest.title')}</h1>
       <Notes {...notes} />
       <details className="card small" open={!Object.values(last).some(Boolean)}>
-        <summary><strong>{t('ftest.how')}</strong></summary>
+        <summary style={{ paddingBlock: 12 }}><strong>{t('ftest.how')}</strong></summary>
         <ul style={{ margin: '8px 0 0', paddingInlineStart: 20 }}>{FT.guide.map((g) => <li key={g}>{g}</li>)}</ul>
       </details>
       {FT.items.map((item) => {
@@ -227,6 +227,24 @@ function TestForm({ data, today, notes, onCancel, onSave }) {
                 <button type="button" className="btn ghost small" onClick={() => set(item.key, { value: null })}>{t('ftest.skip')}</button>
               </>
             )}
+          </section>
+        );
+      })}
+      <div className="section-label" id="mobility-check">{t('ftest.mobility')}</div>
+      <p className="muted small" style={{ margin: '0 4px 12px' }}>{t('ftest.mobilityHow')}</p>
+      {(FT.mobility || []).map((item) => {
+        const value = inputs[item.key].value;
+        return (
+          <section key={item.key} className="card stack" role="group" aria-labelledby={`mob-${item.key}`}>
+            <div>
+              <strong id={`mob-${item.key}`}>{item.label}</strong>
+              <div className="muted small">{item.how}</div>
+            </div>
+            <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+              {[...item.choices.keys()].reverse().map((v) => (
+                <button key={v} type="button" className={`chip-btn${value === v ? ' on' : ''}`} aria-pressed={value === v} onClick={() => set(item.key, { value: value === v ? null : v })}>{item.choices[v]}</button>
+              ))}
+            </div>
           </section>
         );
       })}

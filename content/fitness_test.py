@@ -45,6 +45,44 @@ ITEMS = [
     },
 ]
 
+# Mobility check (red-team 3c, Dec 2026): three self-tests that give the
+# Mobility score something measured, not only practice. Each answer is a
+# level, 0 (hardest to reach) to 2 (full range); `choices` are the answers
+# from 0 up. Saved with the test as { value: 0-2, move: the item's move }.
+# Gentle: stop before it hurts, no bouncing.
+MOBILITY = [
+    {
+        "key": "toe_touch",
+        "label": "Toe touch",
+        "unit": "level",
+        "moves": ["Toe touch"],
+        "how": "Stand, knees straight, and reach down slowly. Stop before it pulls hard.",
+        "choices": ["Shins", "Touched toes", "Past my toes"],
+        "area": "hamstrings",
+        "max": 2,
+    },
+    {
+        "key": "deep_squat",
+        "label": "Deep squat, 30 seconds",
+        "unit": "level",
+        "moves": ["Deep squat hold"],
+        "how": "Feet shoulder width, sit as low as you can and stay there for 30 seconds.",
+        "choices": ["Couldn't hold", "Heels lift", "Heels down"],
+        "area": "hips and ankles",
+        "max": 2,
+    },
+    {
+        "key": "shoulder_reach",
+        "label": "Shoulder reach",
+        "unit": "level",
+        "moves": ["Shoulder reach"],
+        "how": "One hand over the shoulder, the other up your back. Try both sides and pick the harder one.",
+        "choices": ["Bigger gap", "Gap under a hand", "Fingers touch"],
+        "area": "shoulders",
+        "max": 2,
+    },
+]
+
 GUIDE = [
     "Warm up for 5 minutes first: march on the spot, arm circles, a few easy squats.",
     "Rest about 3 minutes between the three tests.",

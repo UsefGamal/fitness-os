@@ -16,13 +16,23 @@
 // ranks.test.js.
 import { addDays } from './dates.js';
 import { POINTS, scoreAt } from './bodyScores.js';
+import { hasMobilityCheck } from './fitnessTest.js';
 
 export const RANKS = ['E', 'D', 'C', 'B', 'A', 'S'];
 /** The lowest score of each band. */
 export const BAND_MIN = { E: 0, D: 20, C: 40, B: 60, A: 75, S: 90 };
 export const RANK_KEYS = ['strength', 'stamina', 'mobility'];
-/** The highest letter each score can reach. */
+/** The highest letter each score can reach. Mobility stops at B while it
+ * only counts practice; a mobility check lifts it to S (capOf). */
 export const CAP = { strength: 'S', stamina: 'S', mobility: 'B' };
+const PRACTICE_TOP = BAND_MIN.A - 1;
+
+/** The cap for a key and person: mobility reaches S once a mobility check
+ * is saved. */
+export function capOf(key, data = null, training = null) {
+  if (key === 'mobility' && hasMobilityCheck(data, training?.fitness_test?.mobility)) return 'S';
+  return CAP[key];
+}
 export const EARN_POINTS = 3;
 export const S_POINTS = 5;
 
@@ -40,7 +50,7 @@ export function rankFor(score) {
 export const pointsFor = (letter) => (letter === 'S' ? S_POINTS : EARN_POINTS);
 
 /** The letters a score can reach, lowest first. */
-export const bandsFor = (key) => RANKS.slice(0, order(CAP[key] || 'S') + 1);
+export const bandsFor = (key, data = null, training = null) => RANKS.slice(0, order(capOf(key, data, training) || 'S') + 1);
 
 /** POINTS weekly scores per ranked key, oldest first, ending on `today`:
  * { strength: [{ date, value }], stamina, mobility }.
@@ -49,7 +59,13 @@ export function rankSeries(data, today, training = null, n = POINTS) {
   const out = Object.fromEntries(RANK_KEYS.map((k) => [k, []]));
   for (let i = n - 1; i >= 0; i -= 1) {
     const date = addDays(today, -7 * i);
-    for (const k of RANK_KEYS) out[k].push({ date, value: scoreAt(k, data, date, training).value });
+    for (const k of RANK_KEYS) {
+      const s = scoreAt(k, data, date, training);
+      // A week with no mobility check in range counts as practice only: at
+      // most B, even after an older check lifted the cap.
+      const value = k === 'mobility' && typeof s.value === 'number' && !s.basis?.measured ? Math.min(s.value, PRACTICE_TOP) : s.value;
+      out[k].push({ date, value });
+    }
   }
   return out;
 }
@@ -70,8 +86,8 @@ export function earned(series, letter) {
 
 /** The best letter a series earns for a key, within its cap:
  * { letter, on } or null. */
-export function bestEarned(series, key) {
-  const letters = bandsFor(key);
+export function bestEarned(series, key, data = null, training = null) {
+  const letters = bandsFor(key, data, training);
   for (let i = letters.length - 1; i >= 0; i -= 1) {
     const on = earned(series, letters[i]);
     if (on) return { letter: letters[i], on };
@@ -80,10 +96,10 @@ export function bestEarned(series, key) {
 }
 
 /** The kept rank for a key from settings.ranks, checked and capped, or null. */
-export function storedRank(data, key) {
+export function storedRank(data, key, training = null) {
   const r = data?.settings?.ranks?.[key];
   if (!r || order(r.letter) < 0) return null;
-  const cap = CAP[key];
+  const cap = capOf(key, data, training);
   if (!cap) return null;
   const letter = order(r.letter) > order(cap) ? cap : r.letter;
   return { letter, on: typeof r.on === 'string' ? r.on : null };
@@ -101,9 +117,9 @@ export function syncRanks(data, today, training = null, series = null) {
   const ups = [];
   const next = { ...(data?.settings?.ranks || {}) };
   for (const key of RANK_KEYS) {
-    const best = bestEarned(s[key], key);
+    const best = bestEarned(s[key], key, data, training);
     if (!best) continue;
-    const have = storedRank(data, key);
+    const have = storedRank(data, key, training);
     if (have && order(have.letter) >= order(best.letter)) continue;
     next[key] = { letter: best.letter, on: best.on };
     ups.push({ key, letter: best.letter, on: best.on });
@@ -121,8 +137,8 @@ export function syncRanks(data, today, training = null, series = null) {
  *   null                                  no score today
  * @param {string} key @param {string | null} letter @param {number | null} value
  */
-export function nextStep(key, letter, value) {
-  const letters = bandsFor(key);
+export function nextStep(key, letter, value, data = null, training = null) {
+  const letters = bandsFor(key, data, training);
   const at = letter ? letters.indexOf(letter) : -1;
   if (letter && at === letters.length - 1) return { kind: 'top' };
   if (typeof value !== 'number') return null;

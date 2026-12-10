@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.122',
+    items: [
+      { icon: 'chart', text: "New mobility check in Stats > Fitness test: three quick moves that now count in your Mobility score." },
+      { icon: 'star', text: "With a mobility check saved, the Mobility rank can go past B." },
+    ],
+  },
+  {
     version: '1.1.119',
     items: [
       { icon: 'bell', text: "Reminders are re-planned when you reopen the app after a flight or allowing exact alarms." },
