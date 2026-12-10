@@ -111,7 +111,7 @@ export const HOLD_RPE = 10;
  * import can't hold the weight for good), or a set logged "To failure". */
 export const allOut = (s) => s?.set_type === 'failure' || (Number(s?.rpe) >= HOLD_RPE - 0.5 && Number(s?.rpe) <= 10);
 
-export function progressionTarget(planReps, plannedSets, sessions, { step = 2.5, bodyweight = null, bar = false } = {}) {
+export function progressionTarget(planReps, plannedSets, sessions, { step = 2.5, bodyweight = null, bar = false, barKg = null } = {}) {
   const hold = holdRange(planReps);
   if (hold) return holdTarget(hold, plannedSets, sessions);
   const range = repRange(planReps);
@@ -139,9 +139,14 @@ export function progressionTarget(planReps, plannedSets, sessions, { step = 2.5,
     // At least one step down, so a light weight drops too (audit TRN-2).
     // Off the rack's steps (old 2 kg dumbbell history): the next step down
     // at or under 90% (12 kg -> 10 kg), so the target is a weight that exists.
-    const kg = bar && offGrid(top, step) ? Math.floor((top * 0.9) / step) * step : Math.max(0, Math.min(roundTo(top * 0.9, step), top - step));
-    // Nothing lighter to drop to (a 2 kg dumbbell): hold the weight (logic test P1).
-    if (kg <= 0) return { weightKg: top, reps: lo, kind: 'repeat', reason: `Missed ${lo} reps two sessions running: stay at ${top} kg and aim for ${lo} clean reps.` };
+    const down = bar && offGrid(top, step) ? Math.floor((top * 0.9) / step) * step : Math.max(0, Math.min(roundTo(top * 0.9, step), top - step));
+    // Never under the empty bar once on it (red-team F7): 20 kg can't drop to 17.5.
+    const kg = barKg && top >= barKg ? Math.max(barKg, down) : down;
+    // Nothing lighter to drop to (a 2 kg dumbbell, the empty bar): hold the weight (logic test P1).
+    if (kg <= 0 || kg >= top) {
+      const bare = barKg && top <= barKg ? ' The empty bar is as light as it goes; dumbbells can go lighter.' : '';
+      return { weightKg: top, reps: lo, kind: 'repeat', reason: `Missed ${lo} reps two sessions running: stay at ${top} kg and aim for ${lo} clean reps.${bare}` };
+    }
     return { weightKg: kg, reps: hi, kind: 'deload', reason: `Missed ${lo} reps two sessions running: drop 10% to ${kg} kg and build back up.` };
   }
   if (atTop.length >= plannedSets && atTop.every((s) => s.reps >= hi)) {

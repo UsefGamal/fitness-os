@@ -315,11 +315,13 @@ export default function Workout() {
     const history = D.exerciseHistory(data, exRow.id).filter((h) => h.workoutId !== active.id);
     const sessions = withoutRecovery(history, data.workouts).map((h) => h.sets.filter(D.isWorkSet)).filter((s) => s.length);
     const step = stepFor(entry, { barbell });
-    const plain = progressionTarget(ex.reps, ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }) });
+    // The empty-bar floor is for the long bar only: an EZ bar is lighter than settings.bar.
+    const floorKg = barbell && entry?.equipment !== 'e-z curl bar' ? barKg : null;
+    const plain = progressionTarget(ex.reps, ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg });
     // The first session back after a gap is lighter (BACK-1); a short gap
     // only holds the weight (audit TRN-1).
     const level = active.comeback || (active.easy ? back?.level : null);
-    if (level) return comebackTarget(plain, level, { planReps: ex.reps, sessions, step });
+    if (level) return comebackTarget(plain, level, { planReps: ex.reps, sessions, step, barKg: floorKg });
     // The session after the easy one back holds the old weight (audit TRN-4).
     const easyBefore = Boolean(history[0] && data.workouts.find((w) => w.id === history[0].workoutId)?.easy);
     return afterComeback(plain, sessions, easyBefore);

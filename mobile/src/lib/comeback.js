@@ -56,8 +56,8 @@ const kgOf = (s) => s.weight_kg || 0;
  * progressionTarget saw, newest first.
  * @param {any} target
  * @param {string | null | undefined} level
- * @param {{ planReps?: string, sessions?: any[][], step?: number }} [opts] */
-export function comebackTarget(target, level, { planReps, sessions = [], step = 2.5 } = {}) {
+ * @param {{ planReps?: string, sessions?: any[][], step?: number, barKg?: number | null }} [opts] */
+export function comebackTarget(target, level, { planReps, sessions = [], step = 2.5, barKg = null } = {}) {
   if (!level || !target) return target;
   // A hold back after a gap: the bottom of its range, any weight kept.
   if (target.timed) return { ...target, reps: holdRange(planReps)?.[0] ?? target.reps, kind: 'easy', reason: 'Welcome back: an easy hold today, the bottom of the range.' };
@@ -77,9 +77,11 @@ export function comebackTarget(target, level, { planReps, sessions = [], step = 
   const share = SHARE[level];
   if (!share || top <= 0) return { ...target, kind: target.kind === 'add' ? 'repeat' : target.kind, weightKg: target.kind === 'add' ? top : target.weightKg };
   // Always at least one step lighter, even on light weights (audit TRN-2).
-  const kg = Math.max(0, Math.round(Math.min(roundTo(top * share, step), top - step) * 100) / 100);
-  // Nothing lighter to go to (a 2 kg dumbbell): keep it, at the bottom of the range.
-  if (kg <= 0) return { weightKg: top, reps: lo, kind: 'easy', reason: `Welcome back: ${top} kg today, at the bottom of the range.` };
+  const down = Math.max(0, Math.round(Math.min(roundTo(top * share, step), top - step) * 100) / 100);
+  // Never under the empty bar once on it (red-team F7).
+  const kg = barKg && top >= barKg ? Math.max(barKg, down) : down;
+  // Nothing lighter to go to (a 2 kg dumbbell, the empty bar): keep it, at the bottom of the range.
+  if (kg <= 0 || kg >= top) return { weightKg: top, reps: lo, kind: 'easy', reason: `Welcome back: ${top} kg today, at the bottom of the range.` };
   return { weightKg: kg, reps: lo, kind: 'easy', reason: `Welcome back: ${kg} kg today, a little lighter than last time.` };
 }
 

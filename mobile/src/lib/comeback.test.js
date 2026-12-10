@@ -152,3 +152,12 @@ test('back after a gap on a 2 kg dumbbell: keep 2 kg, never 0 (3 Dec 2026)', () 
   assert.equal(t.weightKg, 2);
   assert.equal(t.reps, 8);
 });
+
+test('red-team F7: the easy session back never goes under the empty bar', () => {
+  const add = { weightKg: 22.5, reps: 8, kind: 'add', reason: 'add' };
+  const at20 = [[{ weight_kg: 20, reps: 10 }]];
+  const e = comebackTarget(add, 'easy80', { planReps: '8-12', sessions: at20, step: 2.5, barKg: 20 });
+  assert.deepEqual([e.weightKg, e.reps], [20, 8]);
+  const at25 = [[{ weight_kg: 25, reps: 10 }]];
+  assert.equal(comebackTarget(add, 'easy80', { planReps: '8-12', sessions: at25, step: 2.5, barKg: 20 }).weightKg, 20);
+});
