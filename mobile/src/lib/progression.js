@@ -143,7 +143,10 @@ export function progressionTarget(planReps, plannedSets, sessions, { step = 2.5,
     // Never under the empty bar once on it (red-team F7): 20 kg can't drop to 17.5.
     const kg = barKg && top >= barKg ? Math.max(barKg, down) : down;
     // Nothing lighter to drop to (a 2 kg dumbbell, the empty bar): hold the weight (logic test P1).
-    if (kg <= 0 || kg >= top) return { weightKg: top, reps: lo, kind: 'repeat', reason: `Missed ${lo} reps two sessions running: stay at ${top} kg and aim for ${lo} clean reps.` };
+    if (kg <= 0 || kg >= top) {
+      const bare = barKg && top <= barKg ? ' The empty bar is as light as it goes; dumbbells can go lighter.' : '';
+      return { weightKg: top, reps: lo, kind: 'repeat', reason: `Missed ${lo} reps two sessions running: stay at ${top} kg and aim for ${lo} clean reps.${bare}` };
+    }
     return { weightKg: kg, reps: hi, kind: 'deload', reason: `Missed ${lo} reps two sessions running: drop 10% to ${kg} kg and build back up.` };
   }
   if (atTop.length >= plannedSets && atTop.every((s) => s.reps >= hi)) {
