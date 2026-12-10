@@ -697,6 +697,32 @@ export const STATES = [
     act: toFullMeals,
     check: async (p) => { const text = await p.locator('#root').innerText(); if (/\d\s*kcal/.test(text)) throw new Error(`kcal shown while hidden: ${text.match(/.{0,30}\d\s*kcal.{0,10}/)[0]}`); },
   },
+  // Audit F5: Profile follows the same rule: protein, no kcal, BMR or deficit.
+  {
+    name: 'profile: calories hidden',
+    route: '/profile',
+    // No cut and breastfeeding too: their notes name calories unless hidden.
+    data: (d) => ({ ...gated(d), safety: { ...gated(d).safety, gates: { ...gated(d).safety.gates, nursing_extra: true }, hide_kcal: true } }),
+    check: async (p) => {
+      const text = await p.locator('#root').innerText();
+      if (/calorie|kcal|BMR/i.test(text)) throw new Error(`kcal shown while hidden: ${text.match(/.{0,30}(calorie|kcal|BMR).{0,10}/i)[0]}`);
+      await p.getByText(en['safety.gateNoKcal.nursing_extra'], { exact: false }).first().waitFor();
+    },
+  },
+  // Audit privacy F2: a snapshot from before the limits asks first, like an import.
+  {
+    name: 'snapshots: restore asks about safety limits',
+    route: '/snapshots',
+    data: gated,
+    act: async (p) => {
+      await p.evaluate(([k, at]) => { const d = JSON.parse(localStorage.getItem(k)); localStorage.setItem(`fitness-os-fs:snapshots/${at}-update.json`, JSON.stringify({ ...d, safety: { ...d.safety, gates: {} } })); }, [KEY, NOW.getTime() - 86400000]);
+      await p.reload();
+      // The app's own snapshot from this start is newer: ours is the last row.
+      await p.locator('.list-row').last().click();
+      await p.getByText(en['import.gate.protein_cap']).waitFor();
+      await p.getByRole('button', { name: en['snap.useSnapSafety'] }).scrollIntoViewIfNeeded();
+    },
+  },
   { name: 'gym mode: last time under each set', route: '/workout', data: (d) => gymOn(doneBefore(d)), act: startSession },
   { name: 'gym mode: logging a set', route: '/workout', data: gymOn, act: startSession, check: async (p) => { if (await p.locator('.tabbar').isVisible()) throw new Error('tab bar still shown in gym mode'); } },
   { name: 'goal reached on Home', route: '/', data: goalReached, check: (p) => p.getByText(en['maint.title']).waitFor() },

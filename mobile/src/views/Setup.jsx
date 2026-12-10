@@ -218,7 +218,8 @@ export default function Setup({ onDone }) {
       </>
     );
   } else if (id === 'goal') {
-    const goalNote = minor ? 'setup.minorGoal' : noCut ? 'safety.noCutGoal' : null;
+    const noKcal = a.screening === null || screeningResult(a.screening || {}, a.gender ?? null).hides.includes('hide_kcal');
+    const goalNote = minor ? 'setup.minorGoal' : noCut ? (noKcal ? 'safety.noCutGoalNoKcal' : 'safety.noCutGoal') : null;
     const goals = GOALS.filter((g) => !minor || (g !== 'lose' && g !== 'recomp'));
     body = (
       <>
