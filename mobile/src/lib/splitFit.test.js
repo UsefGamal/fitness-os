@@ -65,3 +65,17 @@ test('home stays home', () => {
   assert.equal(bestFit(d, content, today), 'home-3');
   assert.equal(splitTip(d, content, today), null);
 });
+
+test('beginner-only: Best fit and the split tip never offer a plan for people who have trained (T-01)', () => {
+  const gated = (d) => ({ ...d, safety: { gates: { beginner_only: true } } });
+  const trained = on('starter-3', { days: 4, experience: 'some' });
+  assert.equal(bestFit(trained, content, today), 'upper-lower-4');
+  assert.equal(bestFit(gated(trained), content, today), 'starter-3');
+  assert.equal(splitTip(gated(trained), content, today), null);
+  for (const g of ['needs_clearance', 'pregnancy_safe']) {
+    assert.equal(bestFit({ ...trained, safety: { gates: { [g]: true } } }, content, today), 'starter-3', g);
+  }
+  // Already on an intermediate plan: no tip moves them (a coach's call).
+  const onFull = gated(on('full-body-3', { days: 4, experience: 'some' }));
+  assert.equal(splitTip(onFull, content, today), null);
+});
