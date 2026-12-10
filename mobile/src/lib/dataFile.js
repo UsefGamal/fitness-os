@@ -165,12 +165,15 @@ function inRange(v, [lo, hi]) {
   return typeof n === 'number' && Number.isFinite(n) && n >= lo && n <= hi ? n : undefined;
 }
 
-/** A set with its numbers checked: null when reps or kg is impossible;
- * a bad RPE or RIR becomes empty. */
+/** A set with its numbers checked: null when reps or kg is impossible
+ * (empty reps or kg are kept); a bad RPE or RIR becomes empty. */
 export function setInRange(set) {
-  const reps = inRange(set.reps, SET_LIMITS.reps);
-  if (reps === undefined) return null;
-  const out = { ...set, reps };
+  const out = { ...set };
+  if (set.reps != null) {
+    const reps = inRange(set.reps, SET_LIMITS.reps);
+    if (reps === undefined) return null;
+    out.reps = reps;
+  }
   if (set.weight_kg != null) {
     const kg = inRange(set.weight_kg, SET_LIMITS.weight_kg);
     if (kg === undefined) return null;
@@ -180,15 +183,15 @@ export function setInRange(set) {
   return out;
 }
 
-/** A weigh-in with its numbers checked: null without a weight the app
- * accepts; a measurement out of range becomes empty. */
+/** A body row with its numbers checked: a weight or measurement out of
+ * range becomes empty; null when nothing is left (a row with only sleep
+ * or a note is kept, as before). */
 export function bodyLogInRange(row) {
   if (!isObject(row) || typeof row.log_date !== 'string') return null;
-  const kg = inRange(row.weight_kg, BODY_LIMITS.weight_kg);
-  if (kg === undefined) return null;
-  const out = { ...row, weight_kg: kg };
-  for (const [k, range] of Object.entries(BODY_LIMITS)) if (k !== 'weight_kg' && out[k] != null) out[k] = inRange(out[k], range) ?? null;
-  return out;
+  const out = { ...row };
+  for (const [k, range] of Object.entries(BODY_LIMITS)) if (out[k] != null) out[k] = inRange(out[k], range) ?? null;
+  const left = Object.keys(BODY_LIMITS).some((k) => out[k] != null) || (typeof out.notes === 'string' && out.notes.trim() !== '');
+  return left ? out : null;
 }
 
 export function summarize(data) {

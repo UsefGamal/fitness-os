@@ -40,6 +40,7 @@ export function schemaOf(raw) {
     // null) is never read as v1: that would reset goals to the old v1
     // defaults (red-team 4.4). A whole number in a string counts; anything
     // else is taken as v2, whose upgrade to v3 changes nothing but the number.
+    // Import is stricter: it refuses all but a whole number (schemaReadable).
     const v = typeof raw.schemaVersion === 'string' && /^\s*\d+\s*$/.test(raw.schemaVersion) ? Number(raw.schemaVersion) : raw.schemaVersion;
     if (Number.isInteger(v) && v >= 2) return v;
     if (typeof v === 'number' && Number.isFinite(v) && v > 2) return Math.floor(v);
