@@ -15,7 +15,7 @@ import { isTime } from '../lib/times.js';
 import { planSummary, restText } from '../lib/planSummary.js';
 import { promiseParts } from '../lib/holdCommit.js';
 import { routineById } from '../lib/routines.js';
-import { DAY_CHOICES, GOALS, JOBS, LIMITS, bodyComplete, finishSetup, isMinor, pickRoutine, setupGoalDate, skipSetup } from '../lib/setup.js';
+import { DAY_CHOICES, GOALS, JOBS, LIMITS, bodyComplete, finishSetup, isMinor, pickRoutine, setupBeginnerOnly, setupGoalDate, skipSetup } from '../lib/setup.js';
 import { activePlan } from '../lib/plan.js';
 import { weekView } from '../lib/schedule.js';
 import WeekStrip from '../components/WeekStrip.jsx';
@@ -95,7 +95,7 @@ export default function Setup({ onDone }) {
   // Restoring goes straight to the backup page, so no tour on top of it.
   const restore = () => { update((d) => finishTour(skipSetup(d, today), today, { skipped: true })); window.location.hash = '#/settings/data'; onDone(); };
 
-  const planned = routineById(content, pickRoutine(a));
+  const planned = routineById(content, pickRoutine(a, { beginnerOnly: setupBeginnerOnly(a, today) }));
   const routine = (setupAnswers.ftest?.use && routineById(content, setupAnswers.ftest.routine)) || planned;
   const goalDate = (a.goal === 'lose' || a.goal === 'recomp') && !noCut ? setupGoalDate(a.weight_kg, a.goal_kg, today) : null;
   // "Your plan is ready" (BeFit item 12, Arise Dec 2026): the coming week
