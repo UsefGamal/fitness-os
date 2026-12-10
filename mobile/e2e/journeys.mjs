@@ -11,7 +11,7 @@
 //              goes in lighter and counts as a drop, a superset for today
 //   resume     a reload in the middle of a workout keeps it
 //   weigh-in   save a weight from Home
-//   ate-else   "I ate something else" on Meals, and the food is remembered
+//   ate-else   "I ate something else" on Meals, Undo after the tick, and the food is remembered
 //   restore    export, wipe, restore: the data is the same
 //   gate       data with no safety check shows the check first
 //
@@ -269,11 +269,11 @@ async function weighIn(page) {
 async function ateElse(page) {
   await setUp(page);
   await tab(page, 'Meals').click();
-  // Meals opens on the simple view; the meal plan is one tap away.
-  const toPlan = btn(page, en['mealsSimple.toPlan']);
   await page.getByRole('heading', { name: 'Meals', exact: true }).waitFor();
-  if (await toPlan.count()) await toPlan.click();
-  await btn(page, en['other.open']).nth(2).click();
+  // Each meal is a row; tapping lunch opens its sheet with every action (red-team 3b).
+  const lunchRow = page.locator('.mrow-open[aria-haspopup="dialog"]:not(.mrow-add)').nth(2);
+  await lunchRow.click();
+  await btn(page, en['other.open']).click();
   await page.getByPlaceholder(en['other.namePlaceholder']).fill('Koshari');
   await num(page, en['other.kcal']).fill('600');
   await num(page, en['other.protein']).fill('40');
@@ -284,8 +284,15 @@ async function ateElse(page) {
   const lunch = d.meal_logs.find((m) => m.log_date === '2026-11-08' && m.meal_slot === 'lunch');
   if (!lunch?.completed) throw new Error('lunch is not marked as eaten');
   if (!JSON.stringify(lunch).includes('Koshari') || !JSON.stringify(lunch).includes('600')) throw new Error('the meal did not keep the name and calories');
+  // The tick takes it off; Undo puts it back as it was.
+  await page.getByRole('button', { name: 'Lunch eaten' }).click();
+  await page.locator('.undo-toast .undo').click();
+  await settle(page);
+  const back = (await read(page)).meal_logs.find((m) => m.log_date === '2026-11-08' && m.meal_slot === 'lunch');
+  if (!back?.completed || back.custom?.name !== 'Koshari' || back.custom?.kcal !== 600) throw new Error('Undo did not bring the food back');
   // Open it again: the food is offered under "Your foods".
-  await btn(page, en['other.change']).or(btn(page, en['other.open']).nth(2)).first().click();
+  await lunchRow.click();
+  await btn(page, en['meals.changeOther']).click();
   await page.getByText(en['other.mine'], { exact: true }).waitFor();
   await page.getByRole('button', { name: /Koshari/ }).first().waitFor();
 }

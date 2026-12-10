@@ -12,6 +12,7 @@ import { measuredBurn } from './measuredBurn.js';
 import { muscleVolume } from './muscleVolume.js';
 import { weeklyAverages } from './bodyStats.js';
 import { kcalHidden } from './safety.js';
+import { offPhoneAt } from './sendBackup.js';
 
 export const LIFT_GAP_DAYS = 7;
 
@@ -100,10 +101,9 @@ export function dataHealth(data, training, slots, today, now = Date.now()) {
   let suspect = 0;
   for (const w of data.workouts || []) for (const s of w.sets || []) if (isWorkSet(s) && ((s.reps || 0) > 50 || (s.weight_kg || 0) > 500)) suspect += 1;
   rows.push({ key: 'suspect', ...countOk(suspect) });
-  // A checked automatic backup counts as much as an export (audit DATA-4).
-  const auto = data.settings?.auto_backup;
-  const autoAt = auto?.on === true && !auto.last_error && Number.isFinite(auto.last_checked_at) ? auto.last_checked_at : null;
-  const at = Math.max(data.settings?.last_backup_at || 0, autoAt || 0) || null;
+  // A copy that left the phone: sent, or a checked automatic backup
+  // (audit DATA-4, Q175). A Documents save alone goes with the phone.
+  const at = offPhoneAt(data);
   const ago = at ? Math.max(0, Math.floor((now - at) / 86400000)) : null;
   rows.push({ key: 'backup', ok: ago != null && ago < BACKUP_OLD_DAYS, value: ago });
   return rows;
