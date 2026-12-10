@@ -8,6 +8,9 @@ export const WHATS_NEW = [
     version: '1.1.113',
     items: [
       { icon: 'heart', text: 'If your data file can\'t be read at start, it\'s kept in Snapshots, never saved over.' },
+    ],
+  },
+  {
     version: '1.1.111',
     items: [
       { icon: 'meals', text: 'Meals is calmer: one card for calories and protein, then your meals as one list with a big tick.' },
