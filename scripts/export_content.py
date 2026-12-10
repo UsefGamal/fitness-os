@@ -72,7 +72,12 @@ def build_content() -> dict:
                 "exercise_library": gym_exercises.SEED_EXERCISES,
                 "home_program": home_program.PROGRAM,
                 "home_alternates": home_program.ALTERNATE_EXERCISES,
-                "recovery_checklist": recovery_program.RECOVERY_CHECKLIST,
+                "recovery": {
+                    "lengths": recovery_program.RECOVERY_LENGTHS,
+                    "default": recovery_program.RECOVERY_DEFAULT,
+                    "all_over": recovery_program.RECOVERY_ALL_OVER,
+                    "lines": recovery_program.RECOVERY_LINES,
+                },
                 "cardio_session": cardio_program.CARDIO_SESSION,
                 "cardio_alternatives": cardio_program.ALTERNATIVES,
                 "intervals": {
