@@ -220,3 +220,11 @@ test('DATA-1: a failed write is reported and the next one still runs', async () 
   assert.deepEqual(results, [false, true]);
   assert.equal(fs.files.get('data.json'), 'b');
 });
+
+test('red-team 10: data that could not be read is never pruned', () => {
+  const names = Array.from({ length: 9 }, (_, i) => `snapshots/${1762300000000 + i}-update.json`);
+  const kept = 'snapshots/1762200000000-unreadable.json';
+  const gone = snapshotsToPrune([kept, ...names]);
+  assert.equal(gone.length, 2);
+  assert.ok(!gone.includes(kept));
+});

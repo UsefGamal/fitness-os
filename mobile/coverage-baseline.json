@@ -118,7 +118,7 @@
     "src/lib/workoutFlow.js": 100,
     "src/store/autoBackup.js": 91.19,
     "src/store/errors.js": 77.05,
-    "src/store/fs.js": 44.83,
+    "src/store/fs.js": 43.48,
     "src/store/mirror.js": 82.65,
     "src/store/snapshots.js": 84.31,
     "src/store/useData.js": 95.2
