@@ -6,23 +6,32 @@ import { sessionLoads } from './sessionLoad.js';
 import { followSteps } from './followAlong.js';
 import { totalSeconds } from './training.js';
 
-/** The muscles a logged session worked: { main, helpers }, main first by how
- * often they came up. Gym sets by their exercise, home, interval, cardio and
- * padel sessions through sessionLoads. Empty for recovery.
+/** How often each muscle came up in a logged session, as main and helper
+ * counts: { main: Map, helpers: Set }. Gym sets by their exercise, home,
+ * interval, cardio and padel sessions through sessionLoads. Empty for
+ * recovery.
  * @param {any} w @param {any[]} exercises @param {any} training */
-export function workedMuscles(w, exercises, training) {
+export function muscleCounts(w, exercises, training) {
   const main = new Map();
   const helpers = new Set();
   const add = (target, n = 1) => {
     for (const m of target?.main || []) main.set(m, (main.get(m) || 0) + n);
     for (const m of target?.helpers || []) helpers.add(m);
   };
-  if (!w || w.workout_type === 'recovery') return { main: [], helpers: [] };
+  if (!w || w.workout_type === 'recovery') return { main, helpers };
   for (const s of w.sets || []) {
     const name = (exercises || []).find((e) => e.id === s.exercise_id)?.name;
     if (name) add(targetFor(name, training));
   }
   for (const load of sessionLoads(w, training)) add(load.target, load.sets);
+  return { main, helpers };
+}
+
+/** The muscles a logged session worked: { main, helpers }, main first by how
+ * often they came up. Empty for recovery.
+ * @param {any} w @param {any[]} exercises @param {any} training */
+export function workedMuscles(w, exercises, training) {
+  const { main, helpers } = muscleCounts(w, exercises, training);
   const ranked = [...main.entries()].sort((a, b) => b[1] - a[1]).map(([m]) => m);
   return { main: ranked, helpers: [...helpers].filter((m) => !main.has(m)) };
 }
