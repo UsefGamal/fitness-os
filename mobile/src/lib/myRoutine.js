@@ -128,6 +128,11 @@ export function removeExercise(data, key, i) {
   return editSession(data, key, (s) => ({ ...s, exercises: unpair(s.exercises, i).filter((_, j) => j !== i) }));
 }
 
+/** Put a session's exercises back as they were (Undo after a remove). */
+export function putBackExercises(data, key, exercises) {
+  return editSession(data, key, (s) => ({ ...s, exercises }));
+}
+
 /** Do exercise `i` and the next one as a superset. */
 export function pairWithNextExercise(data, key, i) {
   return editSession(data, key, (s) => ({ ...s, exercises: pairWithNext(s.exercises, i) }));
