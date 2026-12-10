@@ -69,6 +69,10 @@ export function cleanTests(list, items) {
 export function saveTest(data, date, inputs, items) {
   const entry = cleanEntry({ date, results: inputs }, items);
   if (!entry) return data;
+  // One test per day: answers saved later the same day (say the mobility
+  // check after the push-ups) join that day's results instead of replacing them.
+  const same = testList(data).find((t) => t.date === date);
+  if (same) entry.results = { ...same.results, ...entry.results };
   const rest = testList(data).filter((t) => t.date !== date);
   return { ...data, fitness_tests: [...rest, entry].sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-MAX_TESTS) };
 }
@@ -102,8 +106,15 @@ export function series(data, key, move) {
 
 /** When the next test is due: 'never' (no test yet), 'due' (today or
  * overdue) or 'later', with the days left (negative when overdue). */
-export function nextDue(data, today, everyDays) {
-  const tests = testList(data);
+/** Tests holding at least one of `items` (the fitness moves), so a day with
+ * only a mobility check doesn't count as the fitness test. */
+export function withItems(tests, items) {
+  const keys = (items || []).map((i) => i.key);
+  return keys.length ? tests.filter((x) => keys.some((k) => x.results[k] != null)) : tests;
+}
+
+export function nextDue(data, today, everyDays, items = null) {
+  const tests = withItems(testList(data), items);
   const last = tests[tests.length - 1];
   if (!last) return { status: 'never', days: null, last: null };
   const days = everyDays - daysBetween(last.date, today);

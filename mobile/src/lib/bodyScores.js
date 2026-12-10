@@ -375,7 +375,11 @@ export function scoreAt(key, data, date, training = null, entryOf = () => null) 
   if (then.value == null) return now;
   const floor = then.value - DECAY * Math.max(0, idle - IDLE_WEEKS + 1);
   if (floor <= 0 || (now.value != null && now.value >= floor)) return now;
-  return { value: floor, basis: { ...then.basis, held: { since: last, weeks: idle } }, missing: null };
+  const basis = { ...then.basis, held: { since: last, weeks: idle } };
+  // Whether Mobility is measured is about today: a check that has run out
+  // doesn't keep counting through a held value (ranks cap practice at B).
+  if (key === 'mobility') basis.measured = Boolean(now.basis?.measured);
+  return { value: floor, basis, missing: null };
 }
 
 /** The four scores on `date`: { strength, stamina, mobility, recovery }.

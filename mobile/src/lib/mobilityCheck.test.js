@@ -77,3 +77,18 @@ test('weeks without a check in range count as practice only (at most 74) for ran
   const measured = rankSeries({ workouts, fitness_tests: [check(TODAY, 2, 2, 2)] }, TODAY, T, 1);
   assert.equal(measured.mobility[0].value, 100);
 });
+
+test('a mobility check later the same day joins the morning test; it does not reset when the next test is due', async () => {
+  const { nextDue } = await import('./fitnessTest.js');
+  let d = saveTest({}, TODAY, { pushups: { value: 20, move: 'Push-up' } }, testItems(FT));
+  d = saveTest(d, TODAY, { toe_touch: { value: 2 } }, testItems(FT));
+  assert.deepEqual(Object.keys(d.fitness_tests[0].results).sort(), ['pushups', 'toe_touch']);
+  const only = saveTest({ fitness_tests: [{ date: '2026-11-01', results: { pushups: { value: 20, move: 'Push-up' } } }] }, TODAY, { toe_touch: { value: 2 } }, testItems(FT));
+  assert.equal(nextDue(only, TODAY, FT.every_days, FT.items).last, '2026-11-01');
+});
+
+test('a held Mobility score is not measured once its check has run out', () => {
+  const workouts = Array.from({ length: 28 }, (_, i) => ({ id: i + 1, log_date: addDays('2026-08-01', -i), workout_type: 'recovery', finished_at: 1, sets: [] }));
+  const s = scoreAt('mobility', { workouts, fitness_tests: [check('2026-07-25', 2, 2, 2)] }, '2026-11-01', T);
+  if (s.basis?.held) assert.equal(s.basis.measured, false);
+});

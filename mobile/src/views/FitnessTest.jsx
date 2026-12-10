@@ -9,7 +9,7 @@ import { LevelBars } from '../components/SetupFitnessTest.jsx';
 import TestTimer from '../components/TestTimer.jsx';
 import Toast from '../components/Toast.jsx';
 import { formatDate } from '../lib/dates.js';
-import { deleteTest, nextDue, saveTest, series, summary, testItems, testList } from '../lib/fitnessTest.js';
+import { deleteTest, nextDue, saveTest, series, summary, testItems, testList, withItems } from '../lib/fitnessTest.js';
 import { suggestionAfterTest } from '../lib/fitnessLevel.js';
 import { t } from '../lib/i18n.js';
 import { routineById, startRoutine } from '../lib/routines.js';
@@ -33,12 +33,13 @@ export default function FitnessTest() {
   const [toast, setToast] = useState('');
   const [undo, setUndo] = useState(null);
   const tests = testList(data);
-  const due = nextDue(data, today, FT.every_days);
+  const due = nextDue(data, today, FT.every_days, FT.items);
   const rows = summary(data, FT.items);
   const clearance = gateOn(data, 'needs_clearance', today);
   const easy = gateOn(data, 'beginner_only', today);
   // The latest test's level and, when another routine fits it, that plan.
-  const latest = tests[tests.length - 1];
+  const fitness = withItems(tests, FT.items);
+  const latest = fitness[fitness.length - 1];
   const sug = latest ? suggestionAfterTest(data, content, latest.results, today) : null;
   const fits = sug?.routine && data.settings?.ftest_kept !== latest.date ? routineById(content, sug.routine) : null;
 
@@ -250,7 +251,7 @@ function TestForm({ data, today, notes, onCancel, onSave }) {
       })}
       <div className="list">
         <label className="list-row">
-          <div className="grow">{t('ftest.date')}</div>
+          <div style={{ flex: 'none' }}>{t('ftest.date')}</div>
           <input type="date" value={date} max={today} onChange={(e) => setDate(e.target.value)} />
         </label>
       </div>

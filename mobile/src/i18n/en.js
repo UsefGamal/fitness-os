@@ -1516,7 +1516,7 @@ export default {
   'scores.how.mobility': 'Measured against stretching 3 days a week, plus your mobility check from the last 12 weeks.',
   'scores.how.recovery': 'Shown as today and the 7-day average. It is a state, so it goes up and down.',
   'scores.practiceNote': 'Without a mobility check this only counts the stretching you do. Do the check in Stats > Fitness test to measure your range too.',
-  'scores.measuredNote': 'Your mobility check counts for 12 weeks. Redo it every 4 weeks to see it move.',
+  'scores.measuredNote': 'This now includes your range from the mobility check, so it can sit lower than practice alone. The check counts for 12 weeks; redo it every 4 weeks to see it move.',
   'scores.part.check': 'Mobility check, {date}',
   'scores.part.checkWeak': 'Room to improve: {areas}',
   'scores.part.checkFull': 'Full range on all three',
