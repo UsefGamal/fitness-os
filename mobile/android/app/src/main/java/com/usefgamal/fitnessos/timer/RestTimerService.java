@@ -157,7 +157,12 @@ public class RestTimerService extends Service {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable finish = this::finish;
-    /** Moves the progress bar once a second while the rest runs. */
+    /** How often the progress bar moves. The clock counts down by itself
+     * (Chronometer); each tick re-posts the whole card with its photo, so
+     * every 5 s rather than every second spares battery on small phones
+     * (red-team F3). */
+    static final long TICK_MS = 5000L;
+    /** Moves the progress bar every TICK_MS while the rest runs. */
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
@@ -398,8 +403,9 @@ public class RestTimerService extends Service {
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openApp())
             .build();
-        if (first) startForegroundWith(n);
-        else nm().notify(ID_RUNNING, n);
+        if (first) {
+            if (!startForegroundWith(n)) return;
+        } else nm().notify(ID_RUNNING, n);
     }
 
     /** The exercise photo, if it was sent and is in the app's files. */
@@ -571,8 +577,9 @@ public class RestTimerService extends Service {
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openApp());
         Notification n = b.build();
-        if (first) startForegroundWith(n);
-        else nm().notify(ID_RUNNING, n);
+        if (first) {
+            if (!startForegroundWith(n)) return;
+        } else nm().notify(ID_RUNNING, n);
 
         handler.removeCallbacks(finish);
         handler.removeCallbacks(tick);
@@ -582,7 +589,7 @@ public class RestTimerService extends Service {
         }
         holdAwake(left + WAKE_SLACK_MS);
         handler.postDelayed(finish, left);
-        handler.postDelayed(tick, Math.min(1000L, left));
+        handler.postDelayed(tick, Math.min(TICK_MS, left));
     }
 
     /** A main button in the chosen palette's fill (ICON-1, appicon/Accent). */
@@ -612,9 +619,22 @@ public class RestTimerService extends Service {
             .build();
     }
 
-    private void startForegroundWith(Notification n) {
+    /** Become a foreground service with `n`. False when Android refuses
+     * (Android 12+ can refuse a sticky restart in the background with
+     * ForegroundServiceStartNotAllowedException): then the service stops
+     * quietly instead of crashing the app, and the saved rest stays in the
+     * prefs for the next open to restore (red-team F2). Not run on a phone. */
+    private boolean startForegroundWith(Notification n) {
         int type = Build.VERSION.SDK_INT >= 34 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE : 0;
-        ServiceCompat.startForeground(this, ID_RUNNING, n, type);
+        try {
+            ServiceCompat.startForeground(this, ID_RUNNING, n, type);
+            return true;
+        } catch (RuntimeException e) {
+            handler.removeCallbacksAndMessages(null);
+            releaseAwake();
+            stopSelf();
+            return false;
+        }
     }
 
     /** (Re)take the partial wakelock for `ms`. The timeout means it can never be left held. */

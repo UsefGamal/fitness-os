@@ -38,4 +38,10 @@ public class RestTimerServiceTest {
     public void shadeTextsFallBackWhenNotSent() {
         assertEquals("Rest", RestTimerService.tx("never-sent-key", "Rest"));
     }
+
+    @Test
+    public void theShadeCardIsRepostedEveryFewSecondsNotEverySecond() {
+        // Red-team F3: each tick re-posts the card with its photo.
+        assertEquals(5000L, RestTimerService.TICK_MS);
+    }
 }
