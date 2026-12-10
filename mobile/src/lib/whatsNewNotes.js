@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.112',
+    items: [
+      { icon: 'check', text: 'Deleted a weigh-in or a set in History by mistake? Tap Undo in the bar that shows for 7 seconds.' },
+      { icon: 'check', text: 'Taking a move out of a Plan day or your own routine also gives you Undo.' },
+    ],
+  },
+  {
     version: '1.1.109',
     items: [
       { icon: 'heart', text: 'Swaps keep your safety limits: no jumps, nothing that loads a sore spot, no advanced moves before you\'re ready.' },

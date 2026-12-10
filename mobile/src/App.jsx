@@ -56,6 +56,7 @@ import { ghostOut, installMotion, morphLanded } from './store/motionFx.js';
 import { pageMotion } from './lib/motion.js';
 import CompactTitle from './components/CompactTitle.jsx';
 import AppBar from './components/AppBar.jsx';
+import UndoToast from './components/UndoToast.jsx';
 import { loadFontScale, useFontScale } from './store/fontScale.js';
 
 // Screens you open now and then load on first use, so start-up stays quick.
@@ -146,6 +147,7 @@ function Shell() {
             <Outlet />
           </Suspense>
         </ErrorBoundary>
+        <UndoToast />
       </div>
       {appBar ? null : <CompactTitle pathname={pathname} />}
       <AppBar pathname={pathname} on={appBar} />

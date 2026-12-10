@@ -362,6 +362,7 @@ export const STATES = [
   },
   { name: 'routine: padel player, plan', route: '/plan', data: onRoutine('padel-2') },
   { name: 'stats: weigh-in history', route: '/stats/body/weigh-ins' },
+  { name: 'undo: weigh-in deleted', route: '/stats/body/weigh-ins', act: async (p) => { await p.locator('.list-row').first().click(); await btnNamed(p, en['weighIn.delete']).click(); await p.addStyleTag({ content: '.toast.undo-toast{display:flex!important}' }); await p.locator('.undo-toast').waitFor(); } },
   // The fitness test at the end of setup, and its level on the test page (Dec 2026).
   { name: 'setup: fitness check offer', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'offer') },
   { name: 'setup: fitness check squats', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'squats') },

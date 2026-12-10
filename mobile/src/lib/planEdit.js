@@ -82,6 +82,17 @@ export function resetDay(data, key) {
   return withPlanOverrides(data, rest);
 }
 
+/** The day's own edit, to hand back to putBackDay (Undo). */
+export function dayEdit(data, key) {
+  return planOverrides(data)[key] ?? null;
+}
+
+/** Put a day back the way dayEdit found it (Undo after a remove). */
+export function putBackDay(data, key, edit) {
+  if (edit == null) return resetDay(data, key);
+  return withPlanOverrides(data, { ...planOverrides(data), [key]: edit });
+}
+
 /** Do the exercise at `index` and the next one as a superset. */
 export function pairExerciseWithNext(data, key, training, index) {
   return withExercises(data, key, training, (list) => pairWithNext(list, index));
