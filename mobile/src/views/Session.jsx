@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import Icon from '../components/Icon.jsx';
@@ -7,12 +7,14 @@ import * as D from '../lib/data.js';
 import { syncHealth } from '../store/phoneSync.js';
 import { content, useData } from '../store/useData.js';
 import { useToday } from '../store/today.js';
+import { recoveryLengths, recoveryPlan, topGroups, weekMuscles } from '../lib/recoverySession.js';
+import { t } from '../lib/i18n.js';
 
 const T = content.training;
 
 export const SESSIONS = {
   home: { label: 'Home workout', note: 'Bodyweight, no gym needed', minutes: 40 },
-  recovery: { label: 'Recovery', note: 'Walk, stretch, breathe', minutes: 30 },
+  recovery: { label: 'Recovery', note: 'Walk, stretch, breathe', minutes: T.recovery.default },
   cardio: { label: 'Cardio', note: T.cardio_session.label, minutes: 25 },
   padel: { label: 'Padel', note: 'Match or practice', minutes: 90 },
 };
@@ -71,6 +73,13 @@ function SessionSheetBody({ type, onClose }) {
   return <SessionForm type={type} onSaved={close} />;
 }
 
+/** "Built from your week: legs and back did the most work." */
+function recoveryNote(week) {
+  const groups = topGroups(week).map((g) => t(`recovery.group.${g}`));
+  if (!groups.length) return t('recovery.allOver');
+  return t('recovery.fromWeek', { groups: groups.join(t('recovery.and')) });
+}
+
 /** Everything you fill in for a session; `onSaved` runs after it is logged. */
 export function SessionForm({ type, onSaved }) {
   const meta = SESSIONS[type];
@@ -78,8 +87,13 @@ export function SessionForm({ type, onSaved }) {
   const today = useToday();
   const [date, setDate] = useState(today);
   const [homeDay, setHomeDay] = useState(0);
+  const [length, setLength] = useState(T.recovery.default);
+  const workouts = useData((s) => s.data.workouts);
+  const exercises = useData((s) => s.data.exercises);
+  const week = useMemo(() => (type === 'recovery' ? weekMuscles(workouts, exercises, T, today) : null), [type, workouts, exercises, today]);
+  const rest = week ? recoveryPlan(T.recovery, T.cooldown, week, length) : null;
   const [machine, setMachine] = useState(T.cardio_session.label);
-  const [minutes, setMinutes] = useState(meta?.minutes ?? 30);
+  const [minutes, setMinutes] = useState(rest ? rest.minutes : meta?.minutes ?? 30);
   const [rpe, setRpe] = useState('');
   const [result, setResult] = useState(null);
   const [notes, setNotes] = useState('');
@@ -91,7 +105,7 @@ export function SessionForm({ type, onSaved }) {
   if (type === 'home') {
     sections = [['Warm-up', home.warmup], ['Exercises', home.exercises.map((e) => `${e.name} · ${e.reps}`)], ['Cool-down', home.cooldown]];
   } else if (type === 'recovery') {
-    sections = [['Checklist', T.recovery_checklist]];
+    sections = [[t('recovery.steps'), rest.lines]];
   } else if (type === 'cardio') {
     sections = [['Warm-up', T.cardio_session.warmup], ['Cool-down', T.cardio_session.cooldown]];
   }
@@ -133,7 +147,17 @@ export function SessionForm({ type, onSaved }) {
         </section>
       ) : null}
 
-      {type === 'recovery' ? <Link className="btn secondary" to="/follow?src=recovery" style={{ marginBottom: 12 }}><Icon name="play" /> Follow along with timers</Link> : null}
+      {type === 'recovery' ? (
+        <>
+          <p className="muted small" style={{ margin: '0 4px 12px' }}>{recoveryNote(week)}</p>
+          <div className="seg" role="group" aria-label={t('recovery.length')} style={{ marginBottom: 12 }}>
+            {recoveryLengths(T.recovery).map((n) => (
+              <button key={n} type="button" className={n === length ? 'on' : ''} aria-pressed={n === length} onClick={() => { setLength(n); setTicked(new Set()); setMinutes(recoveryPlan(T.recovery, T.cooldown, week, n).minutes); }}>{t('recovery.min', { n })}</button>
+            ))}
+          </div>
+          <Link className="btn secondary" to={`/follow?src=recovery:${length}`} style={{ marginBottom: 12 }}><Icon name="play" /> {t('recovery.follow', { n: rest.minutes })}</Link>
+        </>
+      ) : null}
       {type === 'home' ? (
         <div className="row" style={{ gap: 8, marginBottom: 12 }}>
           <Link className="btn secondary small grow" to={`/follow?src=home-warmup:${homeDay}`}><Icon name="play" /> Warm-up</Link>
