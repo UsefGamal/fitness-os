@@ -3,7 +3,7 @@
 
 /** The questions on Settings > Help, in order. Each has help.<key>.q and
  * help.<key>.a. */
-export const HELP_KEYS = ['update', 'backup', 'newPhone', 'lost', 'move', 'swap', 'rir', 'weights', 'kcal', 'timer', 'missed'];
+export const HELP_KEYS = ['update', 'backup', 'newPhone', 'lost', 'move', 'swap', 'rir', 'weights', 'kcal', 'timer', 'missed', 'notDo', 'veg'];
 
 /** The answer's key. Automatic backup is only mentioned in builds that
  * have it (flags.js auto_backup is off in release). */

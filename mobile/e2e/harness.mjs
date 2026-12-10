@@ -563,6 +563,13 @@ export const STATES = [
   // it isn't a welcome back).
   { name: 'wrap-up card on Home', route: '/', now: SUNDAY, data: trainedFriday, check: (p) => p.getByRole('button', { name: new RegExp(en['wrap.open']) }).waitFor() },
   { name: 'sheet: your week', route: '/', now: SUNDAY, data: trainedFriday, act: (p) => p.getByRole('button', { name: new RegExp(en['wrap.open']) }).click() },
+  // T-12: Meals off, the wrap-up has no meal-days row.
+  { name: 'sheet: your week, meals off', route: '/', now: SUNDAY, data: (d) => { const x = trainedFriday(d); return { ...x, settings: { ...x.settings, modules: { ...(x.settings?.modules || {}), meals: false } } }; }, act: (p) => p.getByRole('button', { name: new RegExp(en['wrap.open']) }).click(), check: async (p) => { if (await p.getByText(en['wrap.rowMealDays']).count()) throw new Error('meal days with Meals off'); } },
+  // T-11: day 14 is a refeed day: labelled for a cut, not for no deficit.
+  { name: 'meals: refeed day, losing', route: '/meals', data: (d) => ({ ...d, diet: { ...(d.diet || {}), plan_start_date: '2026-10-24' } }), check: (p) => p.getByText(en['meals.refeedWhy']).waitFor() },
+  { name: 'meals: refeed day, no deficit', route: '/meals', data: (d) => ({ ...d, diet: { ...(d.diet || {}), plan_start_date: '2026-10-24' }, safety: { ...(d.safety || {}), gates: { ...(d.safety?.gates || {}), no_deficit: true } } }), check: async (p) => { await p.locator('.meals-top').waitFor(); if (await p.getByText(en['meals.refeed'], { exact: true }).count() || await p.getByText(en['meals.refeedWhy']).count()) throw new Error('refeed shown without a deficit'); } },
+  // T-12: a beginner in the starter fortnight reads what RIR means.
+  { name: 'workout: RIR explained for a beginner', route: '/workout', data: (d) => ({ ...d, workouts: [], settings: { ...d.settings, training: { ...(d.settings?.training || {}), level: 'beginner' } } }), act: (p) => startSession(p), check: (p) => p.locator('.rir-explain').first().waitFor() },
   { name: 'beginner: session 1 of 6', route: '/', data: (d) => ({ ...d, workouts: [], settings: { ...d.settings, training: { ...d.settings?.training, level: 'beginner' } } }) },
   // Habits (discipline plan): training first, three picked, one missed yesterday; the Home line; the Add sheet.
   { name: 'habits: quests with three', route: '/quests', data: withHabits },

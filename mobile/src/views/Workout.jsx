@@ -44,7 +44,7 @@ import { shadeLines, shadeLogChain } from '../lib/restTimer.js';
 import { useTimer } from '../store/useTimer.js';
 import { sendCard } from '../store/workoutShade.js';
 import { cardFor } from '../lib/workoutCard.js';
-import { howToSteps, showHowTo, starterProgress } from '../lib/starter.js';
+import { explainRir, howToSteps, showHowTo, starterProgress } from '../lib/starter.js';
 import MoreMenu from '../components/MoreMenu.jsx';
 import { t } from '../lib/i18n.js';
 import { announce, setLoggedLine } from '../lib/announce.js';
@@ -882,6 +882,7 @@ export default function Workout() {
                 <MuscleTags target={targets[i]} />
                 <div className="ex-status">{status}</div>
                 <div className="ex-meta">{meta}</div>
+                {explainRir(data, day.exercises, i) ? <div className="muted small rir-explain">{t('workout.rirExplain', { rir: x.rir })}</div> : null}
               </div>
             </div>
             <div className="stack" style={{ marginTop: 12 }}>

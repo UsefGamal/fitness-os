@@ -95,3 +95,12 @@ const DISPLAY = { snack1: 'Morning snack', snack2: 'Afternoon snack' };
 export function slotLabel(slot) {
   return DISPLAY[slot] || slot[0].toUpperCase() + slot.slice(1);
 }
+
+/** Is today's refeed label shown (T-11)? Only for someone in a deficit:
+ * a cut or a recomp with kcal under maintenance. Maintain, gain, a
+ * no-deficit limit (macroTargets then says 'maintain') or no profile yet
+ * (the plan's numbers have no mode) never see it. */
+export function refeedShown(day, target) {
+  if (!day?.is_refeed || !target) return false;
+  return (target.mode === 'lose' || target.mode === 'recomp') && target.deficit > 0;
+}
