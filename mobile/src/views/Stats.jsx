@@ -80,7 +80,7 @@ function Summary({ data, update, today }) {
   return (
     <>
       <BodyScores data={data} today={today} />
-      {weeks.current > 0 || weeks.week.paused ? (
+      {questsOn(data) && (weeks.current > 0 || weeks.week.paused) ? (
         <div className="row between pause-row">
           <span className="muted small">{t(!weeks.week.paused ? 'pause.hint' : weeks.week.done >= weeks.week.need ? 'pause.keptNow' : 'pause.pausedNow')}</span>
           <button type="button" className="btn ghost small" onClick={() => setPausing(true)}>{t('pause.open')}</button>
@@ -107,7 +107,7 @@ function Summary({ data, update, today }) {
             <div className="row between"><strong>{t('stats.consistency')}</strong><span className="muted small">{t('stats.last6')}</span></div>
             <div className="row between" style={{ alignItems: 'baseline', marginTop: 4 }}>
               <span className="macro-value" style={{ fontSize: 'calc(var(--fs-t1) * var(--ts))' }}>{t('stats.days', { n: days })}</span>
-              <span className="muted small">{t('stats.best', { n: weeks.longest })}</span>
+              {questsOn(data) ? <span className="muted small">{t('stats.best', { n: weeks.longest })}</span> : null}
             </div>
             <div className="small" style={{ color: 'var(--accent)', marginTop: 2 }}>{t('stats.showCalendar')} <Icon name="chev" className="icon inline chev" /></div>
           </div>
