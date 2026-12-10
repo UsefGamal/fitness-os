@@ -100,6 +100,9 @@ test('the streak is weeks in a row, the same as Home (REW-1)', () => {
   const days = widgetDays(d, content, today);
   assert.equal(days[0].streak, '2 wk');
   assert.equal(days[1].streak, '');
+  // Quests off hides every streak, the widget's too (red-team U-F4).
+  const off = { ...d, settings: { ...d.settings, modules: { ...d.settings.modules, quests: false } } };
+  assert.equal(widgetDays(off, content, today)[0].streak, '');
 });
 
 test('back after a gap: no streak, and past days are plain, never "missed" (BACK-1)', () => {

@@ -3,6 +3,7 @@ import { useLocation } from 'react-router';
 
 import { newBadges, recordBadges } from '../lib/achievements.js';
 import { todayISO } from '../lib/dates.js';
+import { questsOn } from '../lib/quests.js';
 import { rankSeries, syncRanks } from '../lib/ranks.js';
 import { feedback } from '../store/feedback.js';
 import { useFinishBadges } from '../store/finishBadges.js';
@@ -47,7 +48,11 @@ export default function Fanfare() {
       const fresh = newBadges(now, today);
       const first = !now.achievements;
       if (fresh.length || first) update((d) => recordBadges({ ...d, achievements: d.achievements || {} }, fresh.map((b) => b.id), today));
-      const queue = first ? [] : [...fresh];
+      // Quests off (Settings > Modules) means no badge or rank pop-ups:
+      // they are still recorded, quietly, so turning Quests on doesn't
+      // bring a pile of old ones (red-team U-F4).
+      const quiet = !questsOn(now);
+      const queue = first || quiet ? [] : [...fresh];
       const inputs = [now.workouts, now.body_logs, now.health_daily, now.fitness_tests, now.profile, now.safety, now.exercises, now.settings?.ranks, today];
       const same = rankInputs.current && inputs.every((x, i) => x === rankInputs.current[i]);
       if (!useData.getState().activeWorkoutId && !same) {
@@ -61,7 +66,7 @@ export default function Fanfare() {
             const r = syncRanks(d, today, content.training, series).data;
             return r.settings?.ranks ? r : { ...r, settings: { ...(r.settings || {}), ranks: {} } };
           });
-          if (!firstRanks && finishRef.current) queue.push(...ranks.ups.map((u) => ({ id: `rank-${u.key}-${u.letter}`, rank: true, label: t('rank.up', { name: t(`scores.${u.key}`), letter: u.letter }), note: '' })));
+          if (!firstRanks && !quiet && finishRef.current) queue.push(...ranks.ups.map((u) => ({ id: `rank-${u.key}-${u.letter}`, rank: true, label: t('rank.up', { name: t(`scores.${u.key}`), letter: u.letter }), note: '' })));
         }
       }
       if (queue.length) setQueued((q) => [...q, ...queue]);

@@ -19,7 +19,7 @@ const limits = (extra) => (d) => ({ ...d, safety: { ...SCREENED, ...extra, gates
 const heart = { gates: { needs_clearance: true, beginner_only: true } };
 const training = (d, t) => ({ ...d, settings: { ...d.settings, training: { ...(d.settings?.training || {}), ...t } } });
 const startSession = async (p) => {
-  if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('.list').last().locator('a, button').first().click();
+  if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('[data-tour="start-pick"]').locator('a, button').first().click();
   await p.waitForTimeout(500);
 };
 const SHOTS = [
@@ -49,7 +49,7 @@ const SHOTS = [
   }],
   // Every close match is a jump: the sheet says nothing fits the limits.
   ['2b-swap-sheet-nothing-fits', '/workout', (d) => limits({ low_impact: true })(startRoutine(d, CONTENT, 'circuit-20', '2026-11-04')), async (p) => {
-    if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('.list').last().locator('a, button').first().click();
+    if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('[data-tour="start-pick"]').locator('a, button').first().click();
     await p.getByRole('button', { name: /^Start / }).first().click();
     await p.locator('.ex-card.collapsed', { hasText: 'Mountain Climbers' }).first().click();
     await p.locator('.tbtn[aria-haspopup="dialog"]').first().click();
