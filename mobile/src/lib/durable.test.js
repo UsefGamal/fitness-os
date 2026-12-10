@@ -128,7 +128,10 @@ test('a backup reminder after 14 days, not before, and not on an empty phone', (
   const longer = { ...empty, workouts: [{ id: 1, log_date: '2026-09-01', sets: [] }] };
   assert.deepEqual(backupDue(longer, now), { days: null, noLock: false });
 
-  const backedUp = (daysAgo) => ({ ...longer, settings: { ...longer.settings, last_backup_at: now - daysAgo * DAY } });
+  const backedUp = (daysAgo) => ({ ...longer, settings: { ...longer.settings, last_sent_at: now - daysAgo * DAY } });
+  // Q175: a file saved to Documents on this phone alone does not count.
+  assert.deepEqual(backupDue({ ...longer, settings: { ...longer.settings, last_backup_at: now - DAY } }, now), { days: null, noLock: false });
+  assert.deepEqual(backupDue({ ...backedUp(20), settings: { ...backedUp(20).settings, last_backup_at: now - DAY } }, now), { days: 20, noLock: false });
   assert.equal(backupDue(backedUp(BACKUP_EVERY_DAYS - 1), now), null);
   assert.deepEqual(backupDue(backedUp(BACKUP_EVERY_DAYS), now), { days: BACKUP_EVERY_DAYS, noLock: false });
 
@@ -162,7 +165,10 @@ test('the reminder is quiet while automatic backup is healthy, and back when it 
   assert.deepEqual(backupDue(withAuto({ on: true }), now), { days: null, noLock: false, auto: true });
   assert.equal(backupDue(withAuto({ on: true, last_error: 'no_space' }, { backup_snoozed_at: now - DAY }), now), null, '"Later" still hides it for three days');
   // Switched off: the ordinary 14-day rule, as before.
-  assert.equal(backupDue(withAuto({ on: false, last_checked_at: now - DAY }, { last_backup_at: now - 2 * DAY }), now), null);
+  assert.equal(backupDue(withAuto({ on: false, last_checked_at: now - DAY }, { last_sent_at: now - 2 * DAY }), now), null);
+  // A failing folder: a recent Send backup counts as the last good copy, a Documents save does not.
+  assert.deepEqual(backupDue(withAuto({ on: true, last_checked_at: now - 9 * DAY, last_error: 'folder_gone' }, { last_sent_at: now - 2 * DAY }), now), { days: 2, noLock: false, auto: true });
+  assert.deepEqual(backupDue(withAuto({ on: true, last_checked_at: now - 9 * DAY, last_error: 'folder_gone' }, { last_backup_at: now - 2 * DAY }), now), { days: 9, noLock: false, auto: true });
 });
 
 // An Android-like folder: every call takes a few ms, and rename refuses to

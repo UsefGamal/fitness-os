@@ -3,7 +3,8 @@
 // state it returns. Nothing here runs in the background: a backup is tried
 // when the app opens and when it is left, at most once a day.
 import { autoState, backupDueNow, fakeFolder, isOurs, OURS, provesBackup, runBackup, withAutoState } from '../lib/autoBackup.js';
-import { decryptWithKey, decryptWithPassphrase, fromB64, isEncrypted, kidOf, makeRecovery, newDataKey, toB64 } from '../lib/backupCrypto.js';
+import { decryptWithKey, decryptWithPassphrase, encryptBackup, fromB64, isEncrypted, kidOf, makeRecovery, newDataKey, toB64 } from '../lib/backupCrypto.js';
+import { toDataFile } from '../lib/dataFile.js';
 import { flagOn } from '../lib/flags.js';
 import { APP } from '../lib/version.js';
 import { BackupFolder, isNative } from './native.js';
@@ -86,6 +87,17 @@ async function loadKeys() {
   } catch {
     return null;
   }
+}
+
+/** The full backup to send off the phone (audit Q175): encrypted with
+ * this phone's key, so the recovery passphrase opens it on a new phone,
+ * when the person has set one; otherwise the same plain file as Export
+ * backup. Returns { text, encrypted }. */
+export async function sendableBackup(data, now = new Date()) {
+  const plain = toDataFile(data, now);
+  const keys = await loadKeys();
+  if (!keys) return { text: plain, encrypted: false };
+  return { text: await encryptBackup(plain, keys.key, { kid: keys.kid, recovery: keys.recovery }), encrypted: true };
 }
 
 /** Can this build and this device back up to a folder? */
