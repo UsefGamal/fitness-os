@@ -71,7 +71,7 @@ There are two kinds of build, and they are separate apps on the phone.
 
 - **Releases (the one to use).** Each release is a tag like `v0.4.1`. On
   GitHub, open Releases > Draft a new release, type the new tag and publish.
-  The **Android APK** workflow builds `fitness-os-0.4.1.apk`, signs it,
+  The **Android APK** workflow builds `tafra-0.4.1.apk`, signs it,
   checks it and attaches it to that release, so you can download it from the
   release page on the phone. Each release installs over the last one and
   keeps your data. Its versionCode comes from the tag (v0.4.1 is 4001), so a
@@ -81,7 +81,7 @@ There are two kinds of build, and they are separate apps on the phone.
   called **Fitness OS debug**, uses its own app ID
   (`com.usefgamal.fitnessos.debug`) and its own empty data, and installs
   *beside* the real app. It can never replace or break it.
-- **One app for everyone.** Each tag builds one `fitness-os-<version>.apk`
+- **One app for everyone.** Each tag builds one `tafra-<version>.apk`
   and a Play bundle (`tafra-play-bundle-<version>` artifact) signed with the
   same key, so a Play install and a GitHub install update over each other.
   Play steps are in [`docs/play/README.md`](../docs/play/README.md).

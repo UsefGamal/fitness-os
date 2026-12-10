@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { guideFor, INSTALL_GUIDE } from '../lib/installGuide.js';
 import { t } from '../lib/i18n.js';
+import { APP } from '../lib/version.js';
 
 /** A small drawn phone with the thing to tap picked out. Our own CSS, no
  * image files and no copies of another company's screens. */
@@ -34,7 +35,7 @@ export default function InstallGuide() {
           <li key={s.key}>
             <span className="guide-n" aria-hidden="true">{i + 1}</span>
             <div className="grow">{t(s.key)}</div>
-            <StepCard card={s.card} label={t(s.label)} />
+            <StepCard card={s.card} label={t(s.label, { version: APP.version })} />
           </li>
         ))}
       </ol>

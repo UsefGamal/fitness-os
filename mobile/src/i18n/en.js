@@ -771,7 +771,7 @@ export default {
   'install.step.transsionScan': 'Infinix and Tecno may run their own safety scan first. Let it finish, then tap Continue.',
   'install.step.protect': 'Play Protect may say it has not seen this app. That is expected, the app is not in the Play Store. Tap More details, then Install anyway.',
   'install.step.update': 'To update, install the new file over the old app. Never uninstall first: uninstalling deletes your data.',
-  'install.card.file': 'fitness-os.apk',
+  'install.card.file': 'tafra-{version}.apk',
   'install.card.autoBlocker': 'Auto Blocker',
   'install.card.allow': 'Allow from this source',
   'install.card.ok': 'OK',
