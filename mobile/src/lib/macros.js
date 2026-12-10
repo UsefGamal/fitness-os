@@ -219,6 +219,12 @@ export function capRefWeight(weightKg, goalKg, heightCm) {
 }
 
 /** Targets plus how they were worked out; falls back to the plan's static band. */
+/** Is this target the person's own (T-04)? The plan's fallback numbers,
+ * used while the profile can't produce one, are not shown as "your" target. */
+export function isOwnTarget(target) {
+  return Boolean(target) && target.source !== 'plan';
+}
+
 export function macroTargets(data, nutrition, today) {
   const p = profileOf(data);
   const logs = data.body_logs;

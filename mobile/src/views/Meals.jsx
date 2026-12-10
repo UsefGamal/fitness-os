@@ -7,7 +7,7 @@ import { MealThumb } from '../components/MealPhoto.jsx';
 import { addDays, formatDate } from '../lib/dates.js';
 import * as D from '../lib/data.js';
 import { t } from '../lib/i18n.js';
-import { macroTargets } from '../lib/macros.js';
+import { isOwnTarget, macroTargets } from '../lib/macros.js';
 import { dayDrift } from '../lib/macroCheck.js';
 import { dayTotals, eatenMeals, pickOption, slotLabel, tickMeal } from '../lib/meals.js';
 import { addChoices, customUndo, rowNotes, sheetActions, startTime } from '../lib/mealsList.js';
@@ -99,6 +99,8 @@ export default function Meals() {
   // The note is for before the session: gone once that day's workout is saved (UX-19).
   const trained = Boolean(D.workoutOn(data, date)?.finished_at);
   const target = macroTargets(data, N, today);
+  // No profile yet (T-04): the plan's numbers are not shown as "your" target.
+  const own = isOwnTarget(target);
   // Calories hidden (an eating answer, or a skipped check): no kcal anywhere in the plan (audit NUT-2).
   const hideKcal = kcalHidden(data);
   const eatenSlots = new Set(N.meal_slots.filter((s) => D.mealLog(data, date, s)?.completed));
@@ -198,18 +200,18 @@ export default function Meals() {
           {hideKcal ? null : (
             <div>
               <div className="mt-lab">{t('meals.kcalLabel')}</div>
-              <div className="mt-num"><CountUp value={eaten.kcal} /> <small>{t('meals.ofKcal', { n: target.kcal })}</small></div>
-              <div className={`progress ${fillTone(eaten.kcal, target.kcal)}`} role="img" aria-label={t('meals.kcalAria', { n: eaten.kcal, of: target.kcal })}><span style={{ transform: `scaleX(${pct(eaten.kcal, target.kcal)})` }} /></div>
+              <div className="mt-num"><CountUp value={eaten.kcal} /> <small>{own ? t('meals.ofKcal', { n: target.kcal }) : t('meals.kcalUnit')}</small></div>
+              {own ? <div className={`progress ${fillTone(eaten.kcal, target.kcal)}`} role="img" aria-label={t('meals.kcalAria', { n: eaten.kcal, of: target.kcal })}><span style={{ transform: `scaleX(${pct(eaten.kcal, target.kcal)})` }} /></div> : null}
             </div>
           )}
           <div>
             <div className="mt-lab">{t('meals.proteinLabel')}</div>
-            <div className="mt-num"><CountUp value={eaten.protein} /> <small>{t('meals.ofG', { n: target.protein })}</small></div>
-            <div className={`progress ${fillTone(eaten.protein, target.protein, { overAt: Infinity })}`} role="img" aria-label={t('meals.proteinAria', { n: eaten.protein, of: target.protein })}><span style={{ transform: `scaleX(${pct(eaten.protein, target.protein)})` }} /></div>
+            <div className="mt-num"><CountUp value={eaten.protein} /> <small>{own ? t('meals.ofG', { n: target.protein }) : t('meals.gUnit')}</small></div>
+            {own ? <div className={`progress ${fillTone(eaten.protein, target.protein, { overAt: Infinity })}`} role="img" aria-label={t('meals.proteinAria', { n: eaten.protein, of: target.protein })}><span style={{ transform: `scaleX(${pct(eaten.protein, target.protein)})` }} /></div> : null}
           </div>
         </div>
         <div className="mt-cf">
-          <span>{t('meals.carbsFat', { carbs: eaten.carbs, tc: target.carbs, fat: eaten.fat, tf: target.fat })} ·</span> <Link to="/profile">{target.source === 'profile' ? t('meals.yourTargets') : t('meals.setTargets')}</Link>
+          <span>{own ? t('meals.carbsFat', { carbs: eaten.carbs, tc: target.carbs, fat: eaten.fat, tf: target.fat }) : t('meals.carbsFatEaten', { carbs: eaten.carbs, fat: eaten.fat })} ·</span> <Link to="/profile">{own ? t('meals.yourTargets') : t('meals.setTargets')}</Link>
         </div>
       </section>
       {target.reverse && !target.reverse.done && !hideKcal ? <p className="muted small" role="note">{t(target.reverse.heldLast ? 'maint.held' : 'maint.week', { week: target.reverse.week, weeks: target.reverse.weeks, kcal: target.kcal, next: formatDate(target.reverse.next_on) })}</p> : null}
