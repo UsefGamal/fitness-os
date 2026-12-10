@@ -49,6 +49,7 @@ function partLine(p) {
     case 'sleep': return [t('scores.part.sleep', { time: hm(p.minutes) }), p.short ? t('scores.part.sleepMeta', { n: p.short }) : null];
     case 'load': return [t('scores.part.load', { n: p.of - p.over, of: p.of }), null];
     case 'deload': return [t('scores.part.deload', { n: p.weeks }), t('scores.part.deloadMeta')];
+    case 'light': return [t('scores.part.light', { n: p.days }), t('scores.part.lightMeta')];
     case 'effort': return [p.rpe != null ? t('scores.part.effort', { rpe: p.rpe }) : t('scores.part.effortNone'), t(p.pain ? 'scores.part.pain' : 'scores.part.noPain')];
     default: return [p.key, null];
   }

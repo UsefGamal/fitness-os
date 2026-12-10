@@ -1518,6 +1518,8 @@ export default {
   'scores.part.load': 'Muscles at 20 hard sets a week or less: {n} of {of}',
   'scores.part.deload': 'Hard weeks in a row: {n}',
   'scores.part.deloadMeta': 'A recovery week every 4-8 weeks keeps this full',
+  'scores.part.light': 'Light recovery days: {n} in the last 2 weeks',
+  'scores.part.lightMeta': 'A recovery session on a day with no other training, 1 a week for full points',
   'scores.part.effort': 'Session effort: {rpe} of 10',
   'scores.part.effortNone': 'Session effort: not logged',
   'scores.part.pain': 'Pain noted in the last 2 weeks',

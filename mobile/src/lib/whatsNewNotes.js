@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.121',
+    items: [
+      { icon: 'heart', text: "Your Recovery score now counts a light recovery day on a rest day, one a week, so it may dip until you log one." },
+    ],
+  },
+  {
     version: '1.1.120',
     items: [
       { icon: 'heart', text: "Recovery in Start now stretches what your week worked hardest, in 10, 20 or 35 minutes." },
