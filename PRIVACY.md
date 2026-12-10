@@ -1,6 +1,6 @@
 # Tafra privacy policy
 
-_Last updated: 23 November 2026_
+_Last updated: 10 December 2026_
 
 Tafra (طفرة) is a free training and meal plan app for Android, made by one independent developer ("I", "me"; GitHub: UsefGamal). This page says what the app does with your information. The short version: **everything stays on your phone, and I never receive any of it.**
 
