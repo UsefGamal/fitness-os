@@ -269,11 +269,11 @@ async function weighIn(page) {
 async function ateElse(page) {
   await setUp(page);
   await tab(page, 'Meals').click();
-  // Meals opens on the simple view; the meal plan is one tap away.
-  const toPlan = btn(page, en['mealsSimple.toPlan']);
   await page.getByRole('heading', { name: 'Meals', exact: true }).waitFor();
-  if (await toPlan.count()) await toPlan.click();
-  await btn(page, en['other.open']).nth(2).click();
+  // Each meal is a row; tapping lunch opens its sheet with every action (red-team 3b).
+  const lunchRow = page.locator('.mrow-open[aria-haspopup="dialog"]:not(.mrow-add)').nth(2);
+  await lunchRow.click();
+  await btn(page, en['other.open']).click();
   await page.getByPlaceholder(en['other.namePlaceholder']).fill('Koshari');
   await num(page, en['other.kcal']).fill('600');
   await num(page, en['other.protein']).fill('40');
@@ -285,7 +285,8 @@ async function ateElse(page) {
   if (!lunch?.completed) throw new Error('lunch is not marked as eaten');
   if (!JSON.stringify(lunch).includes('Koshari') || !JSON.stringify(lunch).includes('600')) throw new Error('the meal did not keep the name and calories');
   // Open it again: the food is offered under "Your foods".
-  await btn(page, en['other.change']).or(btn(page, en['other.open']).nth(2)).first().click();
+  await lunchRow.click();
+  await btn(page, en['other.change']).click();
   await page.getByText(en['other.mine'], { exact: true }).waitFor();
   await page.getByRole('button', { name: /Koshari/ }).first().waitFor();
 }

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 
 import BodyMap from '../components/BodyMap.jsx';
 import BodyScores from '../components/BodyScores.jsx';
@@ -13,6 +13,7 @@ import Sheet from '../components/Sheet.jsx';
 import PauseSheet from '../components/PauseSheet.jsx';
 import Icon from '../components/Icon.jsx';
 import LineChart from '../components/LineChart.jsx';
+import MealWeek from '../components/MealWeek.jsx';
 import { KeptChart, WeeksChart } from '../components/OverviewCharts.jsx';
 import { Readiness } from '../components/DataHealth.jsx';
 import WeightChart from '../components/WeightChart.jsx';
@@ -71,6 +72,10 @@ function Summary({ data, update, today }) {
   const days = activeDays(data.workouts, today);
   const byWeek = useMemo(() => weeklyDays(data, today), [data, today]);
   const kept = useMemo(() => keptWhileCutting(data, today), [data, today]);
+  // The meals' last 7 days, moved here from Meals (red-team 3b); a day opens it on Meals.
+  const navigate = useNavigate();
+  const mealsOn = D.moduleOn(data, 'meals');
+  const protein = mealsOn ? macroTargets(data, content.nutrition, today)?.protein : null;
   return (
     <>
       <BodyScores data={data} today={today} />
@@ -94,6 +99,7 @@ function Summary({ data, update, today }) {
           <p className="muted small" style={{ margin: '6px 0 0' }}>{t('ov.keptNote')}</p>
         </section>
       ) : null}
+      {mealsOn ? <MealWeek data={data} slots={content.nutrition.meal_slots} today={today} protein={protein} date={null} onPick={(d) => navigate(`/meals?date=${d}`)} /> : null}
       <details className="card consistency">
         <summary>
           <div className="grow">

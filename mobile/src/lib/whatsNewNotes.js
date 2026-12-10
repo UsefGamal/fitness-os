@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.111',
+    items: [
+      { icon: 'meals', text: 'Meals is calmer: one card for calories and protein, then your meals as one list with a big tick.' },
+      { icon: 'book', text: 'Tap a meal to see what is in it, swap it, open the recipe, cook twice or add food.' },
+      { icon: 'plus', text: 'Snacks, drinks and supplements are one "Add something else" row at the end.' },
+      { icon: 'chart', text: 'The last 7 days of meals moved to Stats, and the simple Meals view is gone.' },
+    ],
+  },
+  {
     version: '1.1.107',
     items: [
       { icon: 'info', text: 'Under the hood: newer Android building blocks (Capacitor 9). Everything should work the same.' },
