@@ -15,6 +15,33 @@ cites the one friend's feedback of 6 Nov.
 Each decision has: the question, options, recommendation,
 pros and cons, scope impact, and what happens if it waits.
 
+## Answers (10 Dec 2026, product owner)
+
+| ID | Answer |
+|---|---|
+| D-16 | No release freeze. Keep merging. |
+| D-15 | Recovery and mobility (#316, #317): merge and switch on. |
+| D-17 | P-6 merge cap: no. Adopt only P-1 (PRODUCT.md is the one source of truth) and P-4 (pilot measures). No story template, rejected-ideas log or retirement rule. |
+| D-08 | Arabic text stays deferred; plan it after the pilot. |
+| D-18 | Floor above maintenance on a lose goal: target maintenance with a note (dietitian checks the wording). |
+| D-01 | Promise A: what to lift and eat this week, adjusted as you go. Free, private, no coach needed. |
+| D-19 | Rename the release APK to tafra-<version>.apk. |
+| D-02 | Main pilot persona: beginner or returner (New Year). |
+| D-03 | Must be excellent: the first 14 days, setup to the week-2 wrap-up, incl. a backup sent off the phone. |
+| D-04 | No core set: every feature stays equal. |
+| D-07 | Pilot passes on the 4 bars below (2 of 3 do 5 tasks on day 1, 2 of 3 train 2+ a week both weeks, 0 data loss, 0 gate leaks). |
+| D-06 | No "never" list. Won't items stay "not now" and can reopen later. |
+| D-05 | Cut no motivation feature now; ask friends in the pilot, hide what nobody used after it. |
+| D-09 | Send backup encrypts by default, sending plain is a choice. After the restore test (T-14). |
+| D-10 | Progress photos never leave the phone, for now. |
+| D-11 | No Egyptian dish list. |
+| D-14 | Keep adding routines (no freeze). |
+| D-20 | Gym mode: drop the "big buttons" words now. |
+| D-12 | Vegetarian plan: not yet; say so in Help. |
+| D-13 | Rotation: small step first, mark sessions "not done yet" on Start. |
+
+Where an answer differs from the recommendation below, the answer wins.
+
 ## Order of urgency
 
 | When | Decisions |
