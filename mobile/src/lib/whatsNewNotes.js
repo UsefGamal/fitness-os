@@ -9,6 +9,9 @@ export const WHATS_NEW = [
     items: [
       { icon: 'check', text: 'Importing a backup now skips sets and weigh-ins with impossible numbers.' },
       { icon: 'check', text: 'A backup with an odd version number no longer resets your goals.' },
+    ],
+  },
+  {
     version: '1.1.111',
     items: [
       { icon: 'meals', text: 'Meals is calmer: one card for calories and protein, then your meals as one list with a big tick.' },
