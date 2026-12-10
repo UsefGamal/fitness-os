@@ -183,3 +183,43 @@ test('pentest JS-02: bad rows are dropped and a bad version is refused', () => {
   assert.equal(d.workouts.length, SERVER_EXPORT.workouts.length);
   assert.throws(() => parseDataFile(JSON.stringify({ ...SERVER_EXPORT, schemaVersion: -1 }), content), ImportError);
 });
+
+test('red-team 4: impossible reps, kg and weigh-ins are dropped on import', () => {
+  const file = structuredClone(SERVER_EXPORT);
+  const w = file.workouts[0];
+  const ok = w.sets[0];
+  w.sets = [
+    ok,
+    { ...ok, id: 9001, reps: 1e9 },
+    { ...ok, id: 9002, weight_kg: -5 },
+    { ...ok, id: 9003, weight_kg: 'lots' },
+    { ...ok, id: 9004, reps: '8', weight_kg: '80', rpe: 50 },
+    { ...ok, id: 9005, reps: 12, weight_kg: 0 },
+    { ...ok, id: 9006, reps: 3600, weight_kg: null },
+    { ...ok, id: 9007, reps: null },
+  ];
+  file.body_logs = [
+    { id: 1, log_date: '2026-11-01', weight_kg: 90, waist_cm: 2 },
+    { id: 2, log_date: '2026-11-02', weight_kg: 5000 },
+    { id: 3, log_date: '2026-11-03', weight_kg: null },
+    { id: 4, log_date: '2026-11-04', weight_kg: null, sleep_hours: 7 },
+  ];
+  const d = parseDataFile(JSON.stringify(file), content);
+  const sets = d.workouts.find((x) => x.id === w.id).sets;
+  assert.deepEqual(sets.map((s) => s.id), [ok.id, 9004, 9005, 9006, 9007], 'bodyweight 0 kg, a timed set and empty reps are kept');
+  const fixed = sets.find((s) => s.id === 9004);
+  assert.equal(fixed.reps, 8);
+  assert.equal(fixed.weight_kg, 80);
+  assert.equal(fixed.rpe, null);
+  assert.deepEqual(d.body_logs.map((b) => [b.id, b.weight_kg, b.waist_cm]), [[1, 90, null], [4, null, undefined]], 'a bad weight is emptied and a row left empty goes; sleep alone stays');
+});
+
+test('red-team 4: import refuses a broken version but reads "3" as 3', () => {
+  for (const bad of [2.5, 0, -1, null, 'x']) {
+    assert.throws(() => parseDataFile(JSON.stringify({ ...SERVER_EXPORT, schemaVersion: bad }), content), ImportError, String(bad));
+  }
+  const d = parseDataFile(JSON.stringify(SERVER_EXPORT), content);
+  const asText = parseDataFile(JSON.stringify({ ...JSON.parse(toDataFile(d)), schemaVersion: '3' }), content);
+  assert.equal(asText.schemaVersion, 3);
+  assert.deepEqual(asText.goals, d.goals);
+});

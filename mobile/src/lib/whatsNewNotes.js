@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.114',
+    items: [
+      { icon: 'check', text: 'Importing a backup now skips sets and weigh-ins with impossible numbers.' },
+      { icon: 'check', text: 'A backup with an odd version number no longer resets your goals.' },
+    ],
+  },
+  {
     version: '1.1.113',
     items: [
       { icon: 'heart', text: 'If your data file can\'t be read at start, it\'s kept in Snapshots, never saved over.' },

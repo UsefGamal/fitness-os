@@ -18,7 +18,11 @@ function fakeFs() {
       if (JSON.parse(localStorage.getItem(`${K}-fail`) || '[]').includes(path)) throw new Error('read failed');
       return load()[path] ?? null;
     },
-    async write(path, data) { const m = load(); m[path] = data; save(m); },
+    async write(path, data) {
+      // Device tests: a full phone refuses every file write.
+      if (localStorage.getItem(`${K}-full`)) throw new Error('no room');
+      const m = load(); m[path] = data; save(m);
+    },
     async rename(from, to) { const m = load(); m[to] = m[from]; delete m[from]; save(m); },
     async remove(path) { const m = load(); delete m[path]; save(m); },
     async list(dir) { return Object.keys(load()).filter((k) => k.startsWith(`${dir}/`)); },
