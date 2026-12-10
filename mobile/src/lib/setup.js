@@ -108,7 +108,7 @@ export function bodyComplete(a, today = new Date().toISOString().slice(0, 10)) {
  * ({ key: true | false }); without it every limit is on (lib/safety.js). The weight is also the first weigh-in (UX-30), the name
  * feeds the greeting and the time sets when reminders come (UX-31).
  * Skipping the body facts hides kcal until the profile is filled in. */
-export function finishSetup(data, content, a, today) {
+export function finishSetup(data, content, a, today, { nowMinutes = null } = {}) {
   let d = data;
   const body = bodyComplete(a, today);
   const minor = isMinor(a, today);
@@ -157,7 +157,7 @@ export function finishSetup(data, content, a, today) {
   return {
     ...d,
     safety: { ...(d.safety || {}), hide_kcal: body ? Boolean(d.safety?.hide_kcal) : true },
-    setup: { done_on: today, routine, ...(DAY_CHOICES.includes(a.days) ? { days: a.days } : {}), ...(a.experience === 'some' || a.experience === 'new' ? { experience: a.experience } : {}), needs_body: !body, skipped: false, ...(minor ? { minor: true } : {}), welcome_due: true },
+    setup: { done_on: today, ...(Number.isFinite(nowMinutes) ? { done_min: nowMinutes } : {}), routine, ...(DAY_CHOICES.includes(a.days) ? { days: a.days } : {}), ...(a.experience === 'some' || a.experience === 'new' ? { experience: a.experience } : {}), needs_body: !body, skipped: false, ...(minor ? { minor: true } : {}), welcome_due: true },
   };
 }
 

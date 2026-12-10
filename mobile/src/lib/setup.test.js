@@ -215,3 +215,8 @@ test('the fitness test in setup: its results are saved, "Use this plan" picks th
   const none = finishSetup(emptyData(content), content, a, TODAY);
   assert.ok(!none.fitness_tests?.length);
 });
+
+test('setup keeps the minute it finished, for a calm day 0 (T-08)', () => {
+  assert.equal(finishSetup(emptyData(content), content, { ...BODY }, TODAY, { nowMinutes: 1260 }).setup.done_min, 1260);
+  assert.equal('done_min' in finishSetup(emptyData(content), content, { ...BODY }, TODAY).setup, false);
+});

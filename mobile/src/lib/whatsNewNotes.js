@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.127',
+    items: [
+      { icon: 'home', text: "Set up in the evening? Home no longer asks about today's session you couldn't have done." },
+      { icon: 'check', text: "Closing \"I ate something else\" by mistake now asks before throwing away what you typed." },
+    ],
+  },
+  {
     version: '1.1.122',
     items: [
       { icon: 'chart', text: "New mobility check in Stats > Fitness test: three quick moves that now count in your Mobility score." },

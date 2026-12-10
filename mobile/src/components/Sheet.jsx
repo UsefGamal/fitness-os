@@ -21,8 +21,11 @@ export function useCloseSheet(fallback) {
  * slides down and the scrim fades out, in SHEET_CLOSE_MS; with reduced
  * motion both only fade). Focus moves into the sheet and back to what had
  * it when the sheet closes. `focusBody`: a sheet with nothing to tap in a
- * long body lets the keyboard focus the body, so it can still scroll. */
-export default function Sheet({ title, onClose, children, focusBody = false }) {
+ * long body lets the keyboard focus the body, so it can still scroll.
+ * `dirty` (T-09): something typed is not saved yet, so the backdrop, the X,
+ * Android back and a drag ask "Discard what you typed?" first. A close
+ * from inside (useCloseSheet, after saving) never asks. */
+export default function Sheet({ title, onClose, children, focusBody = false, dirty = false }) {
   const [dy, setDy] = useState(0);
   const [closing, setClosing] = useState(false);
   const start = useRef(null);
@@ -39,8 +42,23 @@ export default function Sheet({ title, onClose, children, focusBody = false }) {
   }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  const [asking, setAsking] = useState(false);
+  const askingRef = useRef(false);
+  askingRef.current = asking;
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
+  const keepRef = useRef(null);
+  // A close the person asked for: with typed text, ask first. Back while
+  // asking means "keep typing".
+  const ask = useCallback(() => {
+    if (askingRef.current) { setAsking(false); return; }
+    if (dirtyRef.current) { setAsking(true); return; }
+    close();
+  }, [close]);
+  useEffect(() => { if (asking) keepRef.current?.focus({ preventScroll: true }); }, [asking]);
+
   // Android back closes the sheet, not the page (E6-S7).
-  useEffect(() => pushOverlay(close), [close]);
+  useEffect(() => pushOverlay(ask), [ask]);
 
   // Screen readers can't reach the page behind it (FLOW-1).
   useLayoutEffect(() => holdModal(wrap.current), []);
@@ -66,20 +84,29 @@ export default function Sheet({ title, onClose, children, focusBody = false }) {
   };
   const up = () => {
     // MOVE-2: a light tap when a drag sends it away.
-    if (dy > 80 || (dy > 12 && flick.current.v > 0.6)) { feedback('tap'); close(); }
+    if (dy > 80 || (dy > 12 && flick.current.v > 0.6)) { feedback('tap'); ask(); }
     start.current = null;
     setDy(0);
   };
   return (
     <CloseContext.Provider value={close}>
       <div ref={wrap} className={`sheet-wrap${closing ? ' closing' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
-        <button type="button" className="sheet-backdrop" tabIndex={-1} aria-hidden="true" onClick={close} />
+        <button type="button" className="sheet-backdrop" tabIndex={-1} aria-hidden="true" onClick={ask} />
         <div ref={panel} tabIndex={-1} className="sheet" style={dy ? { transform: `translateY(${dy}px)`, transition: 'none' } : undefined}>
           <div className="sheet-handle" onPointerDown={down} onPointerMove={moveP} onPointerUp={up} onPointerCancel={up}><span /></div>
           <div className="row between" style={{ margin: '0 4px 10px' }}>
             <h2 style={{ margin: 0 }}>{title}</h2>
-            <button type="button" className="icon-btn sheet-x" aria-label={t('aria.close')} onClick={close}><Icon name="x" /></button>
+            <button type="button" className="icon-btn sheet-x" aria-label={t('aria.close')} onClick={ask}><Icon name="x" /></button>
           </div>
+          {asking ? (
+            <div className="sheet-discard" role="alertdialog" aria-label={t('sheet.discardQ')}>
+              <strong>{t('sheet.discardQ')}</strong>
+              <div className="row">
+                <button ref={keepRef} type="button" className="btn secondary grow" onClick={() => setAsking(false)}>{t('sheet.keep')}</button>
+                <button type="button" className="btn ghost grow" onClick={() => { setAsking(false); close(); }}>{t('sheet.discard')}</button>
+              </div>
+            </div>
+          ) : null}
           <div className="sheet-body" tabIndex={focusBody ? 0 : undefined}>{children}</div>
         </div>
       </div>

@@ -9,7 +9,7 @@ import Icon from './Icon.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 import Stepper from './Stepper.jsx';
 
-function Form({ data, update, date, slot, entry, adding }) {
+function Form({ data, update, date, slot, entry, adding, onDirty }) {
   const close = useCloseSheet();
   const [name, setName] = useState(entry?.name ?? '');
   // A snack added on top starts smaller than a whole meal (UX-13).
@@ -26,6 +26,9 @@ function Form({ data, update, date, slot, entry, adding }) {
   const [canScan, setCanScan] = useState(false);
   const [codeTouched, setCodeTouched] = useState(false);
   const fileRef = useRef(null);
+  // T-09: typed and not saved, so a stray close asks first.
+  const dirty = name.trim() !== (entry?.name ?? '').trim() || barcode.trim() !== (entry?.barcode ?? '') || String(carbs) !== String(entry?.carbs ?? '') || String(fat) !== String(entry?.fat ?? '');
+  useEffect(() => { onDirty?.(dirty); }, [dirty, onDirty]);
   useEffect(() => {
     let live = true;
     scanFormats().then((list) => live && setCanScan(list.length > 0));
@@ -115,9 +118,10 @@ function Form({ data, update, date, slot, entry, adding }) {
  * or a name with calories and protein. It counts as eaten. With `adding`,
  * the food is added on top of the meal instead (UX-13, lib/foodExtras.js). */
 export default function OtherFoodSheet({ data, update, date, slot, mealName, entry, adding, onClose }) {
+  const [dirty, setDirty] = useState(false);
   return (
-    <Sheet title={t(adding ? 'extra.title' : 'other.title', { meal: mealName })} onClose={onClose}>
-      <Form data={data} update={update} date={date} slot={slot} entry={adding ? null : entry} adding={adding} />
+    <Sheet title={t(adding ? 'extra.title' : 'other.title', { meal: mealName })} onClose={onClose} dirty={dirty}>
+      <Form data={data} update={update} date={date} slot={slot} entry={adding ? null : entry} adding={adding} onDirty={setDirty} />
     </Sheet>
   );
 }
