@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.126',
+    items: [
+      { icon: 'lock', text: "Send backup and CSV export now say plainly that the file isn't encrypted." },
+      { icon: 'lock', text: "Privacy lists your Google account backup too, and only shows what this version has." },
+      { icon: 'info', text: "Delete everything offers Send a backup first, so the copy leaves the phone." },
+    ],
+  },
+  {
     version: '1.1.122',
     items: [
       { icon: 'chart', text: "New mobility check in Stats > Fitness test: three quick moves that now count in your Mobility score." },
