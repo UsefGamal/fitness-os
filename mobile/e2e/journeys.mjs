@@ -360,6 +360,33 @@ function unscreened() {
   return JSON.stringify({ ...d, safety: { ...d.safety, screen_version: null, screened_on: null, skipped: false } });
 }
 
+/** A phone with limits on (kidney, calories hidden) and an older snapshot
+ * from before the check: restoring it asks first, like an import does
+ * (audit privacy F2), and "keep these on" keeps them. */
+function limitsOn() {
+  const d = JSON.parse(readFileSync(new URL('../src/lib/fixtures/v2-friend.json', import.meta.url), 'utf8'));
+  // The first-run tour would hold Home; this person has seen it.
+  d.settings = { ...d.settings, tour: { done_on: '2026-11-01' } };
+  const on = { ...d, safety: { ...d.safety, screen_version: 1, screened_on: '2026-11-01', skipped: false, hide_kcal: true, gates: { ...d.safety?.gates, protein_cap: true } } };
+  const old = { ...d, safety: { ...d.safety, screen_version: 1, screened_on: '2026-10-01', skipped: false, hide_kcal: false, gates: {} } };
+  return { [KEY]: JSON.stringify(on), 'fitness-os-fake-fs': JSON.stringify({ [`snapshots/${NOW.getTime() - 86400000}-update.json`]: JSON.stringify(old) }) };
+}
+
+async function snapshotLimits(page) {
+  await page.goto(`${URL0}#/snapshots`);
+  // An update snapshot from this start may be newer: ours is the oldest.
+  await page.locator('.list-row').last().click();
+  await page.getByText(en['snap.stillTrueNote']).waitFor();
+  await page.getByText(en['import.gate.protein_cap']).waitFor();
+  await page.getByText(en['import.gate.hide_kcal']).waitFor();
+  if (await btn(page, en['snap.restore']).count()) throw new Error('offered a plain restore that drops the limits');
+  await btn(page, en['snap.keepSafety']).click();
+  await page.getByText(/^Restored: /).waitFor();
+  await settle(page);
+  const d = await read(page);
+  if (d.safety?.gates?.protein_cap !== true || d.safety?.hide_kcal !== true) throw new Error(`limits lost on restore: ${JSON.stringify(d.safety)}`);
+}
+
 async function setkinds(page) {
   await setUp(page);
   await tab(page, 'Start').click();
@@ -440,8 +467,8 @@ async function fitnessCheck(page) {
   if (await btn(page, en['ftest.usePlan']).count()) throw new Error('offered a switch to the plan already running');
 }
 
-const JOURNEYS = { setup, 'fitness-check': fitnessCheck, workout, bodyweight, setkinds, resume, 'weigh-in': weighIn, 'ate-else': ateElse, restore, gate };
-const STORES = { gate: () => ({ [KEY]: unscreened() }) };
+const JOURNEYS = { setup, 'fitness-check': fitnessCheck, workout, bodyweight, setkinds, resume, 'weigh-in': weighIn, 'ate-else': ateElse, restore, gate, 'snapshot-limits': snapshotLimits };
+const STORES = { gate: () => ({ [KEY]: unscreened() }), 'snapshot-limits': limitsOn };
 
 const server = await serve();
 const browser = await chromium.launch();

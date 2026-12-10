@@ -2,7 +2,8 @@
 
 from content.exercise_targets import EXERCISE_TARGETS
 from content.interval_program import INTERVAL_MOVES, PRESET_MOVES
-from content.safety_swaps import AREAS, JUMPS, SWAPS
+from content.routines import ROUTINES
+from content.safety_swaps import AREAS, FINE, JUMPS, SWAPS
 
 
 def test_limits_are_pregnancy_and_the_areas():
@@ -42,3 +43,69 @@ def test_hiit_and_tabata_presets_keep_moves_with_no_jumping():
             if m in SWAPS["impact"]:
                 assert SWAPS["impact"][m], f"{key}: {m} would be left out"
 
+
+
+def _every_move():
+    """Every move a person can be given: the routines, the Intervals list
+    and every swap (from and to)."""
+    names = {ex["name"] for r in ROUTINES for day in r["program"] for ex in day["exercises"]}
+    names |= set(INTERVAL_MOVES)
+    for table in SWAPS.values():
+        for name, options in table.items():
+            names |= {name, *options}
+    return names
+
+
+def test_every_move_is_reviewed_for_every_limit():
+    """C-F3: each move is swapped or listed as fine for each limit, so a
+    new routine move can't skip the review (Hollow Hold did)."""
+    assert set(FINE) == set(SWAPS)
+    moves = _every_move()
+    for limit, table in SWAPS.items():
+        fine = set(FINE[limit])
+        assert len(fine) == len(FINE[limit]), f"{limit}: a name is listed twice"
+        both = fine & set(table)
+        assert not both, f"{limit}: both swapped and fine: {sorted(both)}"
+        missing = moves - fine - set(table)
+        assert not missing, f"{limit}: not reviewed: {sorted(missing)}"
+        extra = fine - moves
+        assert not extra, f"{limit}: fine but used nowhere: {sorted(extra)}"
+
+
+def test_audit_gaps_are_swapped():
+    """The moves the coach audit found kept (C-F3)."""
+    must = {
+        "pregnancy": ["Hollow Hold", "Single-leg Glute Bridge", "Mountain Climbers", "Kettlebell Swing"],
+        "knee": ["Goblet Squat", "Step-up"],
+        "shoulder": ["Chair Dip", "Chin-up"],
+        "elbow_wrist": ["Chin-up"],
+        "hip": ["Romanian Deadlift"],
+        "lower_back": ["Kettlebell Swing"],
+        "ankle": ["Easy Run"],
+    }
+    for limit, names in must.items():
+        for name in names:
+            assert SWAPS[limit].get(name), f"{limit}: {name}"
+
+
+def test_nothing_supine_is_kept_in_pregnancy():
+    lying = [m for m in _every_move() if any(w in m for w in ("Bridge", "Hollow", "Dead Bug", "Bench Press", "Crunch", "Floor Slides"))]
+    assert lying
+    for m in lying:
+        assert m in SWAPS["pregnancy"], m
+
+
+def test_review_panel_swaps():
+    """The review panel's calls on PR #305: hanging, lying face up and
+    pubic-joint load go in pregnancy; loaded overhead goes for a shoulder;
+    the Copenhagen lever goes for a knee."""
+    want = {
+        "pregnancy": {"Pull-up": "Lat Pulldown", "Chin-up": "Lat Pulldown",
+                      "Inverted Row": "Seated Cable Row", "Copenhagen Plank": "Side Plank"},
+        "shoulder": {"1-Arm Overhead Cable Extension": "Triceps Pushdown"},
+        "knee": {"Copenhagen Plank": "Side Plank"},
+    }
+    for limit, pairs in want.items():
+        for name, first in pairs.items():
+            assert SWAPS[limit][name][0] == first, f"{limit}: {name}"
+            assert name not in FINE[limit]

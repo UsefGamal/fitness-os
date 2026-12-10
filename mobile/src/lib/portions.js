@@ -22,6 +22,9 @@ export const DEAD_BAND = 0.05;
 export const OPTION_TOLERANCE = 0.08;
 export const DAY_TOLERANCE = 0.05;
 export const PROTEIN_SHARE = 0.35;
+// The least a capped plan day keeps of its protein foods (audit F2): low
+// enough that a 60 kg reference day lands near its cap, not 1.5x over it.
+const CAP_RATIO_MIN = 0.3;
 const MACROS = ['kcal', 'protein', 'carbs', 'fat', 'fiber'];
 
 const optionA = (meal) => meal.options[0];
@@ -111,8 +114,16 @@ function candidates(p, factor, scaleProtein, proteinFactor = 1, capRatio = 1) {
     // Protein capped (audit NUT-3): protein foods shrink toward the cap,
     // and the rest may grow to keep the kcal.
     if (p.protein) {
-      from = lo(count * factor * capRatio * 0.85);
-      to = Math.max(from, hi(count * factor * capRatio));
+      // A weighed protein food may go down in quarters here (40 g of a
+      // 160 g chicken breast), so a small cap is not held up by halves.
+      const s = step === 0.5 && parseShoppingUnit(p.key)[2] === 'g' ? 0.25 : step;
+      const lo4 = (x) => Math.max(s, fix(Math.floor(x / s) * s));
+      const hi4 = (x) => Math.max(s, fix(Math.ceil(x / s) * s));
+      from = lo4(count * factor * capRatio * 0.85);
+      const top = Math.max(from, hi4(count * factor * capRatio));
+      const out = [];
+      for (let i = 0; from + i * s <= top + 1e-6; i += 1) out.push(fix(from + i * s));
+      return out;
     } else {
       from = lo(count * factor);
       to = hi(count * factor * 1.6);
@@ -262,7 +273,8 @@ export function scaleDay(day, factor, nutrition, opts = {}) {
 export function planFit(data, nutrition, today) {
   const plan = planKcal(nutrition);
   const target = macroTargets(data, nutrition, today);
-  if (target.source === 'plan') return { state: 'same', factor: 1, plan, cap: false, proteinFactor: 1, capRatio: 1 };
+  // The plan's own band fits as written, unless protein is capped (audit F2).
+  if (target.source === 'plan' && !target.gated?.includes('protein_cap')) return { state: 'same', factor: 1, plan, cap: false, proteinFactor: 1, capRatio: 1 };
   const f = scaleFactor(target.kcal, plan);
   // A smaller person needs less protein than the plan holds: protein foods
   // may then shrink, never below their own target (and never below 60%).
@@ -272,7 +284,7 @@ export function planFit(data, nutrition, today) {
   // Protein capped (the kidney answer, or a skipped check): the plan's
   // protein foods shrink toward the cap, even when the kcal already fit
   // (audit NUT-3). `kcalFar` keeps the "built for about N kcal" note.
-  const capRatio = cap && planP > 0 && target.protein > 0 ? Math.max(0.4, Math.min(1, target.protein / (planP * f.factor))) : 1;
+  const capRatio = cap && planP > 0 && target.protein > 0 ? Math.max(CAP_RATIO_MIN, Math.min(1, target.protein / (planP * f.factor))) : 1;
   if (capRatio < 0.95 && f.state !== 'scaled') return { ...f, state: 'scaled', factor: 1, plan, cap, proteinFactor: 1, capRatio, ...(f.state === 'far' ? { kcalFar: true } : {}) };
   return { ...f, plan, cap, proteinFactor, capRatio: capRatio < 0.95 ? capRatio : 1 };
 }

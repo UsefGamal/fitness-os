@@ -1,9 +1,15 @@
 // Help, Privacy and Delete everything (HELP-1: BIZ-5, SEC-23, SEC-21).
 // Pure helpers; the words live in i18n/en.js under help.* and privacy.*.
 
-/** The ten questions on Settings > Help, in order. Each has help.<key>.q and
+/** The questions on Settings > Help, in order. Each has help.<key>.q and
  * help.<key>.a. */
-export const HELP_KEYS = ['update', 'backup', 'newPhone', 'move', 'swap', 'rir', 'weights', 'kcal', 'timer', 'missed'];
+export const HELP_KEYS = ['update', 'backup', 'newPhone', 'lost', 'move', 'swap', 'rir', 'weights', 'kcal', 'timer', 'missed'];
+
+/** The answer's key. Automatic backup is only mentioned in builds that
+ * have it (flags.js auto_backup is off in release). */
+export function helpAnswerKey(k, { autoBackup = false } = {}) {
+  return k === 'backup' && autoBackup ? 'help.backup.aAuto' : `help.${k}.a`;
+}
 
 /** Every place a copy of your data can be, in order: privacy.<key>.title
  * and privacy.<key>.line. */

@@ -257,6 +257,7 @@ button.set-n::after { content: ''; position: absolute; inset: -8px; }
 .ex-card { background: var(--surface); border-radius: var(--r-lg); padding: 14px 16px; margin-bottom: 10px; width: 100%; border: 0; text-align: start; color: var(--text); display: block; }
 /* No green ring: the open card is already the big one (29 Nov calm set list). */
 /* Auto-scroll lands the card under the status bar with room for the timer (E6-S5). */
+.send-anchor { scroll-margin-top: calc(var(--sat) + 64px); }
 .ex-card { scroll-margin-top: calc(var(--sat) + 8px); scroll-margin-bottom: 220px; }
 .btn.danger-fill { background: var(--danger-fill); color: #fff; }
 .ex-card:active { transform: scale(0.99); }
@@ -1956,3 +1957,9 @@ details.warm-more[open] { padding-bottom: 16px; }
 .msheet-act .lead { color: var(--muted); flex: none; }
 .msheet-act .chev { color: var(--faint); width: 18px; height: 18px; flex: none; }
 .msheet-act-title, .msheet-act-sub { display: block; }
+/* Intervals: the doctor note's icon sits by its first line, and the gentle
+   cap line in Adjust (PR #305 review). */
+.intervals-gate-text { align-items: flex-start; }
+.intervals-gate-text .icon { flex: none; margin-top: 2px; }
+.intervals-capped { display: flex; gap: 6px; align-items: flex-start; color: var(--text); }
+.intervals-capped .icon { flex: none; margin-top: 2px; }

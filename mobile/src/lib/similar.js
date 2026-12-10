@@ -123,10 +123,12 @@ const LEVEL = { beginner: 0, intermediate: 1, expert: 2 };
 /** The swap list (BeFit item 10). With no `group`: the closest matches to
  * `entry`. With one of the 16 groups: exercises that mainly work it, the
  * same kind of work as `entry` (training or stretch), closest first, then
- * simplest, by name. Exercises named in `skip` (the rest of the day) are left out. */
-export function swapPicks(entry, entries, { group = null, skip = [], limit = 8 } = {}) {
+ * simplest, by name. Exercises named in `skip` (the rest of the day) are left out,
+ * and so is any entry `allow(entry)` turns down (the person's limits,
+ * exerciseSafety.js), before the list is cut to `limit`. */
+export function swapPicks(entry, entries, { group = null, skip = [], limit = 8, allow = null } = {}) {
   const taken = new Set(skip.map((n) => String(n).toLowerCase()));
-  const free = (e) => e.id !== entry?.id && !taken.has(String(e.name).toLowerCase());
+  const free = (e) => e.id !== entry?.id && !taken.has(String(e.name).toLowerCase()) && (!allow || allow(e));
   if (!group) return entry ? alternatives(entry, entries).filter((r) => free(r.entry)).slice(0, limit).map((r) => r.entry) : [];
   const want = entry ? kind(entry) : 'strength';
   return entries

@@ -15,6 +15,34 @@ export const WHATS_NEW = [
     ],
   },
   {
+    version: '1.1.110',
+    items: [
+      { icon: 'share', text: 'Send backup: put a copy in your email, Drive or a chat with yourself, so it survives a lost phone.' },
+      { icon: 'info', text: 'The backup reminder now counts only copies that left the phone, and Settings says when the last one did.' },
+      { icon: 'check', text: 'If the phone won\'t save to Documents, Export backup opens the share sheet instead.' },
+      { icon: 'book', text: 'Help has a new answer: what to do if you lose your phone.' },
+    ],
+  },
+  {
+    version: '1.1.109',
+    items: [
+      { icon: 'heart', text: 'Swaps keep your safety limits: no jumps, nothing that loads a sore spot, no advanced moves before you\'re ready.' },
+      { icon: 'heart', text: 'More moves are swapped for an injury or pregnancy, like Hollow Hold, Goblet Squat, Chair Dip, Chin-up and Easy Run.' },
+      { icon: 'timer', text: 'Intervals follow your safety check too: gentler rounds with no jumps, and a doctor note first when the check suggests one.' },
+      { icon: 'check', text: 'Bodyweight home moves like Walking Lunge no longer ask you to add kg.' },
+    ],
+  },
+  {
+    version: '1.1.108',
+    items: [
+      { icon: 'heart', text: 'With calories hidden, Profile shows protein and macros, no calories, like Meals.' },
+      { icon: 'heart', text: 'A kidney answer or a skipped safety check now keeps protein moderate at any body size, even before your profile is filled in.' },
+      { icon: 'heart', text: 'With protein capped, plan meals use smaller portions of meat, fish and dairy.' },
+      { icon: 'info', text: 'Restoring a snapshot asks first before it turns off a safety limit, like importing a backup does.' },
+      { icon: 'check', text: 'Fixed: the "no room for a snapshot" message on import no longer crashes.' },
+    ],
+  },
+  {
     version: '1.1.107',
     items: [
       { icon: 'info', text: 'Under the hood: newer Android building blocks (Capacitor 9). Everything should work the same.' },

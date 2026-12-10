@@ -2,24 +2,22 @@
 // a backup first, then a bug report the person sends themselves.
 import { Component, useState } from 'react';
 
-import { toDataFile } from '../lib/dataFile.js';
-import { todayISO } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import { startLine } from '../lib/dataCheck.js';
 import { APP } from '../lib/version.js';
 import { recordError } from '../store/errors.js';
 import { logStart } from '../store/native.js';
-import { saveExport } from '../store/mirror.js';
-import { useData } from '../store/useData.js';
+import { exportBackup } from '../store/sendBackup.js';
 import ReportSheet from './ReportSheet.jsx';
 
 function CrashScreen() {
   const [msg, setMsg] = useState('');
   const [report, setReport] = useState(false);
   const backup = async () => {
+    // Q175: Documents, or the share sheet when the phone refuses that.
     try {
-      const where = await saveExport(`fitness-os-backup-${todayISO()}.json`, toDataFile(useData.getState().data));
-      setMsg(where ? t('crash.backupSaved') : t('crash.backupDownloaded'));
+      const out = await exportBackup();
+      setMsg(out.saved === 'documents' ? t('crash.backupSaved') : out.saved ? t('crash.backupDownloaded') : out.sent === 'shared' ? t('send.done') : t('crash.backupFailed'));
     } catch {
       setMsg(t('crash.backupFailed'));
     }

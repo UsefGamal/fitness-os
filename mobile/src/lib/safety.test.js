@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { emptyData } from './data.js';
 import { macroTargets, saveProfile } from './macros.js';
 import {
+  intervalGate, intervalSafetyData,
   GATES, SKIP_GATES, PROTEIN_CAP_G_PER_KG, QUESTIONS, SCREEN_VERSION, allowedDirections, answeredAll, applyScreening, capProtein,
   celebratesWeightLoss, gateOn, gentleDay, gentleRir, gatesOn, isMinorNow, kcalHidden, markClearanceSeen, needsScreening, safeMode,
   NURSING_KCAL, focusAfterJumps, lowImpact, questionsFor, recheckForSex, safeDay, safeMoves, setLowImpact, swapLimits, unsafeFor, screeningResult, screeningState, setHide, showClearance, skipScreening,
@@ -146,10 +147,11 @@ test('data that never met the check keeps its numbers until it is asked', () => 
   assert.equal(m.gated, undefined);
 });
 
-test('protein cap: at most 1.2 g per kg of the weight today, carbs take the rest', () => {
+test('protein cap: at most 1.2 g per kg of the lowest of weight, goal and BMI 25, carbs take the rest', () => {
   const open = macroTargets(applyScreening(adult(), NO, TODAY), content.nutrition, TODAY);
   const capped = macroTargets(applyScreening(adult(), { ...NO, kidney: true }, TODAY), content.nutrition, TODAY);
-  assert.equal(capped.protein, Math.round(90 * PROTEIN_CAP_G_PER_KG));
+  // 90 kg today, goal 79-81 kg, BMI 25 at 180 cm is 81 kg: the goal's 80 kg counts.
+  assert.equal(capped.protein, Math.round(80 * PROTEIN_CAP_G_PER_KG));
   assert.ok(capped.protein < open.protein);
   assert.equal(capped.kcal, open.kcal);
   assert.ok(capped.carbs > open.carbs);
@@ -354,4 +356,25 @@ test('TRN-8: a swap picked in a workout is checked against the limits that are o
   assert.equal(unsafeFor(d, name, TODAY, swaps), area);
   assert.equal(unsafeFor(adult(), name, TODAY, swaps), null);
   assert.equal(unsafeFor(d, 'Not An Exercise', TODAY, swaps), null);
+});
+
+test('intervals: the doctor note blocks hard intervals, then gentle ones (Q187)', () => {
+  const heart = { safety: { screen_version: 1, gates: { needs_clearance: true, beginner_only: true } } };
+  assert.equal(intervalGate(heart, '2026-12-08'), 'clearance');
+  assert.equal(intervalGate({ safety: { ...heart.safety, clearance_seen: true } }, '2026-12-08'), 'gentle');
+  assert.equal(intervalGate({ safety: { screen_version: 1, gates: { beginner_only: true } } }, '2026-12-08'), 'gentle');
+  // A skipped check has its own banner: gentle, not blocked.
+  assert.equal(intervalGate({ safety: { screen_version: 1, skipped: true, gates: { needs_clearance: true, beginner_only: true } } }, '2026-12-08'), 'gentle');
+  assert.equal(intervalGate({ safety: { screen_version: 1, gates: {} } }, '2026-12-08'), null);
+});
+
+test('intervals: gentle sets take jumps away too, without saving the switch', () => {
+  const swaps = content.training.safety_swaps.swaps;
+  const heart = { safety: { screen_version: 1, clearance_seen: true, gates: { needs_clearance: true } } };
+  const checked = intervalSafetyData(heart, TODAY);
+  assert.equal(lowImpact(checked), true);
+  assert.equal(lowImpact(heart), false);
+  assert.ok(!safeMoves(checked, ['Jump Squat'], TODAY, swaps).moves.includes('Jump Squat'));
+  const plain = { safety: { screen_version: 1, gates: {} } };
+  assert.equal(intervalSafetyData(plain, TODAY), plain);
 });

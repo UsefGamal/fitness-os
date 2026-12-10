@@ -5,6 +5,7 @@
 import { daysBetween } from './dates.js';
 import { goalDirection } from './macros.js';
 import { moduleOn } from './data.js';
+import { offPhoneAt } from './sendBackup.js';
 
 export const FIRST_WEEK_DAYS = 14;
 export const STEP_KEYS = ['workout', 'meal', 'weigh', 'backup', 'widget'];
@@ -27,7 +28,8 @@ export function firstWeekSteps(data, { widgetCount = null } = {}) {
   if (moduleOn(data, 'meals')) steps.push({ key: 'meal', done: (data.meal_logs || []).some((m) => m.completed) });
   if (weighStep(data)) steps.push({ key: 'weigh', done: (data.body_logs || []).some((b) => b.weight_kg > 0) });
   const auto = data.settings?.auto_backup;
-  steps.push({ key: 'backup', done: Boolean(data.settings?.last_backup_at) || auto?.on === true });
+  // Q175: a copy sent off the phone, or automatic backup on; a Documents save alone is not enough.
+  steps.push({ key: 'backup', done: offPhoneAt(data) != null || auto?.on === true });
   steps.push({ key: 'widget', done: fw(data).widget === true || (widgetCount ?? 0) > 0 });
   return steps;
 }

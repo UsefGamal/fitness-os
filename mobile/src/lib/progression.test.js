@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { fixedStep, holdRange, isBodyweight, jumpFor, progressionTarget, repRange, stepFor } from './progression.js';
+import { bodyweightFor, fixedStep, holdRange, isBodyweight, jumpFor, planBodyweight, progressionTarget, repRange, stepFor } from './progression.js';
+import { entryFor } from './catalogue.js';
+import { content } from './testContent.js';
 
 const S = (kg, ...reps) => reps.map((r) => ({ weight_kg: kg, reps: r }));
 
@@ -196,4 +198,46 @@ test('timed holds: uneven holds aim at the shortest plus a step, a weighted hold
   const w = progressionTarget('30-45s', 3, [[...S(10, 45, 45), ...S(0, 20)]]);
   assert.deepEqual([w.kind, w.weightKg, w.reps], ['repeat', 10, 45]);
   assert.match(w.reason, /2×45 s at 10 kg/);
+});
+
+test('the plan\'s own bodyweight flag wins over the catalogue (audit C-F4)', () => {
+  // The catalogue has these as a kettlebell move, a machine or no equipment.
+  const kb = { id: 'kb', name: 'Kettlebell One-Legged Deadlift', equipment: 'kettlebells' };
+  const machine = { id: 'm', name: 'Standing Calf Raises', equipment: 'machine' };
+  assert.equal(bodyweightFor({ name: 'Single-leg Romanian Deadlift', bodyweight: true }, kb), true);
+  assert.equal(bodyweightFor({ name: 'Calf Raise', bodyweight: true }, machine), true);
+  assert.equal(bodyweightFor({ name: 'Walking Lunge', bodyweight: true }, null), true);
+  // No flag: the catalogue decides; empty equipment counts as bodyweight.
+  assert.equal(bodyweightFor({ name: 'Goblet Squat' }, kb), false);
+  assert.equal(bodyweightFor({ name: 'Decline Push-Up' }, { equipment: null }), true);
+  assert.equal(bodyweightFor({ name: 'Mystery' }, null), null);
+  // A swapped-in move isn't the plan's bodyweight move any more.
+  assert.equal(planBodyweight({ name: 'Lat Pulldown', bodyweight: true, safety_swap: 'Pull-up' }), false);
+  assert.equal(planBodyweight({ name: 'Leg Press', bodyweight: true, swapped_from: 'Walking Lunge' }), false);
+  assert.equal(bodyweightFor({ name: 'Lat Pulldown', bodyweight: true, safety_swap: 'Pull-up' }, machine), false);
+});
+
+test('home routines: no bodyweight move is ever told to add kg (audit C-F4)', () => {
+  const T = content.training;
+  const byId = new Map([
+    ['Kettlebell_One-Legged_Deadlift', { id: 'Kettlebell_One-Legged_Deadlift', name: 'Kettlebell One-Legged Deadlift', equipment: 'kettlebells' }],
+    ['Standing_Calf_Raises', { id: 'Standing_Calf_Raises', name: 'Standing Calf Raises', equipment: 'machine' }],
+  ]);
+  let checked = 0;
+  for (const r of T.routines.filter((x) => x.place === 'home')) {
+    for (const day of r.program) {
+      for (const ex of day.exercises) {
+        if (holdRange(ex.reps)) continue;
+        const top = Math.max(...(String(ex.reps).match(/\d+/g) || ['10']).map(Number));
+        const entry = entryFor(ex.name, T, byId);
+        const opts = { step: stepFor(entry), bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry) };
+        const first = progressionTarget(ex.reps, ex.sets, [], opts);
+        assert.doesNotMatch(String(first.reason || ''), /kg|weight/i, `${r.id} ${ex.name}: ${first.reason}`);
+        const t = progressionTarget(ex.reps, ex.sets, [Array.from({ length: ex.sets }, () => ({ weight_kg: 0, reps: top }))], opts);
+        assert.equal(t.kind, 'harder', `${r.id} ${ex.name}`);
+        checked += 1;
+      }
+    }
+  }
+  assert.ok(checked > 10);
 });
