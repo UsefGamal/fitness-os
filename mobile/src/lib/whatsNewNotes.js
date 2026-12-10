@@ -10,6 +10,9 @@ export const WHATS_NEW = [
       { icon: 'lock', text: "Send backup and CSV export now say plainly that the file isn't encrypted." },
       { icon: 'lock', text: "Privacy lists your Google account backup too, and only shows what this version has." },
       { icon: 'info', text: "Delete everything offers Send a backup first, so the copy leaves the phone." },
+    ],
+  },
+  {
     version: '1.1.123',
     items: [
       { icon: 'heart', text: "If your safety answers call for an easy start, Tafra only picks or suggests beginner plans." },
