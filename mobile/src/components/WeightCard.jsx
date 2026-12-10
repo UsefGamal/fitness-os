@@ -38,7 +38,7 @@ export default function WeightCard({ data, today, onLog }) {
   // "To go" and "next stop" count from the trend, not the last weigh-in in
   // big type, so say so when the two differ (red-team U-F5).
   const trendKg = p.trend != null ? Math.round(p.trend * 10) / 10 : null;
-  const trendDiffers = trendKg != null && Math.abs(trendKg - p.latest) >= 0.1;
+  const trendDiffers = trendKg != null && Math.abs(trendKg - p.latest) >= 0.5;
   const leftText = status === 'reached' ? t('body.inGoal') : p.mode !== 'maintain' ? t('body.toGo', { kg: p.left_kg }) : null;
   const share = Math.round((p.share_done ?? 0) * 100);
   const ms = status === 'reached' ? null : milestones(p, today, { since: goal?.set_on, celebrate: celebratesWeightLoss(data, today) });
@@ -77,7 +77,7 @@ export default function WeightCard({ data, today, onLog }) {
             <span className="muted">{t('home.goalKg', { kg: p.target })}</span>
             {leftText ? <span className="muted">{leftText}</span> : null}
           </div>
-          {trendDiffers && status !== 'reached' ? <div className="muted small">{t('body.fromTrend', { kg: trendKg })}</div> : null}
+          {trendDiffers && leftText && status !== 'reached' ? <div className="muted small">{t('body.fromTrend', { kg: trendKg })}</div> : null}
           {ms && (ms.fresh || ms.next) ? (
             <div className={`small milestone-line${ms.fresh ? ' fresh' : ''}`}>
               <Icon name="medal" className="icon" />

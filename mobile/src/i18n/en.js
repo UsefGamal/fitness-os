@@ -1791,7 +1791,7 @@ export default {
   'body.fromStart': 'Starting: {kg} kg',
   'body.goal': 'Goal {low}–{high} kg',
   'body.toGo': '{kg} kg to go',
-  'body.fromTrend': 'Counted from your {kg} kg trend, which smooths out daily ups and downs.',
+  'body.fromTrend': 'Counted from your {kg} kg trend (it smooths daily ups and downs).',
   'body.inGoal': 'In your goal range',
   'body.consistency': 'Weight consistency',
   'body.weeklyAvg': 'Weekly averages, steadier than one day',

@@ -12,7 +12,7 @@ import LeapMark from '../components/LeapMark.jsx';
 import MuscleTags from '../components/MuscleTags.jsx';
 import MapImage from '../components/MapImage.jsx';
 import Toast from '../components/Toast.jsx';
-import { SESSIONS } from './Session.jsx';
+import { SESSIONS, SessionSheet } from './Session.jsx';
 import { entryFor, groupOf, photoSrc } from '../lib/catalogue.js';
 import * as D from '../lib/data.js';
 import { safeVideo } from '../lib/links.js';
@@ -177,9 +177,14 @@ const Thumb = memo(function Thumb({ entry, target, onClick, label }) {
 const OTHER_ICONS = { home: 'dumbbell', recovery: 'heart', cardio: 'chart', padel: 'racket' };
 
 /** Every other kind of session, so Start is the one place to begin any of
- * them (red-team journey 3): intervals, then home, recovery, cardio, padel. */
+ * them (red-team journey 3): intervals, then home, recovery, cardio and
+ * padel, which open the same log sheet as Home's and say when one is
+ * already logged today. */
 function IntervalsLink() {
   const navigate = useNavigate();
+  const workouts = useData((s) => s.data.workouts);
+  const [logging, setLogging] = useState(null);
+  const today = useToday();
   return (
     <>
       <div className="section-label">{t('start.other')}</div>
@@ -189,14 +194,18 @@ function IntervalsLink() {
           <div className="grow"><div>Intervals</div><div className="meta">HIIT, Tabata, EMOM or your own</div></div>
           <Icon name="chev" className="icon chev" />
         </button>
-        {Object.entries(SESSIONS).map(([key, s]) => (
-          <button key={key} type="button" className="list-row" onClick={() => navigate(`/session/${key}`)}>
-            <Icon name={OTHER_ICONS[key] || 'play'} />
-            <div className="grow"><div>{s.label}</div><div className="meta">{s.note}</div></div>
-            <Icon name="chev" className="icon chev" />
-          </button>
-        ))}
+        {Object.entries(SESSIONS).map(([key, s]) => {
+          const logged = workouts.find((w) => w.log_date === today && w.workout_type === key);
+          return (
+            <button key={key} type="button" className="list-row" onClick={() => (logged ? navigate(`/history/${logged.id}`) : setLogging(key))}>
+              <Icon name={OTHER_ICONS[key] || 'play'} />
+              <div className="grow"><div>{s.label}</div><div className="meta">{logged ? t('home.loggedToday') : s.note}</div></div>
+              {logged ? <Icon name="check" className="icon tone-accent" /> : <Icon name="chev" className="icon chev" />}
+            </button>
+          );
+        })}
       </div>
+      {logging ? <SessionSheet type={logging} onClose={() => setLogging(null)} /> : null}
     </>
   );
 }
