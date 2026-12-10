@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import Icon from '../components/Icon.jsx';
@@ -91,7 +91,7 @@ export function SessionForm({ type, onSaved }) {
   const workouts = useData((s) => s.data.workouts);
   const exercises = useData((s) => s.data.exercises);
   const week = useMemo(() => (type === 'recovery' ? weekMuscles(workouts, exercises, T, today) : null), [type, workouts, exercises, today]);
-  const rest = week ? recoveryPlan(T.recovery, T.cooldown, week, length) : null;
+  const rest = useMemo(() => (week ? recoveryPlan(T.recovery, T.cooldown, week, length) : null), [week, length]);
   const [machine, setMachine] = useState(T.cardio_session.label);
   const [minutes, setMinutes] = useState(rest ? rest.minutes : meta?.minutes ?? 30);
   const [rpe, setRpe] = useState('');
@@ -99,6 +99,14 @@ export function SessionForm({ type, onSaved }) {
   const [notes, setNotes] = useState('');
   const [ticked, setTicked] = useState(new Set());
 
+  // The week can change while the sheet is open (a new log, midnight):
+  // keep the minutes and ticks in step with the lines shown.
+  const restMinutes = rest?.minutes;
+  useEffect(() => {
+    if (restMinutes == null) return;
+    setMinutes(restMinutes);
+    setTicked(new Set());
+  }, [restMinutes, rest?.lines.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
   const tick = (name) => setTicked((s) => { const n = new Set(s); if (n.has(name)) n.delete(name); else n.add(name); return n; });
   const home = T.home_program[homeDay];
   let sections = [];
@@ -152,7 +160,7 @@ export function SessionForm({ type, onSaved }) {
           <p className="muted small" style={{ margin: '0 4px 12px' }}>{recoveryNote(week)}</p>
           <div className="seg" role="group" aria-label={t('recovery.length')} style={{ marginBottom: 12 }}>
             {recoveryLengths(T.recovery).map((n) => (
-              <button key={n} type="button" className={n === length ? 'on' : ''} aria-pressed={n === length} onClick={() => { setLength(n); setTicked(new Set()); setMinutes(recoveryPlan(T.recovery, T.cooldown, week, n).minutes); }}>{t('recovery.min', { n })}</button>
+              <button key={n} type="button" className={n === length ? 'on' : ''} aria-pressed={n === length} onClick={() => setLength(n)}>{t('recovery.min', { n })}</button>
             ))}
           </div>
           <Link className="btn secondary" to={`/follow?src=recovery:${length}`} style={{ marginBottom: 12 }}><Icon name="play" /> {t('recovery.follow', { n: rest.minutes })}</Link>

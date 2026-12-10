@@ -60,8 +60,11 @@ export default function FollowAlong() {
   const data = useData((s) => s.data);
   const update = useData((s) => s.update);
   const { catalogue } = useCatalogue();
-  const src = source(params.get('src'), data);
-  const steps = useMemo(() => (src ? followSteps(src.lines) : []), [src?.title]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Worked out once per source, so what plays is what is saved, even across
+  // midnight or a data change, and not again on every timer tick.
+  const srcKey = params.get('src');
+  const src = useMemo(() => source(srcKey, data), [srcKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const steps = useMemo(() => (src ? followSteps(src.lines) : []), [src]);
   const [run, setRun] = useState(null); // { startedAt, pausedAt, pausedMs }
   const [now, setNow] = useState(Date.now());
   const [saved, setSaved] = useState(false);

@@ -10,9 +10,9 @@ timer plays ("Easy walk, 8 min" plays 8 minutes).
 """
 
 RECOVERY_LENGTHS = {
-    10: {"walk": 2, "stretches": 6, "roll": 0, "breathe": 2},
-    20: {"walk": 8, "stretches": 8, "roll": 0, "breathe": 3},
-    35: {"walk": 15, "stretches": 10, "roll": 5, "breathe": 5},
+    10: {"walk": 3, "stretches": 6, "roll": 0, "breathe": 2},
+    20: {"walk": 9, "stretches": 8, "roll": 0, "breathe": 4},
+    35: {"walk": 16, "stretches": 10, "roll": 5, "breathe": 5},
 }
 RECOVERY_DEFAULT = 20
 
