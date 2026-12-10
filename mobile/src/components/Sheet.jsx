@@ -48,13 +48,20 @@ export default function Sheet({ title, onClose, children, focusBody = false, dir
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
   const keepRef = useRef(null);
+  const backTo = useRef(null);
+  // "Keep typing": back to the field that had focus, so TalkBack keeps its place.
+  const keep = useCallback(() => {
+    setAsking(false);
+    const el = backTo.current;
+    setTimeout(() => (el && document.contains(el) ? el : panel.current)?.focus({ preventScroll: true }), 0);
+  }, []);
   // A close the person asked for: with typed text, ask first. Back while
   // asking means "keep typing".
   const ask = useCallback(() => {
-    if (askingRef.current) { setAsking(false); return; }
-    if (dirtyRef.current) { setAsking(true); return; }
+    if (askingRef.current) { keep(); return; }
+    if (dirtyRef.current) { backTo.current = document.activeElement; setAsking(true); return; }
     close();
-  }, [close]);
+  }, [close, keep]);
   useEffect(() => { if (asking) keepRef.current?.focus({ preventScroll: true }); }, [asking]);
 
   // Android back closes the sheet, not the page (E6-S7).
@@ -102,7 +109,7 @@ export default function Sheet({ title, onClose, children, focusBody = false, dir
             <div className="sheet-discard" role="alertdialog" aria-label={t('sheet.discardQ')}>
               <strong>{t('sheet.discardQ')}</strong>
               <div className="row">
-                <button ref={keepRef} type="button" className="btn secondary grow" onClick={() => setAsking(false)}>{t('sheet.keep')}</button>
+                <button ref={keepRef} type="button" className="btn secondary grow" onClick={keep}>{t('sheet.keep')}</button>
                 <button type="button" className="btn ghost grow" onClick={() => { setAsking(false); close(); }}>{t('sheet.discard')}</button>
               </div>
             </div>

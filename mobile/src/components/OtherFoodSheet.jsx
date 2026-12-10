@@ -13,8 +13,10 @@ function Form({ data, update, date, slot, entry, adding, onDirty }) {
   const close = useCloseSheet();
   const [name, setName] = useState(entry?.name ?? '');
   // A snack added on top starts smaller than a whole meal (UX-13).
-  const [kcal, setKcal] = useState(entry?.kcal ?? (adding ? 150 : 400));
-  const [protein, setProtein] = useState(entry?.protein ?? (adding ? 10 : 20));
+  const kcal0 = entry?.kcal ?? (adding ? 150 : 400);
+  const protein0 = entry?.protein ?? (adding ? 10 : 20);
+  const [kcal, setKcal] = useState(kcal0);
+  const [protein, setProtein] = useState(protein0);
   const [carbs, setCarbs] = useState(entry?.carbs ?? '');
   const [fat, setFat] = useState(entry?.fat ?? '');
   const onCarbs = (e) => setCarbs(e.target.value);
@@ -27,7 +29,7 @@ function Form({ data, update, date, slot, entry, adding, onDirty }) {
   const [codeTouched, setCodeTouched] = useState(false);
   const fileRef = useRef(null);
   // T-09: typed and not saved, so a stray close asks first.
-  const dirty = name.trim() !== (entry?.name ?? '').trim() || barcode.trim() !== (entry?.barcode ?? '') || String(carbs) !== String(entry?.carbs ?? '') || String(fat) !== String(entry?.fat ?? '');
+  const dirty = name.trim() !== (entry?.name ?? '').trim() || kcal !== kcal0 || protein !== protein0 || barcode.trim() !== (entry?.barcode ?? '') || String(carbs) !== String(entry?.carbs ?? '') || String(fat) !== String(entry?.fat ?? '');
   useEffect(() => { onDirty?.(dirty); }, [dirty, onDirty]);
   useEffect(() => {
     let live = true;
