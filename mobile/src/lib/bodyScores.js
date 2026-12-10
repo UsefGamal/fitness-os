@@ -331,10 +331,11 @@ function recoveryAt(data, index, date, training, entryOf) {
   // Deload: full below HARD_WEEKS hard weeks in a row, 0 at DELOAD_ZERO.
   const hard = hardWeeks(data, index, date);
   parts.push({ key: 'deload', points: clamp((DELOAD_ZERO - hard) / (DELOAD_ZERO - HARD_WEEKS), 0, 1) * DELOAD_MAX, max: DELOAD_MAX, weeks: hard });
-  // Light days: a recovery session on a day with no gym session (a cool-down
-  // after the gym doesn't count), about one a week.
-  const gymDays = new Set(two.filter((w) => w.workout_type === 'gym').map((w) => w.log_date));
-  const light = new Set(two.filter((w) => w.workout_type === 'recovery' && !gymDays.has(w.log_date)).map((w) => w.log_date)).size;
+  // Light days: a recovery session on a day with no other session (a
+  // cool-down after the gym, a home workout or padel doesn't count), about
+  // one a week.
+  const busyDays = new Set(two.filter((w) => w.workout_type !== 'recovery').map((w) => w.log_date));
+  const light = new Set(two.filter((w) => w.workout_type === 'recovery' && !busyDays.has(w.log_date)).map((w) => w.log_date)).size;
   parts.push({ key: 'light', points: Math.min(1, light / 2 / LIGHT_GOAL) * LIGHT_MAX, max: LIGHT_MAX, days: light });
   // Effort and pain: session effort 8 or less, and no pain noted.
   const rpes = two.map((w) => Number(w.session_rpe)).filter((n) => n >= 1 && n <= 10);

@@ -171,6 +171,8 @@ test('recovery: light days on rest days add up to 10 points; a cool-down after t
   assert.deepEqual([part(base).points, part(base).max], [0, 10]);
   const cooled = [...base, ...base.map((w) => session(w.log_date, 'recovery'))];
   assert.equal(part(cooled).days, 0);
+  const padel = [...base, session(addDays(TODAY, -1), 'padel'), session(addDays(TODAY, -1), 'recovery')];
+  assert.equal(part(padel).days, 0);
   const one = [...base, session(addDays(TODAY, -1), 'recovery')];
   assert.equal(part(one).points, 5);
   const two = [...one, session(addDays(TODAY, -8), 'recovery')];

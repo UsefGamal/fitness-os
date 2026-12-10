@@ -7,7 +7,7 @@ export const WHATS_NEW = [
   {
     version: '1.1.121',
     items: [
-      { icon: 'heart', text: "Your Recovery score now counts a light recovery day on a rest day, about one a week." },
+      { icon: 'heart', text: "Your Recovery score now counts a light recovery day on a rest day, one a week, so it may dip until you log one." },
     ],
   },
   {
