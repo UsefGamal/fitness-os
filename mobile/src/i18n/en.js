@@ -708,7 +708,7 @@ export default {
   'profile.bmiLow': 'The low goal weight is under a healthy weight for your height. Pick {min} kg or more.',
   'profile.capped': 'Your goal date asks for {rate} kg a week. The safe most is {pace} kg a week (a deficit of at most 1000 kcal a day and 1% of your weight a week), so the target uses that.',
   'profile.floor': 'Held at {kcal} kcal, the lowest safe daily target.',
-  'profile.floorMaint': 'No safe deficit at your size: the lowest safe target is above what you burn, so your target is {kcal} kcal, maintenance. Training still changes your shape.',
+  'profile.floorMaint': 'Any deficit would go under the lowest safe daily intake, so Tafra doesn\'t set one: your target is about what you use in a day. Lifting and your protein target still build strength and muscle, and more daily walking raises what you burn.',
   'profile.safeDate': 'At {pace} kg a week you would reach {goal} kg around {date}.',
   'profile.useDate': 'Use {date} as the goal date',
   'profile.maintain': 'BMR {bmr} × activity = {tdee} kcal maintenance. Protein is 1.8 g per kg of goal weight.',
