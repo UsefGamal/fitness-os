@@ -322,7 +322,7 @@ export const STATES = [
   { name: 'start: recovery from the week', route: '/workout', act: async (p) => { await p.getByRole('button', { name: /^Recovery/ }).first().click(); await p.locator('.sheet').first().waitFor(); await p.getByRole('button', { name: '10 min' }).click(); } },
   { name: 'follow: recovery, 35 min', route: '/follow?src=recovery:35' },
   // D-19: the install guide's file card names tafra-<version>.apk.
-  { name: 'install guide: file name', route: '/settings/install', check: (p) => p.getByText(/^tafra-\d+\.\d+\.\d+\.apk$/).first().waitFor() },
+  { name: 'install guide: file name', route: '/settings/install', check: (p) => p.getByText(en['install.card.file']).first().waitFor() },
   { name: 'start: log another session', route: '/workout', act: async (p) => { await p.getByRole('button', { name: /^Padel/ }).first().click(); await p.locator('.sheet').first().waitFor(); } },
   { name: 'library: search', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('press') },
   { name: 'library: search by a short name', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('rdl') },
