@@ -22,11 +22,13 @@ export function isAdvanced(entryLevel, userLevel) {
 /** Same-muscle replacements for `entry`, as [{ entry, score, advanced,
  * doable }]: what the person's equipment allows first, then exercises at
  * their level, then the closest match. `owned` is equipment.js ownedKinds
- * (null = a full gym). Names in `skip` (already in the session) are left out. */
-export function swapOptions(entry, entries, { level = null, owned = null, skip = [], limit = 12 } = {}) {
+ * (null = a full gym). Names in `skip` (already in the session) are left out,
+ * and so is any entry `allow(entry)` turns down (the person's limits,
+ * exerciseSafety.js), before the list is cut to `limit`. */
+export function swapOptions(entry, entries, { level = null, owned = null, skip = [], limit = 12, allow = null } = {}) {
   const taken = new Set(skip.map((n) => String(n).toLowerCase()));
   return alternatives(entry, entries)
-    .filter((r) => !taken.has(r.entry.name.toLowerCase()))
+    .filter((r) => !taken.has(r.entry.name.toLowerCase()) && (!allow || allow(r.entry)))
     .map((r) => ({ entry: r.entry, score: r.score, advanced: isAdvanced(r.entry.level, level), doable: canDo(r.entry, owned) }))
     .sort((a, b) => b.doable - a.doable || a.advanced - b.advanced || b.score - a.score || a.entry.name.localeCompare(b.entry.name))
     .slice(0, limit);

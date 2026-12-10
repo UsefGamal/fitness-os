@@ -41,6 +41,10 @@ const FAT_G_PER_KG = 0.8;
 export const CARB_MAX_G_PER_KG = 5;
 const FAT_MAX_SHARE = 0.35; // of the day's kcal
 const MIN_BMI = 18.5;
+// The weight the protein cap is counted on when the profile has none
+// (audit F2): BMI 25 at the person's height, else this. 60 kg gives 72 g.
+const CAP_REF_BMI = 25;
+const CAP_REF_KG = 60;
 
 /** The goal being worked towards: the latest one that hasn't ended.
  * @param {import('../types').Data} data
@@ -205,6 +209,15 @@ export function targetRate(startWeight, goalMid, startDate, goalDate) {
   return Math.round(((startWeight - goalMid) / days) * 7 * 1000) / 1000;
 }
 
+const goalWeightOf = (p) => (p.goal_weight_low_kg != null && p.goal_weight_high_kg != null ? (p.goal_weight_low_kg + p.goal_weight_high_kg) / 2 : null);
+
+/** The weight the protein cap is counted on: the lowest one known of the
+ * weigh-in, the goal and BMI 25 at this height; null when none is known. */
+export function capRefWeight(weightKg, goalKg, heightCm) {
+  const known = [weightKg, goalKg, heightCm > 0 ? CAP_REF_BMI * (heightCm / 100) ** 2 : null].filter((x) => x > 0);
+  return known.length ? Math.min(...known) : null;
+}
+
 /** Targets plus how they were worked out; falls back to the plan's static band. */
 export function macroTargets(data, nutrition, today) {
   const p = profileOf(data);
@@ -215,7 +228,20 @@ export function macroTargets(data, nutrition, today) {
   const age = p.date_of_birth ? daysBetween(p.date_of_birth, today) / 365.25 : NaN;
   if (weight == null || !p.height_cm || !p.gender || !(age >= 10 && age <= 100)) {
     const m = nutrition.macro_targets;
-    return { ...m, kcal: pyRound(m.protein * 4 + m.carbs * 4 + m.fat * 9), source: 'plan' };
+    const kcal = pyRound(m.protein * 4 + m.carbs * 4 + m.fat * 9);
+    // The safety gates hold here too (audit F2): the kidney answer or a
+    // skipped check caps the plan's protein, counted on the lowest weight we
+    // know (weigh-in, goal, BMI 25 at this height), else a reference weight.
+    const ref = capRefWeight(weight, goalWeightOf(p), p.height_cm) ?? CAP_REF_KG;
+    const protein = capProtein(data, m.protein, ref, today);
+    if (protein >= m.protein) return { ...m, kcal, source: 'plan' };
+    // Carbs take up the kcal it frees, up to 5 g/kg; then fat, up to 35% of
+    // the day; anything past that is simply not eaten (kcal drop a little).
+    const carbs = Math.max(m.carbs, Math.min(m.carbs + (m.protein - protein), Math.floor(ref * CARB_MAX_G_PER_KG)));
+    const left = kcal - protein * 4 - carbs * 4 - m.fat * 9;
+    const fatMax = Math.floor((FAT_MAX_SHARE * (protein + carbs) * 4) / ((1 - FAT_MAX_SHARE) * 9)); // 35% of the day it makes
+    const fat = m.fat + Math.max(0, Math.min(Math.floor(left / 9), fatMax - m.fat));
+    return { ...m, protein, carbs, fat, kcal: protein * 4 + carbs * 4 + fat * 9, gated: ['protein_cap'], source: 'plan' };
   }
   const hasGoal = p.goal_weight_low_kg != null && p.goal_weight_high_kg != null && p.goal_date;
   // The goal weight counts with or without a date (a reached goal never cuts).
@@ -262,8 +288,10 @@ export function macroTargets(data, nutrition, today) {
   const nursing = gateOn(data, 'nursing_extra', today);
   if (nursing) energy = { ...energy, kcal: energy.kcal + NURSING_KCAL, reasons: [...new Set([...energy.reasons, 'nursing'])] };
   const split = macroSplit(energy.kcal, goalMid ?? weight, mode);
-  // The protein cap is counted on the weight today, and carbs take up the rest.
-  const protein = capProtein(data, split.protein, weight, today);
+  // The protein cap is counted on the lowest of the weight today, the goal
+  // and BMI 25 at this height (a 150 kg man aiming for 90 kg gets 1.2 x 90
+  // at most, not 180 g), and carbs and fat take up the rest.
+  const protein = capProtein(data, split.protein, capRefWeight(weight, goalMid, p.height_cm), today);
   const capped = protein < split.protein;
   const gated = [...(mode !== asked ? ['no_deficit'] : []), ...(capped ? ['protein_cap'] : []), ...(nursing ? ['nursing_extra'] : [])];
   return {

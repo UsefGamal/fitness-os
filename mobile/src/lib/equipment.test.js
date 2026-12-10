@@ -38,3 +38,49 @@ test('two exercises that need the same swap get different ones', () => {
   const b = buildSession(two, { training: t, catalogue, owned: ['Dumbbell'] });
   assert.deepEqual(b.map((x) => x.to.name), ['Dumbbell Bench Press', 'Pushups']);
 });
+
+test('build never swaps in a move that breaks the limits or is expert for a beginner (audit C-F1)', async () => {
+  const { safetyRules, allowedFor } = await import('./exerciseSafety.js');
+  const { content } = await import('./testContent.js');
+  const x = (id, name, equipment, primary, extra = {}) => e(id, name, equipment, primary, { level: 'beginner', ...extra });
+  const list = [
+    x('bb_squat', 'Barbell Full Squat', 'barbell', ['quadriceps'], { secondary: ['glutes', 'hamstrings'] }),
+    x('jump', 'Freehand Jump Squat', 'body only', ['quadriceps'], { secondary: ['glutes', 'hamstrings'], level: 'intermediate' }),
+    x('bw_squat', 'Bodyweight Squat', 'body only', ['quadriceps'], { secondary: ['glutes'] }),
+    x('db_raise', 'Side Lateral Raise', 'dumbbell', ['shoulders'], { mechanic: 'isolation' }),
+    x('hspu', 'Handstand Push-Ups', 'body only', ['shoulders'], { secondary: ['triceps'], level: 'expert' }),
+  ];
+  const cat = { exercises: list, byId: new Map(list.map((y) => [y.id, y])) };
+  const tr = { exercise_photos: { 'Back Squat': 'bb_squat', 'Lateral Raise': 'db_raise' } };
+  const d = { exercises: [{ name: 'Back Squat' }, { name: 'Lateral Raise' }] };
+  // Without limits the closest one wins, even a jump or an expert move.
+  const free = buildSession(d, { training: tr, catalogue: cat, owned: [] });
+  assert.equal(free[1].to.name, 'Handstand Push-Ups');
+  const person = { safety: { screen_version: 1, gates: {}, low_impact: true }, profile: {} };
+  const rules = safetyRules(person, '2026-12-08', content.training.safety_swaps, 'beginner');
+  const safe = buildSession(d, { training: tr, catalogue: cat, owned: [], allow: (n, en) => allowedFor(rules, n, en), level: 'beginner' });
+  assert.notEqual(safe[0].to?.name, 'Freehand Jump Squat');
+  assert.doesNotMatch(safe.map((b) => b.to?.name || '').join(' '), /jump|handstand/i);
+  // Nothing safe left: say so and keep the original.
+  assert.equal(safe[1].status, 'none');
+  assert.equal(safe[1].limited, true);
+});
+
+test('build puts swaps at the person\'s level first', () => {
+  const x = (id, name, level) => e(id, name, 'body only', ['chest'], { level });
+  const list = [e('bb', 'Barbell Bench Press', 'barbell', ['chest'], { level: 'beginner' }), x('clock', 'Clock Push-Up', 'intermediate'), x('push', 'Pushups', 'beginner')];
+  const cat = { exercises: list, byId: new Map(list.map((y) => [y.id, y])) };
+  const b = buildSession({ exercises: [{ name: 'Bench' }] }, { training: { exercise_photos: { Bench: 'bb' } }, catalogue: cat, owned: [], level: 'beginner' });
+  assert.equal(b[0].to.name, 'Pushups');
+});
+
+test('a plan bodyweight move always stays (audit C-F4)', () => {
+  const t = { exercise_photos: { 'Single-leg Romanian Deadlift': 'kb' } };
+  const list = [e('kb', 'Kettlebell One-Legged Deadlift', 'kettlebells', ['hamstrings']), e('ghr', 'Natural Glute Ham Raise', 'body only', ['hamstrings'])];
+  const cat = { exercises: list, byId: new Map(list.map((y) => [y.id, y])) };
+  const d = { exercises: [{ name: 'Single-leg Romanian Deadlift', bodyweight: true }] };
+  assert.equal(buildSession(d, { training: t, catalogue: cat, owned: [] })[0].status, 'keep');
+  // Swapped in by safety, the flag no longer describes the move.
+  const swapped = { exercises: [{ name: 'Single-leg Romanian Deadlift', bodyweight: true, safety_swap: 'X' }] };
+  assert.equal(buildSession(swapped, { training: t, catalogue: cat, owned: [] })[0].status, 'swap');
+});

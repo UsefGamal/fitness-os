@@ -63,6 +63,24 @@ export function isBodyweight(entry) {
   return entry?.equipment === 'body only';
 }
 
+/** The plan marks this move bodyweight (content routines.py body()) and it
+ * is still the plan's own move: a swap, by safety or by hand, names
+ * another exercise, which the flag doesn't describe. */
+export function planBodyweight(ex) {
+  return ex?.bodyweight === true && !ex.safety_swap && !ex.swapped_from;
+}
+
+/** Is this exercise done with bodyweight, for the weight advice? The plan's
+ * own flag first (audit C-F4: Walking Lunge and Bulgarian Split Squat have
+ * no or the wrong catalogue equipment), then the catalogue entry. null
+ * when nothing says. */
+export function bodyweightFor(ex, entry) {
+  if (planBodyweight(ex)) return true;
+  // The catalogue leaves equipment empty for some bodyweight moves
+  // (Decline Push-Up); similar.js clusterOf counts them as Bodyweight too.
+  return entry ? isBodyweight(entry) || entry.equipment == null : null;
+}
+
 /** The jump to add on top of `top` kg: the move's step, but never much
  * more than 10% of the load and never under 1 kg. A 12 kg dumbbell goes
  * up 1 kg, not 2; a barbell from 20 kg up keeps its 2.5 kg plates. */
@@ -99,6 +117,8 @@ export function progressionTarget(planReps, plannedSets, sessions, { step = 2.5,
   const range = repRange(planReps);
   const last = sessions[0];
   if (!last?.length) {
+    // A bodyweight move needs no weight to pick (audit C-F4).
+    if (bodyweight === true) return { weightKg: 0, reps: range ? range[0] : null, kind: 'start', reason: range ? `First time: aim for ${range[0]} good reps, stopping with a few to spare.` : 'First time: find a comfortable pace.' };
     return { weightKg: null, reps: range ? range[0] : null, kind: 'start', reason: range ? `First time: pick a weight you can lift ${range[0]} times with reps to spare.` : 'First time: find a comfortable weight.' };
   }
   const top = Math.max(...last.map(kgOf));

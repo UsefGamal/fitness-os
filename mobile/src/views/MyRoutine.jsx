@@ -16,6 +16,8 @@ import * as M from '../lib/myRoutine.js';
 import { pairedWithNext } from '../lib/superset.js';
 import { activePlan } from '../lib/plan.js';
 import { trainingSettings } from '../lib/training.js';
+import { allowedFor, safetyRules } from '../lib/exerciseSafety.js';
+import { useToday } from '../store/today.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { content, useData } from '../store/useData.js';
 
@@ -182,11 +184,15 @@ export function SwapSheet({ data, name, others, onPick, onClose }) {
   const { catalogue } = useCatalogue();
   const settings = trainingSettings(data);
   const entry = catalogue ? entryFor(name, activePlan(data, content), catalogue.byId) : null;
-  const options = entry ? swapOptions(entry, catalogue.exercises, { level: settings.level, owned: ownedKinds(settings), skip: others }) : [];
+  // Only swaps that keep the person's limits and level (audit Q64).
+  const rules = safetyRules(data, useToday(), content.training.safety_swaps, settings.level);
+  const options = entry ? swapOptions(entry, catalogue.exercises, { level: settings.level, owned: ownedKinds(settings), skip: others, allow: (e) => allowedFor(rules, e.name, e) }) : [];
   // No catalogue match: other Library exercises for the same muscle group.
   const group = data.exercises.find((e) => e.name === name)?.muscle_group;
   const taken = new Set(others);
-  const own = entry ? [] : data.exercises.filter((e) => group && e.muscle_group === group && !taken.has(e.name)).slice(0, LIMIT);
+  const own = entry ? [] : data.exercises.filter((e) => group && e.muscle_group === group && !taken.has(e.name) && allowedFor(rules, e.name)).slice(0, LIMIT);
+  // Empty because of the limits (there were matches), not for want of one.
+  const limited = Boolean(entry) && !options.length && Boolean(swapOptions(entry, catalogue.exercises, { skip: others, limit: 1 }).length);
   return (
     <Sheet title={t('my.swapTitle', { name })} onClose={onClose}>
       <p className="muted small" style={{ margin: '0 4px 10px' }}>{t('my.swapNote')}</p>
@@ -205,7 +211,7 @@ export function SwapSheet({ data, name, others, onPick, onClose }) {
             <div className="grow"><div>{e.name}</div><div className="meta small">{e.muscle_group}</div></div>
           </button>
         ))}
-        {!options.length && !own.length ? <div className="empty">{t(catalogue ? 'my.swapNone' : 'my.swapLoading')}</div> : null}
+        {!options.length && !own.length ? <div className="empty">{!catalogue ? t('my.swapLoading') : limited ? t('my.swapNoneSafe', { name }) : t('my.swapNone')}</div> : null}
       </div>
     </Sheet>
   );
