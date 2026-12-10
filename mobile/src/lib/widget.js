@@ -61,7 +61,8 @@ export function widgetDays(data, content, today) {
   // Weeks in a row, the same streak as Home and Stats (REW-1).
   // Back after a gap: no streak at all, so nothing says one ended (BACK-1).
   // A paused week holds the streak through the gap (UX-12).
-  const streak = comeback(data, today) && !pauseHolds(data, today) ? 0 : weekStreaks(data, today).current;
+  // Quests off hides every streak (red-team U-F4).
+  const streak = !D.moduleOn(data, 'quests') || (comeback(data, today) && !pauseHolds(data, today)) ? 0 : weekStreaks(data, today).current;
   // SEC-11: the widget is on the home screen for anyone to see; this hides
   // protein, water and what the next meal is.
   const hide = widgetPrivate(data);
@@ -171,6 +172,6 @@ export function weekLine(data, date) {
 
 /** The streak as it stands on `date` ("3 wk", or '' when none or back after a gap), for the week widget. */
 export function weekStreakOn(data, date) {
-  const n = comeback(data, date) && !pauseHolds(data, date) ? 0 : weekStreaks(data, date).current;
+  const n = !D.moduleOn(data, 'quests') || (comeback(data, date) && !pauseHolds(data, date)) ? 0 : weekStreaks(data, date).current;
   return n > 0 ? `${n} wk` : '';
 }

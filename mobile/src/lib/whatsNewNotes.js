@@ -12,6 +12,18 @@ export const WHATS_NEW = [
     ],
   },
   {
+    version: '1.1.116',
+    items: [
+      { icon: 'check', text: "Turning Quests off in Settings now also hides the streak chip on Home, the Badges tab and badge or rank pop-ups." },
+    ],
+  },
+  {
+    version: '1.1.115',
+    items: [
+      { icon: 'check', text: "A barbell lift that needs to drop back now stops at the empty bar, never under it." },
+    ],
+  },
+  {
     version: '1.1.114',
     items: [
       { icon: 'check', text: 'Importing a backup now skips sets and weigh-ins with impossible numbers.' },

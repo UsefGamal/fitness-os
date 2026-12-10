@@ -24,6 +24,7 @@ import { againPath } from '../lib/doAgain.js';
 import { nextSessionAfter } from '../lib/schedule.js';
 import { restoreSet } from '../lib/training.js';
 import { offerUndo } from '../store/undo.js';
+import { questsOn } from '../lib/quests.js';
 import { content, useData } from '../store/useData.js';
 
 function SetEditor({ set, onSave, onCancel, onDelete }) {
@@ -76,7 +77,7 @@ export default function History() {
   const volume = w.sets.reduce((v, s) => v + (D.isWorkSet(s) && s.track !== 'time' ? s.weight_kg * s.reps : 0), 0);
 
   const sum = justFinished ? workoutSummary(data, w.id) : null;
-  const kept = justFinished ? keptWeekBy(data, w) : 0;
+  const kept = justFinished && questsOn(data) ? keptWeekBy(data, w) : 0;
   // The finish is the moment people remember (LF-9): the mark, the one best
   // number, then what comes next.
   const comingUp = sum ? nextSessionAfter(w.log_date, activePlan(data, content), data.session_moves || []) : null;
