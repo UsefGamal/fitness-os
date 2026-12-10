@@ -729,6 +729,8 @@ export const STATES = [
     { name: `palette ${p}: workout, light`, route: '/workout', data: (d) => ({ ...d, settings: { ...d.settings, palette: p, theme: 'light' } }), act: startSession },
   ]),
   { name: 'check-in card on Plan', route: '/plan', data: eightWeeks, check: (p) => p.getByText(en['checkin.cardTitle']).first().waitFor() },
+  // T-01: beginner-only on, Best fit marks a starter routine only.
+  { name: 'routines: beginner only', route: '/plan/routines', data: (d) => ({ ...d, setup: { ...(d.setup || {}), days: 4, experience: 'some' }, safety: { ...(d.safety || {}), gates: { ...(d.safety?.gates || {}), beginner_only: true } } }), check: (p) => p.getByText(en['split.best']).first().waitFor() },
   { name: 'plan check-in', route: '/plan/checkin', data: eightWeeks, check: (p) => p.getByRole('heading', { name: en['checkin.title'] }).waitFor() },
   { name: 'monday week on Plan', route: '/plan', data: (d) => ({ ...d, profile: { ...d.profile, week_start: 'mon' } }) },
   { name: 'time varies on Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, times: { ...d.settings?.times, session_varies: true } } }) },

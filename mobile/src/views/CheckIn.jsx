@@ -19,7 +19,7 @@ export default function CheckIn() {
   const update = useData((s) => s.update);
   const today = useToday();
   const navigate = useNavigate();
-  const [better] = useState(() => betterRoutine(data, content));
+  const [better] = useState(() => betterRoutine(data, content, today));
   const [step, setStep] = useState(better ? 'plan' : 0);
   const [swapping, setSwapping] = useState(false);
   const list = checkInExercises(data, content);
