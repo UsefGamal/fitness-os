@@ -12,6 +12,7 @@ import LeapMark from '../components/LeapMark.jsx';
 import MuscleTags from '../components/MuscleTags.jsx';
 import MapImage from '../components/MapImage.jsx';
 import Toast from '../components/Toast.jsx';
+import { SESSIONS } from './Session.jsx';
 import { entryFor, groupOf, photoSrc } from '../lib/catalogue.js';
 import * as D from '../lib/data.js';
 import { safeVideo } from '../lib/links.js';
@@ -173,16 +174,30 @@ const Thumb = memo(function Thumb({ entry, target, onClick, label }) {
   return onClick ? <button type="button" className="ex-thumb" onClick={onClick} aria-label={label}>{img}</button> : <span className="ex-thumb" aria-hidden="true">{img}</span>;
 });
 
+const OTHER_ICONS = { home: 'dumbbell', recovery: 'heart', cardio: 'chart', padel: 'racket' };
+
+/** Every other kind of session, so Start is the one place to begin any of
+ * them (red-team journey 3): intervals, then home, recovery, cardio, padel. */
 function IntervalsLink() {
   const navigate = useNavigate();
   return (
-    <div className="list" style={{ marginTop: 12 }}>
-      <button type="button" className="list-row" onClick={() => navigate('/intervals')}>
-        <Icon name="waves" />
-        <div className="grow"><div>Intervals</div><div className="meta">HIIT, Tabata, EMOM or your own</div></div>
-        <Icon name="chev" className="icon chev" />
-      </button>
-    </div>
+    <>
+      <div className="section-label">{t('start.other')}</div>
+      <div className="list">
+        <button type="button" className="list-row" onClick={() => navigate('/intervals')}>
+          <Icon name="waves" />
+          <div className="grow"><div>Intervals</div><div className="meta">HIIT, Tabata, EMOM or your own</div></div>
+          <Icon name="chev" className="icon chev" />
+        </button>
+        {Object.entries(SESSIONS).map(([key, s]) => (
+          <button key={key} type="button" className="list-row" onClick={() => navigate(`/session/${key}`)}>
+            <Icon name={OTHER_ICONS[key] || 'play'} />
+            <div className="grow"><div>{s.label}</div><div className="meta">{s.note}</div></div>
+            <Icon name="chev" className="icon chev" />
+          </button>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -190,7 +205,6 @@ function Picker({ onPick }) {
   const data = useData((s) => s.data);
   return (
     <>
-      <IntervalsLink />
       <div className="section-label">Pick a session</div>
       <div className="list" data-tour="start-pick">
         {activePlan(data, content).program.map((d) => (
@@ -200,6 +214,7 @@ function Picker({ onPick }) {
           </button>
         ))}
       </div>
+      <IntervalsLink />
     </>
   );
 }

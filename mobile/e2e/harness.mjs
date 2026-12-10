@@ -261,7 +261,7 @@ const withRanks = (d) => {
 /** Start today's session on /workout (or the first one on a rest day). */
 const startSession = async (p) => {
   // A rest day (the starting plan rests on this Friday) asks for a session first.
-  if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('.list').last().locator('a, button').first().click();
+  if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('[data-tour="start-pick"]').locator('a, button').first().click();
   await p.waitForTimeout(500);
   const start = p.getByRole('button', { name: /^Start / }).first();
   if (await start.count()) await start.click();
@@ -377,7 +377,7 @@ export const STATES = [
   // RT-2: a timed run-walk day and a sport plan's week.
   { name: 'routine: walk to 5 km run, workout', route: '/workout', data: onRoutine('walk-to-run-3'),
     act: async (p) => {
-      if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('.list').last().locator('a, button').first().click();
+      if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('[data-tour="start-pick"]').locator('a, button').first().click();
       await p.getByRole('button', { name: /^Start / }).first().click();
       await p.getByText('Easy Run').first().waitFor();
     },
@@ -599,7 +599,7 @@ export const STATES = [
       await p.reload();
       await p.waitForTimeout(700);
       // A timed circuit has no kg cell for startSession to wait on.
-      if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('.list').last().locator('a, button').first().click();
+      if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('[data-tour="start-pick"]').locator('a, button').first().click();
       await p.getByRole('button', { name: /^Start / }).first().click();
       await p.locator('.ex-card.collapsed', { hasText: 'Mountain Climbers' }).first().click();
       await p.locator('.tbtn[aria-haspopup="dialog"]').first().click();
