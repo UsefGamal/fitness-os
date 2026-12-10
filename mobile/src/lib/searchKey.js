@@ -1,7 +1,8 @@
 // One search match for exercise lists (red-team UX F3): "push up",
 // "pushups", "rdl", "ohp", "db press", "curls" and "neutral grip" all find
-// what a gym person means. Offline and small: lowercase, punctuation and
-// spaces ignored, plural "s" dropped, a short alias list.
+// what a gym person means. Offline and small: lowercase, punctuation
+// ignored, plural "s" dropped, a short alias list, words matched from
+// their start.
 
 const ALIASES = {
   rdl: 'romanian deadlift',
@@ -37,11 +38,25 @@ export function searchWords(text) {
     .map(stem);
 }
 
-/** Does `text` match the query? Every word of the query must appear, with
- * spaces ignored, so "push up" finds "Push-up" and "pushup" too. */
+const cache = new Map();
+/** searchWords, remembered for the long lists (about 800 catalogue rows
+ * are checked on every key press). */
+function wordsOf(text) {
+  let w = cache.get(text);
+  if (!w) {
+    if (cache.size > 4000) cache.clear();
+    w = searchWords(text);
+    cache.set(text, w);
+  }
+  return w;
+}
+
+/** Does `text` match the query? Every word of the query must start a word
+ * of the text, or two neighbouring words run together, so "push up" and
+ * "pushup" both find "Push-up", while "row" doesn't find "Narrow". */
 export function matchesSearch(query, text) {
-  const q = searchWords(query);
+  const q = wordsOf(query);
   if (!q.length) return true;
-  const joined = searchWords(text).join('');
-  return q.every((w) => joined.includes(w));
+  const t = wordsOf(text);
+  return q.every((w) => t.some((x, i) => x.startsWith(w) || (i + 1 < t.length && (x + t[i + 1]).startsWith(w))));
 }

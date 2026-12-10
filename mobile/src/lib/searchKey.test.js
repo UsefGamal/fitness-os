@@ -15,7 +15,7 @@ test('red-team F3: the spellings people type find the move', () => {
 });
 
 test('and still says no to what it is not', () => {
-  for (const [q, name] of [['squat', 'Bench Press'], ['rdl', 'Leg Press'], ['press', 'Pull-up'], ['curl', 'Lat Pulldown']]) {
+  for (const [q, name] of [['squat', 'Bench Press'], ['rdl', 'Leg Press'], ['press', 'Pull-up'], ['curl', 'Lat Pulldown'], ['row', 'Narrow Grip Bench Press'], ['row', 'Medicine Ball Throw'], ['arm', 'Warm-up Walk'], ['abs', 'Cable Crunch']]) {
     assert.equal(matchesSearch(q, name), false, `${q} !-> ${name}`);
   }
   assert.deepEqual(searchWords('Press'), ['press'], 'press keeps its ss');
