@@ -741,6 +741,8 @@ export default {
   'workout.discardConfirm': 'Discard this {label} workout? Its {sets} will be deleted.',
   'workout.undo': 'Undo',
   'start.other': 'Other sessions',
+  'start.notDone': 'Not done yet this week',
+  'start.doneWeek': 'Done this week',
   'undo.removed': '{name} removed',
   'undo.exercise': 'exercise',
   'undo.weighIn': 'Weigh-in for {date} deleted',

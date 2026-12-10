@@ -44,6 +44,7 @@ import { shadeLines, shadeLogChain } from '../lib/restTimer.js';
 import { useTimer } from '../store/useTimer.js';
 import { sendCard } from '../store/workoutShade.js';
 import { cardFor } from '../lib/workoutCard.js';
+import { doneThisWeek } from '../lib/startList.js';
 import { howToSteps, showHowTo, starterProgress } from '../lib/starter.js';
 import MoreMenu from '../components/MoreMenu.jsx';
 import { t } from '../lib/i18n.js';
@@ -212,14 +213,17 @@ function IntervalsLink() {
 
 function Picker({ onPick }) {
   const data = useData((s) => s.data);
+  const today = useToday();
+  // S-JRN-6: which of the plan's sessions are done this week.
+  const done = doneThisWeek(data, today);
   return (
     <>
       <div className="section-label">Pick a session</div>
       <div className="list" data-tour="start-pick">
         {activePlan(data, content).program.map((d) => (
           <button key={d.key} type="button" className="list-row" onClick={() => onPick(d.key)}>
-            <div className="grow"><div>{d.label}</div><div className="meta">{d.focus}</div></div>
-            <Icon name="chev" className="icon chev" />
+            <div className="grow"><div>{d.label}</div>{d.focus ? <div className="meta">{d.focus}</div> : null}<div className="meta">{t(done.has(d.key) ? 'start.doneWeek' : 'start.notDone')}</div></div>
+            {done.has(d.key) ? <Icon name="check" className="icon tone-accent" /> : <Icon name="chev" className="icon chev" />}
           </button>
         ))}
       </div>

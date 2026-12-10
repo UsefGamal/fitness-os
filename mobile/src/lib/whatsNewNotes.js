@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.129',
+    items: [
+      { icon: 'play', text: "Start marks each session of your plan as done this week or not done yet." },
+    ],
+  },
+  {
     version: '1.1.122',
     items: [
       { icon: 'chart', text: "New mobility check in Stats > Fitness test: three quick moves that now count in your Mobility score." },
