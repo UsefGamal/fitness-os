@@ -258,6 +258,15 @@ export function gateOn(data, gate, today) {
   return (gate === 'no_deficit' || gate === 'beginner_only') && isMinorNow(data, today);
 }
 
+/** The gates that keep a person on a beginner routine: beginner_only, a
+ * doctor's OK still to come, or pregnancy. */
+export const BEGINNER_GATES = ['beginner_only', 'needs_clearance', 'pregnancy_safe'];
+
+/** Is this person only ever given or offered a beginner routine? */
+export function beginnerOnlyOn(data, today) {
+  return BEGINNER_GATES.some((g) => gateOn(data, g, today));
+}
+
 /** The limits that are on today, in GATES order. */
 export function gatesOn(data, today) {
   return GATES.filter((g) => gateOn(data, g, today));

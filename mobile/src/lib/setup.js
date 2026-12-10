@@ -9,7 +9,7 @@ import { saveProfile } from './macros.js';
 import { levelFromSetup } from './levels.js';
 import { saveTest } from './fitnessTest.js';
 import { routineById, startRoutine } from './routines.js';
-import { applyScreening, skipScreening } from './safety.js';
+import { BEGINNER_GATES, applyScreening, screeningResult, skipScreening } from './safety.js';
 import { isTime, setTimes } from './times.js';
 import { setTraining } from './training.js';
 
@@ -45,9 +45,9 @@ export function needsSetup(data) {
  * 3 days, extra days are for walking), people who have trained get full
  * body on 2-3 days, upper / lower on 4 and upper / lower / push / pull /
  * legs on 5 or more. The ids are content/routines.py's. */
-export function pickRoutine({ where = 'gym', days = 3, experience = 'new' } = {}) {
+export function pickRoutine({ where = 'gym', days = 3, experience = 'new' } = {}, { beginnerOnly = false } = {}) {
   if (where === 'home') return 'home-3';
-  if (experience !== 'some') return days <= 2 ? 'starter-2' : 'starter-3';
+  if (beginnerOnly || experience !== 'some') return days <= 2 ? 'starter-2' : 'starter-3';
   if (days <= 2) return 'full-body-2';
   if (days === 3) return 'full-body-3';
   if (days === 4) return 'upper-lower-4';
@@ -93,6 +93,15 @@ export function bodyErrors(a, today) {
 
 export function isMinor(a, today) {
   return a.birth_year != null && ageIn(a.birth_year, today) < ADULT_AGE;
+}
+
+/** Setup answers that keep a person on a beginner routine: under 18, the
+ * safety check skipped (every limit on), or an answer that switches on
+ * beginner_only, needs_clearance or pregnancy_safe (lib/safety.js). */
+export function setupBeginnerOnly(a, today) {
+  if (isMinor(a, today) || !a?.screening) return true;
+  const { gates } = screeningResult(a.screening, a.gender ?? null);
+  return BEGINNER_GATES.some((g) => gates[g]);
 }
 
 /** True when the answers have everything the kcal maths needs, all in the
@@ -144,10 +153,12 @@ export function finishSetup(data, content, a, today, { nowMinutes = null } = {})
   const FT = content.training?.fitness_test;
   if (FT && a.ftest?.results) d = saveTest(d, today, a.ftest.results, FT.items);
   const tested = a.ftest?.use === true ? routineById(content, a.ftest.routine) : null;
-  const routine = tested ? tested.id : pickRoutine(a);
+  const gated = setupBeginnerOnly(a, today);
+  const routine = tested ? tested.id : pickRoutine(a, { beginnerOnly: gated });
   d = startRoutine(d, content, routine, today);
   if (goal === 'gain') d = withMainSet(d);
-  d = setTraining(d, { level: tested ? (tested.level === 'intermediate' ? 'intermediate' : 'beginner') : levelFromSetup(a.experience) });
+  // A beginner-only person is a beginner everywhere: swaps, how-to, RIR line (T-01).
+  d = setTraining(d, { level: gated ? 'beginner' : tested ? (tested.level === 'intermediate' ? 'intermediate' : 'beginner') : levelFromSetup(a.experience) });
   d = a.screening ? applyScreening(d, a.screening, today, a.gender ?? null) : skipScreening(d, today);
   d = questsOffForNew(d);
   // A personal water goal from the weight given (35 ml a kilo). Without a

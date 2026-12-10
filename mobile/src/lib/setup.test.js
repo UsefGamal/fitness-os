@@ -121,7 +121,7 @@ test('under 18: no deficit, whatever goal was picked', () => {
 test('setup saves the level: new is beginner, some experience is intermediate', () => {
   const base = { gender: 'male', birth_year: 1995, height_cm: 178, weight_kg: 80, goal: 'maintain' };
   assert.equal(finishSetup(emptyData(content), content, { ...base, experience: 'new' }, '2026-11-11').settings.training.level, 'beginner');
-  assert.equal(finishSetup(emptyData(content), content, { ...base, experience: 'some' }, '2026-11-11').settings.training.level, 'intermediate');
+  assert.equal(finishSetup(emptyData(content), content, { ...base, experience: 'some', screening: ALL_NO }, '2026-11-11').settings.training.level, 'intermediate');
 });
 
 test('setup keeps the weight as the first weigh-in, the name and the training time (UX-30, UX-31)', () => {
@@ -219,4 +219,20 @@ test('the fitness test in setup: its results are saved, "Use this plan" picks th
 test('setup keeps the minute it finished, for a calm day 0 (T-08)', () => {
   assert.equal(finishSetup(emptyData(content), content, { ...BODY }, TODAY, { nowMinutes: 1260 }).setup.done_min, 1260);
   assert.equal('done_min' in finishSetup(emptyData(content), content, { ...BODY }, TODAY).setup, false);
+test('beginner-only answers always get a starter routine, whatever experience was said (T-01)', () => {
+  const some = { ...BODY, goal: 'lose', where: 'gym', days: 4, experience: 'some' };
+  assert.equal(pickRoutine(some, { beginnerOnly: true }), 'starter-3');
+  assert.equal(pickRoutine({ ...some, days: 2 }, { beginnerOnly: true }), 'starter-2');
+  assert.equal(pickRoutine(some), 'upper-lower-4');
+  const yes = (key) => ({ ...ALL_NO, [key]: true });
+  for (const key of ['pregnant', 'heart', 'injury', 'bp_meds']) {
+    const d = finishSetup(emptyData(content), content, { ...some, gender: 'female', screening: yes(key) }, TODAY);
+    assert.equal(d.setup.routine, 'starter-3', key);
+  }
+  // Under 18, or the safety check skipped: a starter too.
+  assert.equal(finishSetup(emptyData(content), content, { ...some, birth_year: 2010, screening: ALL_NO }, TODAY).setup.routine, 'starter-3');
+  assert.equal(finishSetup(emptyData(content), content, { ...some }, TODAY).setup.routine, 'starter-3');
+  assert.equal(finishSetup(emptyData(content), content, { ...some, screening: yes('heart') }, TODAY).settings.training.level, 'beginner');
+  // All "no": what they said still counts.
+  assert.equal(finishSetup(emptyData(content), content, { ...some, screening: ALL_NO }, TODAY).setup.routine, 'upper-lower-4');
 });

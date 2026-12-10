@@ -9,6 +9,9 @@ export const WHATS_NEW = [
     items: [
       { icon: 'home', text: "Set up in the evening? Home no longer asks about today's session you couldn't have done." },
       { icon: 'check', text: "Closing \"I ate something else\" by mistake now asks before throwing away what you typed." },
+    version: '1.1.123',
+    items: [
+      { icon: 'heart', text: "If your safety answers call for an easy start, Tafra only picks or suggests beginner plans." },
     ],
   },
   {
