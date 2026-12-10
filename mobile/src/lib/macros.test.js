@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { emptyData } from './data.js';
-import { bmr, energyTarget, goalIssues, macroSplit, macroTargets, maxDeficit, minGoalWeight, pyRound, saveProfile, safeGoalDate, targetKcal, tdee } from './macros.js';
+import { bmr, capRefWeight, energyTarget, goalIssues, macroSplit, macroTargets, maxDeficit, minGoalWeight, pyRound, saveProfile, safeGoalDate, targetKcal, tdee } from './macros.js';
 import { content } from './testContent.js';
 import { QUESTIONS, applyScreening, skipScreening } from './safety.js';
 
@@ -94,6 +94,69 @@ test('falls back to the plan band with no weight, or a silly age', () => {
   d.body_logs = [{ id: 1, log_date: '2026-11-04', weight_kg: 90 }];
   d.profile = { date_of_birth: '1900-01-01' };
   assert.equal(macroTargets(d, N, '2026-11-04').protein, 185);
+});
+
+test('audit F2: the protein cap holds on the plan fallback too', () => {
+  const no = Object.fromEntries(QUESTIONS.map((q) => [q.key, false]));
+  // Kidney "yes", a weigh-in but no birth date: capped on that weight.
+  const d = emptyData(content);
+  d.body_logs = [{ id: 1, log_date: '2026-11-04', weight_kg: 80 }];
+  const kidney = applyScreening(d, { ...no, kidney: true }, '2026-11-04');
+  const k = macroTargets(kidney, N, '2026-11-04');
+  assert.equal(k.source, 'plan');
+  assert.equal(k.protein, 96, '1.2 g x 80 kg');
+  assert.deepEqual(k.gated, ['protein_cap']);
+  assert.equal(k.kcal, macroTargets(d, N, '2026-11-04').kcal, 'carbs take up the freed kcal');
+  assert.equal(k.protein * 4 + k.carbs * 4 + k.fat * 9, k.kcal);
+  // Kidney "yes" with no weight at all: a height gives BMI 25, else 60 kg.
+  const bare = applyScreening(emptyData(content), { ...no, kidney: true }, '2026-11-04');
+  assert.equal(macroTargets(bare, N, '2026-11-04').protein, 72);
+  bare.profile = { height_cm: 180 };
+  assert.equal(macroTargets(bare, N, '2026-11-04').protein, 97, '1.2 x 81 kg (BMI 25 at 180 cm)');
+  // Skipped check, empty profile: capped, never the plan's 185 g.
+  const skipped = macroTargets(skipScreening(emptyData(content), '2026-11-04'), N, '2026-11-04');
+  assert.equal(skipped.protein, 72);
+  assert.deepEqual(skipped.gated, ['protein_cap']);
+  // No gate: the plan's band as before.
+  const clear = applyScreening(emptyData(content), no, '2026-11-04');
+  assert.equal(macroTargets(clear, N, '2026-11-04').protein, 185);
+  assert.equal(macroTargets(clear, N, '2026-11-04').gated, undefined);
+});
+
+test('audit F2: the cap counts on the lowest of weigh-in, goal and BMI 25, on both paths', () => {
+  const no = Object.fromEntries(QUESTIONS.map((q) => [q.key, false]));
+  const d = applyScreening(emptyData(content), { ...no, kidney: true }, '2026-11-04');
+  d.body_logs = [{ id: 1, log_date: '2026-11-04', weight_kg: 150 }];
+  // Fallback (no birth date): a goal of 88-92 kg, no height -> 1.2 x 90.
+  d.profile = { goal_weight_low_kg: 88, goal_weight_high_kg: 92 };
+  const fb = macroTargets(d, N, '2026-11-04');
+  assert.equal(fb.source, 'plan');
+  assert.ok(fb.protein <= 1.2 * 90, `fallback ${fb.protein} g`);
+  // With 178 cm, BMI 25 is 79.2 kg: about 95 g.
+  d.profile = { ...d.profile, height_cm: 178 };
+  assert.equal(macroTargets(d, N, '2026-11-04').protein, 95);
+  // Full profile: the same man, same cap, never 180 g.
+  d.profile = { ...d.profile, date_of_birth: '1990-01-01', gender: 'male', activity_level: 'moderate', goal_date: '2027-11-04' };
+  const full = macroTargets(d, N, '2026-11-04');
+  assert.equal(full.source, 'profile');
+  assert.equal(full.protein, 95);
+  assert.deepEqual(full.gated, ['protein_cap']);
+  // A goal but no height on the profile path: 1.2 x the goal midpoint.
+  d.profile = { ...d.profile, height_cm: 230 };
+  assert.ok(macroTargets(d, N, '2026-11-04').protein <= 1.2 * 90);
+  assert.equal(capRefWeight(null, null, null), null);
+  assert.equal(capRefWeight(70, 90, 200), 70);
+});
+
+test('audit F2: on the fallback, carbs stop at 5 g/kg and fat takes the rest', () => {
+  const no = Object.fromEntries(QUESTIONS.map((q) => [q.key, false]));
+  const d = applyScreening(emptyData(content), { ...no, kidney: true }, '2026-11-04');
+  d.body_logs = [{ id: 1, log_date: '2026-11-04', weight_kg: 45 }];
+  const k = macroTargets(d, N, '2026-11-04');
+  assert.equal(k.protein, 54);
+  assert.ok(k.carbs <= 45 * 5, `carbs ${k.carbs} g`);
+  assert.ok(k.fat >= N.macro_targets.fat && k.fat <= Math.max(N.macro_targets.fat, (k.kcal * 0.35) / 9), `fat ${k.fat} g`);
+  assert.equal(k.protein * 4 + k.carbs * 4 + k.fat * 9, k.kcal);
 });
 
 test('works out real targets from the profile and the latest weigh-in', () => {
