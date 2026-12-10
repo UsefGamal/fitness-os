@@ -451,6 +451,15 @@ export function deleteBody(data, id) {
   return { ...data, body_logs: data.body_logs.filter((b) => b.id !== id) };
 }
 
+/** Put a deleted weigh-in back (Undo). A row logged for that date since
+ * then wins for the fields it holds. */
+export function restoreBody(data, row) {
+  const now = data.body_logs.find((b) => b.log_date === row.log_date);
+  const back = now ? { ...row, ...Object.fromEntries(Object.entries(now).filter(([, v]) => v != null)), id: now.id } : row;
+  const others = data.body_logs.filter((b) => b.log_date !== row.log_date);
+  return { ...data, body_logs: [...others, back].sort((a, b) => (a.log_date < b.log_date ? -1 : 1)) };
+}
+
 export function latestWeight(data) {
   return data.body_logs.length ? data.body_logs[data.body_logs.length - 1] : null;
 }

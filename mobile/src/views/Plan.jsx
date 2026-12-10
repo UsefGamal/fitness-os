@@ -20,6 +20,7 @@ import { effectiveTimes } from '../lib/ramadan.js';
 import { sessionAt } from '../lib/times.js';
 import { t } from '../lib/i18n.js';
 import * as P from '../lib/planEdit.js';
+import { offerUndo } from '../store/undo.js';
 import { pairedWithNext } from '../lib/superset.js';
 import { activeBlock, activePlan, planOverview } from '../lib/plan.js';
 import { checkInDue, snoozeCheckIn } from '../lib/checkIn.js';
@@ -68,6 +69,12 @@ function EditList({ day, sessionKey }) {
     // Catalogue exercises join the Library first so sets can be logged against them.
     return update((d) => P.swapExercise(D.addCustomExercise(d, { name: e.name, muscle_group: groupOf(e), equipment: e.equipment }), sessionKey, T, i, e.name));
   };
+  // A tap on the trash takes the move out at once, with Undo (red-team 9).
+  const remove = (i, name) => {
+    const before = P.dayEdit(data, sessionKey);
+    update((d) => P.removeExercise(d, sessionKey, T, i));
+    offerUndo(t('undo.removed', { name }), (d) => P.putBackDay(d, sessionKey, before));
+  };
   const byMuscle = (name) => data.exercises.find((e) => e.name === name)?.muscle_group;
   const options = (current) => {
     const m = byMuscle(current);
@@ -82,7 +89,7 @@ function EditList({ day, sessionKey }) {
             <div className="ex-name grow">{ex.pair ? <span className="pair">{ex.pair}</span> : null}{ex.name}</div>
             <button type="button" className="icon-btn" aria-label={t('my.up', { name: ex.name })} disabled={i === 0} onClick={() => update((d) => P.moveExercise(d, sessionKey, T, i, -1))}><span style={{ display: 'inline-flex', transform: 'rotate(90deg)' }}><Icon name="back" className="icon" /></span></button>
             <button type="button" className="icon-btn" aria-label={t('my.down', { name: ex.name })} disabled={i === day.exercises.length - 1} onClick={() => update((d) => P.moveExercise(d, sessionKey, T, i, 1))}><span style={{ display: 'inline-flex', transform: 'rotate(90deg)' }}><Icon name="chev" className="icon" /></span></button>
-            <button type="button" className="icon-btn" aria-label={t('my.remove', { name: ex.name })} onClick={() => update((d) => P.removeExercise(d, sessionKey, T, i))}><Icon name="trash" /></button>
+            <button type="button" className="icon-btn" aria-label={t('my.remove', { name: ex.name })} onClick={() => remove(i, ex.name)}><Icon name="trash" /></button>
           </div>
           <div className="row">
             <label className="field" style={{ width: 80 }}><span>Sets</span><input type="number" inputMode="numeric" min="1" max="10" value={ex.sets} onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 10) update((d) => P.editExercise(d, sessionKey, T, i, { sets: v })); }} /></label>

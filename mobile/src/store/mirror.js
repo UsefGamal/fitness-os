@@ -4,7 +4,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 
-import { parseCopy, serialWriter } from '../lib/durable.js';
+import { parseCopy, serialWriter, SNAPSHOT_DIR, snapshotName } from '../lib/durable.js';
 import { alternateName } from '../lib/fileNames.js';
 import { privateFs } from './fs.js';
 
@@ -13,6 +13,7 @@ let pending = null;
 let timer = null;
 let onResult = () => {};
 let lastMs = null;
+let held = false; // setMirrorAside could not move the file: never write over it
 
 /** How long the last mirror write took, in ms (null before the first). PROOF-1. */
 export const lastSaveMs = () => lastMs;
@@ -25,15 +26,44 @@ export function onMirrorResult(fn) {
 export const hasMirror = Boolean(privateFs);
 
 /** The mirror's raw text and parsed copy. Falls back to the .tmp file if
- * a write was cut off between deleting the old file and the rename. */
+ * a write was cut off between deleting the old file and the rename.
+ * Throws when a file is there but can't be read: that is not "no file". */
 export async function readMirror() {
   if (!privateFs) return null;
   for (const path of [PATH, `${PATH}.tmp`]) {
-    const text = await privateFs.read(path);
+    let text;
+    try {
+      text = await privateFs.read(path);
+    } catch (err) {
+      throw Object.assign(err instanceof Error ? err : new Error(String(err)), { path });
+    }
     const data = parseCopy(text);
     if (data) return { text, data };
   }
   return null;
+}
+
+/** Move a mirror file that couldn't be read into Snapshots, as "Data that
+ * could not be read", so the copy start-up uses can't be written over it
+ * (red-team 10). If it can't be moved, no mirror write happens until the
+ * app starts again. True when it was moved. */
+export async function setMirrorAside(path = PATH) {
+  if (!privateFs) return true;
+  try {
+    await privateFs.mkdir?.(SNAPSHOT_DIR);
+    await privateFs.rename(path, snapshotName('unreadable'));
+    return true;
+  } catch (err) {
+    console.error('Could not move the unreadable data file aside', err);
+    held = true;
+    return false;
+  }
+}
+
+/** No mirror write until the app starts again: the file is there but
+ * can't be read, and there is no other copy to move it aside for. */
+export function holdMirror() {
+  held = true;
 }
 
 /** Drop a write still waiting (Delete everything). */
@@ -45,7 +75,7 @@ export function cancelMirror() {
 /** Coalesces bursts (tapping + on a stepper) into one write. `now`: write
  * at once (the app is going to the background and may be killed, TL-09). */
 export function writeMirror(data, now = false) {
-  if (!privateFs) return;
+  if (!privateFs || held) return;
   pending = data;
   clearTimeout(timer);
   if (now) flush();
