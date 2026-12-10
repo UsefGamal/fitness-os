@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 
 import BodyMap from '../components/BodyMap.jsx';
@@ -34,6 +34,8 @@ import { saveExport } from '../store/mirror.js';
 import { dataUrlOf, shareFile, shareText, shareTextFile } from '../store/share.js';
 import { content, useData } from '../store/useData.js';
 import { safeDay } from '../lib/safety.js';
+import { allowedFor, safetyRules } from '../lib/exerciseSafety.js';
+import { trainingSettings } from '../lib/training.js';
 import SafetyChanges from '../components/SafetyChanges.jsx';
 import { useToday } from '../store/today.js';
 import useViewState from '../components/useViewState.js';
@@ -48,9 +50,16 @@ function EditList({ day, sessionKey }) {
   // Up to 8 catalogue exercises that work the same muscles, best first,
   // leaving out what the day already has.
   const inDay = day.exercises.map((x) => x.name);
+  // Only swaps that keep the person's limits and level (audit C-F2): a
+  // catalogue name saved here is never checked by safeDay again.
+  const today = useToday();
+  const rules = safetyRules(data, today, content.training.safety_swaps, trainingSettings(data).level);
+  // Each Library exercise's catalogue entry, looked up once (entryFor scans).
+  const entries = useMemo(() => new Map(catalogue ? data.exercises.map((e) => [e.name, entryFor(e.name, content.training, catalogue.byId)]) : []), [catalogue, data.exercises]);
+  const fits = (name) => allowedFor(rules, name, entries.get(name) || null);
   const recommended = (name) => {
     const entry = catalogue ? entryFor(name, T, catalogue.byId) : null;
-    return entry ? swapPicks(entry, catalogue.exercises, { skip: inDay }) : [];
+    return entry ? swapPicks(entry, catalogue.exercises, { skip: inDay, allow: (e) => allowedFor(rules, e.name, e) }) : [];
   };
   const swap = (i, value) => {
     if (!value) return;
@@ -63,7 +72,7 @@ function EditList({ day, sessionKey }) {
   const options = (current) => {
     const m = byMuscle(current);
     const sorted = [...data.exercises].sort((a, b) => (b.muscle_group === m) - (a.muscle_group === m) || a.name.localeCompare(b.name));
-    return sorted.filter((e) => e.name !== current && !inDay.includes(e.name));
+    return sorted.filter((e) => e.name !== current && !inDay.includes(e.name) && fits(e.name));
   };
   return (
     <>

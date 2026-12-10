@@ -94,7 +94,7 @@ def build_content() -> dict:
                         for name, (hold, floor, muscles, note) in cooldown_stretches.COOLDOWN_STRETCHES.items()
                     ],
                 },
-                "safety_swaps": {"areas": safety_swaps.AREAS, "swaps": safety_swaps.SWAPS},
+                "safety_swaps": {"areas": safety_swaps.AREAS, "swaps": safety_swaps.SWAPS, "fine": safety_swaps.FINE},
                 "exercise_targets": {
                     name: {"main": main, "helpers": helpers, "angle": angle}
                     for name, (main, helpers, angle) in exercise_targets.EXERCISE_TARGETS.items()

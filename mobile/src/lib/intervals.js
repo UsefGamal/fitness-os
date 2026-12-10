@@ -6,6 +6,10 @@
 import { clock } from './training.js';
 
 export const MAX_MOVES = 12;
+// Gentler intervals (safety.js intervalGate 'gentle'): work rounds of at
+// most 30 s, never less rest than work, and a full minute between sets.
+export const GENTLE_WORK_S = 30;
+const GENTLE_SET_REST_S = 60;
 // A work round counts once half of it has gone by.
 const COUNTS_AFTER = 0.5;
 
@@ -99,4 +103,29 @@ export function intervalLog({ config, moves, steps, elapsedS }) {
 export function toggleMove(moves, name) {
   if (moves.includes(name)) return moves.filter((m) => m !== name);
   return moves.length >= MAX_MOVES ? moves : [...moves, name];
+}
+
+/** An interval set as it is run while the gentle limit is on: work capped
+ * at 30 s, rest at least as long as the work (an EMOM, with no rest, keeps
+ * its minute: the rest is what's left of it), at least a minute between
+ * sets. Tabata's 20/10 becomes 20/20, HIIT 45/15 becomes 30/30. */
+export function gentleIntervals(config) {
+  const work = Math.min(Number(config.work) || 0, GENTLE_WORK_S);
+  const emom = !(Number(config.rest) > 0) && Number(config.work) >= 60;
+  if (emom) return { ...config, gentle: true };
+  const sets = Number(config.sets) || 1;
+  return { ...config, work, rest: Math.max(Number(config.rest) || 0, work), setRest: sets > 1 ? Math.max(Number(config.setRest) || 0, GENTLE_SET_REST_S) : config.setRest, gentle: true };
+}
+
+/** Does the gentle cap change this preset's work or rest? (Tabata and
+ * HIIT 45/15 do; HIIT 30/30 and EMOM don't.) */
+export function gentlerThan(preset) {
+  const g = gentleIntervals(preset);
+  return g.work !== Number(preset.work) || g.rest !== Number(preset.rest);
+}
+
+/** A preset's name without the numbers it no longer runs: "HIIT 45/15"
+ * -> "HIIT", for the "HIIT, gentler" label. */
+export function plainName(label) {
+  return String(label || '').replace(/\s*\d+\s*\/\s*\d+\s*$/, '');
 }

@@ -318,6 +318,25 @@ export function showClearance(data, today) {
   return gateOn(data, 'needs_clearance', today) && data?.safety?.skipped !== true && data?.safety?.clearance_seen !== true;
 }
 
+/** How the Intervals screen may run today (audit Q187): 'clearance'
+ * while the "check with your doctor" note is still open (no hard
+ * intervals until the person says they have checked), 'gentle' while
+ * beginner_only or needs_clearance is on (shorter work, as much rest),
+ * else null. The plan does the same with gentleDay and the Today note. */
+export function intervalGate(data, today) {
+  if (showClearance(data, today)) return 'clearance';
+  return gateOn(data, 'beginner_only', today) || gateOn(data, 'needs_clearance', today) ? 'gentle' : null;
+}
+
+/** The data the Intervals screen checks its moves with: while sets are
+ * gentle (or held for the doctor note), jumps go too, as if "No jumping
+ * for now" were on (coach review, PR #305). Only for checking: never
+ * saved. */
+export function intervalSafetyData(data, today) {
+  if (!intervalGate(data, today) || lowImpact(data)) return data;
+  return { ...data, safety: { ...(data.safety || {}), low_impact: true } };
+}
+
 export function markClearanceSeen(data) {
   return { ...data, safety: { ...(data.safety || {}), clearance_seen: true } };
 }
