@@ -714,9 +714,10 @@ export default {
   'workout.discardNote': 'Deletes this session and its {sets}',
   'workout.discardConfirm': 'Discard this {label} workout? Its {sets} will be deleted.',
   'workout.undo': 'Undo',
-  'undo.removed': '{name} taken out',
+  'undo.removed': '{name} removed',
+  'undo.exercise': 'exercise',
   'undo.weighIn': 'Weigh-in for {date} deleted',
-  'undo.set': 'Set {n} deleted',
+  'undo.set': 'Set {n} of {name} deleted',
   'workout.planBackup': "Plan's backup",
 
   'settings.install': 'Install and update help',

@@ -168,3 +168,15 @@ test('a remembered rest is a whole number of seconds from 0 to 15 minutes', () =
   assert.equal(at(90.5), undefined);
   assert.equal(at('90'), undefined);
 });
+
+test('red-team 9: Undo after deleting a set in History puts it back in place', async () => {
+  const { restoreSet: put } = await import('./training.js');
+  const { deleteSet } = await import('./data.js');
+  const sets = [1, 2, 3].map((n) => ({ id: 10 + n, exercise_id: 7, set_number: n, reps: 8, weight_kg: 50 }));
+  const data = { workouts: [{ id: 1, sets }, { id: 2, sets: [] }] };
+  const gone = deleteSet(data, 1, 12);
+  assert.deepEqual(gone.workouts[0].sets.map((s) => s.set_number), [1, 2], 'numbers close up');
+  const back = put(gone, 1, sets[1]);
+  assert.deepEqual(back.workouts[0].sets, sets);
+  assert.equal(put({ workouts: [] }, 1, sets[1]).workouts.length, 0, 'a workout deleted since: nothing happens');
+});

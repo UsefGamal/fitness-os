@@ -714,7 +714,7 @@ export default function Workout() {
   const typingSet = typing ? active.sets.find((s) => s.id === typing.id) || null : null;
   const removeSet = (s) => {
     update((d) => D.deleteSet(d, active.id, s.id));
-    setUndo({ set: s, label: `Set ${s.set_number} of ${ex?.name || 'exercise'} deleted` });
+    setUndo({ set: s, label: t('undo.set', { n: s.set_number, name: ex?.name || t('undo.exercise') }) });
   };
 
   const discard = () => {

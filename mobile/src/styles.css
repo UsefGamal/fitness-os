@@ -325,6 +325,8 @@ button.set-n::after { content: ''; position: absolute; inset: -8px; }
 .toast .undo { margin-inline-start: 4px; min-height: 44px; min-width: 88px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--accent-dim); border: 0; border-radius: var(--r-pill); color: var(--accent); font: inherit; font-weight: 700; padding: 0 16px; }
 .with-timer .toast { bottom: calc(var(--tabbar) + var(--sab) + 172px); }
 .with-pill .toast { bottom: calc(var(--tabbar) + var(--sab) + 70px); }
+.toast.over-pill { bottom: calc(var(--tabbar) + var(--sab) + 70px); }
+.toast.over-timer { bottom: calc(var(--tabbar) + var(--sab) + 172px); }
 .toast.undo-toast { justify-content: space-between; text-align: start; }
 .more-btn { font-size: calc(var(--fs-t1) * var(--ts)); line-height: 1; color: var(--text); }
 .list-row.danger { color: var(--danger); }

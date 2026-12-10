@@ -147,7 +147,6 @@ function Shell() {
             <Outlet />
           </Suspense>
         </ErrorBoundary>
-        <UndoToast />
       </div>
       {appBar ? null : <CompactTitle pathname={pathname} />}
       <AppBar pathname={pathname} on={appBar} />
@@ -155,6 +154,7 @@ function Shell() {
       <IntervalRunner />
       <Fanfare />
       <Announcer />
+      <UndoToast hidden={pathname === '/workout'} place={timing ? (pathname === '/workout' && resting ? 'timer' : 'pill') : ''} />
       <TabBar />
     </>
   );
