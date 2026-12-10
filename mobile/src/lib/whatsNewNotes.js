@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.113',
+    items: [
+      { icon: 'heart', text: 'If your data file can\'t be read at start, it\'s kept in Snapshots, never saved over.' },
+    ],
+  },
+  {
     version: '1.1.109',
     items: [
       { icon: 'heart', text: 'Swaps keep your safety limits: no jumps, nothing that loads a sore spot, no advanced moves before you\'re ready.' },

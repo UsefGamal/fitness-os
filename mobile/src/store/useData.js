@@ -18,7 +18,7 @@ import { migrate, NewerSchemaError } from '../lib/migrate.js';
 import { keepPhotoLock } from '../lib/photoLock.js';
 import { todayISO } from '../lib/dates.js';
 import { closeStaleWorkouts } from '../lib/training.js';
-import { cancelMirror, hasMirror, lastSaveMs, mirrorIdle, onMirrorResult, readMirror, writeMirror } from './mirror.js';
+import { cancelMirror, hasMirror, lastSaveMs, mirrorIdle, onMirrorResult, readMirror, setMirrorAside, writeMirror } from './mirror.js';
 import { logStart } from './native.js';
 import { APP } from '../lib/version.js';
 import { SAVE_OK, recordSave } from '../lib/saveHealth.js';
@@ -158,12 +158,29 @@ export const useData = create((set, get) => ({
 
   /** Run once at start: pick the newest copy, upgrade it if needed. */
   async hydrate() {
-    let file;
+    let file = null;
     const localText = readLocalText();
-    try {
-      file = await readMirror();
-    } catch {
-      file = null;
+    // A file that is there but can't be read is not a missing file: it may
+    // be the newest copy (red-team 10). Try once more, then keep it aside.
+    let fileFailed = false;
+    for (let i = 0; i < 2; i += 1) {
+      try {
+        file = await readMirror();
+        fileFailed = false;
+        break;
+      } catch {
+        fileFailed = true;
+        await new Promise((r) => setTimeout(r, 300));
+      }
+    }
+    if (fileFailed) {
+      if (!parseCopy(localText)) {
+        blocked = true;
+        set({ startError: 'unreadable', rawCopies: localText?.trim() ? [localText] : [], ready: true });
+        logStart(startLine({ version: APP.version, error: 'unreadable' }));
+        return;
+      }
+      await setMirrorAside();
     }
     const rawCopies = [localText, file?.text].filter((t) => typeof t === 'string' && t.trim() !== '');
     if (unreadable({ localText, fileText: file?.text ?? null })) {
