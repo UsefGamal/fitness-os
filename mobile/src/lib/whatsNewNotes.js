@@ -8,6 +8,9 @@ export const WHATS_NEW = [
     version: '1.1.130',
     items: [
       { icon: 'info', text: "The app file you download is now called tafra-<version>.apk." },
+    version: '1.1.123',
+    items: [
+      { icon: 'heart', text: "If your safety answers call for an easy start, Tafra only picks or suggests beginner plans." },
     ],
   },
   {
