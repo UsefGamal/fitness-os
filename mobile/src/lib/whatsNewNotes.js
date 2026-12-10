@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.116',
+    items: [
+      { icon: 'check', text: "Turning Quests off in Settings now also hides the streak chip on Home, the Badges tab and badge or rank pop-ups." },
+    ],
+  },
+  {
     version: '1.1.114',
     items: [
       { icon: 'check', text: 'Importing a backup now skips sets and weigh-ins with impossible numbers.' },

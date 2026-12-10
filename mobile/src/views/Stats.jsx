@@ -38,6 +38,7 @@ import { t } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
 import { doneThisWeek, GUIDE, muscleRows, plannedThisWeek } from '../lib/weeklySets.js';
 import { activeDays, BADGE_FILTERS, badgeCounts, badgeSections, badgeState, daysSince, firstLoadDates, groupStatus, groupVolume, latestBadge, recordSummary, seriesChange, SPECIAL_BADGES, statsTabs } from '../lib/statsView.js';
+import { questsOn } from '../lib/quests.js';
 import { content, useData } from '../store/useData.js';
 import PullRefresh from '../components/PullRefresh.jsx';
 import { healthSettings, syncHealth } from '../store/phoneSync.js';
@@ -744,7 +745,7 @@ export default function Stats() {
   // The tabs come first and stay pinned, so picking one changes what is on
   // screen (UX-21). ?tab=body opens straight on the weigh-ins (UX-03).
   const [params, setParams] = useSearchParams();
-  const tabs = statsTabs(weightOn);
+  const tabs = statsTabs(weightOn, questsOn(data));
   // Opened from the tab bar (no ?tab): the tab you were on last (Yusuf, 27 Nov).
   const [lastTab, setLastTab] = useViewState('tab', tabs[0]);
   const tab = tabs.includes(params.get('tab')) ? params.get('tab') : tabs.includes(lastTab) ? lastTab : tabs[0];

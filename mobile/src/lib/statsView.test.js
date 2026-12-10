@@ -54,6 +54,7 @@ test('latestBadge, recordSummary and seriesChange', () => {
 test('Stats tabs start with Overview and hide Body when weight is off (UX-21)', () => {
   assert.deepEqual(statsTabs(true), ['overview', 'muscles', 'strength', 'body', 'badges']);
   assert.deepEqual(statsTabs(false), ['overview', 'muscles', 'strength', 'badges']);
+  assert.deepEqual(statsTabs(true, false), ['overview', 'muscles', 'strength', 'body'], 'Quests off: no Badges tab');
 });
 
 test('a group reads Low, On track or High from what the plan gives its muscles (UX-22)', async () => {

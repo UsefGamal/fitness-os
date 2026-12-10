@@ -113,8 +113,9 @@ export function seriesChange(points) {
 
 /** The Stats tabs in order (UX-21). Overview holds the streak and
  * consistency; Body is there only while the weight module is on. */
-export function statsTabs(weightOn) {
-  return ['overview', 'muscles', 'strength', ...(weightOn ? ['body'] : []), 'badges'];
+export function statsTabs(weightOn, questsOn = true) {
+  // Badges go with Quests (Settings > Modules: "Daily habits, points and badges").
+  return ['overview', 'muscles', 'strength', ...(weightOn ? ['body'] : []), ...(questsOn ? ['badges'] : [])];
 }
 
 /** The hardest step of each badge family: gold once earned, so a rare
