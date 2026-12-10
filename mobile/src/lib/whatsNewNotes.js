@@ -8,6 +8,9 @@ export const WHATS_NEW = [
     version: '1.1.129',
     items: [
       { icon: 'play', text: "Start marks each session of your plan as done this week or not done yet." },
+    ],
+  },
+  {
     version: '1.1.123',
     items: [
       { icon: 'heart', text: "If your safety answers call for an easy start, Tafra only picks or suggests beginner plans." },
