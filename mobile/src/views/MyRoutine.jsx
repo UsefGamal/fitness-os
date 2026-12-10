@@ -13,6 +13,7 @@ import { dayGroups } from '../lib/insights.js';
 import { isAdvanced, swapOptions } from '../lib/levels.js';
 import { musclesIn } from '../lib/muscles.js';
 import * as M from '../lib/myRoutine.js';
+import { matchesSearch } from '../lib/searchKey.js';
 import { offerUndo } from '../store/undo.js';
 import { pairedWithNext } from '../lib/superset.js';
 import { activePlan } from '../lib/plan.js';
@@ -230,7 +231,7 @@ function AddSheet({ data, onPick, onClose }) {
   const [added, setAdded] = useState([]);
   const fine = group ? musclesIn(group) : [];
   const own = data.exercises
-    .filter((e) => (!group || e.muscle_group === group) && e.name.toLowerCase().includes(q.trim().toLowerCase()))
+    .filter((e) => (!group || e.muscle_group === group) && matchesSearch(q, e.name))
     .slice(0, LIMIT);
   const ownNames = new Set(own.map((e) => e.name.toLowerCase()));
   const more = catalogue && (group || q.trim())

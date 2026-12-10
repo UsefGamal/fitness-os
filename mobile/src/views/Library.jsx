@@ -13,6 +13,7 @@ import { useCatalogue } from '../store/catalogue.js';
 import { content, useData } from '../store/useData.js';
 import Catalogue from './Catalogue.jsx';
 import useViewState from '../components/useViewState.js';
+import { matchesSearch } from '../lib/searchKey.js';
 
 // The six groups an exercise you add yourself is saved with.
 export const MUSCLES = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core'];
@@ -62,7 +63,7 @@ export default function Library() {
   const gear = (e) => (catalogue ? entryFor(e.name, content.training, catalogue.byId)?.equipment : null) || own(e);
   const list = data.exercises
     .filter((e) => (filtered || !catalogue || e.custom))
-    .filter((e) => (!muscle || mainOf.get(e.id)?.includes(muscle)) && e.name.toLowerCase().includes(query.trim().toLowerCase()))
+    .filter((e) => (!muscle || mainOf.get(e.id)?.includes(muscle)) && matchesSearch(query, e.name))
     .filter((e) => !equipment || gear(e) === equipment)
     .sort((a, b) => a.name.localeCompare(b.name));
 

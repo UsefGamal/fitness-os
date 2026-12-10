@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.118',
+    items: [
+      { icon: 'search', text: "Search finds moves by the names people use: RDL, OHP, push ups, pull-ups, curls, DB press." },
+    ],
+  },
+  {
     version: '1.1.117',
     items: [
       { icon: 'play', text: "Start now lists every kind of session: your plan days, intervals, home workout, recovery, cardio and padel." },
