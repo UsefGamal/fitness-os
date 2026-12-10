@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.125',
+    items: [
+      { icon: 'meals', text: "If the lowest safe calorie target is above what you burn, your target is now maintenance, with a note in Profile." },
+    ],
+  },
+  {
     version: '1.1.122',
     items: [
       { icon: 'chart', text: "New mobility check in Stats > Fitness test: three quick moves that now count in your Mobility score." },

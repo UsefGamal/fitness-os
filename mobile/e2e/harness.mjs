@@ -747,6 +747,8 @@ export const STATES = [
   },
   { name: 'calories hidden: meal sheet', route: '/meals', data: kcalOff, act: (p) => openMeal(p, 2), check: noKcal },
   { name: 'calories hidden: extras', route: '/meals', data: (d) => withExtras(kcalOff(d)), check: noKcal },
+  // T-05: a floor above maintenance on a cut gives maintenance, with one line.
+  { name: 'profile: no safe deficit at this size', route: '/profile', data: (d) => ({ ...d, profile: { ...d.profile, gender: 'female', date_of_birth: '1951-07-01', height_cm: 150, activity_level: 'sedentary', start_weight_kg: 45, direction: 'lose', goal_weight_low_kg: null, goal_weight_high_kg: null, goal_date: null }, goals: [], body_logs: [{ id: 1, log_date: '2026-11-01', weight_kg: 45 }] }), act: (p) => p.getByText(en['profile.how']).first().click(), check: (p) => p.getByText(/No safe deficit at your size/).waitFor() },
   // Audit F5: Profile follows the same rule: protein, no kcal, BMR or deficit.
   {
     name: 'profile: calories hidden',

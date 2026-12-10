@@ -122,7 +122,8 @@ export function maxDeficit(tdeeKcal, weightKg, share = MAX_DEFICIT_SHARE) {
  * pace maths: { kcal, deficit, reasons }. Reasons: 'capped' (the pace asked
  * for needs more than the safe deficit), 'floor' (held up at the minimum),
  * 'no_pace' (losing, but no goal date or start weight to set a pace: the
- * safe pace is used). macroTargets adds 'date_passed' for a goal date that
+ * safe pace is used), 'floor_maint' (the floor is at or above maintenance,
+ * so there is no safe deficit: the target is maintenance, T-05). macroTargets adds 'date_passed' for a goal date that
  * is today or gone. */
 export function energyTarget({ tdee: t, rate, weight, mode = 'lose', gender, share = MAX_DEFICIT_SHARE }) {
   if (mode === 'maintain') return { kcal: pyRound(t), deficit: 0, reasons: [] };
@@ -134,7 +135,7 @@ export function energyTarget({ tdee: t, rate, weight, mode = 'lose', gender, sha
     const floorR = MIN_KCAL[gender] ?? MIN_KCAL.female;
     let kcalR = pyRound(t - Math.min(want, maxDeficit(t, weight, share)));
     if (kcalR < floorR) { kcalR = floorR; reasons.push('floor'); }
-    return { kcal: kcalR, deficit: Math.max(0, pyRound(t) - kcalR), reasons };
+    return atMostMaintenance({ kcal: kcalR, deficit: Math.max(0, pyRound(t) - kcalR), reasons }, t, floorR);
   }
   const cap = maxDeficit(t, weight, share);
   // No pace to aim for (no goal date, or it has passed): cut at the safe
@@ -146,7 +147,17 @@ export function energyTarget({ tdee: t, rate, weight, mode = 'lose', gender, sha
   const floor = MIN_KCAL[gender] ?? MIN_KCAL.female;
   let kcal = pyRound(t - Math.min(asked, cap));
   if (kcal < floor) { kcal = floor; reasons.push('floor'); }
-  return { kcal, deficit: Math.max(0, pyRound(t) - kcal), reasons };
+  return atMostMaintenance({ kcal, deficit: Math.max(0, pyRound(t) - kcal), reasons }, t, floor);
+}
+
+/** A cut whose floor is at or above maintenance (a small, older or very
+ * inactive person) is no cut: the target is maintenance, with the reason
+ * 'floor_maint' in place of 'floor' (T-05, decided 10 Dec 2026). */
+export function atMostMaintenance(energy, t, floor) {
+  const maint = pyRound(t);
+  if (floor < maint) return energy;
+  const reasons = [...new Set([...energy.reasons.filter((r) => r !== 'floor' && r !== 'capped' && r !== 'no_pace'), 'floor_maint'])];
+  return { ...energy, kcal: Math.min(energy.kcal, maint), deficit: 0, reasons };
 }
 
 /** Old two-argument form, kept for the drift maths: the lose-mode kcal. */
@@ -282,7 +293,7 @@ export function macroTargets(data, nutrition, today) {
     const wanted = adjust > 0 ? Math.min(plain.kcal + adjust, Math.max(plain.kcal, pyRound(t))) : plain.kcal + adjust;
     const kcal = Math.max(floor, limit, wanted);
     const held = kcal > wanted && kcal === limit && limit > floor;
-    energy = { kcal, deficit: Math.max(0, pyRound(t) - kcal), reasons: [...new Set([...plain.reasons, ...(kcal === floor ? ['floor'] : []), ...(held ? ['capped'] : []), 'adjusted'])] };
+    energy = atMostMaintenance({ kcal, deficit: Math.max(0, pyRound(t) - kcal), reasons: [...new Set([...plain.reasons, ...(kcal === floor ? ['floor'] : []), ...(held ? ['capped'] : []), 'adjusted'])] }, t, floor);
   }
   // Breastfeeding (SAFE-2): milk takes about 400 kcal a day on top.
   const nursing = gateOn(data, 'nursing_extra', today);
