@@ -261,7 +261,7 @@ const withRanks = (d) => {
 /** Start today's session on /workout (or the first one on a rest day). */
 const startSession = async (p) => {
   // A rest day (the starting plan rests on this Friday) asks for a session first.
-  if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('.list').last().locator('a, button').first().click();
+  if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('[data-tour="start-pick"]').locator('a, button').first().click();
   await p.waitForTimeout(500);
   const start = p.getByRole('button', { name: /^Start / }).first();
   if (await start.count()) await start.click();
@@ -319,7 +319,9 @@ export const STATES = [
   { name: 'library: one group', route: '/library', act: (p) => p.getByRole('button', { name: 'Shoulders', exact: true }).first().click() },
   { name: 'library: equipment filter', route: '/library', act: async (p) => { const s = p.getByRole('combobox', { name: 'Equipment' }); await s.waitFor(); await s.selectOption('dumbbell'); } },
   { name: 'exercise: chart top set, 3 months', route: '/library/1', act: async (p) => { await p.getByRole('button', { name: en['chart.m.top'], exact: true }).click(); await p.getByRole('button', { name: en['chart.r.3m'], exact: true }).click(); } },
+  { name: 'start: log another session', route: '/workout', act: async (p) => { await p.getByRole('button', { name: /^Padel/ }).first().click(); await p.locator('.sheet').first().waitFor(); } },
   { name: 'library: search', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('press') },
+  { name: 'library: search by a short name', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('rdl') },
   // BeFit item 10: Swap by muscle (the chips work without the catalogue).
   {
     name: 'sheet: swap by muscle',
@@ -377,13 +379,14 @@ export const STATES = [
   // RT-2: a timed run-walk day and a sport plan's week.
   { name: 'routine: walk to 5 km run, workout', route: '/workout', data: onRoutine('walk-to-run-3'),
     act: async (p) => {
-      if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('.list').last().locator('a, button').first().click();
+      if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('[data-tour="start-pick"]').locator('a, button').first().click();
       await p.getByRole('button', { name: /^Start / }).first().click();
       await p.getByText('Easy Run').first().waitFor();
     },
   },
   { name: 'routine: padel player, plan', route: '/plan', data: onRoutine('padel-2') },
   { name: 'stats: weigh-in history', route: '/stats/body/weigh-ins' },
+  { name: 'stats: quests off, no badges tab', route: '/stats', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings.modules, quests: false } } }) },
   { name: 'undo: weigh-in deleted', route: '/stats/body/weigh-ins', act: async (p) => { await p.locator('.list-row').first().click(); await btnNamed(p, en['weighIn.delete']).click(); await p.addStyleTag({ content: '.toast.undo-toast{display:flex!important}' }); await p.locator('.undo-toast').waitFor(); } },
   // The fitness test at the end of setup, and its level on the test page (Dec 2026).
   { name: 'setup: fitness check offer', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'offer') },
@@ -599,7 +602,7 @@ export const STATES = [
       await p.reload();
       await p.waitForTimeout(700);
       // A timed circuit has no kg cell for startSession to wait on.
-      if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('.list').last().locator('a, button').first().click();
+      if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('[data-tour="start-pick"]').locator('a, button').first().click();
       await p.getByRole('button', { name: /^Start / }).first().click();
       await p.locator('.ex-card.collapsed', { hasText: 'Mountain Climbers' }).first().click();
       await p.locator('.tbtn[aria-haspopup="dialog"]').first().click();

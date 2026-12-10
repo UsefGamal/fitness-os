@@ -241,3 +241,15 @@ test('home routines: no bodyweight move is ever told to add kg (audit C-F4)', ()
   }
   assert.ok(checked > 10);
 });
+
+test('red-team F7: a deload never goes under the empty bar', () => {
+  const miss = [{ weight_kg: 20, reps: 6 }];
+  const at20 = progressionTarget('8-10', 1, [miss, miss], { bar: true, barKg: 20 });
+  assert.equal(at20.weightKg, 20);
+  assert.equal(at20.kind, 'repeat');
+  const miss25 = [{ weight_kg: 22.5, reps: 6 }];
+  assert.equal(progressionTarget('8-10', 1, [miss25, miss25], { bar: true, barKg: 20 }).weightKg, 20, '22.5 drops to the bar, not 20 - more');
+  assert.equal(progressionTarget('8-10', 1, [miss, miss], { bar: true }).weightKg, 17.5, 'no bar given: as before');
+  const ez = [{ weight_kg: 10, reps: 6 }];
+  assert.equal(progressionTarget('8-10', 1, [ez, ez], { bar: true, barKg: 20 }).weightKg, 7.5, 'under the bar already (not a barbell load): unchanged');
+});

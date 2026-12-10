@@ -12,6 +12,7 @@ import LeapMark from '../components/LeapMark.jsx';
 import MuscleTags from '../components/MuscleTags.jsx';
 import MapImage from '../components/MapImage.jsx';
 import Toast from '../components/Toast.jsx';
+import { SESSIONS, SessionSheet } from './Session.jsx';
 import { entryFor, groupOf, photoSrc } from '../lib/catalogue.js';
 import * as D from '../lib/data.js';
 import { safeVideo } from '../lib/links.js';
@@ -173,16 +174,39 @@ const Thumb = memo(function Thumb({ entry, target, onClick, label }) {
   return onClick ? <button type="button" className="ex-thumb" onClick={onClick} aria-label={label}>{img}</button> : <span className="ex-thumb" aria-hidden="true">{img}</span>;
 });
 
+const OTHER_ICONS = { home: 'dumbbell', recovery: 'heart', cardio: 'chart', padel: 'racket' };
+
+/** Every other kind of session, so Start is the one place to begin any of
+ * them (red-team journey 3): intervals, then home, recovery, cardio and
+ * padel, which open the same log sheet as Home's and say when one is
+ * already logged today. */
 function IntervalsLink() {
   const navigate = useNavigate();
+  const workouts = useData((s) => s.data.workouts);
+  const [logging, setLogging] = useState(null);
+  const today = useToday();
   return (
-    <div className="list" style={{ marginTop: 12 }}>
-      <button type="button" className="list-row" onClick={() => navigate('/intervals')}>
-        <Icon name="waves" />
-        <div className="grow"><div>Intervals</div><div className="meta">HIIT, Tabata, EMOM or your own</div></div>
-        <Icon name="chev" className="icon chev" />
-      </button>
-    </div>
+    <>
+      <div className="section-label">{t('start.other')}</div>
+      <div className="list">
+        <button type="button" className="list-row" onClick={() => navigate('/intervals')}>
+          <Icon name="waves" />
+          <div className="grow"><div>Intervals</div><div className="meta">HIIT, Tabata, EMOM or your own</div></div>
+          <Icon name="chev" className="icon chev" />
+        </button>
+        {Object.entries(SESSIONS).map(([key, s]) => {
+          const logged = workouts.find((w) => w.log_date === today && w.workout_type === key);
+          return (
+            <button key={key} type="button" className="list-row" onClick={() => (logged ? navigate(`/history/${logged.id}`) : setLogging(key))}>
+              <Icon name={OTHER_ICONS[key] || 'play'} />
+              <div className="grow"><div>{s.label}</div><div className="meta">{logged ? t('home.loggedToday') : s.note}</div></div>
+              {logged ? <Icon name="check" className="icon tone-accent" /> : <Icon name="chev" className="icon chev" />}
+            </button>
+          );
+        })}
+      </div>
+      {logging ? <SessionSheet type={logging} onClose={() => setLogging(null)} /> : null}
+    </>
   );
 }
 
@@ -190,7 +214,6 @@ function Picker({ onPick }) {
   const data = useData((s) => s.data);
   return (
     <>
-      <IntervalsLink />
       <div className="section-label">Pick a session</div>
       <div className="list" data-tour="start-pick">
         {activePlan(data, content).program.map((d) => (
@@ -200,6 +223,7 @@ function Picker({ onPick }) {
           </button>
         ))}
       </div>
+      <IntervalsLink />
     </>
   );
 }
@@ -315,11 +339,13 @@ export default function Workout() {
     const history = D.exerciseHistory(data, exRow.id).filter((h) => h.workoutId !== active.id);
     const sessions = withoutRecovery(history, data.workouts).map((h) => h.sets.filter(D.isWorkSet)).filter((s) => s.length);
     const step = stepFor(entry, { barbell });
-    const plain = progressionTarget(ex.reps, ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }) });
+    // The empty-bar floor is for the long bar only: an EZ bar is lighter than settings.bar.
+    const floorKg = barbell && entry?.equipment !== 'e-z curl bar' ? barKg : null;
+    const plain = progressionTarget(ex.reps, ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg });
     // The first session back after a gap is lighter (BACK-1); a short gap
     // only holds the weight (audit TRN-1).
     const level = active.comeback || (active.easy ? back?.level : null);
-    if (level) return comebackTarget(plain, level, { planReps: ex.reps, sessions, step });
+    if (level) return comebackTarget(plain, level, { planReps: ex.reps, sessions, step, barKg: floorKg });
     // The session after the easy one back holds the old weight (audit TRN-4).
     const easyBefore = Boolean(history[0] && data.workouts.find((w) => w.id === history[0].workoutId)?.easy);
     return afterComeback(plain, sessions, easyBefore);

@@ -207,7 +207,7 @@ export default function Today() {
     <>
       <div className="section-head">
         <h2 className="section-title">{t('home.quickStats')}</h2>
-        {streak > 0 && (!back || pauseHolds(data, today)) ? <span className="chip accent" aria-label={t('home.streakAria', { n: streak, done: weeks.week.done, need: weeks.week.need })}><Icon name="bolt" className="icon" /> {t('home.streak', { n: streak })}</span> : null}
+        {streak > 0 && questsOn(data) && (!back || pauseHolds(data, today)) ? <span className="chip accent" aria-label={t('home.streakAria', { n: streak, done: weeks.week.done, need: weeks.week.need })}><Icon name="bolt" className="icon" /> {t('home.streak', { n: streak })}</span> : null}
       </div>
       <div className="tile-grid" data-tour="today">
         {waterOn ? (

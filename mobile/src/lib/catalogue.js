@@ -4,6 +4,7 @@
 
 import { ANGLES, angleOf, musclesOf } from './muscles.js';
 import { groupOfMuscle } from './muscleGroups.js';
+import { matchesSearch } from './searchKey.js';
 
 // The dataset's muscles folded into the app's six groups (Library, BodyMap).
 export const MUSCLE_GROUP = {
@@ -35,7 +36,7 @@ export function isStretch(entry) {
 
 /** `kind`: 'stretch' keeps only stretches, 'train' everything else. */
 export function filterCatalogue(entries, { q = '', group = null, group16 = null, equipment = null, muscle = null, angle = null, kind = null } = {}) {
-  const words = norm(q).split(' ').filter(Boolean);
+  const query = q.trim();
   return entries.filter((e) => {
     if (kind && (kind === 'stretch') !== isStretch(e)) return false;
     if (group && groupOf(e) !== group) return false;
@@ -44,8 +45,9 @@ export function filterCatalogue(entries, { q = '', group = null, group16 = null,
     if (muscle && !musclesOf(e).includes(muscle)) return false;
     if (angle && angleOf(e) !== angle) return false;
     const a = angleOf(e);
-    const hay = norm(`${e.name} ${e.primary.join(' ')} ${musclesOf(e).join(' ')} ${a ? ANGLES[a].label : ''} ${e.equipment || ''}`);
-    return words.every((w) => hay.includes(w));
+    if (!query) return true;
+    // Shared spelling rules and aliases ("rdl", "pushups"), red-team F3.
+    return matchesSearch(query, `${e.name} ${e.primary.join(' ')} ${musclesOf(e).join(' ')} ${a ? ANGLES[a].label : ''} ${e.equipment || ''}`);
   });
 }
 
