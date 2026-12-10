@@ -11,6 +11,9 @@ export const WHATS_NEW = [
       { icon: 'meals', text: "Refeed days only show if you're eating under maintenance, with a line on why." },
       { icon: 'book', text: "Help: what Tafra doesn't do, and a vegetarian answer. Report a bug or just send a note." },
       { icon: 'info', text: "Clearer words on weight, targets and plan names, and no meal rows in the week wrap-up with Meals off." },
+    version: '1.1.123',
+    items: [
+      { icon: 'heart', text: "If your safety answers call for an easy start, Tafra only picks or suggests beginner plans." },
     ],
   },
   {

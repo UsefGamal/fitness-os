@@ -7,6 +7,7 @@
 import { daysBetween } from './dates.js';
 import { activeBlock } from './plan.js';
 import { routineById } from './routines.js';
+import { beginnerOnlyOn } from './safety.js';
 import { DAY_CHOICES, pickRoutine } from './setup.js';
 
 /** Trained this long, with this many sessions, counts as no longer new
@@ -44,11 +45,12 @@ export function daysAWeek(data, content) {
   return r ? Math.max(2, Math.min(5, r.days)) : 3;
 }
 
-/** The routine id that fits best for `days` a week. */
+/** The routine id that fits best for `days` a week. With a beginner-only
+ * limit on (lib/safety.js beginnerOnlyOn) always a beginner routine. */
 export function bestFit(data, content, today, days = daysAWeek(data, content)) {
   const now = runningRoutine(data, content);
   const where = now ? (now.place === 'home' ? 'home' : 'gym') : data?.setup?.where === 'home' ? 'home' : 'gym';
-  return pickRoutine({ where, days, experience: isExperienced(data, today) ? 'some' : 'new' });
+  return pickRoutine({ where, days, experience: isExperienced(data, today) ? 'some' : 'new' }, { beginnerOnly: beginnerOnlyOn(data, today) });
 }
 
 /** Is routine `id` the best fit (or the same split under another id)? */
@@ -64,6 +66,9 @@ export function splitTip(data, content, today) {
   if (!DAY_CHOICES.includes(Number(data?.setup?.days))) return null;
   const now = runningRoutine(data, content);
   if (!now) return null;
+  // A beginner-only person already on a plan for people who have trained
+  // is not moved by a tip: that is a coach's call, not the app's.
+  if (now.level !== 'beginner' && beginnerOnlyOn(data, today)) return null;
   const days = daysAWeek(data, content);
   const best = bestFit(data, content, today, days);
   if (isBestFit(now.id, best)) return null;

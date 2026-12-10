@@ -8,6 +8,7 @@ import { addDays, daysBetween } from './dates.js';
 import { activeBlock, activePlan } from './plan.js';
 import { effectiveDay } from './planEdit.js';
 import { routineById } from './routines.js';
+import { beginnerOnlyOn } from './safety.js';
 import { pickRoutine } from './setup.js';
 
 export const CHECKIN_WEEKS = 8;
@@ -29,8 +30,10 @@ export function checkInDue(data, today) {
 
 /** A better ready-made plan for now, or null. Only for people on a
  * ready-made routine (never the build's own plan), and only toward a plan
- * for someone who has trained before: 8 weeks in, they have. */
-export function betterRoutine(data, content) {
+ * for someone who has trained before: 8 weeks in, they have. Never with a
+ * beginner-only limit on (lib/safety.js beginnerOnlyOn). */
+export function betterRoutine(data, content, today) {
+  if (beginnerOnlyOn(data, today)) return null;
   const block = activeBlock(data);
   const now = block ? routineById(content, block.template_id) : null;
   if (!now || now.own) return null;
