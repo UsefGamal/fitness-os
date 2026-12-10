@@ -53,7 +53,7 @@ const MODES = [['volume', 'Volume'], ['recovery', 'Recovery']];
 
 /** The fitness test's row: when the next one is due (lib/fitnessTest.js). */
 function FitnessTestRow({ data, today }) {
-  const due = nextDue(data, today, content.training.fitness_test.every_days);
+  const due = nextDue(data, today, content.training.fitness_test.every_days, content.training.fitness_test.items);
   const meta = due.status === 'never' ? t('ftest.statsMeta') : due.status === 'due' ? t('ftest.statsDue', { date: formatDate(due.last) }) : t('ftest.statsLater', { n: due.days });
   return (
     <Link to="/stats/fitness-test" className="list-row">

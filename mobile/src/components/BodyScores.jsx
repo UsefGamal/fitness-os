@@ -7,7 +7,7 @@ import { bodyScores, SCORE_KEYS } from '../lib/bodyScores.js';
 import { entryFor } from '../lib/catalogue.js';
 import { dayMonth, formatNumber } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
-import { BAND_MIN, bandsFor, CAP, nextStep, RANK_KEYS, rankSeries, storedRank, syncRanks } from '../lib/ranks.js';
+import { BAND_MIN, bandsFor, capOf, nextStep, RANK_KEYS, rankSeries, storedRank, syncRanks } from '../lib/ranks.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { content, useData } from '../store/useData.js';
 
@@ -46,6 +46,7 @@ function partLine(p) {
     case 'watch': return [t('scores.part.watch', { steps: formatNumber(p.steps) }), p.hrLow ? t('scores.part.watchHr') : null];
     case 'stretch': return [t('scores.part.stretch', { n: p.days, goal: p.goal }), null];
     case 'cooldown': return [t('scores.part.cooldown', { n: p.done, of: p.of }), null];
+    case 'check': return [t('scores.part.check', { date: dayMonth(p.date) }), p.weak.length ? t('scores.part.checkWeak', { areas: p.weak.join(', ') }) : t('scores.part.checkFull')];
     case 'sleep': return [t('scores.part.sleep', { time: hm(p.minutes) }), p.short ? t('scores.part.sleepMeta', { n: p.short }) : null];
     case 'load': return [t('scores.part.load', { n: p.of - p.over, of: p.of }), null];
     case 'deload': return [t('scores.part.deload', { n: p.weeks }), t('scores.part.deloadMeta')];
@@ -56,9 +57,9 @@ function partLine(p) {
 }
 
 /** "12 to B", "Keep 60+ for 3 weekly checks to reach B", or the top line. */
-function nextLine(k, step) {
+function nextLine(k, step, cap) {
   if (!step) return null;
-  if (step.kind === 'top') return t(CAP[k] === 'S' ? 'rank.top' : 'rank.topPractice', { letter: CAP[k] });
+  if (step.kind === 'top') return t(cap === 'S' ? 'rank.top' : 'rank.topPractice', { letter: cap });
   if (step.kind === 'gap') return t('rank.next', { n: step.n, letter: step.letter });
   return t('rank.hold', { min: step.min, weeks: step.weeks, letter: step.letter });
 }
@@ -66,13 +67,15 @@ function nextLine(k, step) {
 /** The rank part of the sheet: the kept letter, today's score, the next
  * step, the band table and what a letter means. */
 function RankPart({ k, s, rank }) {
+  const data = useData((st) => st.data);
   if (!RANK_KEYS.includes(k)) return <p className="muted small">{t('rank.noneRecovery')}</p>;
-  const letters = bandsFor(k);
+  const cap = capOf(k, data, content.training);
+  const letters = bandsFor(k, data, content.training);
   const top = (i) => (i + 1 < letters.length ? BAND_MIN[letters[i + 1]] - 1 : 100);
   // With no score today the head above already says "Not enough data yet".
   const key = s.value == null ? (rank?.on ? 'rank.reachedOnly' : 'rank.letter') : rank?.on ? 'rank.reached' : 'rank.kept';
   const head = rank ? t(key, { letter: rank.letter, date: rank.on ? dayMonth(rank.on) : '', now: s.value }) : t('rank.none');
-  const step = nextLine(k, nextStep(k, rank?.letter || null, s.value));
+  const step = nextLine(k, nextStep(k, rank?.letter || null, s.value, data, content.training), cap);
   return (
     <div className="rank-part">
       <div className="rank-head"><bdi>{head}</bdi></div>
@@ -87,7 +90,7 @@ function RankPart({ k, s, rank }) {
         ))}
       </ol>
       <p className="muted small">{t(k === 'strength' ? 'rank.meaning.strength' : 'rank.meaning.guide')}</p>
-      {k === 'mobility' ? <p className="muted small">{t('rank.capNote')}</p> : null}
+      {k === 'mobility' && cap !== 'S' ? <p className="muted small">{t('rank.capNote')}</p> : null}
     </div>
   );
 }
@@ -119,7 +122,7 @@ function ScoreSheet({ k, s, rank, onClose }) {
       ) : null}
       {rescaled ? <p className="muted small">{t('scores.rescaled')}</p> : null}
       {b.held ? <p className="muted small">{t('scores.heldNote', { date: dayMonth(b.held.since) })}</p> : null}
-      {k === 'mobility' ? <p className="small">{t('scores.practiceNote')}</p> : null}
+      {k === 'mobility' ? <p className="small">{t(b.measured ? 'scores.measuredNote' : 'scores.practiceNote')}</p> : null}
       <p className="muted small">{t(`scores.how.${k}`)}</p>
       {k === 'strength' ? <p className="muted small">{t('scores.how.strengthTest')}</p> : null}
     </Sheet>
@@ -147,7 +150,7 @@ export default function BodyScores({ data, today }) {
     const cur = useData.getState().data;
     if (syncRanks(cur, today, content.training, series).ups.length) update((d) => syncRanks(d, today, content.training, series).data);
   }, [series, today, activeWorkoutId, update]);
-  const ranks = Object.fromEntries(RANK_KEYS.map((k) => [k, storedRank(data, k)]));
+  const ranks = Object.fromEntries(RANK_KEYS.map((k) => [k, storedRank(data, k, content.training)]));
   return (
     <>
       <div className="section-head score-head">

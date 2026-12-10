@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.122',
+    items: [
+      { icon: 'chart', text: "New mobility check in Stats > Fitness test: three quick moves that now count in your Mobility score." },
+      { icon: 'star', text: "With a mobility check saved, the Mobility rank can go past B." },
+    ],
+  },
+  {
     version: '1.1.121',
     items: [
       { icon: 'heart', text: "Your Recovery score now counts a light recovery day on a rest day, one a week, so it may dip until you log one." },

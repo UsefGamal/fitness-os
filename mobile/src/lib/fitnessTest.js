@@ -69,6 +69,10 @@ export function cleanTests(list, items) {
 export function saveTest(data, date, inputs, items) {
   const entry = cleanEntry({ date, results: inputs }, items);
   if (!entry) return data;
+  // One test per day: answers saved later the same day (say the mobility
+  // check after the push-ups) join that day's results instead of replacing them.
+  const same = testList(data).find((t) => t.date === date);
+  if (same) entry.results = { ...same.results, ...entry.results };
   const rest = testList(data).filter((t) => t.date !== date);
   return { ...data, fitness_tests: [...rest, entry].sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-MAX_TESTS) };
 }
@@ -102,8 +106,15 @@ export function series(data, key, move) {
 
 /** When the next test is due: 'never' (no test yet), 'due' (today or
  * overdue) or 'later', with the days left (negative when overdue). */
-export function nextDue(data, today, everyDays) {
-  const tests = testList(data);
+/** Tests holding at least one of `items` (the fitness moves), so a day with
+ * only a mobility check doesn't count as the fitness test. */
+export function withItems(tests, items) {
+  const keys = (items || []).map((i) => i.key);
+  return keys.length ? tests.filter((x) => keys.some((k) => x.results[k] != null)) : tests;
+}
+
+export function nextDue(data, today, everyDays, items = null) {
+  const tests = withItems(testList(data), items);
   const last = tests[tests.length - 1];
   if (!last) return { status: 'never', days: null, last: null };
   const days = everyDays - daysBetween(last.date, today);
@@ -127,4 +138,44 @@ export function timerAt(timer, startedAt, now) {
 export function clock(seconds) {
   const s = Math.max(0, Math.floor(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** Every item a test can hold: the three fitness moves and the mobility
+ * check (red-team 3c). For cleaning and saving.
+ * @param {any} FT content.training.fitness_test */
+export function testItems(FT) {
+  return [...(FT?.items || []), ...(FT?.mobility || [])];
+}
+
+/** How long a mobility check counts for the Mobility score. */
+export const CHECK_DAYS = 84;
+
+/** The latest mobility check on or before `date` and at most CHECK_DAYS old:
+ * { date, levels: { key: 0-2 }, share: 0-1, weak: [item] } (weak = not full
+ * range, weakest first), or null.
+ * @param {any} data @param {string} date @param {any[]} mobility */
+export function latestMobility(data, date, mobility) {
+  const items = mobility || [];
+  if (!items.length) return null;
+  const tests = testList(data).filter((x) => x.date <= date && daysBetween(x.date, date) < CHECK_DAYS);
+  for (let i = tests.length - 1; i >= 0; i -= 1) {
+    const levels = {};
+    for (const item of items) {
+      const v = Number(tests[i].results[item.key]?.value);
+      if (Number.isInteger(v) && v >= 0 && v <= item.max) levels[item.key] = v;
+    }
+    const keys = Object.keys(levels);
+    if (!keys.length) continue;
+    const share = keys.reduce((a, k) => a + levels[k] / items.find((x) => x.key === k).max, 0) / keys.length;
+    const weak = items.filter((x) => x.key in levels && levels[x.key] < x.max).sort((a, b) => levels[a.key] / a.max - levels[b.key] / b.max);
+    return { date: tests[i].date, levels, share, weak };
+  }
+  return null;
+}
+
+/** True once any saved test holds a mobility answer (lifts the Mobility
+ * rank cap above B, lib/ranks.js). */
+export function hasMobilityCheck(data, mobility) {
+  const keys = (mobility || []).map((x) => x.key);
+  return testList(data).some((x) => keys.some((k) => x.results[k] != null));
 }

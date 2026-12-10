@@ -20,6 +20,7 @@
 import { addDays, daysBetween, startsMonday, weekStart } from './dates.js';
 import { e1rm, hardSetValue, isLoadSet } from './data.js';
 import { fitnessLevel, whoFrom } from './fitnessLevel.js';
+import { latestMobility } from './fitnessTest.js';
 import { targetFor } from './muscles.js';
 import { worn } from './activity.js';
 import { HARD_WEEKS, isRecoveryWeek } from './recovery.js';
@@ -62,6 +63,7 @@ const VIGOROUS = /\b(run|running|jog|jogging|sprint)\b/i;
 // Mobility practice parts.
 const STRETCH_MAX = 70;
 const COOLDOWN_MAX = 30;
+const CHECK_MAX = 50; // the mobility check (red-team 3c): measured range next to practice
 const STRETCH_DAYS = 3; // a week (ACSM: flexibility 2-3+ days a week)
 const MIN_HISTORY = 14;
 
@@ -157,7 +159,7 @@ function strengthAt(data, index, date, training) {
   }
   // Fallback: the latest fitness test on or before the date.
   const FT = training?.fitness_test;
-  const tests = (Array.isArray(data?.fitness_tests) ? data.fitness_tests : []).filter((x) => x?.date <= date && x.results).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const tests = (Array.isArray(data?.fitness_tests) ? data.fitness_tests : []).filter((x) => x?.date <= date && x.results && (FT?.items || []).some((i) => x.results[i.key])).sort((a, b) => (a.date < b.date ? -1 : 1));
   const last = tests[tests.length - 1];
   const lvl = last && FT ? fitnessLevel(last.results, FT.items, FT.norms, whoFrom(data, date)) : null;
   if (lvl && TEST_SCORE[lvl.level] != null) return { value: TEST_SCORE[lvl.level], basis: { kind: 'test', level: lvl.level, date: last.date }, missing: null };
@@ -247,14 +249,18 @@ function scaled(parts) {
   return max ? round((parts.reduce((a, p) => a + p.points, 0) / max) * 100) : null;
 }
 
-/** Mobility practice over the last 28 days: stretch days and cool-downs. */
-function mobilityAt(data, index, date) {
+/** Mobility over the last 28 days: stretch days and cool-downs, plus the
+ * latest mobility check (fitness test, 12 weeks) when there is one. */
+function mobilityAt(data, index, date, training) {
+  const check = latestMobility(data, date, training?.fitness_test?.mobility);
   const first = index.dates[0];
-  if (!first || first > date) return none('history');
+  if (!check && (!first || first > date)) return none('history');
   const recent = between(index, addDays(date, -(WINDOW - 1)), date);
   const stretchDays = new Set(recent.filter((w) => w.workout_type === 'recovery').map((w) => w.log_date));
-  if (daysBetween(first, date) < MIN_HISTORY - 1) return none(stretchDays.size ? 'history' : 'stretch');
-  if (!stretchDays.size) return none('stretch');
+  if (!check) {
+    if (daysBetween(first, date) < MIN_HISTORY - 1) return none(stretchDays.size ? 'history' : 'stretch');
+    if (!stretchDays.size) return none('stretch');
+  }
   const perWeek = stretchDays.size / 4;
   const gym = recent.filter((w) => w.workout_type === 'gym');
   const cooled = gym.filter((w) => stretchDays.has(w.log_date)).length;
@@ -262,7 +268,8 @@ function mobilityAt(data, index, date) {
   const parts = [{ key: 'stretch', points: Math.min(1, perWeek / STRETCH_DAYS) * STRETCH_MAX, max: STRETCH_MAX, days: Math.round(perWeek * 10) / 10, goal: STRETCH_DAYS }];
   // No gym session in the window: the cool-down part doesn't apply.
   if (gym.length) parts.push({ key: 'cooldown', points: (cooled / gym.length) * COOLDOWN_MAX, max: COOLDOWN_MAX, done: cooled, of: gym.length });
-  return { value: scaled(parts), basis: { kind: 'mobility', parts }, missing: null };
+  if (check) parts.push({ key: 'check', points: check.share * CHECK_MAX, max: CHECK_MAX, date: check.date, weak: check.weak.map((x) => x.area) });
+  return { value: scaled(parts), basis: { kind: 'mobility', measured: Boolean(check), parts }, missing: null };
 }
 
 /** hardWeeksInARow (recovery.js) on the index: weeks in a row, ending last
@@ -376,7 +383,11 @@ export function scoreAt(key, data, date, training = null, entryOf = () => null) 
   if (then.value == null) return now;
   const floor = then.value - DECAY * Math.max(0, idle - IDLE_WEEKS + 1);
   if (floor <= 0 || (now.value != null && now.value >= floor)) return now;
-  return { value: floor, basis: { ...then.basis, held: { since: last, weeks: idle } }, missing: null };
+  const basis = { ...then.basis, held: { since: last, weeks: idle } };
+  // Whether Mobility is measured is about today: a check that has run out
+  // doesn't keep counting through a held value (ranks cap practice at B).
+  if (key === 'mobility') basis.measured = Boolean(now.basis?.measured);
+  return { value: floor, basis, missing: null };
 }
 
 /** The four scores on `date`: { strength, stamina, mobility, recovery }.

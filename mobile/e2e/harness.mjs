@@ -402,6 +402,8 @@ export const STATES = [
   { name: 'setup: holding commit', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'done', { hold: { ms: 1000, keep: true } }) },
   { name: 'setup: hold released early', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'done', { hold: { ms: 300 } }) },
   { name: 'light: plan ready', route: '/', data: (d) => lightTheme(freshInstall(d)), act: (p) => toSetupTest(p, 'done', { goal: 'lose' }) },
+  { name: 'fitness test: mobility check picked', route: '/stats/fitness-test', act: async (p) => { await btnNamed(p, en['ftest.start']).click(); await p.locator('#mobility-check').scrollIntoViewIfNeeded(); await p.getByRole('button', { name: 'Touched toes' }).click(); await p.getByRole('button', { name: 'Heels lift' }).click(); } },
+  { name: 'stats: mobility score measured', route: '/stats', data: (d) => ({ ...withScores(d), fitness_tests: [{ date: '2026-11-01', results: { toe_touch: { value: 1, move: 'Toe touch' }, deep_squat: { value: 2, move: 'Deep squat hold' }, shoulder_reach: { value: 0, move: 'Shoulder reach' } } }] }), act: async (p) => { await p.locator('[data-score="mobility"]').click(); await p.getByRole('dialog', { name: en['scores.sheetTitle'] }).waitFor(); } },
   { name: 'fitness test: level and plan', route: '/stats/fitness-test', data: strongTest, check: (p) => p.locator('[data-ftest="level"]').waitFor() },
   { name: 'light: fitness test level', route: '/stats/fitness-test', data: (d) => lightTheme(strongTest(d)), check: (p) => p.locator('[data-ftest="level"]').waitFor() },
   { name: 'stats: body measurements', route: '/stats/body/measurements' },

@@ -15,7 +15,7 @@
 // - drops fitness test rows without a date or a sensible number.
 import { seedExercises, defaultSettings } from './data.js';
 import { CURRENT_SCHEMA, migrate, NewerSchemaError, schemaOf, schemaReadable } from './migrate.js';
-import { cleanTests } from './fitnessTest.js';
+import { cleanTests, testItems } from './fitnessTest.js';
 import { cleanSet } from './sets.js';
 import { pantryList } from './pantry.js';
 
@@ -138,7 +138,7 @@ export function parseDataFile(text, content, { trusted = false } = {}) {
     cleaned.progress_photos = raw.progress_photos.filter((ph) => isObject(ph) && isPhotoFile(ph.file));
   }
   // Fitness test results (lib/fitnessTest.js): every row is checked.
-  if (raw.fitness_tests !== undefined) cleaned.fitness_tests = cleanTests(raw.fitness_tests, content.training?.fitness_test?.items);
+  if (raw.fitness_tests !== undefined) cleaned.fitness_tests = cleanTests(raw.fitness_tests, testItems(content.training?.fitness_test));
   if (version < 2) cleaned.plan_overrides = isObject(raw.plan_overrides) ? raw.plan_overrides : {};
   const current = migrate(cleaned, content);
   // V3: the six set fields are checked on every import. A wrong type, a
