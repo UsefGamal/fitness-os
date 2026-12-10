@@ -114,7 +114,7 @@ export function seriesChange(points) {
 /** The Stats tabs in order (UX-21). Overview holds the streak and
  * consistency; Body is there only while the weight module is on. */
 export function statsTabs(weightOn, questsOn = true) {
-  // Badges go with Quests (Settings > Modules: "Daily habits, points and badges").
+  // Badges go with Quests (Settings > Modules: "Daily habits, points, badges and the streak").
   return ['overview', 'muscles', 'strength', ...(weightOn ? ['body'] : []), ...(questsOn ? ['badges'] : [])];
 }
 
