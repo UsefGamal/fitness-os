@@ -93,11 +93,20 @@ export function watchReminders(content) {
   };
   let last = key(useData.getState().data);
   let timer = null;
-  const run = async () => {
-    planned = await planState();
-    return scheduleReminders(content, Boolean(useData.getState().data.settings?.notifications)).catch(() => {});
+  // One plan at a time: a resume and a data change can ask together, and
+  // two runs mixing their cancel and schedule steps could leave a stale
+  // reminder. `planned` is set only once a plan has landed, so a failed
+  // one is tried again at the next resume.
+  let queue = Promise.resolve();
+  const plan = async () => {
+    const state = await planState();
+    try {
+      await scheduleReminders(content, Boolean(useData.getState().data.settings?.notifications));
+      planned = state;
+    } catch { /* tried again at the next change or resume */ }
   };
-  replan = run;
+  const run = () => (queue = queue.then(plan));
+  replan = () => { clearTimeout(timer); return run(); };
   useData.subscribe((s) => {
     const k = key(s.data);
     if (k === last) return;

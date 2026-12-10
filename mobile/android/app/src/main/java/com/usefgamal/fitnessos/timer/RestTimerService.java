@@ -623,13 +623,20 @@ public class RestTimerService extends Service {
      * (Android 12+ can refuse a sticky restart in the background with
      * ForegroundServiceStartNotAllowedException): then the service stops
      * quietly instead of crashing the app, and the saved rest stays in the
-     * prefs for the next open to restore (red-team F2). Not run on a phone. */
+     * prefs for the next open to restore (red-team F2). This covers the
+     * sticky restart; a start through startForegroundService that fails
+     * here can still be ended by Android, which is rare. Not run on a phone. */
     private boolean startForegroundWith(Notification n) {
         int type = Build.VERSION.SDK_INT >= 34 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE : 0;
         try {
             ServiceCompat.startForeground(this, ID_RUNNING, n, type);
             return true;
         } catch (RuntimeException e) {
+            // In memory only (no save()): the next open's state() then
+            // restores the saved rest or set clock from the prefs.
+            endsAt = 0;
+            pausedLeft = 0;
+            setStartedAt = 0;
             handler.removeCallbacksAndMessages(null);
             releaseAwake();
             stopSelf();
