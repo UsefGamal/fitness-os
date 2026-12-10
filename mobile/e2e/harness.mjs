@@ -320,6 +320,7 @@ export const STATES = [
   { name: 'library: equipment filter', route: '/library', act: async (p) => { const s = p.getByRole('combobox', { name: 'Equipment' }); await s.waitFor(); await s.selectOption('dumbbell'); } },
   { name: 'exercise: chart top set, 3 months', route: '/library/1', act: async (p) => { await p.getByRole('button', { name: en['chart.m.top'], exact: true }).click(); await p.getByRole('button', { name: en['chart.r.3m'], exact: true }).click(); } },
   { name: 'library: search', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('press') },
+  { name: 'library: search by a short name', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('rdl') },
   // BeFit item 10: Swap by muscle (the chips work without the catalogue).
   {
     name: 'sheet: swap by muscle',

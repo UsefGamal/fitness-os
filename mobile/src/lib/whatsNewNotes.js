@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.118',
+    items: [
+      { icon: 'search', text: "Search finds moves by the names people use: RDL, OHP, push ups, pull-ups, curls, DB press." },
+    ],
+  },
+  {
     version: '1.1.114',
     items: [
       { icon: 'check', text: 'Importing a backup now skips sets and weigh-ins with impossible numbers.' },
