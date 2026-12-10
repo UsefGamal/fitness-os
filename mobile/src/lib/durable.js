@@ -100,7 +100,9 @@ export function sortSnapshots(names) {
 
 /** Which snapshot files to delete so only the newest `keep` remain. */
 export function snapshotsToPrune(names, keep = SNAPSHOT_KEEP) {
-  return sortSnapshots(names).slice(keep).map((s) => s.name);
+  // Data that could not be read is never pruned: it may be the newest copy
+  // (red-team 10). Only the person deletes it.
+  return sortSnapshots(names).filter((s) => s.reason !== 'unreadable').slice(keep).map((s) => s.name);
 }
 
 /** Take a snapshot of `text` and prune old ones. */

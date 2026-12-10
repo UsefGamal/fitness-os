@@ -4,7 +4,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 
-import { parseCopy, serialWriter, snapshotName } from '../lib/durable.js';
+import { parseCopy, serialWriter, SNAPSHOT_DIR, snapshotName } from '../lib/durable.js';
 import { alternateName } from '../lib/fileNames.js';
 import { privateFs } from './fs.js';
 
@@ -31,7 +31,12 @@ export const hasMirror = Boolean(privateFs);
 export async function readMirror() {
   if (!privateFs) return null;
   for (const path of [PATH, `${PATH}.tmp`]) {
-    const text = await privateFs.read(path);
+    let text;
+    try {
+      text = await privateFs.read(path);
+    } catch (err) {
+      throw Object.assign(err instanceof Error ? err : new Error(String(err)), { path });
+    }
     const data = parseCopy(text);
     if (data) return { text, data };
   }
@@ -42,16 +47,23 @@ export async function readMirror() {
  * could not be read", so the copy start-up uses can't be written over it
  * (red-team 10). If it can't be moved, no mirror write happens until the
  * app starts again. True when it was moved. */
-export async function setMirrorAside() {
+export async function setMirrorAside(path = PATH) {
   if (!privateFs) return true;
   try {
-    await privateFs.rename(PATH, snapshotName('unreadable'));
+    await privateFs.mkdir?.(SNAPSHOT_DIR);
+    await privateFs.rename(path, snapshotName('unreadable'));
     return true;
   } catch (err) {
     console.error('Could not move the unreadable data file aside', err);
     held = true;
     return false;
   }
+}
+
+/** No mirror write until the app starts again: the file is there but
+ * can't be read, and there is no other copy to move it aside for. */
+export function holdMirror() {
+  held = true;
 }
 
 /** Drop a write still waiting (Delete everything). */

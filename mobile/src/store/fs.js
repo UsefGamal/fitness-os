@@ -55,6 +55,8 @@ export const privateFs = import.meta.env.VITE_FAKE_FS ? fakeFs() : Capacitor.isN
         }
       },
       remove: (path) => Filesystem.deleteFile({ path, directory: D }).catch(() => {}),
+      // A rename into a folder needs the folder (setMirrorAside).
+      mkdir: (path) => Filesystem.mkdir({ path, directory: D, recursive: true }).catch(() => {}),
       async list(dir) {
         try {
           const { files } = await Filesystem.readdir({ path: dir, directory: D });
