@@ -9,6 +9,22 @@ export const WHATS_NEW = [
     items: [
       { icon: 'check', text: 'Deleted a weigh-in or a set in History by mistake? Tap Undo in the bar that shows for 7 seconds.' },
       { icon: 'check', text: 'Taking a move out of a Plan day or your own routine also gives you Undo.' },
+    version: '1.1.111',
+    items: [
+      { icon: 'meals', text: 'Meals is calmer: one card for calories and protein, then your meals as one list with a big tick.' },
+      { icon: 'book', text: 'Tap a meal to see what is in it, swap it, open the recipe, cook twice or add food.' },
+      { icon: 'plus', text: 'Snacks, drinks and supplements are one "Add something else" row at the end.' },
+      { icon: 'chart', text: 'The last 7 days of meals moved to Stats, and the simple Meals view is gone.' },
+      { icon: 'undo', text: 'Took off something you logged by mistake? Undo puts it back.' },
+    ],
+  },
+  {
+    version: '1.1.110',
+    items: [
+      { icon: 'share', text: 'Send backup: put a copy in your email, Drive or a chat with yourself, so it survives a lost phone.' },
+      { icon: 'info', text: 'The backup reminder now counts only copies that left the phone, and Settings says when the last one did.' },
+      { icon: 'check', text: 'If the phone won\'t save to Documents, Export backup opens the share sheet instead.' },
+      { icon: 'book', text: 'Help has a new answer: what to do if you lose your phone.' },
     ],
   },
   {

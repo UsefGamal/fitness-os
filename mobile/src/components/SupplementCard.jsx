@@ -7,10 +7,14 @@ import Icon from './Icon.jsx';
 /** Supplements for the day: one tap each. The list is the person's own;
  * Edit adds or removes names. Hidden until someone adds one (a small
  * "Add a supplement" link). */
-export default function SupplementCard({ data, update, date }) {
+export default function SupplementCard({ data, update, date, editing: editOn, onEditing, quiet = false }) {
   const list = supplementList(data);
   const taken = new Set(takenOn(data, date));
-  const [editing, setEditing] = useState(false);
+  const [own, setOwn] = useState(false);
+  // Meals opens the editor from its "Add something else" chooser (red-team 3b),
+  // so the page can hold the state; elsewhere the card keeps its own.
+  const editing = editOn ?? own;
+  const setEditing = onEditing ?? setOwn;
   const [name, setName] = useState('');
   const add = (e) => {
     e.preventDefault();
@@ -18,6 +22,7 @@ export default function SupplementCard({ data, update, date }) {
     setName('');
   };
   if (!list.length && !editing) {
+    if (quiet) return null;
     return <button type="button" className="btn ghost small add-food-btn" onClick={() => setEditing(true)}><Icon name="plus" /> {t('supp.addFirst')}</button>;
   }
   return (

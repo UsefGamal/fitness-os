@@ -66,7 +66,7 @@ const restWeek = (d) => ({ ...d, program: { ...d.program, blocks: d.program.bloc
 const fasting = (d) => ({ ...d, diet: { ...d.diet, ramadan: { from: '2026-11-01', to: '2026-11-29', iftar: '17:00', suhoor: '04:30' } } });
 const afterEid = (d) => ({ ...d, diet: { ...d.diet, ramadan: { from: '2026-10-05', to: '2026-11-03', iftar: '17:00', suhoor: '04:30' } } });
 // FIRST-1: set up two days ago, no workout finished, nothing backed up.
-const firstWeek = (d) => ({ ...d, setup: { ...(d.setup || {}), done_on: '2026-11-04' }, workouts: d.workouts.filter((w) => !w.finished_at), settings: { ...d.settings, last_backup_at: null, auto_backup: undefined, first_week: undefined, tour: { done_on: '2026-11-04' } } });
+const firstWeek = (d) => ({ ...d, setup: { ...(d.setup || {}), done_on: '2026-11-04' }, workouts: d.workouts.filter((w) => !w.finished_at), settings: { ...d.settings, last_backup_at: null, last_sent_at: null, auto_backup: undefined, first_week: undefined, tour: { done_on: '2026-11-04' } } });
 // UIUX-2: the biggest text size.
 const bigText = (d) => ({ ...d, settings: { ...d.settings, text_size: 130 } });
 // UIUX-4: gym mode switched on.
@@ -104,6 +104,14 @@ const withExtras = (d) => ({
   food_extras: [{ id: 1, log_date: '2026-11-06', meal_slot: 'lunch', name: 'Greek yoghurt', kcal: 150, protein: 15 }, { id: 2, log_date: '2026-11-06', meal_slot: 'extra', name: 'Protein shake', kcal: 160, protein: 30 }],
 });
 const lightTheme = (d) => ({ ...d, settings: { ...d.settings, theme: 'light' } });
+// Lunch cooked twice today, then something else eaten instead (red-team 3b).
+const cookedThenOther = (d) => ({
+  ...d,
+  meal_logs: [...(d.meal_logs || []).filter((m) => !(m.meal_slot === 'lunch' && ['2026-11-06', '2026-11-07'].includes(m.log_date))),
+    { id: 9902, log_date: '2026-11-06', meal_slot: 'lunch', completed: true, option_key: null, drink_key: null, custom: { name: 'Koshari from the shop', kcal: 700, protein: 22 }, eaten: null },
+    { id: 9903, log_date: '2026-11-07', meal_slot: 'lunch', completed: false, option_key: 'leftover', drink_key: null }],
+  leftovers: [{ from: '2026-11-06', to: '2026-11-07', slot: 'lunch', option: { name: 'Chicken and rice', kcal: 600, protein: 50, carbs: 60, fat: 15, fiber: 5, items: ['grilled_chicken_breast_200g', 'white_rice_150g'] } }],
+});
 // A fresh phone, so setup shows (lib/setup.js needsSetup).
 const freshInstall = (d) => ({ ...d, setup: undefined, profile: undefined, goals: [], workouts: [], body_logs: [] });
 /** Walk setup up to the fitness test offer (lib/fitnessLevel.js), with a
@@ -202,10 +210,12 @@ const squatSets = (wid, kg) => [1, 2, 3].map((n) => ({ id: wid * 10 + n, exercis
 const squatDay = (id, date, kg) => ({ id, log_date: date, workout_type: 'gym', duration_min: 50, notes: 'Lower', session_rpe: 7, is_deload: false, pain_note: null, result: null, session_key: null, started_at: Date.parse(`${date}T07:00:00Z`), finished_at: Date.parse(`${date}T07:50:00Z`), checklist_items: [], sets: squatSets(id, kg) });
 const squatDays = (d) => ({ ...d, workouts: [...d.workouts, squatDay(9100, '2026-10-20', 100), squatDay(9101, '2026-10-26', 100), squatDay(9102, '2026-11-06', 115)] });
 const trainedFriday = (d) => ({ ...d, workouts: [...d.workouts, { ...d.workouts[0], id: 9999, log_date: '2026-11-06', started_at: null, finished_at: '2026-11-06T08:00:00', sets: [] }] });
-const toFullMeals = async (page) => {
-  const full = btnNamed(page, en['mealsSimple.toPlan']);
-  if (await full.count()) await full.click();
-};
+// Meals list (red-team 3b): each meal is a row; its sheet holds the actions.
+const openMeal = async (page, n = 0) => { await page.locator('.mrow-open[aria-haspopup="dialog"]:not(.mrow-add)').nth(n).click(); await page.locator('.msheet-acts').waitFor(); };
+const mealAction = async (page, name, n = 0) => { await openMeal(page, n); await page.locator('.msheet-act', { hasText: name }).click(); };
+const addElse = async (page, name) => { await page.locator('.mrow-add').click(); if (name) await page.locator('.msheet-act', { hasText: name }).click(); };
+const noKcal = async (p) => { const text = await p.locator('#root').innerText(); if (/\d\s*kcal/.test(text)) throw new Error(`kcal shown while hidden: ${text.match(/.{0,30}\d\s*kcal.{0,10}/)[0]}`); };
+const kcalOff = (d) => ({ ...gated(d), safety: { ...gated(d).safety, hide_kcal: true } });
 
 /** Three picked habits (lib/habits.js): mobility ticked most days, a walk missed yesterday. */
 const withHabits = (d) => ({
@@ -264,19 +274,31 @@ const startSession = async (p) => {
  * screen opens it today). */
 export const STATES = [
   { name: 'sheet: weigh-in', route: '/', act: (p) => btnNamed(p, new RegExp(`${en['home.weightLog']}|${en['home.weightFirst']}`)).first().click() },
-  { name: 'meals: extra foods', route: '/meals', data: withExtras, act: (p) => toFullMeals(p) },
-  { name: 'sheet: add food', route: '/meals', data: withExtras, act: async (p) => { await toFullMeals(p); await p.getByRole('button', { name: 'Add food to Extra' }).click(); } },
-  { name: 'sheet: same as yesterday', route: '/meals', data: withExtras, act: async (p) => { await toFullMeals(p); await btnNamed(p, en['repeat.open']).first().click(); } },
-  { name: 'meals: cooked twice', route: '/meals', act: async (p) => { await toFullMeals(p); await btnNamed(p, en['cook.open']).first().click(); await p.getByText(en['cook.undo'], { exact: true }).first().waitFor(); } },
-  { name: 'meals: leftover day', route: '/meals', act: async (p) => { await toFullMeals(p); await btnNamed(p, en['cook.open']).first().click(); await p.getByRole('button', { name: en['meals.nextDay'] }).click(); await p.getByText(/^Leftovers from/).first().waitFor(); } },
-  { name: 'meals: supplements', route: '/meals', data: (d) => ({ ...d, supplements: { list: ['Creatine 5 g', 'Vitamin D', 'Fish oil'], days: { '2026-11-06': ['Creatine 5 g'] } } }), act: async (p) => { await toFullMeals(p); await p.getByRole('button', { name: /Vitamin D/ }).scrollIntoViewIfNeeded(); } },
-  { name: 'meals: supplements edit', route: '/meals', data: (d) => ({ ...d, supplements: { list: ['Creatine 5 g', 'Vitamin D'], days: {} } }), act: async (p) => { await toFullMeals(p); await btnNamed(p, en['supp.edit']).click(); } },
-  { name: 'sheet: food found by barcode', route: '/meals', data: (d) => ({ ...d, my_foods: (d.my_foods || []).map((f, i) => (i === 0 ? { ...f, barcode: '6221234567891' } : f)) }), act: async (p) => { await toFullMeals(p); await btnNamed(p, en['other.open']).first().click(); await p.getByRole('textbox', { name: en['barcode.label'] }).fill('6221234567891'); await p.getByText(/^Found: /).waitFor(); } },
-  { name: 'sheet: ate something else', route: '/meals', act: async (p) => { await toFullMeals(p); await btnNamed(p, en['other.open']).first().click(); } },
+  { name: 'meals: extra foods', route: '/meals', data: withExtras, act: (p) => p.getByText('+ Protein shake').scrollIntoViewIfNeeded() },
+  { name: 'sheet: add something else', route: '/meals', data: withExtras, act: (p) => addElse(p), check: (p) => p.locator('.msheet-act', { hasText: en['repeat.open'] }).waitFor() },
+  { name: 'sheet: add food', route: '/meals', data: withExtras, act: (p) => addElse(p, en['add.food']) },
+  { name: 'sheet: add food to a meal', route: '/meals', data: withExtras, act: (p) => mealAction(p, en['extra.add'], 2) },
+  { name: 'sheet: same as yesterday', route: '/meals', data: withExtras, act: (p) => addElse(p, en['repeat.open']) },
+  { name: 'sheet: meal', route: '/meals', act: (p) => openMeal(p, 2), check: (p) => p.locator('.msheet-swap').waitFor() },
+  { name: 'light: sheet: meal', route: '/meals', data: lightTheme, act: (p) => openMeal(p, 2), check: (p) => p.locator('.msheet-swap').waitFor() },
+  { name: 'meals: ticked row', route: '/meals', act: async (p) => { await p.getByRole('button', { name: 'Breakfast eaten' }).click(); await p.locator('.mrow .check.on').first().waitFor(); } },
+  { name: 'meals: cooked twice', route: '/meals', act: async (p) => { await mealAction(p, en['cook.open'], 2); await p.getByText(/^Cooking twice/).first().waitFor(); } },
+  { name: 'sheet: meal cooked twice', route: '/meals', act: async (p) => { await mealAction(p, en['cook.open'], 2); await p.getByText(/^Cooking twice/).first().waitFor(); await openMeal(p, 2); }, check: (p) => p.locator('.msheet-act', { hasText: en['cook.undoRow'] }).waitFor() },
+  { name: 'meals: leftover day', route: '/meals', act: async (p) => { await mealAction(p, en['cook.open'], 2); await p.getByRole('button', { name: en['meals.nextDay'] }).click(); await p.getByText(/^Leftovers from/).first().waitFor(); } },
+  { name: 'meals: supplements', route: '/meals', data: (d) => ({ ...d, supplements: { list: ['Creatine 5 g', 'Vitamin D', 'Fish oil'], days: { '2026-11-06': ['Creatine 5 g'] } } }), act: async (p) => { await p.getByRole('button', { name: /Vitamin D/ }).scrollIntoViewIfNeeded(); } },
+  { name: 'meals: supplements edit', route: '/meals', data: (d) => ({ ...d, supplements: { list: ['Creatine 5 g', 'Vitamin D'], days: {} } }), act: async (p) => { await btnNamed(p, en['supp.edit']).click(); } },
+  { name: 'meals: first supplement from the chooser', route: '/meals', act: async (p) => { await addElse(p, en['add.supplement']); await p.getByRole('textbox', { name: en['supp.name'] }).waitFor(); } },
+  { name: 'sheet: food found by barcode', route: '/meals', data: (d) => ({ ...d, my_foods: (d.my_foods || []).map((f, i) => (i === 0 ? { ...f, barcode: '6221234567891' } : f)) }), act: async (p) => { await mealAction(p, en['other.open']); await p.getByRole('textbox', { name: en['barcode.label'] }).fill('6221234567891'); await p.getByText(/^Found: /).waitFor(); } },
+  { name: 'sheet: ate something else', route: '/meals', act: (p) => mealAction(p, en['other.open']) },
+  { name: 'sheet: something else eaten, cooked twice', route: '/meals', data: cookedThenOther, act: (p) => openMeal(p, 2), check: async (p) => { await p.locator('.msheet-act', { hasText: en['cook.undoRow'] }).waitFor(); await p.locator('.msheet-act', { hasText: en['meals.changeOther'] }).waitFor(); } },
+  { name: 'meals: undo something else', route: '/meals', data: cookedThenOther, act: async (p) => { await p.addStyleTag({ content: '.toast.undo-toast{display:flex!important}' }); await p.getByRole('button', { name: 'Lunch eaten' }).click(); }, check: (p) => p.locator('.undo-toast .undo').waitFor() },
+  { name: 'stats: meals last 7 days', route: '/stats', check: (p) => p.getByText(en['mweek.title']).waitFor() },
   { name: "sheet: what's new", route: '/settings/about', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['whatsNew.title']}`) }).first().click() },
   { name: 'settings: search', route: '/settings', act: async (p) => { await p.getByRole('button', { name: en['settings.search'] }).click(); await p.getByRole('searchbox').fill('rest'); } },
   { name: 'settings: training all open', route: '/settings/training', act: async (p) => { for (const k of ['set.equipExp', 'set.soundsVib', 'set.advanced']) await p.getByRole('button', { name: en[k] }).click(); } },
   { name: 'sheet: rest time', route: '/settings/training', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['set.restBig']}`) }).click() },
+  // Q175: after Export backup, the offer to send a copy off the phone.
+  { name: 'settings: send backup offer', route: '/settings/data', act: async (p) => { await p.getByRole('button', { name: /^Export backup/ }).click(); await p.getByRole('button', { name: en['send.notNow'] }).waitFor(); } },
   { name: 'sheet: export CSV', route: '/settings/data', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['set.exportCsv']}`) }).click() },
   // The guided tour walks every page (29 Nov): replay it from Help, then
   // Next until the stop on that page is lit.
@@ -648,6 +670,22 @@ export const STATES = [
     route: '/settings/help',
     act: async (p) => { await p.getByText(en['help.update.q']).click(); await p.getByText(en['help.update.a']).waitFor({ timeout: 5000 }); },
   },
+  // Q175: the new answer, on its own.
+  {
+    name: 'help: lost phone answer',
+    route: '/settings/help',
+    act: async (p) => { await p.getByText(en['help.lost.q']).click(); await p.getByText(en['help.lost.a']).waitFor({ timeout: 5000 }); },
+  },
+  // Q175: Export a backup first says what happened inside the sheet.
+  {
+    name: 'sheet: delete everything, exported',
+    route: '/settings/privacy',
+    act: async (p) => {
+      await btnNamed(p, new RegExp(`^${en['wipe.title']}`)).click();
+      await btnNamed(p, en['wipe.export']).click();
+      await p.getByText(en['send.offerDownloaded']).waitFor({ timeout: 5000 });
+    },
+  },
   {
     name: 'sheet: delete everything',
     route: '/settings/privacy',
@@ -668,8 +706,8 @@ export const STATES = [
   { name: 'light: Workout', route: '/workout', data: lightTheme },
   { name: 'light: Meals', route: '/meals', data: lightTheme },
   // Logic test A5 (3 Dec 2026): a passed goal date uses the safe pace, and Meals asks for a new date.
-  { name: 'meals: goal date passed', route: '/meals', data: (d) => ({ ...d, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, target_date: '2026-10-01' })) }), act: (p) => toFullMeals(p), check: (p) => p.getByText(en['meals.datePassed']).waitFor() },
-  { name: 'light: meals goal date passed', route: '/meals', data: (d) => lightTheme({ ...d, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, target_date: '2026-10-01' })) }), act: (p) => toFullMeals(p), check: (p) => p.getByText(en['meals.datePassed']).waitFor() },
+  { name: 'meals: goal date passed', route: '/meals', data: (d) => ({ ...d, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, target_date: '2026-10-01' })) }), check: (p) => p.getByText(en['meals.datePassed']).waitFor() },
+  { name: 'light: meals goal date passed', route: '/meals', data: (d) => lightTheme({ ...d, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, target_date: '2026-10-01' })) }), check: (p) => p.getByText(en['meals.datePassed']).waitFor() },
   { name: 'light: Stats', route: '/stats', data: lightTheme },
   { name: 'light: Settings', route: '/settings/modules', data: lightTheme },
   { name: 'light: History', route: '/history', data: lightTheme },
@@ -686,7 +724,9 @@ export const STATES = [
   { name: 'time varies on Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, times: { ...d.settings?.times, session_varies: true } } }) },
   { name: 'time varies: settings', route: '/settings/times', data: (d) => ({ ...d, settings: { ...d.settings, times: { ...d.settings?.times, session_varies: true } } }), check: (p) => p.getByText(en['times.varies']).first().waitFor() },
   { name: 'ramadan: Home', route: '/', data: fasting, check: (p) => p.getByText(en['ramadan.chip']).first().waitFor() },
-  { name: 'ramadan: Meals', route: '/meals', data: fasting, act: (p) => toFullMeals(p), check: (p) => p.getByText(en['ramadan.meal.breakfast']).first().waitFor() },
+  { name: 'ramadan: Meals', route: '/meals', data: fasting, check: (p) => p.getByText(en['ramadan.meal.breakfast']).first().waitFor() },
+  { name: 'ramadan: meal sheet', route: '/meals', data: fasting, act: (p) => openMeal(p, 0), check: (p) => p.getByRole('dialog').getByText(new RegExp(`^${en['ramadan.meal.breakfast']} · `)).waitFor() },
+  { name: 'light: ramadan Meals', route: '/meals', data: (d) => lightTheme(fasting(d)), check: (p) => p.getByText(en['ramadan.meal.breakfast']).first().waitFor() },
   { name: 'ramadan: settings', route: '/settings/times', data: fasting, check: (p) => p.getByText(en['ramadan.from']).first().waitFor() },
   { name: 'after Eid on Home', route: '/', data: afterEid, check: (p) => p.getByText(en['ramadan.afterChip']).first().waitFor() },
   { name: 'safety limits on: Meals', route: '/meals', data: gated },
@@ -695,9 +735,10 @@ export const STATES = [
     name: 'calories hidden: full plan',
     route: '/meals',
     data: (d) => ({ ...gated(d), safety: { ...gated(d).safety, hide_kcal: true } }),
-    act: toFullMeals,
-    check: async (p) => { const text = await p.locator('#root').innerText(); if (/\d\s*kcal/.test(text)) throw new Error(`kcal shown while hidden: ${text.match(/.{0,30}\d\s*kcal.{0,10}/)[0]}`); },
+    check: noKcal,
   },
+  { name: 'calories hidden: meal sheet', route: '/meals', data: kcalOff, act: (p) => openMeal(p, 2), check: noKcal },
+  { name: 'calories hidden: extras', route: '/meals', data: (d) => withExtras(kcalOff(d)), check: noKcal },
   // Audit F5: Profile follows the same rule: protein, no kcal, BMR or deficit.
   {
     name: 'profile: calories hidden',
@@ -727,19 +768,20 @@ export const STATES = [
   { name: 'gym mode: last time under each set', route: '/workout', data: (d) => gymOn(doneBefore(d)), act: startSession },
   { name: 'gym mode: logging a set', route: '/workout', data: gymOn, act: startSession, check: async (p) => { if (await p.locator('.tabbar').isVisible()) throw new Error('tab bar still shown in gym mode'); } },
   { name: 'goal reached on Home', route: '/', data: goalReached, check: (p) => p.getByText(en['maint.title']).waitFor() },
-  { name: 'maintenance week on Meals', route: '/meals', data: maintaining, act: toFullMeals },
+  { name: 'maintenance week on Meals', route: '/meals', data: maintaining },
   // UX compare: staples always at home leave the list (lib/pantry.js).
   { name: 'shopping: marking staples', route: '/shopping', act: async (p) => { await p.getByRole('button', { name: en['shop.staples'] }).click(); await p.locator('.list .list-row').first().click(); await p.locator('.list .list-row[aria-pressed="true"]').first().waitFor(); } },
   { name: 'shopping: staples at home', route: '/shopping', act: async (p) => { await p.getByRole('button', { name: en['shop.staples'] }).click(); await p.locator('.list .list-row').first().click(); await p.getByRole('button', { name: en['shop.staplesDone'] }).click(); await p.getByText(en['shop.atHome']).waitFor(); } },
   { name: 'target check on Home', route: '/', data: flatWeeks, check: (p) => p.getByText(en['tcheck.title']).waitFor() },
   { name: 'target check: eat more', route: '/', data: fastWeeks, check: (p) => p.getByText(en['tcheck.titleUp']).waitFor() },
-  { name: 'adjusted target on Meals', route: '/meals', data: adjusted, act: toFullMeals, check: (p) => p.getByRole('button', { name: en['tcheck.undo'] }).waitFor() },
+  { name: 'adjusted target on Meals', route: '/meals', data: adjusted, check: (p) => p.getByRole('button', { name: en['tcheck.undo'] }).waitFor() },
   // UIUX-2: the app's own 130% text size (Settings > Look).
   { name: 'text 130%: Home', route: '/', data: bigText },
   { name: 'text 130%: Workout', route: '/workout', data: bigText },
   // FEEL-1: the set table's tick stays a 44 px target at 360 px and 130% text.
   { name: 'text 130%: logging a set', route: '/workout', data: bigText, act: startSession, floor: { sel: '.set-next .st-tick, .step-btn, .step-val', min: 44 } },
-  { name: 'text 130%: Meals', route: '/meals', data: bigText, act: toFullMeals },
+  { name: 'text 130%: Meals', route: '/meals', data: bigText },
+  { name: 'text 130%: meal sheet', route: '/meals', data: bigText, act: (p) => openMeal(p, 2) },
 ];
 
 /** Interactive elements under 44 x 44, measured in the page. Inline links

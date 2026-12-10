@@ -32,6 +32,21 @@ test('setting the passphrase writes an encrypted file and proves it with the pas
   assert.ok(localStorage.getItem(KEYS), 'the key is kept');
 });
 
+test('Send backup (Q175): encrypted with the passphrase once it is set; plain with no key', async () => {
+  const data = useData.getState().data;
+  const sent = await AB.sendableBackup(data);
+  assert.equal(sent.encrypted, true);
+  assert.ok(!sent.text.includes('log_date'), 'no health data in the clear');
+  const back = JSON.parse(await AB.unlockBackup(sent.text, PASS));
+  assert.equal(back.workouts.length, data.workouts.length, 'the passphrase alone opens it');
+  const saved = localStorage.getItem(KEYS);
+  localStorage.removeItem(KEYS);
+  const plain = await AB.sendableBackup(data);
+  assert.equal(plain.encrypted, false);
+  assert.equal(JSON.parse(plain.text).workouts.length, data.workouts.length);
+  localStorage.setItem(KEYS, saved);
+});
+
 test('unlock: plain passes through, this phone opens its own file, a new phone needs the passphrase', async () => {
   assert.equal(await AB.unlockBackup('{"plain":1}'), '{"plain":1}');
   const text = await AB.readNewestBackup();
