@@ -19,3 +19,11 @@ test('Start marks sessions done this week; the rest are not done yet (S-JRN-6)',
   assert.deepEqual([...doneThisWeek({ ...data, profile: { week_start: 'mon' } }, '2026-11-10')], []);
   assert.equal(doneThisWeek({}, '2026-11-10').size, 0);
 });
+
+test('a session planned twice a week is done after the second (5x5)', () => {
+  const schedule = [{ session: 'five_a' }, { session: 'rest' }, { session: 'five_b' }, { session: 'rest' }, { session: 'five_a' }, { session: 'rest' }, { session: 'rest' }];
+  const one = { settings: {}, workouts: [w(1, '2026-11-08', 'five_a')] };
+  assert.equal(doneThisWeek(one, '2026-11-10', schedule).has('five_a'), false);
+  const two = { settings: {}, workouts: [w(1, '2026-11-08', 'five_a'), w(2, '2026-11-10', 'five_a')] };
+  assert.equal(doneThisWeek(two, '2026-11-10', schedule).has('five_a'), true);
+});

@@ -215,12 +215,13 @@ function Picker({ onPick }) {
   const data = useData((s) => s.data);
   const today = useToday();
   // S-JRN-6: which of the plan's sessions are done this week.
-  const done = doneThisWeek(data, today);
+  const plan = activePlan(data, content);
+  const done = doneThisWeek(data, today, plan.trainer_plan?.schedule);
   return (
     <>
-      <div className="section-label">Pick a session</div>
+      <div className="section-label">{t('start.pick')}</div>
       <div className="list" data-tour="start-pick">
-        {activePlan(data, content).program.map((d) => (
+        {plan.program.map((d) => (
           <button key={d.key} type="button" className="list-row" onClick={() => onPick(d.key)}>
             <div className="grow"><div>{d.label}</div>{d.focus ? <div className="meta">{d.focus}</div> : null}<div className="meta">{t(done.has(d.key) ? 'start.doneWeek' : 'start.notDone')}</div></div>
             {done.has(d.key) ? <Icon name="check" className="icon tone-accent" /> : <Icon name="chev" className="icon chev" />}
