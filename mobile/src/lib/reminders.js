@@ -97,3 +97,12 @@ export const NOTIFY_COLOR = '#30d158';
 export function toNotifications(planned, channel) {
   return planned.map((r) => ({ id: r.id, title: r.title, body: r.body, channelId: channel, smallIcon: NOTIFY_ICON, iconColor: NOTIFY_COLOR, extra: { route: r.route }, schedule: { at: r.at, allowWhileIdle: true } }));
 }
+
+/** Should reminders be planned again when the app comes back to the
+ * front (red-team F1 and Q68)? Yes when the day, the time zone or the
+ * exact-alarm switch changed since the last plan, or it is over 6 hours
+ * old. `prev` null: never planned. */
+export function replanOnResume(prev, now) {
+  if (!prev) return true;
+  return prev.day !== now.day || prev.tz !== now.tz || prev.exact !== now.exact || now.at - prev.at > 6 * 60 * 60 * 1000;
+}

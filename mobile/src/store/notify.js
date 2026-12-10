@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
 import { todayISO } from '../lib/dates.js';
-import { doneFrom, plannedReminders, toNotifications } from '../lib/reminders.js';
+import { doneFrom, plannedReminders, replanOnResume, toNotifications } from '../lib/reminders.js';
 import { reminderRoute } from '../lib/routes.js';
 import { activePlan } from '../lib/plan.js';
 import { dropFastingReminders, effectiveTimes } from '../lib/ramadan.js';
@@ -63,6 +63,24 @@ export function openFromReminders() {
  * sessions, 8 PM plan) or what is logged today change, and once per start
  * (P14-12). */
 let watching = false;
+let planned = null; // planState() when reminders were last planned
+let replan = null;
+
+/** What decides whether a plan is still right: the day, the time zone
+ * and whether Android allows exact alarms. */
+async function planState() {
+  const exact = await LocalNotifications.checkExactNotificationSetting().catch(() => null);
+  return { day: todayISO(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, exact: exact ? exact.exact_alarm === 'granted' : null, at: Date.now() };
+}
+
+/** The app is back in front: plan reminders again if the day, the time
+ * zone or the exact-alarm switch changed (exact alarms just allowed in
+ * Settings, a flight), so they ring on time (red-team F1, Q68). */
+export async function replanIfNeeded() {
+  if (!replan) return;
+  if (replanOnResume(planned, await planState())) await replan();
+}
+
 export function watchReminders(content) {
   if (!native() || watching) return;
   watching = true;
@@ -75,7 +93,20 @@ export function watchReminders(content) {
   };
   let last = key(useData.getState().data);
   let timer = null;
-  const run = () => scheduleReminders(content, Boolean(useData.getState().data.settings?.notifications)).catch(() => {});
+  // One plan at a time: a resume and a data change can ask together, and
+  // two runs mixing their cancel and schedule steps could leave a stale
+  // reminder. `planned` is set only once a plan has landed, so a failed
+  // one is tried again at the next resume.
+  let queue = Promise.resolve();
+  const plan = async () => {
+    const state = await planState();
+    try {
+      await scheduleReminders(content, Boolean(useData.getState().data.settings?.notifications));
+      planned = state;
+    } catch { /* tried again at the next change or resume */ }
+  };
+  const run = () => (queue = queue.then(plan));
+  replan = () => { clearTimeout(timer); return run(); };
   useData.subscribe((s) => {
     const k = key(s.data);
     if (k === last) return;

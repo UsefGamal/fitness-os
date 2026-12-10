@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.119',
+    items: [
+      { icon: 'bell', text: "Reminders are re-planned when you reopen the app after a flight or allowing exact alarms." },
+      { icon: 'timer', text: "The rest timer in the shade uses less battery and can't crash in the background." },
+    ],
+  },
+  {
     version: '1.1.118',
     items: [
       { icon: 'search', text: "Search finds moves by the names people use: RDL, OHP, push ups, pull-ups, curls, DB press." },

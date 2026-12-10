@@ -166,3 +166,14 @@ test('bedFor: lights out 8.5 h before the session, across midnight', async () =>
   assert.equal(bedFor('05:00'), '20:30');
   assert.equal(bedFor('11:30'), '03:00');
 });
+
+test('red-team F1: reminders are planned again on resume when it matters', async () => {
+  const { replanOnResume } = await import('./reminders.js');
+  const base = { day: '2026-12-10', tz: 'Africa/Cairo', exact: false, at: 0 };
+  assert.equal(replanOnResume(null, base), true, 'never planned');
+  assert.equal(replanOnResume(base, { ...base, at: 60000 }), false, 'a minute later, nothing changed');
+  assert.equal(replanOnResume(base, { ...base, exact: true, at: 60000 }), true, 'exact alarms just allowed');
+  assert.equal(replanOnResume(base, { ...base, tz: 'Europe/London', at: 60000 }), true, 'after a flight');
+  assert.equal(replanOnResume(base, { ...base, day: '2026-12-11', at: 60000 }), true, 'a new day');
+  assert.equal(replanOnResume(base, { ...base, at: 7 * 3600000 }), true, 'over 6 hours');
+});

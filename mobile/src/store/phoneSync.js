@@ -10,7 +10,7 @@ import { clearHealthDeletes, healthRecordId, healthWorkouts, mergeWeighIns, pend
 import { timesOf } from '../lib/times.js';
 import { widgetDays } from '../lib/widget.js';
 import { applyWidgetWater, waterWidgetSnapshot } from '../lib/widgetWater.js';
-import { openFromReminders, watchReminders } from './notify.js';
+import { openFromReminders, replanIfNeeded, watchReminders } from './notify.js';
 import { Health, isNative, Widget } from './native.js';
 import { content, flushSave, useData } from './useData.js';
 import { useTimer } from './useTimer.js';
@@ -149,6 +149,7 @@ export function startPhoneSync() {
     useTimer.getState().sync();
     takeCardAction();
     syncHealth().catch(() => {});
+    replanIfNeeded().catch(() => {});
   });
   App.addListener('appUrlOpen', ({ url }) => openDeepLink(url));
   App.getLaunchUrl().then((r) => openDeepLink(r?.url)).catch(() => {});
