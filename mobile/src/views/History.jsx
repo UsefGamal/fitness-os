@@ -22,6 +22,8 @@ import { MUSCLE } from '../lib/muscles.js';
 import { activePlan } from '../lib/plan.js';
 import { againPath } from '../lib/doAgain.js';
 import { nextSessionAfter } from '../lib/schedule.js';
+import { restoreSet } from '../lib/training.js';
+import { offerUndo } from '../store/undo.js';
 import { content, useData } from '../store/useData.js';
 
 function SetEditor({ set, onSave, onCancel, onDelete }) {
@@ -184,7 +186,7 @@ export default function History() {
           <strong>{g.name}</strong>
           <div style={{ marginTop: 6 }}>
             {g.sets.map((s) => (editing === s.id ? (
-              <SetEditor key={s.id} set={s} onCancel={() => setEditing(null)} onSave={(changes) => { update((d) => D.updateSet(d, w.id, s.id, changes)); setEditing(null); }} onDelete={() => { update((d) => D.deleteSet(d, w.id, s.id)); setEditing(null); }} />
+              <SetEditor key={s.id} set={s} onCancel={() => setEditing(null)} onSave={(changes) => { update((d) => D.updateSet(d, w.id, s.id, changes)); setEditing(null); }} onDelete={() => { update((d) => D.deleteSet(d, w.id, s.id)); setEditing(null); offerUndo(t('undo.set', { n: s.set_number, name: data.exercises.find((e) => e.id === s.exercise_id)?.name || t('undo.exercise') }), (d) => restoreSet(d, w.id, s)); }} />
             ) : (
               <div key={s.id} className="set-row">
                 <span className="set-n done">{s.set_number}</span>

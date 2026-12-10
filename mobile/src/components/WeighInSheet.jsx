@@ -5,6 +5,7 @@ import * as D from '../lib/data.js';
 import { formatDate } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import { feedback } from '../store/feedback.js';
+import { offerUndo } from '../store/undo.js';
 import Icon from './Icon.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 import Stepper from './Stepper.jsx';
@@ -34,6 +35,7 @@ function Form({ data, update, today, entry, measures }) {
   };
   const remove = () => {
     update((d) => D.deleteBody(d, entry.id));
+    offerUndo(t('undo.weighIn', { date: formatDate(entry.log_date) }), (d) => D.restoreBody(d, entry));
     close();
   };
   return (

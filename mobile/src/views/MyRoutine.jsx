@@ -13,6 +13,7 @@ import { dayGroups } from '../lib/insights.js';
 import { isAdvanced, swapOptions } from '../lib/levels.js';
 import { musclesIn } from '../lib/muscles.js';
 import * as M from '../lib/myRoutine.js';
+import { offerUndo } from '../store/undo.js';
 import { pairedWithNext } from '../lib/superset.js';
 import { activePlan } from '../lib/plan.js';
 import { trainingSettings } from '../lib/training.js';
@@ -133,7 +134,7 @@ function Editor({ sessionKey }) {
               <button type="button" className="btn ghost small" style={{ width: 'auto' }} aria-label={t('my.swapAria', { name: x.name })} onClick={() => setSwapping(i)}>{t('my.swap')}</button>
               <button type="button" className="icon-btn" aria-label={t('my.up', { name: x.name })} disabled={i === 0} onClick={() => update((d) => M.moveExercise(d, sessionKey, i, -1))}><span style={{ display: 'inline-flex', transform: 'rotate(90deg)' }}><Icon name="back" /></span></button>
               <button type="button" className="icon-btn" aria-label={t('my.down', { name: x.name })} disabled={i === session.exercises.length - 1} onClick={() => update((d) => M.moveExercise(d, sessionKey, i, 1))}><span style={{ display: 'inline-flex', transform: 'rotate(-90deg)' }}><Icon name="back" /></span></button>
-              <button type="button" className="icon-btn" aria-label={t('my.remove', { name: x.name })} onClick={() => update((d) => M.removeExercise(d, sessionKey, i))}><Icon name="trash" /></button>
+              <button type="button" className="icon-btn" aria-label={t('my.remove', { name: x.name })} onClick={() => { const before = session.exercises; update((d) => M.removeExercise(d, sessionKey, i)); offerUndo(t('undo.removed', { name: x.name }), (d) => M.putBackExercises(d, sessionKey, before)); }}><Icon name="trash" /></button>
             </div>
             <div className="row" style={{ gap: 10, alignItems: 'flex-end' }}>
               <div style={{ flex: 2, minWidth: 0 }}><Stepper label={t('my.sets')} value={x.sets} min={1} max={10} onChange={(v) => edit(i, { sets: v })} /></div>

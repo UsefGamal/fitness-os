@@ -58,3 +58,13 @@ test('a plank swapped or added in is timed in seconds, so it logs seconds', () =
   d = P.addExercise(fresh(), 'push', T, 'Wall Sit');
   assert.equal(P.effectiveDay('push', T, d).exercises.at(-1).reps, '30-45s');
 });
+
+test('Undo after a remove puts the day back, edited or not', () => {
+  const plain = fresh();
+  const back = P.putBackDay(P.removeExercise(plain, 'lower', T, 0), 'lower', P.dayEdit(plain, 'lower'));
+  assert.equal(P.isEdited('lower', back), false, 'an unedited day is the plan again, not a copy of it');
+  assert.deepEqual(P.effectiveDay('lower', T, back).exercises, P.effectiveDay('lower', T, plain).exercises);
+  const edited = P.editExercise(plain, 'lower', T, 0, { sets: 5 });
+  const again = P.putBackDay(P.removeExercise(edited, 'lower', T, 1), 'lower', P.dayEdit(edited, 'lower'));
+  assert.deepEqual(P.effectiveDay('lower', T, again).exercises, P.effectiveDay('lower', T, edited).exercises);
+});

@@ -163,3 +163,12 @@ test('supersets in my own session and in an edited plan day', () => {
   const back = P.effectiveDay(day, T0, P.unpairExercise(paired, day, T0, 0)).exercises;
   assert.ok(!back[0].pair);
 });
+
+test('Undo after a remove puts the list back, pairs included', () => {
+  let { data, key } = M.createSession(fresh(), 'Mine');
+  for (const name of ['A', 'B', 'C']) data = M.addExercise(data, key, { name });
+  data = M.pairWithNextExercise(data, key, 0);
+  const before = M.mySession(data, key).exercises;
+  const gone = M.removeExercise(data, key, 1);
+  assert.deepEqual(M.mySession(M.putBackExercises(gone, key, before), key).exercises, before);
+});

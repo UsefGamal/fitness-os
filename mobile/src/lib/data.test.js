@@ -274,3 +274,20 @@ test('suggestSet starts from the last full set, not a warm-up or a drop', () => 
   d = { ...d, workouts: d.workouts.map((w) => ({ ...w, sets: w.sets.map((s, i) => (i === 2 ? { ...s, set_type: 'drop' } : s)) })) };
   assert.equal(D.suggestSet(d, r.workoutId, id, 8).weightKg, 60);
 });
+
+test('Undo after deleting a weigh-in brings the whole day back', () => {
+  let d = D.emptyData(content);
+  d = D.logBody(d, { log_date: '2026-12-01', weight_kg: 80, waist_cm: 88, sleep_hours: 7, notes: 'ok' });
+  d = D.logBody(d, { log_date: '2026-12-02', weight_kg: 79.8 });
+  const row = d.body_logs[0];
+  const gone = D.deleteBody(d, row.id);
+  assert.equal(gone.body_logs.length, 1);
+  const back = D.restoreBody(gone, row);
+  assert.deepEqual(back.body_logs, d.body_logs);
+  // Logged again for that date before Undo: the new weight stays, the rest comes back.
+  const relogged = D.logBody(gone, { log_date: '2026-12-01', weight_kg: 80.4 });
+  const merged = D.restoreBody(relogged, row).body_logs.find((b) => b.log_date === '2026-12-01');
+  assert.equal(merged.weight_kg, 80.4);
+  assert.equal(merged.waist_cm, 88);
+  assert.equal(D.restoreBody(relogged, row).body_logs.length, 2);
+});
