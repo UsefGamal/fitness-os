@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.117',
+    items: [
+      { icon: 'play', text: "Start now lists every kind of session: your plan days, intervals, home workout, recovery, cardio and padel." },
+      { icon: 'chart', text: "On Home, the weight card says when \"to go\" counts from your trend rather than today's weigh-in." },
+    ],
+  },
+  {
     version: '1.1.116',
     items: [
       { icon: 'check', text: "Turning Quests off in Settings now also hides the streak chip on Home, the Badges tab and badge or rank pop-ups." },

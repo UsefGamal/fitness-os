@@ -261,7 +261,7 @@ const withRanks = (d) => {
 /** Start today's session on /workout (or the first one on a rest day). */
 const startSession = async (p) => {
   // A rest day (the starting plan rests on this Friday) asks for a session first.
-  if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('.list').last().locator('a, button').first().click();
+  if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('[data-tour="start-pick"]').locator('a, button').first().click();
   await p.waitForTimeout(500);
   const start = p.getByRole('button', { name: /^Start / }).first();
   if (await start.count()) await start.click();
@@ -319,6 +319,7 @@ export const STATES = [
   { name: 'library: one group', route: '/library', act: (p) => p.getByRole('button', { name: 'Shoulders', exact: true }).first().click() },
   { name: 'library: equipment filter', route: '/library', act: async (p) => { const s = p.getByRole('combobox', { name: 'Equipment' }); await s.waitFor(); await s.selectOption('dumbbell'); } },
   { name: 'exercise: chart top set, 3 months', route: '/library/1', act: async (p) => { await p.getByRole('button', { name: en['chart.m.top'], exact: true }).click(); await p.getByRole('button', { name: en['chart.r.3m'], exact: true }).click(); } },
+  { name: 'start: log another session', route: '/workout', act: async (p) => { await p.getByRole('button', { name: /^Padel/ }).first().click(); await p.locator('.sheet').first().waitFor(); } },
   { name: 'library: search', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('press') },
   // BeFit item 10: Swap by muscle (the chips work without the catalogue).
   {
@@ -377,7 +378,7 @@ export const STATES = [
   // RT-2: a timed run-walk day and a sport plan's week.
   { name: 'routine: walk to 5 km run, workout', route: '/workout', data: onRoutine('walk-to-run-3'),
     act: async (p) => {
-      if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('.list').last().locator('a, button').first().click();
+      if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('[data-tour="start-pick"]').locator('a, button').first().click();
       await p.getByRole('button', { name: /^Start / }).first().click();
       await p.getByText('Easy Run').first().waitFor();
     },
@@ -600,7 +601,7 @@ export const STATES = [
       await p.reload();
       await p.waitForTimeout(700);
       // A timed circuit has no kg cell for startSession to wait on.
-      if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('.list').last().locator('a, button').first().click();
+      if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('[data-tour="start-pick"]').locator('a, button').first().click();
       await p.getByRole('button', { name: /^Start / }).first().click();
       await p.locator('.ex-card.collapsed', { hasText: 'Mountain Climbers' }).first().click();
       await p.locator('.tbtn[aria-haspopup="dialog"]').first().click();
