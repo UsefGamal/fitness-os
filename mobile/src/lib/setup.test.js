@@ -216,6 +216,14 @@ test('the fitness test in setup: its results are saved, "Use this plan" picks th
   assert.ok(!none.fitness_tests?.length);
 });
 
+<<<<<<< Updated upstream
+=======
+test('setup keeps the minute it finished, for a calm day 0 (T-08)', () => {
+  assert.equal(finishSetup(emptyData(content), content, { ...BODY }, TODAY, { nowMinutes: 1260 }).setup.done_min, 1260);
+  assert.equal('done_min' in finishSetup(emptyData(content), content, { ...BODY }, TODAY).setup, false);
+});
+
+>>>>>>> Stashed changes
 test('beginner-only answers always get a starter routine, whatever experience was said (T-01)', () => {
   const some = { ...BODY, goal: 'lose', where: 'gym', days: 4, experience: 'some' };
   assert.equal(pickRoutine(some, { beginnerOnly: true }), 'starter-3');
