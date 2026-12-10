@@ -40,7 +40,7 @@ test('readiness: weigh-ins and two lifts a week apart unlock pace, weekly, lifts
 test('dataHealth: counts, suspect sets, watch and backup age', () => {
   let d = emptyData(content);
   d = lift(d, addDays(TODAY, -3), 60, 80); // 80 reps: suspect
-  d = { ...d, body_logs: [{ log_date: TODAY, weight_kg: 90 }], health_daily: { [addDays(TODAY, -1)]: { steps: 5000, active_kcal: 300 } }, settings: { ...d.settings, last_backup_at: NOW - 3 * 86400000 } };
+  d = { ...d, body_logs: [{ log_date: TODAY, weight_kg: 90 }], health_daily: { [addDays(TODAY, -1)]: { steps: 5000, active_kcal: 300 } }, settings: { ...d.settings, last_sent_at: NOW - 3 * 86400000, last_backup_at: NOW } };
   const h = Object.fromEntries(dataHealth(d, activePlan(d, content), SLOTS, TODAY, NOW).map((x) => [x.key, x]));
   assert.deepEqual([h.weighins.value, h.weighins.ok], [1, false]);
   assert.deepEqual([h.meals.value, h.meals.ok], [0, false]);

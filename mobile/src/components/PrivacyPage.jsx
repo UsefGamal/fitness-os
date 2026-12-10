@@ -45,6 +45,8 @@ function WipeSheet({ data, onExport, onClose }) {
   const [health, setHealth] = useState(true);
   const [backups, setBackups] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState('');
+  const exportFirst = async () => setSaved(await onExport());
   const hc = data.settings?.health?.enabled === true;
   const auto = data.settings?.auto_backup?.on === true;
   const ok = deleteConfirmed(typed) && !busy;
@@ -57,7 +59,8 @@ function WipeSheet({ data, onExport, onClose }) {
     <Sheet title={t('wipe.sheet')} onClose={onClose}>
       <div className="stack">
         <p className="muted">{t('wipe.explain')}</p>
-        <button type="button" className="btn secondary" onClick={onExport}><Icon name="download" /> {t('wipe.export')}</button>
+        <button type="button" className="btn secondary" onClick={exportFirst}><Icon name="download" /> {t('wipe.export')}</button>
+        {saved ? <p className="small" role="status">{saved}</p> : null}
         {hc || auto ? (
           <div className="list">
             {hc ? <Choice on={health} onClick={() => setHealth(!health)} label={t('wipe.health')} /> : null}

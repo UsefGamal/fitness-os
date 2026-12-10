@@ -114,13 +114,16 @@ export async function takeSnapshot(fs, text, reason, now = Date.now()) {
 // ── Backup reminder (E2-S11) ──────────────────────────────────────────
 
 export const BACKUP_EVERY_DAYS = 14;
+/** When a copy was last sent off the phone (settings.last_sent_at), or 0. */
+const sentAt = (data) => (Number.isFinite(data.settings?.last_sent_at) && data.settings.last_sent_at > 0 ? data.settings.last_sent_at : 0);
 /** With no screen lock, Android's cloud backup is off (P14-09), so remind
  * twice as often. */
 export const BACKUP_EVERY_DAYS_NO_LOCK = 7;
 const DAY = 24 * 60 * 60 * 1000;
 
 /** { days, noLock } once a reminder is due, otherwise null. days is since
- * the last backup (null when there has never been one). Never-backed-up
+ * the last copy that left the phone (null when there has never been one):
+ * a Send backup, not a Documents save alone (audit Q175, lib/sendBackup.js). Never-backed-up
  * data is due 14 days after its first log, so a brand-new install isn't
  * nagged. screenLock false (the phone has none) means 7 days instead, and
  * noLock tells the card to say why. */
@@ -133,14 +136,14 @@ export function backupDue(data, now = Date.now(), { screenLock = null } = {}) {
     if (!auto.last_error && checked && now - checked < 3 * DAY) return null;
     const snoozedAt = data.settings?.backup_snoozed_at;
     if (snoozedAt && now - snoozedAt < 3 * DAY) return null;
-    const lastGood = Math.max(checked || 0, data.settings?.last_backup_at || 0);
+    const lastGood = Math.max(checked || 0, sentAt(data));
     return { days: lastGood ? Math.floor((now - lastGood) / DAY) : null, noLock: screenLock === false, auto: true };
   }
   const noLock = screenLock === false;
   const every = noLock ? BACKUP_EVERY_DAYS_NO_LOCK : BACKUP_EVERY_DAYS;
   const dates = [...data.workouts, ...data.body_logs, ...data.meal_logs].map((r) => r.log_date).filter(Boolean);
   if (!dates.length) return null;
-  const last = data.settings?.last_backup_at;
+  const last = sentAt(data) || null;
   const since = last ? Math.floor((now - last) / DAY) : null;
   if (since != null && since < every) return null;
   if (since == null) {

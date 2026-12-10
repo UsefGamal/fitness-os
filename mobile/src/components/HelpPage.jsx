@@ -2,10 +2,12 @@ import { todayISO } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import { replayTour } from '../lib/tour.js';
 import { useData } from '../store/useData.js';
-import { HELP_KEYS } from '../lib/privacy.js';
+import { flagOn } from '../lib/flags.js';
+import { helpAnswerKey, HELP_KEYS } from '../lib/privacy.js';
+import { APP } from '../lib/version.js';
 import Icon from './Icon.jsx';
 
-/** Settings > Help (HELP-1, BIZ-5): ten short answers, one open at a time. */
+/** Settings > Help (HELP-1, BIZ-5): short answers, one open at a time. */
 export default function HelpPage() {
   const update = useData((s) => s.update);
   return (
@@ -18,7 +20,7 @@ export default function HelpPage() {
         {HELP_KEYS.map((k) => (
           <details key={k} className="help-item">
             <summary className="list-row"><div className="grow">{t(`help.${k}.q`)}</div><Icon name="chev" className="icon chev" /></summary>
-            <p className="help-answer">{t(`help.${k}.a`)}</p>
+            <p className="help-answer">{t(helpAnswerKey(k, { autoBackup: flagOn('auto_backup', APP) }))}</p>
           </details>
         ))}
       </div>

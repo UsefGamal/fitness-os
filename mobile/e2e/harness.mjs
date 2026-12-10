@@ -66,7 +66,7 @@ const restWeek = (d) => ({ ...d, program: { ...d.program, blocks: d.program.bloc
 const fasting = (d) => ({ ...d, diet: { ...d.diet, ramadan: { from: '2026-11-01', to: '2026-11-29', iftar: '17:00', suhoor: '04:30' } } });
 const afterEid = (d) => ({ ...d, diet: { ...d.diet, ramadan: { from: '2026-10-05', to: '2026-11-03', iftar: '17:00', suhoor: '04:30' } } });
 // FIRST-1: set up two days ago, no workout finished, nothing backed up.
-const firstWeek = (d) => ({ ...d, setup: { ...(d.setup || {}), done_on: '2026-11-04' }, workouts: d.workouts.filter((w) => !w.finished_at), settings: { ...d.settings, last_backup_at: null, auto_backup: undefined, first_week: undefined, tour: { done_on: '2026-11-04' } } });
+const firstWeek = (d) => ({ ...d, setup: { ...(d.setup || {}), done_on: '2026-11-04' }, workouts: d.workouts.filter((w) => !w.finished_at), settings: { ...d.settings, last_backup_at: null, last_sent_at: null, auto_backup: undefined, first_week: undefined, tour: { done_on: '2026-11-04' } } });
 // UIUX-2: the biggest text size.
 const bigText = (d) => ({ ...d, settings: { ...d.settings, text_size: 130 } });
 // UIUX-4: gym mode switched on.
@@ -277,6 +277,8 @@ export const STATES = [
   { name: 'settings: search', route: '/settings', act: async (p) => { await p.getByRole('button', { name: en['settings.search'] }).click(); await p.getByRole('searchbox').fill('rest'); } },
   { name: 'settings: training all open', route: '/settings/training', act: async (p) => { for (const k of ['set.equipExp', 'set.soundsVib', 'set.advanced']) await p.getByRole('button', { name: en[k] }).click(); } },
   { name: 'sheet: rest time', route: '/settings/training', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['set.restBig']}`) }).click() },
+  // Q175: after Export backup, the offer to send a copy off the phone.
+  { name: 'settings: send backup offer', route: '/settings/data', act: async (p) => { await p.getByRole('button', { name: /^Export backup/ }).click(); await p.getByRole('button', { name: en['send.notNow'] }).waitFor(); } },
   { name: 'sheet: export CSV', route: '/settings/data', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['set.exportCsv']}`) }).click() },
   // The guided tour walks every page (29 Nov): replay it from Help, then
   // Next until the stop on that page is lit.
@@ -646,6 +648,22 @@ export const STATES = [
     name: 'help: an answer open',
     route: '/settings/help',
     act: async (p) => { await p.getByText(en['help.update.q']).click(); await p.getByText(en['help.update.a']).waitFor({ timeout: 5000 }); },
+  },
+  // Q175: the new answer, on its own.
+  {
+    name: 'help: lost phone answer',
+    route: '/settings/help',
+    act: async (p) => { await p.getByText(en['help.lost.q']).click(); await p.getByText(en['help.lost.a']).waitFor({ timeout: 5000 }); },
+  },
+  // Q175: Export a backup first says what happened inside the sheet.
+  {
+    name: 'sheet: delete everything, exported',
+    route: '/settings/privacy',
+    act: async (p) => {
+      await btnNamed(p, new RegExp(`^${en['wipe.title']}`)).click();
+      await btnNamed(p, en['wipe.export']).click();
+      await p.getByText(en['send.offerDownloaded']).waitFor({ timeout: 5000 });
+    },
   },
   {
     name: 'sheet: delete everything',
