@@ -7,6 +7,7 @@ import { entryFor, photoSrc, thumbOf } from '../lib/catalogue.js';
 import { todayISO } from '../lib/dates.js';
 import * as D from '../lib/data.js';
 import { cooldownLines, workedMuscles } from '../lib/cooldown.js';
+import { recoveryPlan, weekMuscles } from '../lib/recoverySession.js';
 import { amountOf, followSteps, startOf } from '../lib/followAlong.js';
 import { effectiveDay } from '../lib/planEdit.js';
 import { activePlan } from '../lib/plan.js';
@@ -25,7 +26,12 @@ import { t } from '../lib/i18n.js';
 function source(src, data) {
   const T = activePlan(data, content);
   const [kind, arg] = (src || 'recovery').split(':');
-  if (kind === 'recovery') return { title: 'Recovery', lines: T.recovery_checklist, log: 'recovery' };
+  if (kind === 'recovery') {
+    // The same session the Recovery sheet showed, for the length picked there.
+    const week = weekMuscles(data.workouts, data.exercises, content.training, todayISO());
+    const lines = recoveryPlan(content.training.recovery, content.training.cooldown, week, Number(arg) || content.training.recovery.default).lines;
+    return { title: 'Recovery', lines, log: 'recovery' };
+  }
   if (kind === 'warmup' || kind === 'cooldown') {
     const day = effectiveDay(arg, T, data);
     if (!day) return null;
@@ -54,8 +60,11 @@ export default function FollowAlong() {
   const data = useData((s) => s.data);
   const update = useData((s) => s.update);
   const { catalogue } = useCatalogue();
-  const src = source(params.get('src'), data);
-  const steps = useMemo(() => (src ? followSteps(src.lines) : []), [src?.title]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Worked out once per source, so what plays is what is saved, even across
+  // midnight or a data change, and not again on every timer tick.
+  const srcKey = params.get('src');
+  const src = useMemo(() => source(srcKey, data), [srcKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const steps = useMemo(() => (src ? followSteps(src.lines) : []), [src]);
   const [run, setRun] = useState(null); // { startedAt, pausedAt, pausedMs }
   const [now, setNow] = useState(Date.now());
   const [saved, setSaved] = useState(false);

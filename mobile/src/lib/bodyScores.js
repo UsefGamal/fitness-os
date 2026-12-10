@@ -71,7 +71,9 @@ const MIN_HISTORY = 14;
 const SLEEP_MAX = 35;
 const LOAD_MAX = 30;
 const DELOAD_MAX = 15;
-const EFFORT_MAX = 20;
+const EFFORT_MAX = 10;
+const LIGHT_MAX = 10; // recovery days (red-team 3c): taken from effort and pain, which was 20
+const LIGHT_GOAL = 1; // light recovery days a week for full points (1-2 is the advice)
 const SLEEP_GOAL = 7 * 60;
 const MIN_NIGHTS = 5;
 const MIN_SESSIONS = 4; // finished sessions in 28 days, over 2 weeks or more
@@ -336,6 +338,12 @@ function recoveryAt(data, index, date, training, entryOf) {
   // Deload: full below HARD_WEEKS hard weeks in a row, 0 at DELOAD_ZERO.
   const hard = hardWeeks(data, index, date);
   parts.push({ key: 'deload', points: clamp((DELOAD_ZERO - hard) / (DELOAD_ZERO - HARD_WEEKS), 0, 1) * DELOAD_MAX, max: DELOAD_MAX, weeks: hard });
+  // Light days: a recovery session on a day with no other session (a
+  // cool-down after the gym, a home workout or padel doesn't count), about
+  // one a week.
+  const busyDays = new Set(two.filter((w) => w.workout_type !== 'recovery').map((w) => w.log_date));
+  const light = new Set(two.filter((w) => w.workout_type === 'recovery' && !busyDays.has(w.log_date)).map((w) => w.log_date)).size;
+  parts.push({ key: 'light', points: Math.min(1, light / 2 / LIGHT_GOAL) * LIGHT_MAX, max: LIGHT_MAX, days: light });
   // Effort and pain: session effort 8 or less, and no pain noted.
   const rpes = two.map((w) => Number(w.session_rpe)).filter((n) => n >= 1 && n <= 10);
   const pain = two.some((w) => typeof w.pain_note === 'string' && w.pain_note.trim());
