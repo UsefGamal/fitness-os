@@ -21,6 +21,12 @@ export function parseShoppingUnit(key) {
 // Python's f"{x:g}": no trailing zeros.
 const g = (x) => String(Number(x.toPrecision(6)));
 
+/** What to buy (T-33): eggs, slices and whole items are bought whole, so
+ * a scaled week's 3.5 eggs is 4; grams and spoons stay as they are. */
+export function toBuy(total, unit) {
+  return unit === 'pc' || unit === 'slice' || unit === 'unit' ? Math.ceil(total - 1e-9) : total;
+}
+
 export function formatShoppingQty(total, unit) {
   if (unit === 'g') return total >= 1000 ? `${g(total / 1000)} kg` : `${g(total)} g`;
   if (unit === 'tbsp' || unit === 'pc') return `${g(total)} ${unit}`;
@@ -88,7 +94,7 @@ export function shoppingList(startIso, nutrition, days = 7, pickOf = null, planS
     const [base, unit] = k.split('|');
     const cat = category.get(base) || FALLBACK_CATEGORY;
     if (!groups.has(cat)) groups.set(cat, []);
-    groups.get(cat).push({ key: k, name: displayName(base, nutrition.food_names), qty: formatShoppingQty(total, unit) });
+    groups.get(cat).push({ key: k, name: displayName(base, nutrition.food_names), qty: formatShoppingQty(toBuy(total, unit), unit) });
   }
   return [...groups]
     .filter(([, items]) => items.length)

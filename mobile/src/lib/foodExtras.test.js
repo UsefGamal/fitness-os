@@ -78,3 +78,12 @@ test('extras with bad numbers from a file are dropped on read', () => {
   const d = { food_extras: [{ id: 1, log_date: T, meal_slot: 'lunch', kcal: 99999, protein: 1 }, { id: 2, log_date: T, meal_slot: 'lunch', name: 'Ok', kcal: 100, protein: 5 }] };
   assert.deepEqual(extrasOn(d, T).map((e) => e.id), [2]);
 });
+
+test('T-33: a food with no carbs or fat given makes the day read low, and says so', async () => {
+  const { macrosUnknown } = await import('./foodExtras.js');
+  assert.equal(macrosUnknown([{ kcal: 100, protein: 5, carbs: 10, fat: 2 }]), false);
+  assert.equal(macrosUnknown([{ kcal: 100, protein: 5, carbs: 10 }]), true);
+  assert.equal(macrosUnknown([{ kcal: 100, protein: 5, carbs: 0, fat: 0 }]), false);
+  assert.equal(macrosUnknown([]), false);
+  assert.equal(macrosUnknown(null), false);
+});

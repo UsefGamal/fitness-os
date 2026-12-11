@@ -301,6 +301,10 @@ export const STATES = [
   // T-03: photos due, but weight hidden: no photo card on Home.
   { name: 'home: photos due, weight hidden', route: '/', data: (d) => ({ ...d, safety: { ...(d.safety || {}), hide_weight: true }, progress_photos: [{ id: 1, date: '2026-09-01', pose: 'front', file: 'a.jpg' }] }), check: async (p) => { await p.locator('.page').first().waitFor(); if (await p.getByText(en['photos.dueTitle']).count()) throw new Error('photo nudge with weight hidden'); } },
   { name: 'sheet: something else eaten, cooked twice', route: '/meals', data: cookedThenOther, act: (p) => openMeal(p, 2), check: async (p) => { await p.locator('.msheet-act', { hasText: en['cook.undoRow'] }).waitFor(); await p.locator('.msheet-act', { hasText: en['meals.changeOther'] }).waitFor(); } },
+  // T-33: extras with no carbs or fat given: Meals says the numbers read low.
+  { name: 'meals: carbs and fat read low', route: '/meals', data: withExtras, check: (p) => p.getByText(en['meals.cfPartial']).waitFor() },
+  // T-31: swapping a meal: every row says how it differs from the meal now.
+  { name: 'library: swap shows the difference', route: '/meals/library?slot=lunch&date=2026-11-06', check: (p) => p.getByText(/ vs now$|^About the same as now$/).first().waitFor() },
   { name: 'meals: undo something else', route: '/meals', data: cookedThenOther, act: async (p) => { await p.addStyleTag({ content: '.toast.undo-toast{display:flex!important}' }); await p.getByRole('button', { name: 'Lunch eaten' }).click(); }, check: (p) => p.locator('.undo-toast .undo').waitFor() },
   { name: 'stats: meals last 7 days', route: '/stats', check: (p) => p.getByText(en['mweek.title']).waitFor() },
   { name: "sheet: what's new", route: '/settings/about', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['whatsNew.title']}`) }).first().click() },
