@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.141',
+    items: [
+      { icon: 'info', text: "Text size now goes up to 160% (Settings, Look), and every screen was checked at that size on a small phone." },
+    ],
+  },
+  {
     version: '1.1.140',
     items: [
       { icon: 'lock', text: "Coming soon, once tested on two phones: Send backup will lock the file with a passphrase you choose." },
