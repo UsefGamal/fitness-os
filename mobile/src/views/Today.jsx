@@ -165,7 +165,8 @@ export default function Today() {
   const paused = weekPaused(data, today);
   const still = !paused && stillTime({ data, today, nowMinutes: nowMin, sessionTime: sessionAt(times), scheduled: sessionKeyOn(today, T, moves), recovery: isRecoveryWeek(data, today), moveTo });
   // "Missed yesterday? Do it today" on a free day (audit DEC-5).
-  const missed = !paused && missedYesterday({ data, today, training: T, moves, recovery: isRecoveryWeek(data, today) });
+  // Yesterday in a paused week (last week paused on a Sunday): no nag either.
+  const missed = !paused && !weekPaused(data, addDays(today, -1)) && missedYesterday({ data, today, training: T, moves, recovery: isRecoveryWeek(data, today) });
   const missedLabel = missed ? programDayFor(missed.from, T, moves)?.label : null;
   const wrapFor = card === 'wrapup' ? wrapWeek(today, data) : null;
   const [wrapOpen, setWrapOpen] = useState(false);
@@ -275,7 +276,7 @@ export default function Today() {
         onChange={() => setPicking(true)}
         onStart={() => navigate('/workout', { state: { go: true } })}
       />
-      {paused ? <div className="backup-line back-line" role="status"><span className="grow small">{t('pause.home')}</span></div> : null}
+      {paused ? <div className="backup-line back-line" role="status" style={{ paddingInlineEnd: 12 }}><span className="grow small">{t('pause.home')}</span></div> : null}
       {still ? (
         <div className="still-row" role="group" aria-label={t('still.title')}>
           <span className="grow small"><strong>{t('still.title')}</strong></span>
