@@ -772,7 +772,7 @@ export const STATES = [
   { name: 'ramadan: meal sheet', route: '/meals', data: fasting, act: (p) => openMeal(p, 0), check: (p) => p.getByRole('dialog').getByText(new RegExp(`^${en['ramadan.meal.breakfast']} · `)).waitFor() },
   { name: 'light: ramadan Meals', route: '/meals', data: (d) => lightTheme(fasting(d)), check: (p) => p.getByText(en['ramadan.meal.breakfast']).first().waitFor() },
   { name: 'ramadan: settings', route: '/settings/times', data: fasting, check: (p) => p.getByText(en['ramadan.from']).first().waitFor() },
-  { name: 'ramadan: health note', route: '/settings/times', data: (d) => fasting({ ...d, safety: { ...d.safety, gates: { ...(d.safety?.gates || {}), steady_carbs: true, no_fasting_deficit: true, needs_clearance: true } } }), check: (p) => p.getByText(en['ramadan.health.chip']).first().waitFor() },
+  { name: 'ramadan: health note', route: '/settings/times', data: (d) => fasting({ ...d, safety: { ...d.safety, gates: { ...(d.safety?.gates || {}), steady_carbs: true, no_fasting_deficit: true } } }), check: (p) => p.getByText(en['ramadan.health.chip']).first().waitFor() },
   { name: 'after Eid on Home', route: '/', data: afterEid, check: (p) => p.getByText(en['ramadan.afterChip']).first().waitFor() },
   { name: 'safety limits on: Meals', route: '/meals', data: gated },
   // Audit NUT-2: calories hidden means no kcal anywhere in the full plan.
