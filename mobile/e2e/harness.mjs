@@ -589,6 +589,7 @@ export const STATES = [
   // BACK-1: the last workout 11 days ago; and the session time long gone
   // (the starting plan rests on Fridays, so a session is put on it).
   { name: 'welcome back on Home', route: '/', data: (d) => ({ ...d, workouts: d.workouts.filter((w) => w.log_date <= '2026-10-26') }), check: (p) => p.getByText(en['back.title']).waitFor() },
+  { name: 'send backup: passphrase sheet', route: '/settings/data', act: async (p) => { await p.getByRole('button', { name: new RegExp(`^${en['send.title']}`) }).first().click(); await p.locator('.sheet').first().waitFor(); }, check: (p) => p.getByRole('button', { name: en['send.passSend'] }).waitFor() },
   { name: 'pain: note before the session', route: '/workout', data: painData, act: async (p) => { const a = p.getByRole('button', { name: /^Full body A/ }).first(); if (await a.count()) await a.click(); }, check: (p) => p.getByText(en['pain.before']).first().waitFor() },
   { name: 'pain: history note', route: '/history/9811', data: painData, check: (p) => p.getByRole('button', { name: en['pain.setLimit'] }).waitFor() },
   { name: 'pain: set a limit sheet', route: '/history/9811', data: painData, act: async (p) => { await p.getByRole('button', { name: en['pain.setLimit'] }).click(); await p.locator('.sheet').first().waitFor(); }, check: (p) => p.getByRole('button', { name: en['pain.limitSave'] }).waitFor() },

@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.140',
+    items: [
+      { icon: 'lock', text: "Coming soon, once tested on two phones: Send backup will lock the file with a passphrase you choose." },
+      { icon: 'info', text: "Import backup now asks for the passphrase of any locked backup, not only automatic ones." },
+    ],
+  },
+  {
     version: '1.1.139',
     items: [
       { icon: 'heart', text: "After a break of 4 weeks or more, and every 6 months, Home asks if anything changed in your health answers." },
