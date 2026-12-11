@@ -11,6 +11,44 @@ export const WHATS_NEW = [
     ],
   },
   {
+    version: '1.1.128',
+    items: [
+      { icon: 'dumbbell', text: "In your first two weeks, workouts explain what RIR means where you first see it." },
+      { icon: 'meals', text: "Refeed days only show if you're eating under maintenance, with a line on why." },
+      { icon: 'book', text: "Help: what Tafra doesn't do, and a vegetarian answer. Report a bug or just send a note." },
+      { icon: 'info', text: "Clearer words on weight, targets and plan names, and no meal rows in the week wrap-up with Meals off." },
+    ],
+  },
+  {
+    version: '1.1.127',
+    items: [
+      { icon: 'home', text: "Set up in the evening? Home no longer asks about today's session you couldn't have done." },
+      { icon: 'check', text: "Closing \"I ate something else\" by mistake now asks before throwing away what you typed." },
+    ],
+  },
+  {
+    version: '1.1.126',
+    items: [
+      { icon: 'lock', text: "Send backup and CSV export now say plainly that the file isn't encrypted." },
+      { icon: 'lock', text: "Privacy lists your Google account backup too, and only shows what this version has." },
+      { icon: 'info', text: "Delete everything offers Send a backup first, so the copy leaves the phone." },
+    ],
+  },
+  {
+    version: '1.1.125',
+    items: [
+      { icon: 'meals', text: "If the lowest safe calorie target is above what you burn, your target is now maintenance, with a note in Profile." },
+    ],
+  },
+  {
+    version: '1.1.124',
+    items: [
+      { icon: 'meals', text: "With Hide calories on, \"I ate something else\" shows no calories either." },
+      { icon: 'camera', text: "No photo reminder on Home while weight is hidden or Weight is off." },
+      { icon: 'meals', text: "Before your profile is filled in, Meals shows what you ate, not a target that isn't yours." },
+    ],
+  },
+  {
     version: '1.1.123',
     items: [
       { icon: 'heart', text: "If your safety answers call for an easy start, Tafra only picks or suggests beginner plans." },

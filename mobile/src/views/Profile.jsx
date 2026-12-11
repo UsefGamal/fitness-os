@@ -100,6 +100,7 @@ export default function Profile() {
           </div>
         )}
         <div className="muted small">{t(hideKcal ? 'profile.macrosNoKcal' : 'profile.macros', preview)}</div>
+        {!hideKcal && preview.source !== 'plan' ? <div className="muted small" style={{ marginTop: 4 }}>{t('profile.estimate')}</div> : null}
         {preview.gated?.length ? <div className="small safety-note">{preview.gated.map((g) => t(hideKcal && NO_KCAL_GATES.has(g) ? `safety.gateNoKcal.${g}` : `safety.gate.${g}`)).join(' ')}</div> : null}
         {preview.source !== 'plan' && !hideKcal ? (
           <details className="explain">
@@ -119,9 +120,10 @@ export default function Profile() {
             {preview.pace > 0 ? `, minus ${preview.deficit} kcal a day for about ${preview.pace} kg a week.` : '.'} Switch this off in Settings → Health Connect.
           </div>
         ) : null}
-        {preview.source !== 'plan' && preview.mode === 'lose' ? <div className="muted small" style={{ marginTop: 8 }}>{t('profile.protein', { goal: preview.goal_weight })}</div> : null}
+        {preview.source !== 'plan' && preview.mode === 'lose' ? <div className="muted small" style={{ marginTop: 8 }}>{preview.goal_weight != null ? t('profile.protein', { goal: preview.goal_weight }) : t('profile.proteinNoGoal')}</div> : null}
         {preview.reasons?.includes('capped') ? <div className="muted small" style={{ marginTop: 8 }}>{t('profile.capped', preview)}</div> : null}
         {preview.reasons?.includes('floor') ? <div className="muted small" style={{ marginTop: 8 }}>{t('profile.floor', preview)}</div> : null}
+        {preview.reasons?.includes('floor_maint') ? <div className="muted small" style={{ marginTop: 8 }}>{t('profile.floorMaint', preview)}</div> : null}
         {safeDate ? <div className="muted small" style={{ marginTop: 8 }}>{t('profile.safeDate', { pace: preview.pace, goal: preview.goal_weight, date: formatDate(safeDate) })}</div> : null}
           </details>
         ) : null}

@@ -7,9 +7,9 @@ import { MealThumb } from '../components/MealPhoto.jsx';
 import { addDays, formatDate } from '../lib/dates.js';
 import * as D from '../lib/data.js';
 import { t } from '../lib/i18n.js';
-import { macroTargets } from '../lib/macros.js';
+import { isOwnTarget, macroTargets } from '../lib/macros.js';
 import { dayDrift } from '../lib/macroCheck.js';
-import { dayTotals, eatenMeals, pickOption, slotLabel, tickMeal } from '../lib/meals.js';
+import { dayTotals, eatenMeals, pickOption, refeedShown, slotLabel, tickMeal } from '../lib/meals.js';
 import { addChoices, customUndo, rowNotes, sheetActions, startTime } from '../lib/mealsList.js';
 import Toast from '../components/Toast.jsx';
 import MealSheet from '../components/MealSheet.jsx';
@@ -99,6 +99,8 @@ export default function Meals() {
   // The note is for before the session: gone once that day's workout is saved (UX-19).
   const trained = Boolean(D.workoutOn(data, date)?.finished_at);
   const target = macroTargets(data, N, today);
+  // No profile yet (T-04): the plan's numbers are not shown as "your" target.
+  const own = isOwnTarget(target);
   // Calories hidden (an eating answer, or a skipped check): no kcal anywhere in the plan (audit NUT-2).
   const hideKcal = kcalHidden(data);
   const eatenSlots = new Set(N.meal_slots.filter((s) => D.mealLog(data, date, s)?.completed));
@@ -175,7 +177,8 @@ export default function Meals() {
   const openMeal = open ? day.meals.find((m) => m.slot === open) : null;
   const openRow = openMeal ? rowOf(openMeal) : null;
   const extraItems = extras.filter((e) => e.meal_slot === EXTRA_SLOT);
-  const sub = [date === today ? formatDate(date) : null, day.is_refeed ? t('meals.refeed') : null].filter(Boolean).join(' · ');
+  const refeed = refeedShown(day, target);
+  const sub = [date === today ? formatDate(date) : null, refeed ? t('meals.refeed') : null].filter(Boolean).join(' · ');
 
   return (
     <div className="page">
@@ -198,20 +201,21 @@ export default function Meals() {
           {hideKcal ? null : (
             <div>
               <div className="mt-lab">{t('meals.kcalLabel')}</div>
-              <div className="mt-num"><CountUp value={eaten.kcal} /> <small>{t('meals.ofKcal', { n: target.kcal })}</small></div>
-              <div className={`progress ${fillTone(eaten.kcal, target.kcal)}`} role="img" aria-label={t('meals.kcalAria', { n: eaten.kcal, of: target.kcal })}><span style={{ transform: `scaleX(${pct(eaten.kcal, target.kcal)})` }} /></div>
+              <div className="mt-num"><CountUp value={eaten.kcal} /> <small>{own ? t('meals.ofKcal', { n: target.kcal }) : t('meals.kcalUnit')}</small></div>
+              {own ? <div className={`progress ${fillTone(eaten.kcal, target.kcal)}`} role="img" aria-label={t('meals.kcalAria', { n: eaten.kcal, of: target.kcal })}><span style={{ transform: `scaleX(${pct(eaten.kcal, target.kcal)})` }} /></div> : null}
             </div>
           )}
           <div>
             <div className="mt-lab">{t('meals.proteinLabel')}</div>
-            <div className="mt-num"><CountUp value={eaten.protein} /> <small>{t('meals.ofG', { n: target.protein })}</small></div>
-            <div className={`progress ${fillTone(eaten.protein, target.protein, { overAt: Infinity })}`} role="img" aria-label={t('meals.proteinAria', { n: eaten.protein, of: target.protein })}><span style={{ transform: `scaleX(${pct(eaten.protein, target.protein)})` }} /></div>
+            <div className="mt-num"><CountUp value={eaten.protein} /> <small>{own ? t('meals.ofG', { n: target.protein }) : t('meals.gUnit')}</small></div>
+            {own ? <div className={`progress ${fillTone(eaten.protein, target.protein, { overAt: Infinity })}`} role="img" aria-label={t('meals.proteinAria', { n: eaten.protein, of: target.protein })}><span style={{ transform: `scaleX(${pct(eaten.protein, target.protein)})` }} /></div> : null}
           </div>
         </div>
         <div className="mt-cf">
-          <span>{t('meals.carbsFat', { carbs: eaten.carbs, tc: target.carbs, fat: eaten.fat, tf: target.fat })} ·</span> <Link to="/profile">{target.source === 'profile' ? t('meals.yourTargets') : t('meals.setTargets')}</Link>
+          <span>{own ? t('meals.carbsFat', { carbs: eaten.carbs, tc: target.carbs, fat: eaten.fat, tf: target.fat }) : t('meals.carbsFatEaten', { carbs: eaten.carbs, fat: eaten.fat })} ·</span> <Link to="/profile">{own ? t('meals.yourTargets') : t('meals.setTargets')}</Link>
         </div>
       </section>
+      {refeed && !hideKcal ? <p className="muted small" role="note">{t('meals.refeedWhy')}</p> : null}
       {target.reverse && !target.reverse.done && !hideKcal ? <p className="muted small" role="note">{t(target.reverse.heldLast ? 'maint.held' : 'maint.week', { week: target.reverse.week, weeks: target.reverse.weeks, kcal: target.kcal, next: formatDate(target.reverse.next_on) })}</p> : null}
       {/* Logic test A3/A5: no goal date, or it has passed: the safe pace is used. */}
       {target.mode === 'lose' && !hideKcal && (target.reasons || []).some((r) => r === 'no_pace' || r === 'date_passed') ? <div className="row muted small" role="note" style={{ gap: 8, margin: '0 0 12px' }}><span className="grow">{t(target.reasons.includes('date_passed') ? 'meals.datePassed' : 'meals.noDate')}</span><Link to="/profile" className="mini-btn">{t('meals.pickDate')}</Link></div> : null}
@@ -226,10 +230,10 @@ export default function Meals() {
       {gateOn(data, 'protein_cap', today) ? <p className="muted small safety-food" role="note">{t('safety.food.kidney')}</p> : null}
       {gateOn(data, 'steady_carbs', today) ? <p className="muted small safety-food" role="note">{t('safety.food.diabetes')}</p> : null}
       {fit.state === 'far' || fit.kcalFar ? <p className="muted small" role="note">{t(hideKcal ? 'meals.farPlanNoKcal' : 'meals.farPlan', { plan: fit.plan })}</p> : null}
-      {dayDrift(totals, target, undefined, { proteinCap: gateOn(data, 'protein_cap', today) }).filter((r) => !(hideKcal && r.key === 'kcal') && (fit.state !== 'far' || (r.key === 'protein' && r.over))).map((r) => (
+      {(own ? dayDrift(totals, target, undefined, { proteinCap: gateOn(data, 'protein_cap', today) }) : []).filter((r) => !(hideKcal && r.key === 'kcal') && (fit.state !== 'far' || (r.key === 'protein' && r.over))).map((r) => (
         <div key={r.key} className="warn" role="note">
-          {r.label} with these picks: {r.total} {r.unit}, {Math.round(Math.abs(r.diff) * 100)}% {r.over ? 'over' : 'under'} your {r.target} {r.unit} target.
-          {day.is_refeed && r.key === 'kcal' && r.over ? ' It is a refeed day, so a little over is planned.' : r.key === 'protein' && !r.over ? ' Swap a meal for a higher-protein one from the library, or add a protein snack.' : ''}
+          {t(r.over ? 'meals.driftOver' : 'meals.driftUnder', { label: r.label, total: r.total, unit: r.unit, pct: Math.round(Math.abs(r.diff) * 100), target: r.target })}
+          {refeed && r.key === 'kcal' && r.over ? ` ${t('meals.refeedOver')}` : r.key === 'protein' && !r.over ? ` ${t('meals.proteinUnder')}` : ''}
           {r.key === 'protein' && r.over ? ` ${t('meals.proteinOverCap')}` : ''}
         </div>
       ))}

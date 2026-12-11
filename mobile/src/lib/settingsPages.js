@@ -59,7 +59,7 @@ export const SETTINGS_INDEX = [
   { label: 'set.sounds', to: '/settings/training', words: 'sound volume beep chime' },
   { label: 'set.voice', to: '/settings/training', words: 'voice speak spoken talk cue read aloud tts' },
   { label: 'settings.vibration', to: '/settings/training', words: 'vibrate haptics buzz' },
-  { label: 'gym.title', to: '/settings/training', words: 'gym mode big buttons' },
+  { label: 'gym.title', to: '/settings/training', words: 'gym mode workout tab bar back' },
   { label: 'set.barPlates', to: '/settings/training', words: 'bar plates barbell warm-up' },
   { label: 'week.startsOn', to: '/settings/times', words: 'week start sunday monday' },
   { label: 'set.sessionTimes', to: '/settings/times', words: 'morning evening session time workout' },

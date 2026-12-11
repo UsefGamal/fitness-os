@@ -6,7 +6,7 @@
 // text are built from this object only, so leaving them out here keeps
 // them out everywhere.
 import { extrasOn, extrasTotals } from './foodExtras.js';
-import { isWorkSet } from './data.js';
+import { isWorkSet, moduleOn } from './data.js';
 import { addDays, fromISO, LOCALE, weekStart } from './dates.js';
 import { t as tr } from './i18n.js';
 import { plannedPerWeek, weekNeed, weekStreaks } from './insights.js';
@@ -60,11 +60,13 @@ export function weekStats(data, content, weekIso) {
   const slots = content.nutrition.meal_slots.length;
   const ticked = new Map();
   for (const m of data.meal_logs || []) if (m.completed && inWeek.has(m.log_date)) ticked.set(m.log_date, (ticked.get(m.log_date) || 0) + 1);
-  const mealDays = dates.filter((d) => (ticked.get(d) || 0) >= slots).length;
+  // Meals off (T-12): no meal or protein rows at all, not a "0".
+  const mealsOn = moduleOn(data, 'meals');
+  const mealDays = mealsOn ? dates.filter((d) => (ticked.get(d) || 0) >= slots).length : null;
 
   // Protein only when it is safe to talk about food numbers: not under the
   // protein limit, and not with calories hidden.
-  const proteinOff = gateOn(data, 'protein_cap', end) || kcalHidden(data);
+  const proteinOff = !mealsOn || gateOn(data, 'protein_cap', end) || kcalHidden(data);
   const proteinDays = proteinOff ? null : dates.filter((d) => {
     const target = macroTargets(data, content.nutrition, d).protein;
     return target > 0 && proteinOn(data, d) >= target * PROTEIN_SHARE;
@@ -172,8 +174,8 @@ export function weekText(stats, { feel = '', check = '' } = {}, t = tr) {
     t('wrap.textTitle', { from: dayMonth(stats.week.start), to: dayMonth(stats.week.end) }),
     `${t('wrap.rowSessions')}: ${s.planned ? t('wrap.ofN', { done: s.done, planned: s.planned }) : s.done}`,
     `${t('wrap.rowSets')}: ${stats.workSets}`,
-    `${t('wrap.rowMealDays')}: ${stats.mealDays}`,
   ];
+  if (stats.mealDays != null) lines.push(`${t('wrap.rowMealDays')}: ${stats.mealDays}`);
   if (stats.proteinDays != null) lines.push(`${t('wrap.rowProteinShort')}: ${stats.proteinDays}`);
   const how = String(feel || '').trim();
   if (how) lines.push(`${t('wrap.rowFelt')}: ${how}`);

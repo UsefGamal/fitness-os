@@ -1,7 +1,9 @@
 import { useState } from 'react';
 
 import { t } from '../lib/i18n.js';
-import { DELETE_WORD, deleteConfirmed, PRIVACY_KEYS, privacyState } from '../lib/privacy.js';
+import { flagOn } from '../lib/flags.js';
+import { DELETE_WORD, deleteConfirmed, privacyKeys, privacyState } from '../lib/privacy.js';
+import { APP } from '../lib/version.js';
 import { deleteEverything } from '../store/wipe.js';
 import Icon from './Icon.jsx';
 import Sheet from './Sheet.jsx';
@@ -23,7 +25,7 @@ export default function PrivacyPage({ data, onExport }) {
     <>
       <p className="page-sub">{t('privacy.intro')}</p>
       <div className="list">
-        {PRIVACY_KEYS.map((k) => (
+        {privacyKeys({ autoBackup: flagOn('auto_backup', APP) }).map((k) => (
           <div key={k} className="list-row privacy-row">
             <div className="grow"><div>{t(`privacy.${k}.title`)}</div><div className="meta">{t(`privacy.${k}.line`)}</div>{count(k) ? <div className="meta privacy-count">{count(k)}</div> : null}</div>
             {chip(k) ? <span className={`chip${st[k].state === 'on' ? ' accent' : ''}`}>{chip(k)}</span> : null}
@@ -59,7 +61,7 @@ function WipeSheet({ data, onExport, onClose }) {
     <Sheet title={t('wipe.sheet')} onClose={onClose}>
       <div className="stack">
         <p className="muted">{t('wipe.explain')}</p>
-        <button type="button" className="btn secondary" onClick={exportFirst}><Icon name="download" /> {t('wipe.export')}</button>
+        <button type="button" className="btn secondary" onClick={exportFirst}><Icon name="share" /> {t('wipe.export')}</button>
         {saved ? <p className="small" role="status">{saved}</p> : null}
         {hc || auto ? (
           <div className="list">

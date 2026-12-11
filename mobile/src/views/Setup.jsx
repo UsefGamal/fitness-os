@@ -43,6 +43,10 @@ const PICK_MS = 180;
  * goal drawn as a line at the end. Every screen can be skipped. Shown full
  * screen before the app on a fresh install only. Which screens come, in
  * what order, is lib/setupSteps.js. */
+// Minutes since local midnight, kept with setup so Home's "Still time
+// today?" knows a session time already past at setup was not missed (T-08).
+const minutesNow = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+
 export default function Setup({ onDone }) {
   const update = useData((s) => s.update);
   const data = useData((s) => s.data);
@@ -90,7 +94,7 @@ export default function Setup({ onDone }) {
   const setupAnswers = { ...a, ftest: steps.includes('ftest') ? { ...a.ftest, use: Boolean(tested), routine: tested } : null };
   // A hold and a tap landing together must not save setup twice.
   const finished = useRef(false);
-  const finish = () => { if (finished.current) return; finished.current = true; update((d) => markSeen(finishSetup(d, content, setupAnswers, today), APP.version)); onDone(); };
+  const finish = () => { if (finished.current) return; finished.current = true; update((d) => markSeen(finishSetup(d, content, setupAnswers, today, { nowMinutes: minutesNow() }), APP.version)); onDone(); };
   const skipAll = () => { update((d) => markSeen(skipSetup(d, today), APP.version)); onDone(); };
   // Restoring goes straight to the backup page, so no tour on top of it.
   const restore = () => { update((d) => finishTour(skipSetup(d, today), today, { skipped: true })); window.location.hash = '#/settings/data'; onDone(); };

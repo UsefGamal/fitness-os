@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { howToSteps, showHowTo, starterJustDone, starterProgress, STARTER_SESSIONS } from './starter.js';
+import { explainRir, howToSteps, showHowTo, starterJustDone, starterProgress, STARTER_SESSIONS } from './starter.js';
 
 const beginner = (workouts = [], exercises = []) => ({ settings: { training: { level: 'beginner' } }, workouts, exercises });
 const gym = (id, finished = true, sets = []) => ({ id, workout_type: 'gym', finished_at: finished ? `2026-11-${String(id).padStart(2, '0')}T08:00:00Z` : null, sets });
@@ -45,4 +45,14 @@ test('howToSteps strips numbering and keeps the first few', () => {
   assert.deepEqual(howToSteps(entry, 2), ['Sit down.', 'Push.']);
   assert.deepEqual(howToSteps(null), []);
   assert.deepEqual(howToSteps({}), []);
+});
+
+test('RIR said in plain words once a session, in the starter fortnight only (T-12)', () => {
+  const ex = [{ name: 'Walk' }, { name: 'Squat', rir: 2 }, { name: 'Row', rir: 2 }];
+  assert.equal(explainRir(beginner(), ex, 1), true);
+  assert.equal(explainRir(beginner(), ex, 2), false, 'once');
+  assert.equal(explainRir(beginner(), ex, 0), false);
+  const done = beginner(Array.from({ length: STARTER_SESSIONS }, (_, i) => gym(i + 1)));
+  assert.equal(explainRir(done, ex, 1), false, 'after the fortnight');
+  assert.equal(explainRir({ settings: { training: { level: 'intermediate' } }, workouts: [] }, ex, 1), false);
 });

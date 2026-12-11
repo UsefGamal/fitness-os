@@ -1,6 +1,6 @@
 # Tafra privacy policy
 
-_Last updated: 23 November 2026_
+_Last updated: 10 December 2026_
 
 Tafra (طفرة) is a free training and meal plan app for Android, made by one independent developer ("I", "me"; GitHub: UsefGamal). This page says what the app does with your information. The short version: **everything stays on your phone, and I never receive any of it.**
 
@@ -24,8 +24,7 @@ This data is used only inside the app on your phone, to show your own progress a
 
 Only when you choose it:
 
-- **Backups and CSV files you export** go wherever you save or send them.
-- **Automatic backup**, if you turn it on, writes a copy to a folder you pick. The copy is encrypted with a passphrase you set, because Android can't always tell whether a folder syncs to a cloud service. For a folder on the phone you can choose plain files instead; a folder Android reports as syncing always gets the encrypted copy.
+- **Backups and CSV files you export or send** go wherever you save or send them. They are plain files, not encrypted: anyone who has the file can read it. Progress photos are never in them.
 - **Share a copy** sends a reduced copy of your plan to whoever you pick. It leaves out weigh-ins, body numbers, health data and photos.
 - **Bug reports** are a text you see in full before you send it yourself (app version, phone model, Android version, screen size, counts and recent error messages; no personal entries).
 - **Android's own backup** to your Google account may include the app's data, if you have it on. Android only does this with a screen lock set, and encrypts it with it.
@@ -39,7 +38,8 @@ Reminders and the home-screen widget can show session and meal names on your loc
 - **Wake lock and vibrate:** the rest timer can buzz when it ends, even with the screen off.
 - **Run at startup:** puts your planned reminders back after the phone restarts.
 - **Health Connect:** as above, each one optional.
-- **Internet:** the app sends nothing. "Check for updates" only opens a web page in your browser.
+
+Tafra has no internet permission, so it cannot send anything itself. "Check for updates" only opens a web page in your browser.
 
 ## Children
 
