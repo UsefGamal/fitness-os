@@ -9,6 +9,15 @@ export const WHATS_NEW = [
     items: [
       { icon: 'calendar', text: "A paused week sends no workout reminders, and Home says the week is paused instead of asking about missed sessions." },
       { icon: 'undo', text: "Early in a new week you can still pause the week that just ended." },
+    version: '1.1.130',
+    items: [
+      { icon: 'info', text: "The app file you download is now called tafra-<version>.apk." },
+    ],
+  },
+  {
+    version: '1.1.129',
+    items: [
+      { icon: 'play', text: "Start marks each session of your plan as done this week or not done yet." },
     ],
   },
   {
