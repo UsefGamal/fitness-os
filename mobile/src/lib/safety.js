@@ -297,6 +297,8 @@ export function hideRecheck(data, today) {
 export function confirmScreening(data, today) {
   if (!data?.safety) return data;
   return { ...data, safety: { ...data.safety, screened_on: today } };
+}
+
 /** The Ramadan health note (T-17): which line Settings > Ramadan shows when
  * the safety check said pregnant, breastfeeding, diabetes, kidney or an
  * eating issue (or was skipped, which counts as yes). The check keeps only

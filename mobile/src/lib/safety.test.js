@@ -404,6 +404,8 @@ test('T-21 anything changed: after a 28+ day break that began after the answers,
   assert.deepEqual(setInjuryAreas(d, ['knee', 'shoulder', 'nose']).safety.injury_areas, ['shoulder', 'knee']);
   assert.equal('injury_areas' in setInjuryAreas({ safety: { injury_areas: ['knee'] } }, []).safety, false);
   assert.deepEqual(setInjuryAreas(d, ['knee']).safety.gates, {});
+});
+
 test('T-17 Ramadan health note: only for the answers that need a doctor, plus a skipped check', async () => {
   const { ramadanHealthNote } = await import('./safety.js');
   assert.equal(ramadanHealthNote({}), null);
