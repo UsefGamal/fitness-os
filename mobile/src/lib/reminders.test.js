@@ -177,3 +177,22 @@ test('red-team F1: reminders are planned again on resume when it matters', async
   assert.equal(replanOnResume(base, { ...base, day: '2026-12-11', at: 60000 }), true, 'a new day');
   assert.equal(replanOnResume(base, { ...base, at: 7 * 3600000 }), true, 'over 6 hours');
 });
+
+test('T-24: a paused week plans no training reminders, meals still remind', async () => {
+  const { defaultTimes } = await import('./times.js');
+  const { doneFrom } = await import('./reminders.js');
+  const times = { ...defaultTimes(content), remind_meals: true, remind_bedtime: true };
+  const now = new Date(2026, 10, 4, 5, 0); // Wed 4 Nov; Sunday weeks 1 Nov and 8 Nov
+  const evening = setEvening({}, 'wednesday', 'recovery');
+  const data = { settings: { streak_pauses: ['2026-11-04'] } };
+  const all = plannedReminders('2026-11-04', content, now, [], evening.evening_plan, times, doneFrom({}));
+  const quiet = plannedReminders('2026-11-04', content, now, [], evening.evening_plan, times, doneFrom(data));
+  // Day index from the id: 1000/3000/4000 + day, meals 2000 + day x 10 + slot.
+  const inPause = (r) => (r.id >= 2000 && r.id < 3000 ? Math.floor((r.id - 2000) / 10) : r.id % 1000) < 4;
+  const training = (r) => r.route !== '/meals';
+  assert.ok(all.some((r) => inPause(r) && training(r)));
+  assert.equal(quiet.filter((r) => inPause(r) && training(r)).length, 0);
+  assert.equal(quiet.filter((r) => inPause(r) && !training(r)).length, all.filter((r) => inPause(r) && !training(r)).length);
+  // The next week reminds as usual.
+  assert.equal(quiet.filter((r) => !inPause(r)).length, all.filter((r) => !inPause(r)).length);
+});
