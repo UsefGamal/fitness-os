@@ -38,7 +38,7 @@ test('bodyweight lifts, weight and waist drops, full meal weeks', () => {
   assert.equal(b.bench1.earned, false);
   assert.equal(b.squat15.earned, false);
   assert.equal(b.lost5, undefined, 'the 5 kg badge is retired');
-  assert.equal(b.waist5.value, 4);
+  assert.equal(b.waist5, undefined, 'Belt notch is retired (T-45)');
   // Getting stronger still counts: a heavier bench earns it.
   const stronger = { ...data, workouts: [{ ...data.workouts[0], sets: [{ id: 1, exercise_id: 1, weight_kg: 86, reps: 1 }] }] };
   assert.equal(liftRatios(stronger).bench, 1);
@@ -59,7 +59,13 @@ test('the 5 kg badge is retired; "On the scale" is gone', () => {
   const had = { ...body, goals: [{ id: 'g1', set_on: '2026-09-01', direction: 'lose', ended_on: null }], achievements: { lost5: '2026-10-01' } };
   assert.equal(badges(had, '2026-11-04').find((b) => b.id === 'lost5').date, '2026-10-01');
   assert.equal(newBadges({ ...had, achievements: {} }, '2026-11-04').some((b) => b.id === 'lost5'), false);
-  assert.ok(ids('recomp').includes('waist5'));
+  assert.ok(!ids('recomp').includes('waist5'), 'Belt notch is retired (T-45)');
+  // T-45: someone who earned Belt notch keeps it, byte for byte.
+  const notch = { ...body, achievements: { waist5: '2026-10-01', first: '2026-09-02' } };
+  const before = JSON.stringify(notch);
+  assert.equal(badges(notch, '2026-11-04').find((b) => b.id === 'waist5').date, '2026-10-01');
+  assert.equal(newBadges(notch, '2026-11-04').some((b) => b.id === 'waist5'), false);
+  assert.equal(JSON.stringify(notch), before);
   assert.ok(!ids('lose').includes('weigh30'));
   assert.equal(badges(body, '2026-11-04').find((b) => b.id === 'meals7').label, 'Every meal ticked');
   // A badge recorded before stays in the data; it is just not shown.

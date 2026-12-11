@@ -58,7 +58,8 @@ export default function History() {
   const clearEarned = useFinishBadges((st) => st.clear);
   useEffect(() => clearEarned, [clearEarned]);
   // A score this session raised (Arise PR 7): one line, only when one rose.
-  const rises = useMemo(() => (justFinished ? scoreRises(data, Number(id), content.training) : []), [justFinished, data, id]);
+  // Quests off (T-45) hides score lines too.
+  const rises = useMemo(() => (justFinished && questsOn(data) ? scoreRises(data, Number(id), content.training) : []), [justFinished, data, id]);
   const [editing, setEditing] = useState(null);
   const [editDate, setEditDate] = useState(false);
   const [confirming, setConfirming] = useState(false);

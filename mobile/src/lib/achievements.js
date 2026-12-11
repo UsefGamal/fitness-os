@@ -14,8 +14,9 @@ import { celebratesWeightLoss, rewardsWeightLoss } from './safety.js';
 export const WEIGHT_BADGES = ['lost5', 'waist5'];
 const LOSS_GOAL_BADGES = ['lost5'];
 // No longer earned (design laws plan #3): "5 kg down" rewarded weight loss
-// alone, which PRODUCT.md rules out. Someone who already has it keeps it.
-export const RETIRED_BADGES = ['lost5'];
+// alone, which PRODUCT.md rules out; "Belt notch" (T-45) the same for the
+// waist. Someone who already has one keeps it.
+export const RETIRED_BADGES = ['lost5', 'waist5'];
 
 const gymCount = (s) => s.gym;
 

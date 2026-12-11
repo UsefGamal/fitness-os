@@ -608,7 +608,7 @@ export default {
   'back.titleDot': 'Welcome back.',
   'back.away': 'Away {n} days.',
   'back.held': 'Away {n} days. {name} held at {score}.',
-  'back.eased': 'Away {n} days. {name} is {score} now, {then} before the break.',
+  'back.eased': 'Away {n} days. {name} is {score} now. It comes back as you train.',
   'still.title': 'Still time today?',
   'still.start': 'Start now',
   'still.tomorrow': 'Move to tomorrow',
