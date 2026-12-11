@@ -54,6 +54,13 @@ export function extrasTotals(list) {
   return out;
 }
 
+/** Is any food in `list` (extras, or foods eaten in place of a meal)
+ * missing its carbs or fat? Then the day's carbs and fat read low
+ * (T-33), and Meals says so instead of counting the gap as 0. */
+export function macrosUnknown(list) {
+  return (list || []).some((f) => f && (f.carbs == null || f.fat == null));
+}
+
 /** What can be copied from `from` onto `to`: one row per slot (meal slots
  * then Extra) that has a logged meal or extras on `from`, with `open` true
  * when `to` has nothing logged in that slot yet. */

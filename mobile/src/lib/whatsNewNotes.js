@@ -14,6 +14,30 @@ export const WHATS_NEW = [
     ],
   },
   {
+    version: '1.1.133',
+    items: [
+      { icon: 'meals', text: "Swapping a meal shows how much more or less it has than the one now." },
+      { icon: 'cart', text: "The shopping list buys whole eggs, slices and pieces." },
+      { icon: 'info', text: "Meals says when carbs and fat read low because a food had none given." },
+      { icon: 'check', text: "Saving a food under a name you already saved tells you it updates it, and short barcodes are checked too." },
+    ],
+  },
+  {
+    version: '1.1.132',
+    items: [
+      { icon: 'calendar', text: "A paused week sends no workout reminders, and Home says the week is paused instead of asking about missed sessions." },
+      { icon: 'undo', text: "Early in a new week you can still pause the week that just ended." },
+    ],
+  },
+  {
+    version: '1.1.131',
+    items: [
+      { icon: 'dumbbell', text: "Plans are grouped into Gym, Home, For your sport and Cardio, and each one says about how long a session takes." },
+      { icon: 'star', text: "Best fit now says why it fits, including when a safety answer keeps you on beginner plans for now." },
+      { icon: 'meals', text: "Foods saved while Hide calories was on are no longer counted in What you burn later." },
+    ],
+  },
+  {
     version: '1.1.130',
     items: [
       { icon: 'info', text: "The app file you download is now called tafra-<version>.apk." },

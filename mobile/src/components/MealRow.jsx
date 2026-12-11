@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 
 import { t } from '../lib/i18n.js';
+import { swapDiff } from '../lib/mealLibrary.js';
 import { fitOption } from '../lib/portions.js';
 import { content } from '../store/useData.js';
 import Icon from './Icon.jsx';
@@ -18,17 +19,30 @@ function reasonText(reasons) {
   return t(`lib.why.${r.kind}`);
 }
 
+const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `\u2212${-n}` : '0');
+
+/** "+120 kcal, −8 g protein than now" (T-31); protein only with calories hidden. */
+function diffText(d, hideKcal) {
+  if (!d) return null;
+  if (hideKcal) return d.protein ? t('lib.diff.protein', { protein: signed(d.protein) }) : t('lib.diff.sameProtein');
+  if (!d.kcal && !d.protein) return t('lib.diff.same');
+  return t('lib.diff.both', { kcal: signed(d.kcal), protein: signed(d.protein) });
+}
+
 /** One meal-library row: name, numbers fitted to the person (FIT-1), time,
- * and why it is recommended when it is. */
-export default function MealRow({ meal, fit, hideKcal, to, reasons }) {
+ * why it is recommended when it is, and when swapping, how it differs from
+ * the meal it would replace (`vs`). */
+export default function MealRow({ meal, fit, hideKcal, to, reasons, vs }) {
   const shown = fitOption(meal, fit, N);
   const why = reasonText(reasons);
+  const diff = diffText(swapDiff(shown, vs), hideKcal);
   return (
     <Link to={to} className="list-row">
       <MealThumb photo={meal.photo} />
       <div className="grow">
         <div>{meal.name}</div>
         <div className="meta">{t(hideKcal ? 'lib.metaNoKcal' : 'lib.meta', { kcal: Math.round(shown.kcal), protein: Math.round(shown.protein), min: meal.minutes })}</div>
+        {diff ? <div className="meta" dir="auto">{diff}</div> : null}
         {why ? <div className="meta accent-line">{why}</div> : null}
       </div>
       <Icon name="chev" className="icon chev" />

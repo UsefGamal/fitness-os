@@ -163,3 +163,10 @@ test('dayFor applies the person\'s swaps for that date only', () => {
   const next = dayFor(addDays(N.plan_start_date, 1), data, N, N.plan_start_date).day;
   assert.ok(next.meals.every((m) => m.options.length === 1));
 });
+
+test('T-31: a swap says how it differs from the meal it replaces', async () => {
+  const { swapDiff } = await import('./mealLibrary.js');
+  assert.deepEqual(swapDiff({ kcal: 620, protein: 30 }, { kcal: 500, protein: 38 }), { kcal: 120, protein: -8 });
+  assert.deepEqual(swapDiff({ kcal: 503, protein: 38.2 }, { kcal: 500, protein: 38 }), { kcal: 0, protein: 0 });
+  assert.equal(swapDiff({ kcal: 1, protein: 1 }, null), null);
+});

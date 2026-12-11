@@ -40,15 +40,22 @@ export function measuredBurn(data, slots, today, modelTdee = null) {
   for (const m of data.meal_logs || []) {
     if (!m.completed || m.log_date < from || m.log_date > today || !slots.includes(m.meal_slot)) continue;
     ticked += 1;
-    if (!byDay.has(m.log_date)) byDay.set(m.log_date, { slots: new Set(), kcal: 0 });
+    if (!byDay.has(m.log_date)) byDay.set(m.log_date, { slots: new Set(), kcal: 0, guess: false });
     const d = byDay.get(m.log_date);
     d.slots.add(m.meal_slot);
     d.kcal += Number((m.custom || m.eaten)?.kcal) || 0;
+    if (m.custom?.kcal_guess) d.guess = true;
   }
   // Foods added on top of meals (UX-13), on the days that have ticked meals.
-  for (const [date, d] of byDay) d.kcal += extrasTotals(extrasOn(data, date)).kcal;
+  for (const [date, d] of byDay) {
+    const extras = extrasOn(data, date);
+    d.kcal += extrasTotals(extras).kcal;
+    if (extras.some((e) => e.kcal_guess)) d.guess = true;
+  }
   if (!slots.length || ticked / (slots.length * BURN_DAYS) < BURN_SHARE) return { ready: false, reason: 'meals' };
-  const full = [...byDay.values()].filter((d) => d.slots.size === slots.length && d.kcal > 0);
+  // A day holding a food saved while Hide calories was on has a guessed
+  // kcal in it, so it isn't counted as fully logged.
+  const full = [...byDay.values()].filter((d) => d.slots.size === slots.length && d.kcal > 0 && !d.guess);
   if (full.length < BURN_MIN_DAYS) return { ready: false, reason: 'days', need: BURN_MIN_DAYS - full.length };
   const eaten = full.reduce((a, d) => a + d.kcal, 0) / full.length;
   // pace is towards the goal; turn it into the actual change a week.

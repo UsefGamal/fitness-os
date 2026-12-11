@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { t } from '../lib/i18n.js';
 import { addExtra } from '../lib/foodExtras.js';
 import { kcalHidden } from '../lib/safety.js';
-import { cleanBarcode, cleanFood, foodByBarcode, forgetFood, logCustomMeal, MAX_CARBS_FAT, MAX_FOOD_NAME, MAX_KCAL, MAX_PROTEIN, myFoods, quietKcal } from '../lib/myFoods.js';
+import { cleanBarcode, cleanFood, foodByBarcode, forgetFood, logCustomMeal, MAX_CARBS_FAT, MAX_FOOD_NAME, MAX_KCAL, MAX_PROTEIN, myFoods, quietKcal, replacesFood } from '../lib/myFoods.js';
 import { readBarcode, scanFormats } from '../store/barcode.js';
 import { feedback } from '../store/feedback.js';
 import Icon from './Icon.jsx';
@@ -59,7 +59,7 @@ function Form({ data, update, date, slot, entry, adding, onDirty }) {
   const hidden = kcalHidden(data);
   const kcalSaved = hidden ? quietKcal(kcal, protein, carbs, fat) : kcal;
   const line = (f) => (hidden ? t('meals.proteinOnly', { protein: f.protein }) : t('meals.kcalProtein', { kcal: f.kcal, protein: f.protein }));
-  const food = barcode.trim() && !code ? null : cleanFood({ name, kcal: kcalSaved, protein, carbs, fat, barcode });
+  const food = barcode.trim() && !code ? null : cleanFood({ name, kcal: kcalSaved, protein, carbs, fat, barcode, kcal_guess: hidden });
   const saved = myFoods(data);
   const log = (f) => {
     update((d) => (adding ? addExtra(d, date, slot, f) : logCustomMeal(d, date, slot, f)));
@@ -108,6 +108,7 @@ function Form({ data, update, date, slot, entry, adding, onDirty }) {
         <span>{t('other.name')}</span>
         <input type="text" value={name} maxLength={MAX_FOOD_NAME} placeholder={t('other.namePlaceholder')} onChange={(e) => setName(e.target.value)} />
       </label>
+      {food && replacesFood(data, food) ? <div className="muted small" role="note">{t('other.replaces', { name: replacesFood(data, food).name })}</div> : null}
       {hidden ? null : <Stepper label={t('other.kcal')} value={kcal} onChange={setKcal} step={50} min={0} max={MAX_KCAL} />}
       <Stepper label={t('other.protein')} value={protein} onChange={setProtein} step={5} min={0} max={MAX_PROTEIN} />
       <div className="row">
