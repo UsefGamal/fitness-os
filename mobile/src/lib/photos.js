@@ -3,7 +3,7 @@
 // the phone (store/photos.js), never in backups or anywhere else. Pure
 // helpers, tested in photos.test.js.
 import { addDays } from './dates.js';
-import { nextId } from './data.js';
+import { moduleOn, nextId } from './data.js';
 
 export const POSES = [['front', 'Front'], ['side', 'Side'], ['back', 'Back']];
 
@@ -77,8 +77,11 @@ export const PHOTO_EVERY_DAYS = 28;
 export const PHOTO_LATER_DAYS = 7;
 
 /** True when someone who takes photos is due again: at least one photo,
- * the newest 28+ days old, and no "Not now" in the last week. */
+ * the newest 28+ days old, and no "Not now" in the last week. Never while
+ * weight is hidden or the Weight module is off (T-03): a body photo is a
+ * body-size prompt too. */
 export function photosDue(data, today) {
+  if (data?.safety?.hide_weight === true || !moduleOn(data, 'weight')) return false;
   const list = photoList(data);
   if (!list.length) return false;
   const newest = list.reduce((m, p) => (p.date > m ? p.date : m), '');
