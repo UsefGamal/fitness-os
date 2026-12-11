@@ -239,7 +239,7 @@ async function comebackDay(browser) {
   const peek = await context(browser, { store: { [KEY]: JSON.stringify(base) } });
   await peek.page.goto(`${URL0}#/workout`);
   // The name without a superset letter (".pair").
-  const first = (await peek.page.locator('.list .list-row .grow > div').first().evaluate((el) => [...el.childNodes].filter((n) => !n.classList?.contains('pair')).map((n) => n.textContent).join(''), null, { timeout: 20000 })).trim();
+  const first = (await peek.page.locator('.list:not(.short-time) .list-row .grow > div').first().evaluate((el) => [...el.childNodes].filter((n) => !n.classList?.contains('pair')).map((n) => n.textContent).join(''), null, { timeout: 20000 })).trim();
   await peek.ctx.close();
   const known = base.exercises.find((e) => e.name === first);
   const exId = known ? known.id : 9001;

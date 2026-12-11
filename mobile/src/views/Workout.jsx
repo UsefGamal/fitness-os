@@ -591,7 +591,7 @@ export default function Workout() {
           </section>
         ) : null}
         {keepN ? (
-          <div className="list" style={{ marginBottom: 12 }}>
+          <div className="list short-time" style={{ marginBottom: 12 }}>
             <button type="button" role="checkbox" aria-checked={shortOn} className="list-row" onClick={() => setShortOn(!shortOn)}>
               <Icon name="timer" />
               <div className="grow"><div>{t('short.title')}</div><div className="meta">{t('short.note', { n: keepN, min: shortMinutes(day, keepN) })}</div></div>
