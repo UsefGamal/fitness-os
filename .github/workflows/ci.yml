@@ -143,6 +143,41 @@ jobs:
         timeout-minutes: 10
         run: npm run e2e:journeys
 
+  # T-36 (RT-Q174): the monkey taps every button on the busiest screens,
+  # once or twice quickly, and sends the app to the background after each
+  # tap. Its own job so the other checks don't wait for it.
+  monkey:
+    needs: changes
+    if: ${{ needs.changes.outputs.app == 'true' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: single
+            double: "0"
+            routes: / /workout /meals /plan
+          - name: double
+            double: "1"
+            routes: / /workout /stats
+    name: monkey (${{ matrix.name }})
+    env:
+      TZ: Africa/Cairo
+      MONKEY_DOUBLE: ${{ matrix.double }}
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/node-setup
+        with:
+          playwright: "true"
+
+      - name: Monkey
+        timeout-minutes: 20
+        run: npm run build && node e2e/monkey.mjs ${{ matrix.routes }}
+
   # content/ and the export scripts.
   python:
     runs-on: ubuntu-latest

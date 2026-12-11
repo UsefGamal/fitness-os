@@ -75,3 +75,12 @@ test('a recovery week is remembered after a plan switch (3 Dec 2026)', () => {
   // Turning that week off works from the new plan too.
   assert.equal(isRecoveryWeek(setRecoveryWeek(data, '2026-11-03', false), '2026-11-03'), false);
 });
+
+test('T-38: Plan and Home show a recovery week\'s day, other weeks as planned', async () => {
+  const { plannedDay } = await import('./recovery.js');
+  const d = setRecoveryWeek(emptyData(content), '2026-11-10', true);
+  const day = { label: 'Upper', exercises: [{ name: 'Bench press', sets: 3, reps: '8', rir: '2' }] };
+  assert.deepEqual(plannedDay(d, day, '2026-11-11'), recoveryDay(day));
+  assert.equal(plannedDay(d, day, '2026-11-16'), day);
+  assert.equal(plannedDay(d, null, '2026-11-11'), null);
+});
