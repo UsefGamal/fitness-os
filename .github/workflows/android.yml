@@ -168,8 +168,9 @@ jobs:
             exit 1
           fi
           scripts/check-apk.sh dist/fitness-os-release.apk com.usefgamal.fitnessos "$CERT_SHA256" "$APK_VERSION_CODE"
-          # One app for everyone (Nov 2026): one APK per version.
-          mv dist/fitness-os-release.apk "dist/fitness-os-${APK_VERSION_NAME}.apk"
+          # One app for everyone (Nov 2026): one APK per version, named for
+          # the app people see (D-19, 10 Dec 2026).
+          mv dist/fitness-os-release.apk "dist/tafra-${APK_VERSION_NAME}.apk"
 
       # P14-08: the notes list each APK's SHA-256, the certificate's and the
       # signing code About shows, so a friend can check what they installed.
