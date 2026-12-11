@@ -8,6 +8,9 @@ export const WHATS_NEW = [
     version: '1.1.136',
     items: [
       { icon: 'trophy', text: "Your week now ends with one change for the week ahead: a calorie step, a lighter week, the plan check-in, or keep going." },
+    ],
+  },
+  {
     version: '1.1.130',
     items: [
       { icon: 'info', text: "The app file you download is now called tafra-<version>.apk." },
