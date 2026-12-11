@@ -1335,6 +1335,7 @@ export default {
   'last.metaMin': '{sets} sets · {min} min',
   'last.metaOne': '1 set',
   'last.metaMinOne': '1 set · {min} min',
+  'sets.swipeDone': 'Done',
   'sets.line': '{set} · {what}',
   'sets.kgReps': '{kg} kg × {reps}',
   'sets.secs': '{secs} s',

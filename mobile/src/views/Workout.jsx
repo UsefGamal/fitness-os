@@ -982,12 +982,15 @@ export default function Workout() {
                   const step = stepFor(entry, { barbell });
                   return (
                     <div key={`open-${r.n}`} className="set-next">
+                      {/* Swipe the head right to tick the set (motion pack); the tick button stays. */}
+                      <SwipeRow onRight={noWeight(weight) ? undefined : () => logSet()} rightLabel={t('sets.swipeDone')}>
                       <div className="set-next-head">
                         <strong>{dropOn ? t('setType.drop') : t('picker.title', { n: r.n })}</strong>
                         {prev ? <span className="muted small">{t('sets.lastTime', { text: lastText([prev]) })}</span> : null}
                         {/* A grey tick here too: the bottom bar hides during a rest. */}
                         <button type="button" className="st-tick next" disabled={noWeight(weight)} aria-label={t('workout.logSet', { n: r.n })} onClick={() => logSet()}><Icon name="check" /></button>
                       </div>
+                      </SwipeRow>
                       <div className={`set-steps${timed ? ' one' : ''}`}>
                         {timed ? null : (
                           <Stepper value={weight} unit={t('story.kg')} label={t('sets.kgOf', { n: r.n })} pick={t('workout.pickKg', { n: r.n, kg: weight })} onPick={openPick}

@@ -1966,3 +1966,61 @@ details.warm-more[open] { padding-bottom: 16px; }
 .intervals-gate-text .icon { flex: none; margin-top: 2px; }
 .intervals-capped { display: flex; gap: 6px; align-items: flex-start; color: var(--text); }
 .intervals-capped .icon { flex: none; margin-top: 2px; }
+
+/* Motion pack (Dec 2026): charts draw in, tab icons draw, shape-morph ticks,
+   wavy rest bar, flip-in reward card, empty drawings draw in. Every piece
+   stops under reduced motion (system or Settings). */
+@keyframes line-draw { to { stroke-dashoffset: 0; } }
+@keyframes dot-in { from { opacity: 0; transform: scale(.3); } }
+@keyframes bar-grow { from { transform: scaleY(0); } }
+.draw-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: line-draw 900ms var(--ease-emph) 80ms forwards; }
+.chart .draw-dot { transform-box: fill-box; transform-origin: center; animation: dot-in 280ms var(--ease-emph) 650ms both; }
+.chart rect.grow-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: bar-grow 520ms var(--spring) both; animation-delay: calc(var(--i, 0) * 40ms); }
+
+/* Tab icons draw themselves when their tab opens. */
+@keyframes icon-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.tab.active svg path { stroke-dasharray: 1; animation: icon-draw 520ms var(--ease-emph) both; }
+
+/* Material 3 Expressive: a tick squares off while pressed and morphs back
+   to round with a spring when it turns on. */
+@keyframes shape-morph { 0% { border-radius: var(--r-md); } 100% { border-radius: var(--r-pill); } }
+.check, .st-tick { transition: transform 0.12s ease, opacity 0.12s ease, background-color 0.12s ease, border-radius 220ms var(--spring); }
+.check:active, .st-tick:active:not(:disabled) { border-radius: var(--r-md); }
+.check.on.pop { animation: tick-pop var(--dur-emph) var(--spring), tick-ring 600ms ease-out, shape-morph 420ms var(--spring); }
+.st-tick.on { animation: shape-morph 420ms var(--spring); }
+
+/* Wavy rest bar: the bar is a calm moving wave while the rest runs. */
+@keyframes wave-move { to { -webkit-mask-position: 16px 0; mask-position: 16px 0; } }
+.timer-bar { height: 8px; border-radius: 0; background: color-mix(in srgb, var(--surface3) 70%, transparent);
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 4 Q4 1 8 4 T16 4' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+  -webkit-mask: var(--wave) 0 0 / 16px 8px repeat-x; mask: var(--wave) 0 0 / 16px 8px repeat-x;
+  animation: wave-move 1.2s linear infinite; }
+.timer-bar.still { animation: none; }
+
+/* A new best or badge card flips in with one soft shine. */
+@keyframes flip-in { 0% { transform: perspective(600px) rotateX(-70deg) translateY(-8px); opacity: 0; } 60% { transform: perspective(600px) rotateX(8deg); opacity: 1; } 100% { transform: none; } }
+@keyframes shine { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(260%) skewX(-20deg); } }
+.fanfare { animation: flip-in 560ms var(--spring); transform-origin: 50% 0; overflow: hidden; }
+.fanfare::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 22%, transparent), transparent); animation: shine 900ms ease-out 420ms both; }
+[dir="rtl"] .fanfare::after { animation-direction: reverse; }
+
+/* Empty pages: the green stroke draws in, then its dot lands. */
+.empty-art .ea-a { stroke-dasharray: 1; stroke-dashoffset: 1; animation: line-draw 900ms var(--ease-emph) 150ms forwards; }
+.empty-art .ea-f { transform-box: fill-box; transform-origin: center; animation: dot-in 300ms var(--spring) 900ms both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .draw-line, .empty-art .ea-a { animation: none; stroke-dashoffset: 0; }
+  .chart .draw-dot, .chart rect.grow-bar, .empty-art .ea-f, .fanfare, .st-tick.on, .timer-bar { animation: none; }
+  .tab.active svg path { animation: none; stroke-dasharray: none; }
+  .fanfare::after { display: none; }
+}
+/* reduce-motion mirror (motion pack) */
+:root[data-motion="reduce"] .draw-line, :root[data-motion="reduce"] .empty-art .ea-a { animation: none; stroke-dashoffset: 0; }
+:root[data-motion="reduce"] .chart .draw-dot, :root[data-motion="reduce"] .chart rect.grow-bar, :root[data-motion="reduce"] .empty-art .ea-f,
+:root[data-motion="reduce"] .fanfare, :root[data-motion="reduce"] .st-tick.on, :root[data-motion="reduce"] .timer-bar, :root[data-motion="reduce"] .check.on.pop { animation: none; }
+:root[data-motion="reduce"] .tab.active svg path { animation: none; stroke-dasharray: none; }
+:root[data-motion="reduce"] .fanfare::after { display: none; }
+.set-next .swipe-top { background: var(--surface2); }
+.set-next-head .st-tick { margin-inline-start: auto; }
+.set-next .swipe-top { -webkit-user-select: none; user-select: none; }

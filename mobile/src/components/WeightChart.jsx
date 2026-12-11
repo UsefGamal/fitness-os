@@ -67,8 +67,8 @@ export default function WeightChart({ logs, today, goalLow, goalHigh, marks = nu
           ? <circle key={m.kg} className="milestone-dot" cx={at(m.date)} cy={y(m.kg)} r="6" />
           : <line key={m.kg} x1={L} x2={W - R} y1={y(m.kg)} y2={y(m.kg)} stroke="var(--accent-stroke)" strokeWidth="1" strokeDasharray="2 4" opacity="0.6" />))}
         {pts.map((p) => <circle key={p.date} cx={at(p.date)} cy={y(p.weight)} r="2.2" fill="var(--muted)" opacity="0.55" />)}
-        <path d={line} fill="none" stroke="var(--accent-stroke)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-        <circle cx={at(now.date)} cy={y(now.trend)} r="4.5" fill="var(--accent-stroke)" stroke="var(--surface)" strokeWidth="2" />
+        <path className="draw-line" pathLength="1" d={line} fill="none" stroke="var(--accent-stroke)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        <circle className="draw-dot" cx={at(now.date)} cy={y(now.trend)} r="4.5" fill="var(--accent-stroke)" stroke="var(--surface)" strokeWidth="2" />
       </svg>
       <div className="chart-key">
         <span><i className="key-line" aria-hidden="true" />{t('wchart.trend')}</span>

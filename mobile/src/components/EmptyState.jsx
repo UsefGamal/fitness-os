@@ -7,7 +7,7 @@ const ART = {
     <>
       <rect className="ea-g" x="30" y="14" width="60" height="54" rx="8" />
       <path className="ea-g" d="M30 28h60M44 9v10M76 9v10" />
-      <path className="ea-a" d="M40 58l14-10 8 5 18-17" />
+      <path className="ea-a" pathLength="1" d="M40 58l14-10 8 5 18-17" />
       <circle className="ea-f" cx="80" cy="36" r="3" />
     </>
   ),
@@ -15,8 +15,8 @@ const ART = {
   search: (
     <>
       <path className="ea-g" d="M30 44h30M26 36v16M34 38v12M56 38v12M64 36v16" />
-      <circle className="ea-a" cx="72" cy="32" r="14" />
-      <path className="ea-a" d="M82 42l12 12" />
+      <circle className="ea-a" pathLength="1" cx="72" cy="32" r="14" />
+      <path className="ea-a" pathLength="1" d="M82 42l12 12" />
     </>
   ),
   // A bowl with steam.
@@ -24,15 +24,15 @@ const ART = {
     <>
       <path className="ea-g" d="M24 42h72a36 22 0 0 1-72 0z" />
       <path className="ea-g" d="M50 72h20" />
-      <path className="ea-a" d="M48 32c-4-6 4-8 0-16M60 32c-4-6 4-8 0-16M72 32c-4-6 4-8 0-16" />
+      <path className="ea-a" pathLength="1" d="M48 32c-4-6 4-8 0-16M60 32c-4-6 4-8 0-16M72 32c-4-6 4-8 0-16" />
     </>
   ),
   // A barbell lifting on a rising diagonal.
   strength: (
     <>
       <path className="ea-g" d="M24 54h72M30 44v20M38 47v14M82 47v14M90 44v20" />
-      <path className="ea-a" d="M42 34l18-14 6 6 16-12" />
-      <path className="ea-a" d="M76 14h7v7" />
+      <path className="ea-a" pathLength="1" d="M42 34l18-14 6 6 16-12" />
+      <path className="ea-a" pathLength="1" d="M76 14h7v7" />
     </>
   ),
   // A chart waiting for its line.

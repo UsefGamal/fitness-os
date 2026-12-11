@@ -154,7 +154,7 @@ export default function RestTimer({ compact = false }) {
         </div>
         <Icon name="chev" className="icon timer-expand" />
       </button>
-      <div className="timer-bar" aria-hidden="true"><i ref={barRef} style={{ transform: `scaleX(${fraction})` }} /></div>
+      <div className={`timer-bar${done || paused ? ' still' : ''}`} aria-hidden="true"><i ref={barRef} style={{ transform: `scaleX(${fraction})` }} /></div>
       {controls}
       {shadeHint}
     </div>
