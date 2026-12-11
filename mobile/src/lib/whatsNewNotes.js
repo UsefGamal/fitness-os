@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.125',
+    items: [
+      { icon: 'meals', text: "If the lowest safe calorie target is above what you burn, your target is now maintenance, with a note in Profile." },
+    ],
+  },
+  {
     version: '1.1.124',
     items: [
       { icon: 'meals', text: "With Hide calories on, \"I ate something else\" shows no calories either." },

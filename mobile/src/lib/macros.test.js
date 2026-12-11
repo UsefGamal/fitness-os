@@ -351,6 +351,24 @@ test('target weights with no date: a reached goal does not cut', () => {
   assert.equal(t.goal_weight, 81);
 });
 
+test('a floor at or above maintenance gives maintenance, not a surplus called a cut (T-05)', () => {
+  const p = { gender: 'female', date_of_birth: '1951-07-01', height_cm: 150, activity_level: 'sedentary', start_weight_kg: 45, direction: 'lose' };
+  const d = saveProfile(emptyData(content), p, '2026-11-10');
+  const m = macroTargets(d, N, '2026-11-10');
+  assert.ok(m.tdee < 1200, `tdee ${m.tdee}`);
+  assert.ok(m.kcal <= m.tdee, `kcal ${m.kcal} above maintenance ${m.tdee}`);
+  assert.ok(m.reasons.includes('floor_maint'));
+  assert.ok(!m.reasons.includes('floor'));
+  assert.equal(m.pace, 0);
+  // Recomp too.
+  const r = macroTargets(saveProfile(emptyData(content), { ...p, direction: 'recomp' }, '2026-11-10'), N, '2026-11-10');
+  assert.ok(r.kcal <= r.tdee && r.reasons.includes('floor_maint'));
+  // A floor under maintenance is unchanged.
+  const e = energyTarget({ tdee: 2000, rate: null, weight: 80, mode: 'lose', gender: 'female' });
+  assert.ok(!e.reasons.includes('floor_maint') && e.kcal < 2000);
+  assert.deepEqual(energyTarget({ tdee: 1100, rate: 0.5, weight: 45, mode: 'lose', gender: 'female' }).kcal, 1100);
+});
+
 test('the plan fallback is never "your" target (T-04)', () => {
   const empty = macroTargets(emptyData(content), N, '2026-11-10');
   assert.equal(empty.source, 'plan');
