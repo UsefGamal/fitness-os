@@ -125,3 +125,11 @@ test('Hide calories: the quiet default still saves a valid row (T-02)', () => {
   assert.ok(cleanFood({ name: 'Liver', kcal: quietKcal(400, 20, 10, 5), protein: 20, carbs: 10, fat: 5 }));
   assert.equal(quietKcal(400, 300, 500, 500), 3000, 'never above the most a food can hold');
 });
+
+test('a kcal guess made with Hide calories on is marked and never replaces real numbers', () => {
+  assert.equal(cleanFood({ name: 'Rice', kcal: 400, protein: 10, kcal_guess: true }).kcal_guess, true);
+  assert.equal('kcal_guess' in cleanFood({ name: 'Rice', kcal: 400, protein: 10, kcal_guess: 'yes' }), false);
+  const real = rememberFood({}, { name: 'Rice', kcal: 350, protein: 8 });
+  assert.equal(rememberFood(real, { name: 'rice', kcal: 400, protein: 10, kcal_guess: true }), real);
+  assert.equal(myFoods(rememberFood(real, { name: 'Rice', kcal: 360, protein: 8 }))[0].kcal, 360);
+});
