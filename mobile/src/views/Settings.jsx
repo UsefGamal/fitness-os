@@ -297,6 +297,8 @@ export default function Settings() {
   const askPassphrase = sendIsPlain && flagOn('send_passphrase', APP);
   const sendWith = async (opts) => {
     const r = await sendBackup(opts);
+    // Share sheet closed without a pick: the passphrase sheet stays, typed text kept.
+    if (r !== 'shared' && r !== 'failed' && opts) return;
     setSending(false);
     const extra = opts?.passphrase != null && r === 'shared' ? ` ${t('send.encrypted')}` : '';
     if (r === 'shared') setOffer({ text: t('send.done') + extra, ok: true });
@@ -359,7 +361,7 @@ export default function Settings() {
       <div ref={backupsRef} className="section-label send-anchor">{t('set.groupBackup')}</div>
       <div className="list">
         <button type="button" className="list-row" onClick={sendNow}><Icon name="share" /><div className="grow"><div>{t('send.title')}</div><div className="meta">{lastSentText(data)}</div>{sendIsPlain && !askPassphrase ? <div className="meta">{t('send.plain')}</div> : null}</div><Icon name="chev" className="icon chev" /></button>
-        <button type="button" className="list-row" onClick={exportNow}><Icon name="download" /><div className="grow"><div>{t('set.exportBackup')}</div><div className="meta">{t('set.exportNote')}</div></div><Icon name="chev" className="icon chev" /></button>
+        <button type="button" className="list-row" onClick={exportNow}><Icon name="download" /><div className="grow"><div>{t('set.exportBackup')}</div><div className="meta">{t('set.exportNote')}</div>{askPassphrase ? <div className="meta">{t('send.plain')}</div> : null}</div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={() => fileRef.current?.click()}><Icon name="upload" /><div className="grow">{t('set.importBackup')}</div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={() => navigate('/snapshots')}><Icon name="undo" /><div className="grow"><div>{t('set.snapshots')}</div><div className="meta">{t('set.snapshotsNote')}</div></div><Icon name="chev" className="icon chev" /></button>
       </div>

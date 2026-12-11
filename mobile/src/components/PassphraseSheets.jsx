@@ -119,6 +119,7 @@ export function SendPassphraseSheet({ onSend, onClose }) {
         <button type="button" className="btn" onClick={() => go(pass)} disabled={busy}>{busy ? t('send.passWorking') : t('send.passSend')}</button>
         <button type="button" className="btn secondary" onClick={() => go(null)} disabled={busy}>{t('send.passPlain')}</button>
         <div className="muted small">{t('send.passPlainNote')}</div>
+        <button type="button" className="btn ghost" onClick={onClose} disabled={busy}>{t('pass.cancel')}</button>
       </div>
     </Sheet>
   );
