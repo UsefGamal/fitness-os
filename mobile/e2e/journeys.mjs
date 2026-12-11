@@ -14,6 +14,13 @@
 //   ate-else   "I ate something else" on Meals, Undo after the tick, and the food is remembered
 //   restore    export, wipe, restore: the data is the same
 //   gate       data with no safety check shows the check first
+//   comeback   time travel (T-15): 8, 16, 30 and 70 days after the last
+//              session, Home welcomes back at the right level and the
+//              first set says why its weight is lighter
+//   wrap-up    the Sunday after a week of training: Your week opens
+//   target-check  3 flat weeks with every meal ticked: Lower is offered
+//              and changes the target
+//   maintenance   at the goal: Start maintenance, then Meals says week 1
 //
 //   npm run e2e:journeys   builds with VITE_FAKE_FS=1 into dist-device/,
 //                          then runs every journey; exits 1 on a failure
@@ -23,6 +30,8 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 import en from '../src/i18n/en.js';
+import { addDays } from '../src/lib/dates.js';
+import { harnessPerson, TODAY as PERSON_DAY } from './harnessPerson.mjs';
 import { fillSet, nextKg } from './setPick.mjs';
 
 const PORT = 4183;
@@ -467,6 +476,78 @@ async function fitnessCheck(page) {
   if (await btn(page, en['ftest.usePlan']).count()) throw new Error('offered a switch to the plan already running');
 }
 
+// ── Time travel (T-15): the harness's person, days or weeks on ─────────
+// A day's 09:00 in Cairo (UTC+2): Home before the 7 AM session's "still
+// time" window closes is not needed here, only a stable morning.
+const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+const at9 = (iso) => new Date(`${iso}T07:00:00Z`);
+const person = (change = (d) => d) => {
+  const d = harnessPerson();
+  return change({ ...d, settings: { ...d.settings, tour: { done_on: '2026-10-01' }, whats_new_seen: APP_VERSION } });
+};
+const lastSession = (d) => d.workouts.filter((w) => w.finished_at).reduce((a, w) => (w.log_date > a ? w.log_date : a), '');
+const storeOf = (d) => ({ [KEY]: JSON.stringify(d) });
+
+// Each lands on a training day, so Home's Start opens that session.
+const AWAY = [[8, 'back.short'], [16, 'back.easy'], [30, 'back.easy'], [70, 'back.fresh']];
+const comebackJourneys = Object.fromEntries(AWAY.map(([days, line]) => [`comeback-${days}`, {
+  fn: async (page) => {
+    await page.getByText(en['back.title'].replace(/\.$/, '')).first().waitFor();
+    await page.getByText(en[line]).waitFor();
+    if (days < 14) return;
+    // The first set says why it is lighter (or asks for a fresh pick).
+    await page.getByRole('button', { name: /^Start / }).first().click();
+    await page.getByText(/^Welcome back: /).first().waitFor();
+  },
+  opts: () => { const d = person(); return { store: storeOf(d), time: at9(addDays(lastSession(d), days)) }; },
+}]));
+
+/** The Sunday after the person's week: Your week, opened. */
+async function wrapUp(page) {
+  await btn(page, new RegExp(en['wrap.open'])).click();
+  await page.getByRole('dialog', { name: en['wrap.title'] }).waitFor();
+  await page.getByRole('dialog').getByText(en['wrap.rowSessions']).waitFor();
+}
+
+// Three flat weeks at 95 kg, every meal ticked, on a slower goal so a
+// cut can still be offered (the harness's flatWeeks).
+const flat = (d) => {
+  const slots = [...new Set(d.meal_logs.map((m) => m.meal_slot))];
+  const day = (i) => addDays(PERSON_DAY, -i);
+  const logs = Array.from({ length: 28 }, (_, i) => ({ id: 9000 + i, log_date: day(i), weight_kg: 95 }));
+  const meals = Array.from({ length: 21 }, (_, i) => slots.map((s, j) => ({ id: 9100 + i * 10 + j, log_date: day(i), meal_slot: s, option_key: 'option_a', completed: true }))).flat();
+  return { ...d, body_logs: logs, meal_logs: meals, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, set_on: '2026-09-01', target_date: '2028-06-01' })) };
+};
+
+async function targetCheck(page) {
+  const lower = btn(page, new RegExp(`^${en['tcheck.lower'].replace('{step}', '\\d+')}$`));
+  await lower.waitFor();
+  const before = await read(page);
+  await lower.click();
+  await page.getByText(/^Done\. Your target is now \d+ kcal a day\.$/).waitFor();
+  await settle(page);
+  const after = await read(page);
+  const adj = (d) => (d.goals.find((g) => !g.ended_on)?.kcal_adjust || []).length;
+  if (adj(after) !== adj(before) + 1) throw new Error(`target not lowered: ${JSON.stringify(after.goals)}`);
+}
+
+async function maintenance(page) {
+  await btn(page, new RegExp(en['maint.start'])).click();
+  await settle(page);
+  const d = await read(page);
+  if (d.goals.find((g) => !g.ended_on)?.direction !== 'maintain') throw new Error(`no maintenance goal: ${JSON.stringify(d.goals)}`);
+  await page.evaluate(() => { window.location.hash = '#/meals'; });
+  await page.getByText(/^Maintenance, week 1 of \d+: \d+ kcal a day\./).waitFor();
+}
+
+const TIME_TRAVEL = {
+  ...comebackJourneys,
+  // Sunday 8 Nov: the week of 1-7 Nov just ended.
+  'wrap-up': { fn: wrapUp, opts: () => ({ store: storeOf(person()), time: at9('2026-11-08') }) },
+  'target-check': { fn: targetCheck, opts: () => ({ store: storeOf(person(flat)), time: at9(PERSON_DAY) }) },
+  maintenance: { fn: maintenance, opts: () => ({ store: storeOf(person((d) => ({ ...d, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, target_low_kg: 94, target_high_kg: 97 })) }))), time: at9(PERSON_DAY) }) },
+};
+
 const JOURNEYS = { setup, 'fitness-check': fitnessCheck, workout, bodyweight, setkinds, resume, 'weigh-in': weighIn, 'ate-else': ateElse, restore, gate, 'snapshot-limits': snapshotLimits };
 const STORES = { gate: () => ({ [KEY]: unscreened() }), 'snapshot-limits': limitsOn };
 
@@ -474,6 +555,7 @@ const server = await serve();
 const browser = await chromium.launch();
 try {
   for (const [name, fn] of Object.entries(JOURNEYS)) await journey(name, browser, fn, { store: STORES[name]?.() });
+  for (const [name, j] of Object.entries(TIME_TRAVEL)) await journey(name, browser, j.fn, j.opts());
 } finally {
   await browser.close();
   stop(server);
