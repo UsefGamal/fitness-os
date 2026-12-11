@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
@@ -31,7 +32,7 @@ import { UnlockSheet } from '../components/PassphraseSheets.jsx';
 import { ImportError, keepSafety, loosenedGates, MAX_FILE_BYTES, parseDataFile, summarize, toShareCopy } from '../lib/dataFile.js';
 import { saveExport } from '../store/mirror.js';
 import { exportBackup, sendBackup } from '../store/sendBackup.js';
-import { exportOffer, offPhoneDays } from '../lib/sendBackup.js';
+import { exportOffer, exportWithFallback, offPhoneDays, onceAtATime } from '../lib/sendBackup.js';
 import { slotLabel } from '../lib/meals.js';
 import { isTime, leadText, REMIND_CHOICES, sessionTimeOn, setDayTime, setTimes, shiftTime, timesOf, WEEKDAYS } from '../lib/times.js';
 import { BEDTIME_LEAD } from '../lib/reminders.js';
@@ -51,7 +52,7 @@ import { activePlan } from '../lib/plan.js';
 import { notesUpTo } from '../lib/whatsNew.js';
 import { WHATS_NEW } from '../lib/whatsNewNotes.js';
 import WhatsNewSheet from '../components/WhatsNewSheet.jsx';
-import { shareText, shareTextFile } from '../store/share.js';
+import { shareText, shareTextFile, shareTextFiles } from '../store/share.js';
 import ReportSheet from '../components/ReportSheet.jsx';
 import { useFontScale } from '../store/fontScale.js';
 
@@ -176,8 +177,8 @@ export default function Settings() {
           return;
         }
         text = plain;
-      } catch {
-        setMsg(t('unlock.damaged'));
+      } catch (err) {
+        setMsg(t(err?.code === 'newer' ? 'unlock.newer' : 'unlock.damaged'));
         return;
       }
     }
@@ -254,17 +255,24 @@ export default function Settings() {
 
   // The CSVs picked in the sheet: workouts (one row per set), body, meals.
   const [csvOut, setCsvOut] = useState(false);
-  const exportCsv = async (kinds) => {
+  const exportCsv = onceAtATime(async (kinds) => {
     const day = todayISO();
     const files = { workouts: () => toCsv(data), body: () => bodyCsv(data), meals: () => mealsCsv(data) };
-    try {
-      let where = null;
-      for (const k of kinds) where = (await saveExport(`fitness-os-${k}-${day}.csv`, files[k](), 'text/csv')) || where;
-      setMsg(t(where ? 'set.csvSaved' : 'set.csvDownloaded'));
-    } catch {
-      setMsg(t('set.csvFailed'));
-    }
-  };
+    const list = kinds.map((k) => ({ name: `fitness-os-${k}-${day}.csv`, text: files[k]() }));
+    // Android 8-10 can't save to Documents without a storage permission we
+    // don't ask for: then all the files go in one share sheet (T-35).
+    const out = await exportWithFallback({
+      save: async () => {
+        let where = null;
+        for (const f of list) where = (await saveExport(f.name, f.text, 'text/csv')) || where;
+        return where;
+      },
+      send: () => shareTextFiles(t('set.csvTitle'), list),
+      native: Capacitor.isNativePlatform(),
+    });
+    if (out.saved) setMsg(t(out.saved === 'documents' ? 'set.csvSaved' : 'set.csvDownloaded'));
+    else setMsg(out.sent === 'shared' ? t('set.csvShared') : out.sent === 'cancelled' ? '' : t('set.csvFailed'));
+  });
 
   // UPD-1: one fixed sentence and the download link; nothing about the person.
   const shareApp = async () => {
