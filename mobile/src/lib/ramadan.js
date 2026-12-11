@@ -3,7 +3,7 @@
 // calculation. While it's on:
 // - meals move to suhoor, iftar and after taraweeh (the day's food and
 //   totals don't change, only when and under which name);
-// - the session moves to 90 min after iftar;
+// - the session moves to 2 hours after iftar (an hour after the iftar meal);
 // - nothing reminds during fasting hours;
 // - the deficit is at most 15% of TDEE, and none at all when the safety
 //   gate no_fasting_deficit is on.
@@ -15,8 +15,14 @@ export const RAMADAN_DEFICIT_SHARE = 0.15;
 /** Suggested when it's switched on; the person checks them. */
 export const SUGGESTED_DATES = { from: '2027-02-08', to: '2027-03-09' };
 export const DEFAULT_RAMADAN = { from: null, to: null, iftar: '17:45', suhoor: '04:15' };
-/** Minutes after iftar for the session (the coach's 60-90). */
-export const TRAIN_AFTER_IFTAR = 90;
+/** Minutes after iftar for the session: an hour after the iftar meal
+ * (MEAL_AFTER_IFTAR.lunch), so nobody lifts on a full stomach. */
+export const TRAIN_AFTER_IFTAR = 120;
+/** No two Ramadan meals closer than this (T-18). Slots that can't fit
+ * before LAST_TIME are eaten together at one time instead. */
+export const MEAL_GAP = 60;
+/** Where each evening meal wants to be, in minutes after iftar. */
+export const MEAL_AFTER_IFTAR = { snack1: 0, lunch: 60, snack2: 240, dinner: 300 };
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -119,14 +125,47 @@ export function effectiveTimes(data, content, iso) {
     const s = shiftTime(base, m);
     return s.dayShift > 0 ? LAST_TIME : s.time;
   };
-  const evening = isFasting(r, t.evening_time) ? at(r.iftar, TRAIN_AFTER_IFTAR + 120) : t.evening_time;
+  const evening = isFasting(r, t.evening_time) ? at(r.iftar, 210) : t.evening_time;
+  const session = at(r.iftar, TRAIN_AFTER_IFTAR);
+  const meals = afterSession(eveningMeals(r.iftar), session);
   return {
     ...t,
-    session_time: at(r.iftar, TRAIN_AFTER_IFTAR),
+    session_time: session,
     evening_time: evening,
-    meal_times: { ...t.meal_times, breakfast: at(r.suhoor, -45), snack1: r.iftar, lunch: at(r.iftar, 20), snack2: at(r.iftar, 240), dinner: at(r.iftar, 255) },
+    meal_times: { ...t.meal_times, breakfast: at(r.suhoor, -45), ...meals },
     ramadan: true,
   };
+}
+
+/** With a late iftar the late meals can land just before or during the
+ * session. Then both go after it (75 min after it starts), eaten together
+ * when there is no hour left before LAST_TIME. No meal is ever within an
+ * hour before the session. */
+export function afterSession(meals, session) {
+  const s = mins(session);
+  const late = ['snack2', 'dinner'];
+  if (!late.some((k) => mins(meals[k]) > s - MEAL_GAP && mins(meals[k]) < s + MEAL_GAP)) return meals;
+  const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  const last = mins(LAST_TIME);
+  const first = Math.min(s + 75, last);
+  const second = first + MEAL_GAP <= last ? first + MEAL_GAP : first;
+  return { ...meals, snack2: hhmm(Math.max(first, s)), dinner: hhmm(Math.max(second, s)) };
+}
+
+/** The evening meal times after `iftar`: each at its MEAL_AFTER_IFTAR spot,
+ * no two closer than MEAL_GAP, none after LAST_TIME. With a late iftar the
+ * later meals are pulled earlier; a slot with no room left joins the meal
+ * before it (same time, eaten together), never 15 minutes after it. */
+export function eveningMeals(iftar) {
+  const slots = Object.keys(MEAL_AFTER_IFTAR);
+  const start = mins(iftar);
+  // Room until LAST_TIME on the same day (none when iftar is past it).
+  const room = Math.max(0, mins(LAST_TIME) - start);
+  const at = slots.map((s, i) => Math.min(MEAL_AFTER_IFTAR[s], room - MEAL_GAP * (slots.length - 1 - i)));
+  at[0] = 0;
+  for (let i = 1; i < at.length; i += 1) if (at[i] < at[i - 1] + MEAL_GAP) at[i] = at[i - 1];
+  const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  return Object.fromEntries(slots.map((s, i) => [s, hhmm(Math.min(start + at[i], 24 * 60 - 1))]));
 }
 
 /** The share of TDEE the deficit may take on `iso`. */
