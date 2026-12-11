@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.146',
+    items: [
+      { icon: 'trend', text: "Charts draw themselves in: the weight line sweeps across and the week bars grow up." },
+      { icon: 'check', text: "Ticks change shape as you press them, and you can swipe the next set right to tick it." },
+      { icon: 'timer', text: "The rest bar is now a calm moving wave while you rest." },
+      { icon: 'trophy', text: "A new best flips in with a soft shine. Tab icons and empty pages draw themselves in." },
+    ],
+  },
+  {
     version: '1.1.145',
     items: [
       { icon: 'star', text: "With Quests off, ranks and score lines are hidden too, not just badges and the streak." },

@@ -48,7 +48,7 @@ export default function TabBar() {
           style={{ '--tone': tab.tone }}
           data-tour={`tab-${tab.to === '/' ? 'home' : tab.to.slice(1)}`}
         >
-          <Icon name={tab.icon} className="icon" />
+          <Icon name={tab.icon} className="icon" draw />
           {/* X-style: only the open tab shows its name; the others keep it for screen readers. */}
           <span className="tab-label">{t(tab.label)}</span>
         </NavLink>

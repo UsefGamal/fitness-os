@@ -39,7 +39,7 @@ export function WeeksChart({ weeks }) {
           const fill = w.deload ? 'url(#deload-hatch)' : w.current ? 'none' : ok ? 'var(--accent-stroke)' : 'color-mix(in srgb, var(--accent) 40%, transparent)';
           return (
             <g key={w.week}>
-              {w.days ? <rect x={x} y={y(w.days)} width={bw} height={h} rx="4" fill={fill} stroke={w.current ? 'var(--accent-stroke)' : 'none'} strokeWidth="1.5" strokeDasharray={w.current ? '3 2' : undefined} /> : null}
+              {w.days ? <rect className="grow-bar" style={{ '--i': i }} x={x} y={y(w.days)} width={bw} height={h} rx="4" fill={fill} stroke={w.current ? 'var(--accent-stroke)' : 'none'} strokeWidth="1.5" strokeDasharray={w.current ? '3 2' : undefined} /> : null}
               <line x1={x - 1} x2={x + bw + 1} y1={y(w.need)} y2={y(w.need)} stroke="var(--text)" strokeWidth="1.5" opacity="0.6" />
               <text x={x + bw / 2} y={(w.days ? y(w.days) : base) - 4} textAnchor="middle" fontSize="10" fill="var(--chart-label)">{w.days}</text>
               {i % 4 === 0 || w.current ? <text x={i === 0 ? x : x + bw / 2} y={H - 5} textAnchor={i === 0 ? 'start' : 'middle'} fontSize="10" fill="var(--chart-label)">{w.current ? t('ov.now') : dayMonth(w.week)}</text> : null}
@@ -87,7 +87,7 @@ export function KeptChart({ kept }) {
     <svg className="chart kept-chart" viewBox={`0 0 ${W} ${H}`} role="img"
       aria-label={t('ov.keptAria', { kg: sign(kept.weight.change), up: kept.counts.up, held: kept.counts.held, down: kept.counts.down })}>
       <text x={L} y={wTop - 8} fontSize="10" fill="var(--chart-label)">{t('ov.weightTrend')}</text>
-      <path d={path(kept.weight.points, (p) => p.kg, ky)} fill="none" stroke="var(--text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path className="draw-line" pathLength="1" d={path(kept.weight.points, (p) => p.kg, ky)} fill="none" stroke="var(--text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       <text x={W - R + 8} y={ky(wLast.kg) + 4} fontSize="11" fontWeight="600" fill="var(--text)">{t('wchart.kg', { kg: sign(kept.weight.change) })}</text>
       <text x={L} y={lTop - 14} fontSize="10" fill="var(--chart-label)">{t('ov.liftsTrend')}</text>
       <line x1={L} x2={W - R} y1={py(0)} y2={py(0)} stroke="var(--surface3)" strokeDasharray="3 3" />

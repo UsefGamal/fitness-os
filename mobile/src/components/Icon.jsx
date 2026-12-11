@@ -57,11 +57,12 @@ const PATHS = {
   camera: 'M4 8h4l2-3h4l2 3h4v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
 };
 
-export default function Icon({ name, className = 'icon', title }) {
+/** `draw` gives the path a length of 1 so CSS can draw it in (tab icons). */
+export default function Icon({ name, className = 'icon', title, draw = false }) {
   return (
     <svg className={className} data-icon={name} viewBox="0 0 24 24" aria-hidden={title ? undefined : true} role={title ? 'img' : undefined}>
       {title ? <title>{title}</title> : null}
-      <path d={PATHS[name]} />
+      <path d={PATHS[name]} pathLength={draw ? 1 : undefined} />
     </svg>
   );
 }
