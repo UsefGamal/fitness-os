@@ -6,7 +6,8 @@ import Icon from '../components/Icon.jsx';
 import { formatDate, todayISO } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import { activeBlock } from '../lib/plan.js';
-import { routinesOf, startRoutine, trainingDays } from '../lib/routines.js';
+import { routineById, routinesOf, startRoutine, trainingDays } from '../lib/routines.js';
+import { bestWhy, byShelf, routineMinutes } from '../lib/routineCards.js';
 import { deleteSaved, savedAsRoutine, savedRoutines } from '../lib/savedRoutines.js';
 import { DAY_CHOICES } from '../lib/setup.js';
 import { bestFit, daysAWeek, isBestFit, isExperienced, setTrainingDays } from '../lib/splitFit.js';
@@ -29,10 +30,12 @@ export default function Routines() {
   const today = todayISO();
   const days = daysAWeek(data, content);
   const best = bestFit(data, content, today, days);
+  const why = bestWhy(data, today, routineById(content, best), days);
   const row = (r) => {
     const isOpen = open === r.id;
     const weekDays = trainingDays(r);
     const fits = isBestFit(r.id, best);
+    const mins = routineMinutes(r);
     return (
       <section key={r.id} className="list" style={{ margin: 0 }}>
         <button type="button" className="list-row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : r.id)}>
@@ -42,7 +45,9 @@ export default function Routines() {
               {t('routines.days', { n: r.days })}
               {r.saved ? ` · ${t('routines.savedOn', { date: formatDate(r.saved_on) })}` : r.place === 'home' ? ` · ${t('routines.home')}` : ` · ${t('routines.gym')}`}
               {r.level ? ` · ${t(`routines.level.${r.level}`)}` : ''}
+              {mins ? ` · ${t('routines.minutes', { n: mins })}` : ''}
             </div>
+            {fits ? <div className="meta small">{t(`split.why.${why}`, { n: days })}</div> : null}
           </div>
           <span className="chev" style={{ display: 'inline-flex', transform: isOpen ? 'rotate(-90deg)' : 'rotate(90deg)' }}><Icon name="chev" /></span>
         </button>
@@ -92,12 +97,16 @@ export default function Routines() {
           <div className="stack" style={{ gap: 10, marginBottom: 12 }}>
             {saved.map(row)}
           </div>
-          <div className="section-label">{t('routines.readyLabel')}</div>
         </>
       ) : null}
-      <div className="stack" style={{ gap: 10 }}>
-        {list.map(row)}
-      </div>
+      {byShelf(list).map((g) => (
+        <div key={g.shelf}>
+          <div className="section-label">{t(`routines.shelf.${g.shelf}`)}</div>
+          <div className="stack" style={{ gap: 10, marginBottom: 12 }}>
+            {g.list.map(row)}
+          </div>
+        </div>
+      ))}
       <p className="muted small" style={{ margin: '12px 4px' }}>{t('routines.swapNote')}</p>
       {confirm ? (
         <ConfirmSheet

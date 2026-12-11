@@ -25,7 +25,6 @@ This data is used only inside the app on your phone, to show your own progress a
 Only when you choose it:
 
 - **Backups and CSV files you export or send** go wherever you save or send them. They are plain files, not encrypted: anyone who has the file can read it. Progress photos are never in them.
-- **Share a copy** sends a reduced copy of your plan to whoever you pick. It leaves out weigh-ins, body numbers, health data and photos.
 - **Bug reports** are a text you see in full before you send it yourself (app version, phone model, Android version, screen size, counts and recent error messages; no personal entries).
 - **Android's own backup** to your Google account may include the app's data, if you have it on. Android only does this with a screen lock set, and encrypts it with it.
 

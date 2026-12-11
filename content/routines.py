@@ -666,6 +666,17 @@ TEMPLATES = [
 ]
 
 
+# Where a routine sits on the Routines page (T-27): Gym, Home, Sport or
+# Cardio. Anything not listed goes by its place (gym or home).
+SHELVES = {
+    "padel-2": "sport",
+    "football-2": "sport",
+    "runner-2": "sport",
+    "walk-to-run-3": "cardio",
+    "cardio-fitness-3": "cardio",
+}
+
+
 def _built(plan: dict) -> dict:
     return {
         "id": plan["id"],
@@ -673,6 +684,7 @@ def _built(plan: dict) -> dict:
         "about": plan["about"],
         "level": plan["level"],
         "place": plan["place"],
+        "shelf": SHELVES.get(plan["id"], "home" if plan["place"] == "home" else "gym"),
         "days": plan["days"],
         "schedule": plan["schedule"],
         "program": build_program(plan),

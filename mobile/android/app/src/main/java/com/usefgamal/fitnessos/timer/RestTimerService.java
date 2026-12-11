@@ -554,6 +554,11 @@ public class RestTimerService extends Service {
         big.setTextViewText(R.id.n_less, tx("less15", "−15"));
         big.setTextViewText(R.id.n_more, tx("more15", "+15"));
         big.setTextViewText(R.id.n_skip, tx("skipRest", "Skip rest"));
+        // TalkBack reads "−15" as "minus fifteen" with no subject (T-40, RT-Q83).
+        big.setContentDescription(R.id.n_less, tx("less15Aria", "Take 15 seconds off the rest"));
+        big.setContentDescription(R.id.n_more, tx("more15Aria", "Add 15 seconds to the rest"));
+        big.setContentDescription(R.id.n_pause, paused ? tx("resumeAria", "Resume the rest timer") : tx("pauseAria", "Pause the rest timer"));
+        big.setContentDescription(R.id.n_skip, tx("skipRest", "Skip rest"));
         big.setOnClickPendingIntent(R.id.n_pause, self(paused ? ACTION_RESUME : ACTION_PAUSE, 3).let());
         big.setOnClickPendingIntent(R.id.n_less, self(ACTION_ADD, 4).putExtra(EXTRA_SECONDS, -15).let());
         big.setOnClickPendingIntent(R.id.n_more, self(ACTION_ADD, 1).putExtra(EXTRA_SECONDS, 15).let());

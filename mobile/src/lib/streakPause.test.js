@@ -87,3 +87,26 @@ test('undo on a past pause changes nothing, even with this week paused', () => {
   assert.equal(unpauseWeek(d, '2026-11-11', today), d);
   assert.deepEqual([...pausedWeeks(d)], ['2026-11-08', '2026-11-29']);
 });
+
+test('T-24: last week can be paused in the first 3 days of a week, then not', async () => {
+  const { pausedDays, weekPaused } = await import('./streakPause.js');
+  const d = base([]);
+  // Sunday weeks: 6 Dec is a Sunday.
+  const tue = '2026-12-08';
+  assert.deepEqual(pauseChoices(d, tue).map((c) => c.when), ['last', 'this', 'next']);
+  const paused = pauseWeek(d, '2026-12-01', tue);
+  assert.deepEqual([...pausedWeeks(paused)], ['2026-11-29']);
+  assert.equal(weekPaused(paused, '2026-12-05'), true);
+  assert.equal(weekPaused(paused, '2026-12-06'), false);
+  assert.equal(pausedDays(paused).size, 7);
+  assert.equal(unpauseWeek(paused, '2026-12-01', tue).settings.streak_pauses.length, 0);
+  // Wednesday is the 4th day: last week is closed.
+  const wed = '2026-12-09';
+  assert.deepEqual(pauseChoices(d, wed).map((c) => c.when), ['this', 'next']);
+  assert.equal(pauseWeek(d, '2026-12-01', wed), d);
+  assert.equal(unpauseWeek(paused, '2026-12-01', wed), paused);
+  // Monday weeks: Monday to Wednesday.
+  const mon = { ...d, profile: { week_start: 'mon' } };
+  assert.equal(pauseChoices(mon, '2026-12-09')[0].when, 'last');
+  assert.equal(pauseChoices(mon, '2026-12-10')[0].when, 'this');
+});

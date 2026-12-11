@@ -25,7 +25,7 @@ import { pairedWithNext } from '../lib/superset.js';
 import { activeBlock, activePlan, planOverview } from '../lib/plan.js';
 import { checkInDue, snoozeCheckIn } from '../lib/checkIn.js';
 import { dismissSplitTip, splitTip } from '../lib/splitFit.js';
-import { isRecoveryWeek, setRecoveryWeek } from '../lib/recovery.js';
+import { isRecoveryWeek, plannedDay, setRecoveryWeek } from '../lib/recovery.js';
 import { sessionIcs, sessionMinutes } from '../lib/calendar.js';
 import { MUSCLE, dayMuscles, targetFor } from '../lib/muscles.js';
 import { moveSession, moveTargets, undoMove, weekView } from '../lib/schedule.js';
@@ -153,7 +153,7 @@ export default function Plan() {
   // Which options sheet is open: 'move' | 'week' | 'evening' | 'terms'.
   const [opt, setOpt] = useState(null);
   const navigate = useNavigate();
-  const day = picked.key === 'rest' ? null : safeDay(data, P.effectiveDay(picked.key, T, data), today, content.training.safety_swaps?.swaps);
+  const day = picked.key === 'rest' ? null : safeDay(data, plannedDay(data, P.effectiveDay(picked.key, T, data), picked.date), today, content.training.safety_swaps?.swaps);
   const dayHits = dayMuscles(day?.exercises, T);
   const moves = data.session_moves || [];
   const movedHere = moves.find((m) => m.to === picked.date && m.from);

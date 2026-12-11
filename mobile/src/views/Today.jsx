@@ -13,7 +13,7 @@ import WorkoutCard from '../components/WorkoutCard.jsx';
 import { addDays, formatDate, longWeekday } from '../lib/dates.js';
 import { welcomeDue, welcomeLine, welcomeSeen } from '../lib/typedLine.js';
 import * as D from '../lib/data.js';
-import { pauseHolds } from '../lib/streakPause.js';
+import { pauseHolds, weekPaused } from '../lib/streakPause.js';
 import { weekStreaks } from '../lib/insights.js';
 import { afterRamadan, effectiveTimes, ramadanActive } from '../lib/ramadan.js';
 import { sessionAt } from '../lib/times.js';
@@ -31,7 +31,7 @@ import { t } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
 import { sessionMinutes } from '../lib/calendar.js';
 import { backupDue } from '../lib/durable.js';
-import { hardWeeksInARow, isRecoveryWeek, setRecoveryWeek } from '../lib/recovery.js';
+import { hardWeeksInARow, isRecoveryWeek, plannedDay, setRecoveryWeek } from '../lib/recovery.js';
 import { APP } from '../lib/version.js';
 import { markSeen, unseenNotes } from '../lib/whatsNew.js';
 import { tourDue } from '../lib/tour.js';
@@ -161,9 +161,12 @@ export default function Today() {
   useEffect(() => {
     if (questsOn(data) && syncHabits(data, today, content.quests) !== data) update((d) => syncHabits(d, today, content.quests));
   }, [data, today, update]);
-  const still = stillTime({ data, today, nowMinutes: nowMin, sessionTime: sessionAt(times), scheduled: sessionKeyOn(today, T, moves), recovery: isRecoveryWeek(data, today), moveTo });
+  // A paused week (T-24) doesn't nag about a session still to do or missed.
+  const paused = weekPaused(data, today);
+  const still = !paused && stillTime({ data, today, nowMinutes: nowMin, sessionTime: sessionAt(times), scheduled: sessionKeyOn(today, T, moves), recovery: isRecoveryWeek(data, today), moveTo });
   // "Missed yesterday? Do it today" on a free day (audit DEC-5).
-  const missed = missedYesterday({ data, today, training: T, moves, recovery: isRecoveryWeek(data, today) });
+  // Yesterday in a paused week (last week paused on a Sunday): no nag either.
+  const missed = !paused && !weekPaused(data, addDays(today, -1)) && missedYesterday({ data, today, training: T, moves, recovery: isRecoveryWeek(data, today) });
   const missedLabel = missed ? programDayFor(missed.from, T, moves)?.label : null;
   const wrapFor = card === 'wrapup' ? wrapWeek(today, data) : null;
   const [wrapOpen, setWrapOpen] = useState(false);
@@ -262,7 +265,7 @@ export default function Today() {
       <WorkoutCard
         next={next}
         day={nextDay}
-        minutes={nextDay ? sessionMinutes(safeDay(data, nextDay, today, content.training.safety_swaps?.swaps)) : null}
+        minutes={nextDay ? sessionMinutes(safeDay(data, plannedDay(data, nextDay, next?.onDate || today), today, content.training.safety_swaps?.swaps)) : null}
         time={sessionAt(times)}
         todays={todays}
         changed={isChangedOn(today, moves)}
@@ -273,6 +276,7 @@ export default function Today() {
         onChange={() => setPicking(true)}
         onStart={() => navigate('/workout', { state: { go: true } })}
       />
+      {paused ? <div className="backup-line back-line" role="status" style={{ paddingInlineEnd: 12 }}><span className="grow small">{t('pause.home')}</span></div> : null}
       {still ? (
         <div className="still-row" role="group" aria-label={t('still.title')}>
           <span className="grow small"><strong>{t('still.title')}</strong></span>

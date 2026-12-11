@@ -64,3 +64,12 @@ test('only ticked meals in the last 28 days and in the plan\'s slots count', () 
   const part = [...meals(allDays.slice(0, 21)), ...allDays.slice(21).flatMap((d) => SLOTS.slice(0, 2).map((s) => ({ log_date: d, meal_slot: s, completed: true, eaten: { kcal: 600 } })))];
   assert.equal(measuredBurn({ ...base, meal_logs: part }, SLOTS, TODAY).ready, true);
 });
+
+test('a day with a food saved while Hide calories was on is not a full day', () => {
+  const guessed = allDays.slice(0, 8);
+  const rows = meals(allDays).map((m) => (guessed.includes(m.log_date) && m.meal_slot === 'lunch' ? { ...m, eaten: null, custom: { name: 'x', kcal: 500, protein: 20, kcal_guess: true } } : m));
+  const r = measuredBurn({ ...base, meal_logs: rows }, SLOTS, TODAY);
+  assert.deepEqual([r.reason, r.need], ['days', 1]);
+  const extra = measuredBurn({ ...base, meal_logs: meals(allDays), food_extras: guessed.map((d, i) => ({ id: i + 1, log_date: d, meal_slot: 'lunch', name: '', kcal: 300, protein: 5, kcal_guess: true })) }, SLOTS, TODAY);
+  assert.deepEqual([extra.reason, extra.need], ['days', 1]);
+});

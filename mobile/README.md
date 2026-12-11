@@ -41,7 +41,7 @@ Settings, Profile and the rest open from Home's menu.
   domain free-exercise-db), searchable by name, muscle group or a tappable
   body map, with your best set and every time you've done it.
 - **Settings:** Training, Times and reminders, Data (backups, automatic
-  backup, CSV, share a copy, snapshots), Preferences (theme, week start,
+  backup, CSV, snapshots), Preferences (theme, week start,
   modules), Safety, Health Connect, Help, Privacy and About (version, what's
   new, signing code, bug report).
 - **Phone extras:** the **Tafra** home-screen widget shows today's session,

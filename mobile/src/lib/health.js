@@ -69,9 +69,12 @@ export const RECORD_GEN = 2;
 const KIND = { gym: 'strength', home: 'calisthenics', recovery: 'stretching', cardio: 'walking', padel: 'other' };
 
 /** Add weigh-ins from Health Connect for dates the app has none for (the
- * app's own entries always win). Uses the last reading of each day. */
+ * app's own entries always win). Uses the last reading of each day. A
+ * day that came from Health Connect and was not changed in the app since
+ * (`hc_kg` still equals its weight) follows a correction made in Health
+ * Connect (T-35); `updated` counts those. */
 export function mergeWeighIns(data, weights) {
-  const have = new Set(data.body_logs.map((b) => b.log_date));
+  const have = new Map(data.body_logs.map((b) => [b.log_date, b]));
   const byDate = new Map();
   for (const w of [...weights].sort((a, b) => a.time - b.time)) {
     if (!(w.kg > 20 && w.kg < 400)) continue;
@@ -79,12 +82,18 @@ export function mergeWeighIns(data, weights) {
   }
   let out = data;
   let added = 0;
+  let updated = 0;
   for (const [log_date, weight_kg] of byDate) {
-    if (have.has(log_date)) continue;
-    out = D.logBody(out, { log_date, weight_kg, notes: 'From Health Connect' });
-    added += 1;
+    const row = have.get(log_date);
+    if (!row) {
+      out = D.logBody(out, { log_date, weight_kg, notes: 'From Health Connect', hc_kg: weight_kg });
+      added += 1;
+    } else if (row.hc_kg != null && row.hc_kg === row.weight_kg && row.hc_kg !== weight_kg) {
+      out = D.logBody(out, { log_date, weight_kg, hc_kg: weight_kg });
+      updated += 1;
+    }
   }
-  return { data: out, added };
+  return { data: out, added, updated };
 }
 
 /** Finished workouts as Health Connect exercise sessions. */

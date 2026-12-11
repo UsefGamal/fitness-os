@@ -3,7 +3,7 @@
 // state it returns. Nothing here runs in the background: a backup is tried
 // when the app opens and when it is left, at most once a day.
 import { autoState, backupDueNow, fakeFolder, isOurs, OURS, provesBackup, runBackup, withAutoState } from '../lib/autoBackup.js';
-import { decryptWithKey, decryptWithPassphrase, encryptBackup, fromB64, isEncrypted, kidOf, makeRecovery, newDataKey, toB64 } from '../lib/backupCrypto.js';
+import { decryptWithKey, decryptWithPassphrase, encryptBackup, fromB64, isEncrypted, kidOf, makeRecovery, newDataKey, readEncrypted, toB64 } from '../lib/backupCrypto.js';
 import { toDataFile } from '../lib/dataFile.js';
 import { flagOn } from '../lib/flags.js';
 import { APP } from '../lib/version.js';
@@ -211,9 +211,10 @@ export async function backUpPlain() {
 /** A backup's plain text. Plain files come back as they are. An encrypted
  * one opens with this phone's key when it made the file, else needs the
  * recovery passphrase: returns null to ask for it. Throws a
- * BackupCryptoError (wrong_passphrase, damaged) otherwise. */
+ * BackupCryptoError (wrong_passphrase, damaged, newer) otherwise. */
 export async function unlockBackup(text, passphrase = null) {
   if (!isEncrypted(text)) return text;
+  readEncrypted(text); // a newer or damaged file says so before any passphrase is asked
   if (passphrase != null) return decryptWithPassphrase(text, passphrase);
   const keys = await loadKeys();
   if (keys && keys.kid === kidOf(text)) return decryptWithKey(text, keys.key);
