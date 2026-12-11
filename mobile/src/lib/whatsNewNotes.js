@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.143',
+    items: [
+      { icon: 'meals', text: "Ate something else but don't know the numbers? Tap Smaller, Same or Bigger than the planned meal. It's saved as \"about\"." },
+    ],
+  },
+  {
     version: '1.1.136',
     items: [
       { icon: 'trophy', text: "Your week now ends with one change for the week ahead: a calorie step, a lighter week, the plan check-in, or keep going." },

@@ -43,7 +43,27 @@ export function cleanFood(input) {
   const barcode = cleanBarcode(input?.barcode);
   // Saved while Hide calories was on: the kcal is a guess, not what was eaten.
   const guess = input?.kcal_guess === true ? { kcal_guess: true } : {};
-  return { name, kcal, protein, ...extra, ...(barcode ? { barcode } : {}), ...guess };
+  // T-30: sized against the planned meal, not counted ("about").
+  const about = Object.hasOwn(SIZE_FACTORS, input?.about) ? { about: input.about } : {};
+  return { name, kcal, protein, ...extra, ...(barcode ? { barcode } : {}), ...guess, ...about };
+}
+
+/** "Something else" without numbers (T-30): smaller, about the same or
+ * bigger than the planned meal. The factors are a rough guess (owner's
+ * call, 11 Dec 2026), so the food is saved as "about". */
+export const SIZE_FACTORS = { smaller: 0.75, same: 1, bigger: 1.5 };
+
+/** The planned meal times the size's factor, labelled "about" and kept
+ * as a guess (kcal_guess). Never remembered in My foods. Null without a
+ * planned meal to size against. */
+export function sizedFood(planned, size, name) {
+  const f = SIZE_FACTORS[size];
+  if (!f || !(planned?.kcal > 0)) return null;
+  const g = (x) => (Number.isFinite(x) ? Math.round(x * f) : undefined);
+  const kcal = Math.min(MAX_KCAL, g(planned.kcal));
+  const food = { name, kcal, protein: Math.min(MAX_PROTEIN, g(planned.protein || 0)), kcal_guess: true, about: size };
+  for (const k of ['carbs', 'fat']) if (Number.isFinite(planned[k])) food[k] = Math.min(MAX_CARBS_FAT, g(planned[k]));
+  return cleanFood(food);
 }
 
 const gtinOk = (d) => {
@@ -91,7 +111,7 @@ export function myFoods(data) {
 /** Remember a named food, newest first, one entry per name. */
 export function rememberFood(data, food) {
   const clean = cleanFood(food);
-  if (!clean || !clean.name) return data;
+  if (!clean || !clean.name || clean.about) return data;
   const same = (f) => f.name.toLowerCase() === clean.name.toLowerCase();
   const old = myFoods(data).find(same);
   // A guess made while Hide calories was on never replaces real numbers.

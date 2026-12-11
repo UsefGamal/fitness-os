@@ -323,7 +323,7 @@ export default function Meals() {
           <button type="button" className="undo" onClick={() => { const u = undo; update((d) => D.setMeal(d, u.date, u.slot, u.changes)); setUndo(null); }}><Icon name="undo" className="icon" /> {t('workout.undo')}</button>
         </Toast>
       ) : null}
-      {otherFor ? <OtherFoodSheet data={data} update={update} date={date} slot={otherFor} mealName={label(otherFor)} entry={custom[otherFor]} onClose={() => setOtherFor(null)} /> : null}
+      {otherFor ? <OtherFoodSheet data={data} update={update} date={date} slot={otherFor} mealName={label(otherFor)} entry={custom[otherFor]} planned={(() => { const m = day.meals.find((x) => x.slot === otherFor); return m ? shownOption(m, picks[otherFor]) : null; })()} onClose={() => setOtherFor(null)} /> : null}
       {addFor ? <OtherFoodSheet data={data} update={update} date={date} slot={addFor} mealName={addFor === EXTRA_SLOT ? t('extra.slot') : label(addFor)} adding onClose={() => setAddFor(null)} /> : null}
       {repeating ? <RepeatDaySheet data={data} update={update} from={yesterday} to={date} slots={N.meal_slots} title={t(date === today ? 'repeat.open' : 'repeat.openPast')} label={(slot) => (slot === EXTRA_SLOT ? t('extra.slot') : label(slot))} nameOf={(m) => (m.custom ? m.custom.name || t('other.unnamed') : N.library?.find((x) => x.key === m.option_key)?.name || null)} hideKcal={hideKcal} onClose={() => setRepeating(false)} /> : null}
       {recipe ? <RecipeSheet mealKey={recipe.key} slot={recipe.slot} date={date} onClose={() => setRecipe(null)} /> : null}
