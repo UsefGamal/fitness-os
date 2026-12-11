@@ -10,6 +10,9 @@ export const WHATS_NEW = [
       { icon: 'dumbbell', text: "Plans are grouped into Gym, Home, For your sport and Cardio, and each one says about how long a session takes." },
       { icon: 'star', text: "Best fit now says why it fits, including when a safety answer keeps you on beginner plans for now." },
       { icon: 'meals', text: "Foods saved while Hide calories was on are no longer counted in What you burn later." },
+    ],
+  },
+  {
     version: '1.1.130',
     items: [
       { icon: 'info', text: "The app file you download is now called tafra-<version>.apk." },
