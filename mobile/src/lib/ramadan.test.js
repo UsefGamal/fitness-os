@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { emptyData } from './data.js';
 import { macroTargets } from './macros.js';
-import { AFTER_EID_DAYS, afterRamadan, dropFastingReminders, deficitShare, effectiveTimes, goalSlipDays, isFasting, LAST_TIME, mealDay, RAMADAN_DEFICIT_SHARE, ramadanActive, ramadanOf, ramadanSet, setRamadan, setRamadanDate, SUGGESTED_DATES, switchRamadan, fastCountdown } from './ramadan.js';
+import { eveningMeals, MEAL_GAP, AFTER_EID_DAYS, afterRamadan, dropFastingReminders, deficitShare, effectiveTimes, goalSlipDays, isFasting, LAST_TIME, mealDay, RAMADAN_DEFICIT_SHARE, ramadanActive, ramadanOf, ramadanSet, setRamadan, setRamadanDate, SUGGESTED_DATES, switchRamadan, fastCountdown } from './ramadan.js';
 import { plannedReminders } from './reminders.js';
 import { content } from './testContent.js';
 import { weekStats, wrapDue, weekText } from './weekStats.js';
@@ -40,12 +40,12 @@ test('active only between the dates, both included', () => {
   assert.equal(ramadanActive(d, '2027-03-10'), false);
 });
 
-test('times move: session 90 min after iftar, meals between iftar and suhoor', () => {
+test('times move: session 2 h after iftar, meals between iftar and suhoor', () => {
   const d = setRamadan(emptyData(content), { from: '2027-02-08', to: '2027-03-09', iftar: '17:45', suhoor: '04:15' });
   const t = effectiveTimes(d, content, '2027-02-10');
   assert.equal(t.ramadan, true);
-  assert.equal(t.session_time, '19:15');
-  assert.deepEqual(t.meal_times, { breakfast: '03:30', snack1: '17:45', lunch: '18:05', snack2: '21:45', dinner: '22:00' });
+  assert.equal(t.session_time, '19:45');
+  assert.deepEqual(t.meal_times, { breakfast: '03:30', snack1: '17:45', lunch: '18:45', snack2: '21:45', dinner: '22:45' });
   const r = ramadanOf(d);
   assert.equal(isFasting(r, '12:00'), true);
   assert.equal(isFasting(r, '04:15'), true);
@@ -118,15 +118,42 @@ test('clock: the minute of suhoor starts the fast, the minute of iftar ends it',
 test('clock: a late summer iftar never pushes a time past midnight', () => {
   const d = setRamadan(emptyData(content), { ...RAM, iftar: '20:50', suhoor: '02:40' });
   const t = effectiveTimes(d, content, '2027-02-10');
-  assert.equal(t.session_time, '22:20');
+  assert.equal(t.session_time, '22:50');
+  // No room for four meals an hour apart before 23:30: the two iftar
+  // meals are eaten together, the late ones pulled earlier.
   assert.equal(t.meal_times.snack1, '20:50');
-  assert.equal(t.meal_times.snack2, LAST_TIME); // 00:50 would be tomorrow
+  assert.equal(t.meal_times.lunch, '20:50');
+  assert.equal(t.meal_times.snack2, '22:30');
   assert.equal(t.meal_times.dinner, LAST_TIME);
   assert.equal(t.meal_times.breakfast, '01:55');
   const r = ramadanOf(d);
   for (const v of [t.session_time, ...Object.values(t.meal_times)]) assert.equal(isFasting(r, v), false, v);
   // A winter iftar keeps the usual gaps.
-  assert.equal(effectiveTimes(setRamadan(d, { iftar: '17:00' }), content, '2027-02-10').meal_times.dinner, '21:15');
+  assert.equal(effectiveTimes(setRamadan(d, { iftar: '17:00' }), content, '2027-02-10').meal_times.dinner, '22:00');
+});
+
+// T-18: no two Ramadan meals under an hour apart (same time = eaten
+// together), on the first and the last day, for any iftar 16:00-22:00.
+const gapsOk = (times) => {
+  const v = Object.values(times).map((x) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3))).sort((a, b) => a - b);
+  for (let i = 1; i < v.length; i += 1) if (v[i] !== v[i - 1] && v[i] - v[i - 1] < MEAL_GAP) return false;
+  return true;
+};
+
+test('meals: an hour apart on the first and last day, early to late iftar', () => {
+  for (let m = 16 * 60; m <= 22 * 60; m += 5) {
+    const iftar = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    const d = setRamadan(emptyData(content), { ...RAM, iftar, suhoor: '03:30' });
+    for (const day of [RAM.from, RAM.to]) {
+      const t = effectiveTimes(d, content, day);
+      const evening = { snack1: t.meal_times.snack1, lunch: t.meal_times.lunch, snack2: t.meal_times.snack2, dinner: t.meal_times.dinner };
+      assert.ok(gapsOk(evening), `${iftar} ${day} ${JSON.stringify(evening)}`);
+      assert.equal(t.meal_times.snack1, iftar);
+      for (const v of Object.values(evening)) assert.ok(v >= iftar && v <= LAST_TIME, `${iftar} ${v}`);
+    }
+  }
+  // An ordinary iftar keeps all four meals apart.
+  assert.equal(new Set(Object.values(eveningMeals('18:10'))).size, 4);
 });
 
 test('clock: after midnight Meals stays on last night until near suhoor', () => {

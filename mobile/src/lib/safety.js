@@ -258,6 +258,20 @@ export function gateOn(data, gate, today) {
   return (gate === 'no_deficit' || gate === 'beginner_only') && isMinorNow(data, today);
 }
 
+/** The Ramadan health note (T-17): which line Settings > Ramadan shows when
+ * the safety check said pregnant, breastfeeding, diabetes, kidney or an
+ * eating issue (or was skipped, which counts as yes). The check keeps only
+ * the gates, so they stand in for the answers. 'no_deficit' adds that the
+ * app keeps no deficit while fasting. Null for everyone else. It only
+ * advises; it never stops anyone fasting.
+ * @returns {'doctor' | 'doctor_no_deficit' | null} */
+export const RAMADAN_NOTE_GATES = ['pregnancy_safe', 'nursing_extra', 'steady_carbs', 'protein_cap', 'no_deficit', 'no_fasting_deficit'];
+export function ramadanHealthNote(data) {
+  const g = data?.safety?.gates || {};
+  if (!RAMADAN_NOTE_GATES.some((k) => g[k] === true)) return null;
+  return g.no_deficit === true || g.no_fasting_deficit === true ? 'doctor_no_deficit' : 'doctor';
+}
+
 /** The gates that keep a person on a beginner routine: beginner_only, a
  * doctor's OK still to come, or pregnancy. */
 export const BEGINNER_GATES = ['beginner_only', 'needs_clearance', 'pregnancy_safe'];

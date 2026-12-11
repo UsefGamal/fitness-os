@@ -5,6 +5,7 @@ import { formatDate } from '../lib/dates.js';
 import { macroTargets } from '../lib/macros.js';
 import { isTime } from '../lib/times.js';
 import { t } from '../lib/i18n.js';
+import { ramadanHealthNote } from '../lib/safety.js';
 import { goalSlipDays, ramadanOf, ramadanSet, setRamadan, setRamadanDate, switchRamadan } from '../lib/ramadan.js';
 import { content } from '../store/useData.js';
 import Icon from './Icon.jsx';
@@ -14,6 +15,7 @@ export default function RamadanSettings({ data, update }) {
   const r = ramadanOf(data);
   const set = (changes) => { update((d) => setRamadan(d, changes)); };
   // The smaller deficit while fasting moves the goal date a little.
+  const health = on ? ramadanHealthNote(data) : null;
   const slip = on ? goalSlipDays(data, (iso) => macroTargets(data, content.nutrition, iso)) : null;
   return (
     <>
@@ -45,6 +47,7 @@ export default function RamadanSettings({ data, update }) {
           </>
         ) : null}
       </div>
+      {health ? <div className="card small" role="note" style={{ margin: '0 16px 12px' }}><span className="chip warn">{t('ramadan.health.chip')}</span> {t(`ramadan.health.${health}`)}</div> : null}
       <p className="muted small" style={{ margin: '-4px 16px 12px' }}>{t('ramadan.explain')}</p>
       {slip ? <p className="muted small" role="note" style={{ margin: '-4px 16px 12px' }}>{t(slip === 1 ? 'ramadan.slipOne' : 'ramadan.slip', { n: slip })}</p> : null}
     </>

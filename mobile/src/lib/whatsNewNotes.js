@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.137',
+    items: [
+      { icon: 'moon', text: "Ramadan meals are now at least an hour apart, and your session is about 2 hours after iftar, an hour after the iftar meal." },
+      { icon: 'heart', text: "If a health answer means fasting needs care, Settings > Ramadan suggests checking with your doctor first." },
+    ],
+  },
+  {
     version: '1.1.134',
     items: [
       { icon: 'home', text: "Back from a screen a reminder opened takes you Home instead of closing the app." },

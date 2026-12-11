@@ -378,3 +378,21 @@ test('intervals: gentle sets take jumps away too, without saving the switch', ()
   const plain = { safety: { screen_version: 1, gates: {} } };
   assert.equal(intervalSafetyData(plain, TODAY), plain);
 });
+
+test('T-17 Ramadan health note: only for the answers that need a doctor', async () => {
+  const { ramadanHealthNote } = await import('./safety.js');
+  assert.equal(ramadanHealthNote({}), null);
+  assert.equal(ramadanHealthNote({ safety: { gates: { needs_clearance: true, beginner_only: true } } }), null); // heart only
+  assert.equal(ramadanHealthNote({ safety: { gates: { protein_cap: true } } }), 'doctor'); // kidney
+  for (const g of ['pregnancy_safe', 'nursing_extra', 'steady_carbs', 'no_deficit', 'no_fasting_deficit']) {
+    assert.equal(ramadanHealthNote({ safety: { gates: { [g]: true } } }), g === 'pregnancy_safe' || g === 'nursing_extra' || g === 'steady_carbs' ? 'doctor' : 'doctor_no_deficit', g);
+  }
+  // From real answers: each of the five gives a note; heart or injury alone doesn't.
+  const { applyScreening, QUESTIONS } = await import('./safety.js');
+  const no = Object.fromEntries(QUESTIONS.map((q) => [q.key, false]));
+  for (const k of ['pregnant', 'breastfeeding', 'diabetes', 'kidney', 'eating']) {
+    assert.ok(ramadanHealthNote(applyScreening({}, { ...no, [k]: true }, '2027-01-01', 'female')), k);
+  }
+  for (const k of ['heart', 'bp_meds', 'injury']) assert.equal(ramadanHealthNote(applyScreening({}, { ...no, [k]: true }, '2027-01-01', 'female')), null, k);
+  assert.equal(ramadanHealthNote(applyScreening({}, { ...no, diabetes: true }, '2027-01-01')), 'doctor_no_deficit');
+});
