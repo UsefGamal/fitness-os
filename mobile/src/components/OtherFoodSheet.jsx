@@ -59,7 +59,7 @@ function Form({ data, update, date, slot, entry, adding, onDirty }) {
   const hidden = kcalHidden(data);
   const kcalSaved = hidden ? quietKcal(kcal, protein, carbs, fat) : kcal;
   const line = (f) => (hidden ? t('meals.proteinOnly', { protein: f.protein }) : t('meals.kcalProtein', { kcal: f.kcal, protein: f.protein }));
-  const food = barcode.trim() && !code ? null : cleanFood({ name, kcal: kcalSaved, protein, carbs, fat, barcode });
+  const food = barcode.trim() && !code ? null : cleanFood({ name, kcal: kcalSaved, protein, carbs, fat, barcode, kcal_guess: hidden });
   const saved = myFoods(data);
   const log = (f) => {
     update((d) => (adding ? addExtra(d, date, slot, f) : logCustomMeal(d, date, slot, f)));
