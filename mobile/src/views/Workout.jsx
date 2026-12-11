@@ -44,7 +44,8 @@ import { shadeLines, shadeLogChain } from '../lib/restTimer.js';
 import { useTimer } from '../store/useTimer.js';
 import { sendCard } from '../store/workoutShade.js';
 import { cardFor } from '../lib/workoutCard.js';
-import { howToSteps, showHowTo, starterProgress } from '../lib/starter.js';
+import { doneThisWeek } from '../lib/startList.js';
+import { explainRir, howToSteps, showHowTo, starterProgress } from '../lib/starter.js';
 import MoreMenu from '../components/MoreMenu.jsx';
 import { t } from '../lib/i18n.js';
 import { announce, setLoggedLine } from '../lib/announce.js';
@@ -212,14 +213,18 @@ function IntervalsLink() {
 
 function Picker({ onPick }) {
   const data = useData((s) => s.data);
+  const today = useToday();
+  // S-JRN-6: which of the plan's sessions are done this week.
+  const plan = activePlan(data, content);
+  const done = doneThisWeek(data, today, plan.trainer_plan?.schedule);
   return (
     <>
-      <div className="section-label">Pick a session</div>
+      <div className="section-label">{t('start.pick')}</div>
       <div className="list" data-tour="start-pick">
-        {activePlan(data, content).program.map((d) => (
+        {plan.program.map((d) => (
           <button key={d.key} type="button" className="list-row" onClick={() => onPick(d.key)}>
-            <div className="grow"><div>{d.label}</div><div className="meta">{d.focus}</div></div>
-            <Icon name="chev" className="icon chev" />
+            <div className="grow"><div>{d.label}</div>{d.focus ? <div className="meta">{d.focus}</div> : null}<div className="meta">{t(done.has(d.key) ? 'start.doneWeek' : 'start.notDone')}</div></div>
+            {done.has(d.key) ? <Icon name="check" className="icon tone-accent" /> : <Icon name="chev" className="icon chev" />}
           </button>
         ))}
       </div>
@@ -882,6 +887,7 @@ export default function Workout() {
                 <MuscleTags target={targets[i]} />
                 <div className="ex-status">{status}</div>
                 <div className="ex-meta">{meta}</div>
+                {explainRir(data, day.exercises, i) ? <div className="muted small rir-explain">{t('workout.rirExplain', { rir: x.rir })}</div> : null}
               </div>
             </div>
             <div className="stack" style={{ marginTop: 12 }}>

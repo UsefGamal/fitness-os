@@ -66,3 +66,17 @@ def test_no_brand_names():
     for r in routines.ROUTINES:
         text = f"{r['name']} {r['about']}".lower()
         assert not any(b in text for b in brands), r["id"]
+
+
+def test_routine_names_are_unique():
+    """T-12: two plans with one name read as the same plan."""
+    names = [r["name"] for r in routines.ROUTINES]
+    assert len(names) == len(set(names)), sorted(n for n in names if names.count(n) > 1)
+
+
+@pytest.mark.parametrize("routine", routines.ROUTINES, ids=lambda r: r["id"])
+def test_no_promises_the_content_does_not_keep(routine):
+    """T-10: no "injury-free", no "5 km" the plan doesn't reach."""
+    text = f"{routine['name']} {routine.get('about', '')}".lower()
+    assert "injury-free" not in text and "injury free" not in text
+    assert "5 km" not in text and "5k " not in text

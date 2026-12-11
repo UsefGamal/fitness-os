@@ -2,19 +2,22 @@ import { useEffect, useRef, useState } from 'react';
 
 import { t } from '../lib/i18n.js';
 import { addExtra } from '../lib/foodExtras.js';
-import { cleanBarcode, cleanFood, foodByBarcode, forgetFood, logCustomMeal, MAX_CARBS_FAT, MAX_FOOD_NAME, MAX_KCAL, MAX_PROTEIN, myFoods } from '../lib/myFoods.js';
+import { kcalHidden } from '../lib/safety.js';
+import { cleanBarcode, cleanFood, foodByBarcode, forgetFood, logCustomMeal, MAX_CARBS_FAT, MAX_FOOD_NAME, MAX_KCAL, MAX_PROTEIN, myFoods, quietKcal } from '../lib/myFoods.js';
 import { readBarcode, scanFormats } from '../store/barcode.js';
 import { feedback } from '../store/feedback.js';
 import Icon from './Icon.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 import Stepper from './Stepper.jsx';
 
-function Form({ data, update, date, slot, entry, adding }) {
+function Form({ data, update, date, slot, entry, adding, onDirty }) {
   const close = useCloseSheet();
   const [name, setName] = useState(entry?.name ?? '');
   // A snack added on top starts smaller than a whole meal (UX-13).
-  const [kcal, setKcal] = useState(entry?.kcal ?? (adding ? 150 : 400));
-  const [protein, setProtein] = useState(entry?.protein ?? (adding ? 10 : 20));
+  const kcal0 = entry?.kcal ?? (adding ? 150 : 400);
+  const protein0 = entry?.protein ?? (adding ? 10 : 20);
+  const [kcal, setKcal] = useState(kcal0);
+  const [protein, setProtein] = useState(protein0);
   const [carbs, setCarbs] = useState(entry?.carbs ?? '');
   const [fat, setFat] = useState(entry?.fat ?? '');
   const onCarbs = (e) => setCarbs(e.target.value);
@@ -26,6 +29,9 @@ function Form({ data, update, date, slot, entry, adding }) {
   const [canScan, setCanScan] = useState(false);
   const [codeTouched, setCodeTouched] = useState(false);
   const fileRef = useRef(null);
+  // T-09: typed and not saved, so a stray close asks first.
+  const dirty = name.trim() !== (entry?.name ?? '').trim() || kcal !== kcal0 || protein !== protein0 || barcode.trim() !== (entry?.barcode ?? '') || String(carbs) !== String(entry?.carbs ?? '') || String(fat) !== String(entry?.fat ?? '');
+  useEffect(() => { onDirty?.(dirty); }, [dirty, onDirty]);
   useEffect(() => {
     let live = true;
     scanFormats().then((list) => live && setCanScan(list.length > 0));
@@ -48,7 +54,12 @@ function Form({ data, update, date, slot, entry, adding }) {
     setBarcode(read);
     setScanMsg(foodByBarcode(data, read) ? '' : t('barcode.new'));
   };
-  const food = barcode.trim() && !code ? null : cleanFood({ name, kcal, protein, carbs, fat, barcode });
+  // Hide calories on (T-02): no kcal anywhere here; the default is kept
+  // quietly so saving still works.
+  const hidden = kcalHidden(data);
+  const kcalSaved = hidden ? quietKcal(kcal, protein, carbs, fat) : kcal;
+  const line = (f) => (hidden ? t('meals.proteinOnly', { protein: f.protein }) : t('meals.kcalProtein', { kcal: f.kcal, protein: f.protein }));
+  const food = barcode.trim() && !code ? null : cleanFood({ name, kcal: kcalSaved, protein, carbs, fat, barcode });
   const saved = myFoods(data);
   const log = (f) => {
     update((d) => (adding ? addExtra(d, date, slot, f) : logCustomMeal(d, date, slot, f)));
@@ -72,7 +83,7 @@ function Form({ data, update, date, slot, entry, adding }) {
         <div className="list">
           <button type="button" className="list-row my-food-pick" onClick={() => log(found)}>
             <Icon name="check" className="icon tone-accent" />
-            <div className="grow"><div>{t('barcode.found', { name: found.name })}</div><div className="meta small">{t('meals.kcalProtein', { kcal: found.kcal, protein: found.protein })}</div></div>
+            <div className="grow"><div>{t('barcode.found', { name: found.name })}</div><div className="meta small">{line(found)}</div></div>
           </button>
         </div>
       ) : null}
@@ -85,7 +96,7 @@ function Form({ data, update, date, slot, entry, adding }) {
               <div key={f.name} className="list-row my-food">
                 <button type="button" className="grow my-food-pick" onClick={() => log(f)}>
                   <div>{f.name}</div>
-                  <div className="meta small">{t('meals.kcalProtein', { kcal: f.kcal, protein: f.protein })}</div>
+                  <div className="meta small">{line(f)}</div>
                 </button>
                 <button type="button" className="icon-btn" aria-label={t('other.forget', { name: f.name })} onClick={() => update((d) => forgetFood(d, f.name))}><Icon name="x" /></button>
               </div>
@@ -97,16 +108,16 @@ function Form({ data, update, date, slot, entry, adding }) {
         <span>{t('other.name')}</span>
         <input type="text" value={name} maxLength={MAX_FOOD_NAME} placeholder={t('other.namePlaceholder')} onChange={(e) => setName(e.target.value)} />
       </label>
-      <Stepper label={t('other.kcal')} value={kcal} onChange={setKcal} step={50} min={0} max={MAX_KCAL} />
+      {hidden ? null : <Stepper label={t('other.kcal')} value={kcal} onChange={setKcal} step={50} min={0} max={MAX_KCAL} />}
       <Stepper label={t('other.protein')} value={protein} onChange={setProtein} step={5} min={0} max={MAX_PROTEIN} />
       <div className="row">
         <label className="field grow"><span>{t('other.carbs')}</span><input type="number" inputMode="numeric" min="0" max={MAX_CARBS_FAT} value={carbs} placeholder={t('other.optional')} onChange={onCarbs} /></label>
         <label className="field grow"><span>{t('other.fat')}</span><input type="number" inputMode="numeric" min="0" max={MAX_CARBS_FAT} value={fat} placeholder={t('other.optional')} onChange={onFat} /></label>
       </div>
       {needName ? <div className="muted small">{t('barcode.needName')}</div> : null}
-      {food ? null : <div className="muted small" role="alert">{t('other.check')}</div>}
+      {food ? null : <div className="muted small" role="alert">{t(hidden ? 'other.checkHidden' : 'other.check')}</div>}
       <button type="button" className="btn" disabled={!food || needName} onClick={() => log(food)}><Icon name="check" /> {t(adding ? 'extra.save' : 'other.save')}</button>
-      <div className="muted small">{t('other.note')}</div>
+      <div className="muted small">{t(hidden ? 'other.noteHidden' : 'other.note')}</div>
     </div>
   );
 }
@@ -115,9 +126,10 @@ function Form({ data, update, date, slot, entry, adding }) {
  * or a name with calories and protein. It counts as eaten. With `adding`,
  * the food is added on top of the meal instead (UX-13, lib/foodExtras.js). */
 export default function OtherFoodSheet({ data, update, date, slot, mealName, entry, adding, onClose }) {
+  const [dirty, setDirty] = useState(false);
   return (
-    <Sheet title={t(adding ? 'extra.title' : 'other.title', { meal: mealName })} onClose={onClose}>
-      <Form data={data} update={update} date={date} slot={slot} entry={adding ? null : entry} adding={adding} />
+    <Sheet title={t(adding ? 'extra.title' : 'other.title', { meal: mealName })} onClose={onClose} dirty={dirty}>
+      <Form data={data} update={update} date={date} slot={slot} entry={adding ? null : entry} adding={adding} onDirty={setDirty} />
     </Sheet>
   );
 }

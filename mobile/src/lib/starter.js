@@ -28,6 +28,14 @@ export function starterJustDone(data, workoutId) {
   return gym.length >= STARTER_SESSIONS && gym[STARTER_SESSIONS - 1].id === workoutId;
 }
 
+/** RIR said in plain words (T-12, beginner persona): during the starter
+ * fortnight, under the first exercise of the session that has an RIR. */
+export function explainRir(data, exercises, index) {
+  if (!starterProgress(data)) return false;
+  const first = (exercises || []).findIndex((x) => x?.rir != null && x.rir !== '');
+  return first >= 0 && first === index;
+}
+
 /** Has a beginner never logged a set of this exercise? Then show how. */
 export function showHowTo(data, exerciseName) {
   if (!isBeginner(data)) return false;

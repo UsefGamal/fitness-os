@@ -4,9 +4,11 @@
 import { questsOn } from './quests.js';
 
 /** The card shows while Quests is off by default (questsOffForNew stamps
- * habits_invite) and it was never hidden. */
-export function showHabitsInvite(data) {
+ * habits_invite) and it was never hidden. Not on setup day (T-08): the
+ * first look at Home has one card, the first week's. */
+export function showHabitsInvite(data, today = null) {
   const inv = data?.settings?.habits_invite;
+  if (today && data?.setup?.done_on === today) return false;
   return !questsOn(data) && Boolean(inv) && !inv.hidden;
 }
 

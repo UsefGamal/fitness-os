@@ -46,6 +46,7 @@ import ReminderCheck from '../components/ReminderCheck.jsx';
 import { t, t as tr } from '../lib/i18n.js';
 import { PALETTES, paletteChoice, reduceMotion, setPalette, setReduceMotion, setTextSize, setTheme, TEXT_SIZES, textSize, themeChoice, THEMES } from '../lib/theme.js';
 import { APP } from '../lib/version.js';
+import { flagOn } from '../lib/flags.js';
 import { activePlan } from '../lib/plan.js';
 import { notesUpTo } from '../lib/whatsNew.js';
 import { WHATS_NEW } from '../lib/whatsNewNotes.js';
@@ -280,6 +281,9 @@ export default function Settings() {
   // points at is in view with the card under it.
   const backupsRef = useRef(null);
   useEffect(() => { if (offer) (backupsRef.current || offerRef.current)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); }, [offer]);
+  // T-06: a sent backup is a plain file unless this build has automatic
+  // backup on, whose keys then encrypt it too (store/autoBackup.js).
+  const sendIsPlain = !(flagOn('auto_backup', APP) && data.settings?.auto_backup?.on === true);
   const sendNow = async () => {
     const r = await sendBackup();
     if (r === 'shared') setOffer({ text: t('send.done'), ok: true });
@@ -292,7 +296,11 @@ export default function Settings() {
   };
   // Delete everything's "Export a backup first": the words go in the
   // sheet, not in a card behind it.
-  const exportInSheet = async () => exportOffer(await exportBackup(), { native: isNative(), why: false }).keys.map((k) => t(k)).join(' ');
+  // T-06: it sends the backup off the phone, not to Documents on it.
+  const exportInSheet = async () => {
+    const r = await sendBackup();
+    return r === 'shared' ? t('send.done') : r === 'downloaded' ? t('send.offerDownloaded') : r === 'failed' ? t('send.failed') : '';
+  };
 
   // P14-14: a copy to show someone, without health data; never restorable.
   const shareCopy = async () => {
@@ -345,7 +353,7 @@ export default function Settings() {
       <DataHealth data={data} today={todayISO()} />
       <div ref={backupsRef} className="section-label send-anchor">{t('set.groupBackup')}</div>
       <div className="list">
-        <button type="button" className="list-row" onClick={sendNow}><Icon name="share" /><div className="grow"><div>{t('send.title')}</div><div className="meta">{lastSentText(data)}</div></div><Icon name="chev" className="icon chev" /></button>
+        <button type="button" className="list-row" onClick={sendNow}><Icon name="share" /><div className="grow"><div>{t('send.title')}</div><div className="meta">{lastSentText(data)}</div>{sendIsPlain ? <div className="meta">{t('send.plain')}</div> : null}</div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={exportNow}><Icon name="download" /><div className="grow"><div>{t('set.exportBackup')}</div><div className="meta">{t('set.exportNote')}</div></div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={() => fileRef.current?.click()}><Icon name="upload" /><div className="grow">{t('set.importBackup')}</div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={() => navigate('/snapshots')}><Icon name="undo" /><div className="grow"><div>{t('set.snapshots')}</div><div className="meta">{t('set.snapshotsNote')}</div></div><Icon name="chev" className="icon chev" /></button>
@@ -354,7 +362,7 @@ export default function Settings() {
       {offerCard}
       <div className="section-label">{t('set.groupImport')}</div>
       <div className="list">
-        <button type="button" className="list-row" onClick={() => setCsvOut(true)}><Icon name="download" /><div className="grow"><div>{t('set.exportCsv')}</div><div className="meta">{t('set.exportCsvNote')}</div></div><Icon name="chev" className="icon chev" /></button>
+        <button type="button" className="list-row" onClick={() => setCsvOut(true)}><Icon name="download" /><div className="grow"><div>{t('set.exportCsv')}</div><div className="meta">{t('set.exportCsvNote')}</div><div className="meta">{t('send.plain')}</div></div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={() => csvRef.current?.click()}><Icon name="upload" /><div className="grow"><div>{t('set.importStrong')}</div><div className="meta">{t('set.importStrongNote')}</div></div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={shareCopy}><Icon name="upload" /><div className="grow"><div>{t('share.title')}</div><div className="meta">{t('share.note')}</div></div><Icon name="chev" className="icon chev" /></button>
       </div>

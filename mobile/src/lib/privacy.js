@@ -3,7 +3,7 @@
 
 /** The questions on Settings > Help, in order. Each has help.<key>.q and
  * help.<key>.a. */
-export const HELP_KEYS = ['update', 'backup', 'newPhone', 'lost', 'move', 'swap', 'rir', 'weights', 'kcal', 'timer', 'missed'];
+export const HELP_KEYS = ['update', 'backup', 'newPhone', 'lost', 'move', 'swap', 'rir', 'weights', 'kcal', 'timer', 'missed', 'notDo', 'veg'];
 
 /** The answer's key. Automatic backup is only mentioned in builds that
  * have it (flags.js auto_backup is off in release). */
@@ -13,7 +13,13 @@ export function helpAnswerKey(k, { autoBackup = false } = {}) {
 
 /** Every place a copy of your data can be, in order: privacy.<key>.title
  * and privacy.<key>.line. */
-export const PRIVACY_KEYS = ['phone', 'photos', 'backup', 'exports', 'share', 'health', 'widget', 'reminders', 'report', 'internet'];
+export const PRIVACY_KEYS = ['phone', 'photos', 'backup', 'exports', 'google', 'share', 'health', 'widget', 'reminders', 'report', 'internet'];
+
+/** The rows this build shows (T-07): Automatic backup only where the
+ * feature is in the build (flags.js auto_backup is off in release). */
+export function privacyKeys({ autoBackup = false } = {}) {
+  return PRIVACY_KEYS.filter((k) => k !== 'backup' || autoBackup);
+}
 
 /** What is switched on for each row now: 'on' | 'off' | null (nothing to
  * switch). Counts go with the phone and photos rows. */
@@ -25,6 +31,7 @@ export function privacyState(data) {
     photos: { state: photos ? 'on' : 'off', count: photos, locked: s.photo_lock !== false },
     backup: { state: s.auto_backup?.on === true ? 'on' : 'off' },
     exports: { state: null },
+    google: { state: null },
     share: { state: null },
     health: { state: s.health?.enabled === true ? 'on' : 'off' },
     widget: { state: null },

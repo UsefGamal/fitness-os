@@ -204,3 +204,12 @@ test('weekShortLine: the count beside the week strip, kept once the week is kept
   assert.equal(weekShortLine({ days: 1, planned: 0, need: 1 }), '1 workout');
   assert.equal(weekShortLine({ days: 0, planned: 0, need: 1 }), '0 workouts');
 });
+
+test('wrap-up with Meals off: no meal-days or protein row, in the card or the text (T-12)', () => {
+  const d = fortnight();
+  const off = { ...d, settings: { ...d.settings, modules: { ...(d.settings?.modules || {}), meals: false } } };
+  const s = weekStats(off, content, '2026-11-01');
+  assert.equal(s.mealDays, null);
+  assert.equal(s.proteinDays, null);
+  assert.doesNotMatch(weekText(s), /meal|Protein/i);
+});
