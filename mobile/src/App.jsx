@@ -80,6 +80,7 @@ catchErrors();
 // Native crashes and a dead WebView from the last run go into the ring (P14-15).
 collectNativeCrashes().catch(() => {});
 const Quests = lazy(() => import('./views/Quests.jsx'));
+const Recap = lazy(() => import('./views/Recap.jsx'));
 const Challenges = lazy(() => import('./views/Challenges.jsx'));
 const Challenge = lazy(() => import('./views/Challenge.jsx'));
 const Shopping = lazy(() => import('./views/Shopping.jsx'));
@@ -193,6 +194,7 @@ const router = createHashRouter([
       { path: '/settings/:section', element: <Settings /> },
       { path: '/shopping', element: <Shopping /> },
       { path: '/session/:type', element: <Session /> },
+      { path: '/recap/:month', element: <Recap /> },
       { path: '/quests', element: <Quests /> },
       { path: '/challenges', element: <Challenges /> },
       { path: '/challenge', element: <Challenge /> },

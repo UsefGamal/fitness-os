@@ -8,6 +8,8 @@ test('widget links open only the three screens', () => {
   assert.equal(linkRoute('fitnessos://open/workout'), '/workout');
   assert.equal(linkRoute('fitnessos://open/plan/'), '/plan');
   assert.equal(linkRoute('fitnessos://open/meals'), '/meals');
+  assert.equal(linkRoute('fitnessos://open/water'), '/?do=water');
+  assert.equal(linkRoute('fitnessos://open/weigh'), '/?do=weigh');
   for (const bad of ['fitnessos://open/constructor', 'fitnessos://open/toString', 'fitnessos://open/plan/../../snapshots',
     'fitnessos://open/settings', 'https://open/plan', 'fitnessos://open/', '', null, undefined, 42]) {
     assert.equal(linkRoute(bad), null, String(bad));

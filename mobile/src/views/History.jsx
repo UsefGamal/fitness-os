@@ -19,6 +19,7 @@ import { useFinishBadges } from '../store/finishBadges.js';
 import { finishChips } from '../lib/finishChips.js';
 import { scoreRises } from '../lib/scoreMoments.js';
 import { compareToLast, setsText } from '../lib/lastTime.js';
+import BodyMap from '../components/BodyMap.jsx';
 import { cooldownLines, cooldownMinutes, workedMuscles } from '../lib/cooldown.js';
 import { MUSCLE } from '../lib/muscles.js';
 import { activePlan } from '../lib/plan.js';
@@ -170,6 +171,13 @@ export default function History() {
       {w.auto_closed ? <p className="muted small" role="note" style={{ margin: '-8px 0 12px' }}>{t('history.autoClosed')}</p> : null}
       {again && !justFinished ? (
         <button type="button" className="btn secondary again-btn" onClick={() => navigate(again)}><Icon name="copy" /> {t('again.open')}</button>
+      ) : null}
+      {/* Muscle map of what this session trained (trendy pack): the main muscles bright, helpers dim, lighting up one by one. */}
+      {worked.main.length ? (
+        <section className="card trained-map" aria-label={t('history.trained')}>
+          <strong>{t('history.trained')}</strong>
+          <BodyMap primary={worked.main} secondary={worked.helpers} size={240} label={t('muscles.mapLabel', { muscles: worked.main.map((m) => MUSCLE[m]?.label || m).join(', ') })} />
+        </section>
       ) : null}
       {stretches.length ? (
         <section className="card" aria-label={t('cooldown.title')}>

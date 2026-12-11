@@ -7,4 +7,8 @@
     <string name="widget_week_description">Your week and streak at a glance</string>
     <string name="widget_water_description">Log a glass of water with one tap</string>
     <string name="widget_description">Today\'s session, your streak and meals</string>
+    <string name="shortcut_workout">Start workout</string>
+    <string name="shortcut_water">Add 250 ml water</string>
+    <string name="shortcut_weigh">Log weight</string>
+    <string name="shortcut_meals">Meals today</string>
 </resources>

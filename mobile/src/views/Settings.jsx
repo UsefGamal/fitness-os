@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { EquipmentPicker } from '../components/EquipmentPicker.jsx';
+import { blockOrder, customLayout, isHidden, moveBlock, resetLayout, toggleBlock } from '../lib/homeLayout.js';
 import Icon from '../components/Icon.jsx';
 import { pageOf, searchSettings, SETTINGS_GROUPS } from '../lib/settingsPages.js';
 import Sheet from '../components/Sheet.jsx';
@@ -493,6 +494,25 @@ export default function Settings() {
         <Toggle on={reduceMotion(data)} onClick={() => update((d) => setReduceMotion(d, !reduceMotion(d)))} title={tr('theme.reduceMotion')} note={tr('theme.reduceMotionNote')} />
       </div>
       <p className="muted small" style={{ margin: '8px 16px 0' }}>{tr('theme.paletteNote')}</p>
+      {/* Home layout (trendy pack): move Home's three blocks or hide them. */}
+      <div className="section-label" style={{ marginTop: 16 }}>{t('layout.title')}</div>
+      <div className="list">
+        {blockOrder(data).map((k, i, all) => {
+          const shown = !isHidden(data, k);
+          return (
+            <div key={k} className="list-row layout-row">
+              <button type="button" className="grow layout-show" aria-pressed={shown} onClick={() => update((d) => toggleBlock(d, k))}>
+                <span className={`check${shown ? ' on' : ''}`}>{shown ? <Icon name="check" /> : null}</span>
+                <span>{t(`layout.${k}`)}</span>
+              </button>
+              <button type="button" className="icon-btn" disabled={i === 0} aria-label={t('layout.up', { name: t(`layout.${k}`) })} onClick={() => update((d) => moveBlock(d, k, -1))}><Icon name="chev" className="icon layout-up" /></button>
+              <button type="button" className="icon-btn" disabled={i === all.length - 1} aria-label={t('layout.down', { name: t(`layout.${k}`) })} onClick={() => update((d) => moveBlock(d, k, 1))}><Icon name="chev" className="icon layout-down" /></button>
+            </div>
+          );
+        })}
+      </div>
+      <p className="muted small" style={{ margin: '8px 16px 0' }}>{t(customLayout(data) ? 'layout.noteOwn' : 'layout.noteAuto')}</p>
+      {customLayout(data) ? <button type="button" className="btn ghost small" style={{ margin: '4px 8px 0' }} onClick={() => update(resetLayout)}>{t('layout.reset')}</button> : null}
       <div className="list" style={{ marginTop: 16 }}>
         {['modules', 'safety', 'health'].map((k) => (
           <button key={k} type="button" className="list-row" onClick={() => navigate(`/settings/${k}`)}>

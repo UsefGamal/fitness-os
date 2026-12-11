@@ -1,9 +1,11 @@
-import { Link, useNavigate } from 'react-router';
-import { cloneElement, useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { cloneElement, Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import DayPicker from '../components/DayPicker.jsx';
 import Icon from '../components/Icon.jsx';
 import QuickAction from '../components/QuickAction.jsx';
+import { offerUndo } from '../store/undo.js';
 import StatTile from '../components/StatTile.jsx';
 import TypedLine from '../components/TypedLine.jsx';
 import WeighInSheet from '../components/WeighInSheet.jsx';
@@ -47,6 +49,7 @@ import Screening from './Screening.jsx';
 import { homeCard } from '../lib/homeCard.js';
 import { photosLater } from '../lib/photos.js';
 import { homeLine, homeOrder, whatsNewMode } from '../lib/interrupts.js';
+import { homeBlocks } from '../lib/homeLayout.js';
 import { awayScore } from '../lib/scoreMoments.js';
 import { comeback, hideBack, missedYesterday, showBack, skipMissed, skipToday, stillTime } from '../lib/comeback.js';
 import { dismissWrap, weekShortLine, weekStats, wrapWeek } from '../lib/weekStats.js';
@@ -195,6 +198,22 @@ export default function Today() {
   const welcomeShown = useCallback(() => update((d) => welcomeSeen(d)), [update]);
   useEffect(() => { if (!welcome && welcomeDue(data)) update((d) => welcomeSeen(d)); }, [welcome, data, update]);
   const addWater = (ml) => { update((d) => D.addWater(d, today, ml)); feedback('water'); };
+  // App icon long-press shortcuts (trendy pack): ?do=water adds 250 ml once
+  // (with Undo), ?do=weigh opens the weigh-in sheet. The param is cleared at once.
+  // A link from outside the app only opens things (pentest AND-02): water
+  // asks first, and each one respects the modules and Hide weight.
+  const [params, setParams] = useSearchParams();
+  const doParam = params.get('do');
+  const [askWater, setAskWater] = useState(false);
+  const handled = useRef(null);
+  useEffect(() => {
+    if (!doParam || handled.current === doParam) return;
+    handled.current = doParam;
+    setParams({}, { replace: true });
+    if (doParam === 'water' && D.moduleOn(data, 'water')) setAskWater(true);
+    else if (doParam === 'weigh' && D.moduleOn(data, 'weight') && !data.safety?.hide_weight) setWeighing(true);
+  }, [doParam]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!doParam) handled.current = null; }, [doParam]);
 
   // Home order (design laws plan #11, Yusuf's pick): on a training day the
   // Today ticks (water, meals) come before the weight; on a rest day the
@@ -204,6 +223,16 @@ export default function Today() {
     <>
       {D.moduleOn(data, 'weight') && !data.safety?.hide_weight ? <WeightCard data={data} today={today} onLog={() => setWeighing(true)} /> : null}
     </>
+  );
+  // The week at a glance (DV-04): position carries the meaning; a day opens it on Plan.
+  const weekBlock = (
+    <section className="home-week" aria-labelledby="home-week-title">
+      <div className="card-head">
+        <h2 className="card-title" id="home-week-title">{t('home.weekAria')}</h2>
+        <span className={`small week-count${weeks.week.planned && glance.days >= weeks.week.need ? ' kept' : ''}`}>{weekShortLine({ days: glance.days, planned: weeks.week.planned, need: weeks.week.need })}</span>
+      </div>
+      <WeekStrip week={weekView(today, T, data.session_moves || [], data)} doneDates={glance.done} onPick={(d) => navigate(`/plan?day=${d.date}`)} />
+    </section>
   );
   // Today's activity (Home simplify): one grid of the same tiles. Water is
   // wide for its buttons; an odd last tile takes the whole row.
@@ -347,19 +376,13 @@ export default function Today() {
         </section>
       ) : null}
 
-      {/* The week at a glance (DV-04): position carries the meaning; a day opens it on Plan. */}
-      <section className="home-week" aria-labelledby="home-week-title">
-        <div className="card-head">
-          <h2 className="card-title" id="home-week-title">{t('home.weekAria')}</h2>
-          <span className={`small week-count${weeks.week.planned && glance.days >= weeks.week.need ? ' kept' : ''}`}>{weekShortLine({ days: glance.days, planned: weeks.week.planned, need: weeks.week.need })}</span>
-        </div>
-        <WeekStrip week={weekView(today, T, data.session_moves || [], data)} doneDates={glance.done} onPick={(d) => navigate(`/plan?day=${d.date}`)} />
-      </section>
-      {weightFirst ? weightBlock : todayBlock}
-      {weightFirst ? todayBlock : weightBlock}
+      {/* The week at a glance (DV-04), Today's stats and the weight: in the
+          person's own order when they set one (Settings > Look > Home layout). */}
+      {homeBlocks(data, weightFirst).map((k) => <Fragment key={k}>{k === 'week' ? weekBlock : k === 'stats' ? todayBlock : weightBlock}</Fragment>)}
       {showHabitsInvite(data, today) ? <HabitsInviteCard onOpen={() => { update(openHabits); announce(t('invite.on')); navigate('/quests'); }} onHide={() => { update(hideHabitsInvite); announce(t('invite.hidden')); document.querySelector('.home-customize')?.focus({ preventScroll: true }); }} /> : null}
       {/* Not over the tour: What's new waits until it ends. */}
       {(newsMode === 'sheet' && !tourDue(data, { workoutActive: Boolean(activeId) })) || (newsOpen && news.length) ? <WhatsNewSheet notes={news} onClose={() => { setNewsOpen(false); update((d) => markSeen(d, APP.version)); }} /> : null}
+      {askWater ? <ConfirmSheet title={t('home.shortcutWaterQ')} action={t('home.shortcutWaterAdd')} danger={false} onClose={() => setAskWater(false)} onConfirm={() => { update((d) => D.addWater(d, today, 250)); feedback('water'); offerUndo(t('home.shortcutWater'), (d) => D.addWater(d, today, -250)); setAskWater(false); }} /> : null}
       {weighing ? <WeighInSheet data={data} update={update} today={today} onClose={() => setWeighing(false)} /> : null}
       {/* One thin line, not a card (UX-02). */}
       {line === 'news' ? (
