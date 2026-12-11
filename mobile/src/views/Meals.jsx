@@ -23,7 +23,7 @@ import CountUp from '../components/CountUp.jsx';
 import { fillTone } from '../lib/motion.js';
 import OtherFoodSheet from '../components/OtherFoodSheet.jsx';
 import RepeatDaySheet from '../components/RepeatDaySheet.jsx';
-import { EXTRA_SLOT, extrasOn, extrasTotals, removeExtra, repeatChoices } from '../lib/foodExtras.js';
+import { EXTRA_SLOT, extrasOn, extrasTotals, macrosUnknown, removeExtra, repeatChoices } from '../lib/foodExtras.js';
 import { clearCustomMeal, customMeals } from '../lib/myFoods.js';
 import { mealTickEvent } from '../lib/rewards.js';
 import { feedback } from '../store/feedback.js';
@@ -214,6 +214,7 @@ export default function Meals() {
         <div className="mt-cf">
           <span>{own ? t('meals.carbsFat', { carbs: eaten.carbs, tc: target.carbs, fat: eaten.fat, tf: target.fat }) : t('meals.carbsFatEaten', { carbs: eaten.carbs, fat: eaten.fat })} ·</span> <Link to="/profile">{own ? t('meals.yourTargets') : t('meals.setTargets')}</Link>
         </div>
+        {macrosUnknown([...extras, ...Object.values(custom || {})]) ? <div className="muted small">{t('meals.cfPartial')}</div> : null}
       </section>
       {refeed && !hideKcal ? <p className="muted small" role="note">{t('meals.refeedWhy')}</p> : null}
       {target.reverse && !target.reverse.done && !hideKcal ? <p className="muted small" role="note">{t(target.reverse.heldLast ? 'maint.held' : 'maint.week', { week: target.reverse.week, weeks: target.reverse.weeks, kcal: target.kcal, next: formatDate(target.reverse.next_on) })}</p> : null}

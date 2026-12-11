@@ -251,3 +251,13 @@ export function swapTarget(params, today, slots) {
   const date = params.get('date');
   return { slot, date: ISO_DATE.test(date || '') ? date : today };
 }
+
+/** How a swap differs from the meal it replaces (T-31): { kcal, protein }
+ * as signed whole numbers, kcal to the nearest 10 so small noise reads as
+ * 0. Null without both meals. */
+export function swapDiff(next, current) {
+  if (!next || !current) return null;
+  const kcal = Math.round(((Number(next.kcal) || 0) - (Number(current.kcal) || 0)) / 10) * 10;
+  const protein = Math.round((Number(next.protein) || 0) - (Number(current.protein) || 0));
+  return { kcal: kcal || 0, protein: protein || 0 };
+}

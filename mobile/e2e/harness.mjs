@@ -301,6 +301,10 @@ export const STATES = [
   // T-03: photos due, but weight hidden: no photo card on Home.
   { name: 'home: photos due, weight hidden', route: '/', data: (d) => ({ ...d, safety: { ...(d.safety || {}), hide_weight: true }, progress_photos: [{ id: 1, date: '2026-09-01', pose: 'front', file: 'a.jpg' }] }), check: async (p) => { await p.locator('.page').first().waitFor(); if (await p.getByText(en['photos.dueTitle']).count()) throw new Error('photo nudge with weight hidden'); } },
   { name: 'sheet: something else eaten, cooked twice', route: '/meals', data: cookedThenOther, act: (p) => openMeal(p, 2), check: async (p) => { await p.locator('.msheet-act', { hasText: en['cook.undoRow'] }).waitFor(); await p.locator('.msheet-act', { hasText: en['meals.changeOther'] }).waitFor(); } },
+  // T-33: extras with no carbs or fat given: Meals says the numbers read low.
+  { name: 'meals: carbs and fat read low', route: '/meals', data: withExtras, check: (p) => p.getByText(en['meals.cfPartial']).waitFor() },
+  // T-31: swapping a meal: every row says how it differs from the meal now.
+  { name: 'library: swap shows the difference', route: '/meals/library?slot=lunch&date=2026-11-06', check: (p) => p.getByText(/ vs now$|^About the same as now$/).first().waitFor() },
   { name: 'meals: undo something else', route: '/meals', data: cookedThenOther, act: async (p) => { await p.addStyleTag({ content: '.toast.undo-toast{display:flex!important}' }); await p.getByRole('button', { name: 'Lunch eaten' }).click(); }, check: (p) => p.locator('.undo-toast .undo').waitFor() },
   { name: 'stats: meals last 7 days', route: '/stats', check: (p) => p.getByText(en['mweek.title']).waitFor() },
   { name: "sheet: what's new", route: '/settings/about', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['whatsNew.title']}`) }).first().click() },
@@ -389,8 +393,14 @@ export const STATES = [
   { name: 'stats: body', route: '/stats?tab=body' },
   { name: 'stats: badges', route: '/stats?tab=badges' },
   { name: 'stats: pause a week sheet', route: '/stats', act: (p) => p.getByRole('button', { name: 'Pause a week' }).click() },
+  // T-24: this week paused: Home says so and doesn't nag about the session.
+  { name: 'home: paused week', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, streak_pauses: ['2026-11-04'] } }), check: (p) => p.getByText(en['pause.home']).waitFor() },
   // STR-1: the stretch card on a finished session, and its follow-along.
   { name: 'history: stretch what you trained', route: '/history/9001', data: doneBefore, check: (p) => p.getByText(en['cooldown.title']).first().waitFor() },
+  // T-44: a session the app closed for you says so.
+  { name: 'history: closed by the app', route: '/history/4', data: (d) => ({ ...d, workouts: d.workouts.map((w) => (w.id === 4 ? { ...w, auto_closed: true } : w)) }), check: (p) => p.getByText(en['history.autoClosed']).waitFor() },
+  // T-38: a recovery week: Plan shows the fewer sets Workout will.
+  { name: 'plan: recovery week', route: '/plan', data: (d) => ({ ...d, program: { ...d.program, blocks: d.program.blocks.map((b, i) => (i === 0 ? { ...b, deload_weeks: ['2026-11-01'] } : b)) } }) },
   { name: 'history: do this again', route: '/history/4', data: (d) => ({ ...d, workouts: d.workouts.map((w) => (w.id === 4 ? { ...w, session_key: 'full_a', notes: 'Full body A', tweaks: { order: [], extra: {}, swaps: { 0: 'Leg Press' }, pairs: {} } } : w)) }), check: (p) => p.getByRole('button', { name: en['again.open'] }).waitFor() },
   { name: 'follow: stretch cool-down', route: '/follow?src=stretch:9001', data: doneBefore, check: (p) => p.getByText(en['cooldown.title']).first().waitFor() },
   // RT-2: a timed run-walk day and a sport plan's week.
@@ -584,6 +594,8 @@ export const STATES = [
   { name: 'meals: refeed day, no deficit', route: '/meals', data: (d) => ({ ...d, diet: { ...(d.diet || {}), plan_start_date: '2026-10-24' }, safety: { ...(d.safety || {}), gates: { ...(d.safety?.gates || {}), no_deficit: true } } }), check: async (p) => { await p.locator('.meals-top').waitFor(); if (await p.getByText(en['meals.refeed'], { exact: true }).count() || await p.getByText(en['meals.refeedWhy']).count()) throw new Error('refeed shown without a deficit'); } },
   // T-12: a beginner in the starter fortnight reads what RIR means.
   { name: 'workout: RIR explained for a beginner', route: '/workout', data: (d) => ({ ...d, workouts: [], settings: { ...d.settings, training: { ...(d.settings?.training || {}), level: 'beginner' } } }), act: (p) => startSession(p), check: (p) => p.locator('.rir-explain').first().waitFor() },
+  // T-25: the week's one change: here the 8-week check-in, which comes before a recovery week after 4 hard weeks.
+  { name: 'sheet: your week, one change', route: '/', now: SUNDAY, data: (d) => ({ ...trainedFriday(d), workouts: [...trainedFriday(d).workouts, ...['2026-10-13', '2026-10-20', '2026-10-27', '2026-11-03'].map((date, i) => ({ ...d.workouts[0], id: 9800 + i, log_date: date, workout_type: 'gym', started_at: null, finished_at: `${date}T08:00:00`, sets: [] }))] }), act: (p) => p.getByRole('button', { name: new RegExp(en['wrap.open']) }).click(), check: (p) => p.locator('[data-change="checkin"]').waitFor() },
   { name: 'beginner: session 1 of 6', route: '/', data: (d) => ({ ...d, workouts: [], settings: { ...d.settings, training: { ...d.settings?.training, level: 'beginner' } } }) },
   // Habits (discipline plan): training first, three picked, one missed yesterday; the Home line; the Add sheet.
   { name: 'habits: quests with three', route: '/quests', data: withHabits },
@@ -750,7 +762,7 @@ export const STATES = [
   ]),
   { name: 'check-in card on Plan', route: '/plan', data: eightWeeks, check: (p) => p.getByText(en['checkin.cardTitle']).first().waitFor() },
   // T-01: beginner-only on, Best fit marks a starter routine only.
-  { name: 'routines: beginner only', route: '/plan/routines', data: (d) => ({ ...d, setup: { ...(d.setup || {}), days: 4, experience: 'some' }, safety: { ...(d.safety || {}), gates: { ...(d.safety?.gates || {}), beginner_only: true } } }), check: (p) => p.getByText(en['split.best']).first().waitFor() },
+  { name: 'routines: beginner only', route: '/plan/routines', data: (d) => ({ ...d, setup: { ...(d.setup || {}), days: 4, experience: 'some' }, safety: { ...(d.safety || {}), gates: { ...(d.safety?.gates || {}), beginner_only: true } } }), check: (p) => p.getByText(en['split.why.safety']).first().waitFor() },
   { name: 'plan check-in', route: '/plan/checkin', data: eightWeeks, check: (p) => p.getByRole('heading', { name: en['checkin.title'] }).waitFor() },
   { name: 'monday week on Plan', route: '/plan', data: (d) => ({ ...d, profile: { ...d.profile, week_start: 'mon' } }) },
   { name: 'time varies on Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, times: { ...d.settings?.times, session_varies: true } } }) },

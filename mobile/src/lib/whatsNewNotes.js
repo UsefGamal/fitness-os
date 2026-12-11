@@ -5,6 +5,55 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.136',
+    items: [
+      { icon: 'trophy', text: "Your week now ends with one change for the week ahead: a calorie step, a lighter week, the plan check-in, or keep going." },
+    ],
+  },
+  {
+    version: '1.1.135',
+    items: [
+      { icon: 'calendar', text: "In a recovery week, Plan and Home show the lighter sessions you will really do." },
+      { icon: 'dumbbell', text: "Swaps never suggest moves like the guillotine or behind-the-neck press." },
+      { icon: 'bell', text: "TalkBack reads each button on the rest timer notification clearly." },
+      { icon: 'book', text: "History says when the app finished a session you left open, and Help answers \"I am travelling\"." },
+      { icon: 'info', text: "Share a copy is gone: use Send backup to put your data somewhere safe." },
+    ],
+  },
+  {
+    version: '1.1.134',
+    items: [
+      { icon: 'home', text: "Back from a screen a reminder opened takes you Home instead of closing the app." },
+      { icon: 'download', text: "On older Android phones, Export CSV opens the share sheet when it cannot save." },
+      { icon: 'lock', text: "A backup made by a newer Tafra says to update the app, not that it is damaged." },
+      { icon: 'scale', text: "A weight corrected in Health Connect updates that day, unless you changed it in Tafra." },
+    ],
+  },
+  {
+    version: '1.1.133',
+    items: [
+      { icon: 'meals', text: "Swapping a meal shows how much more or less it has than the one now." },
+      { icon: 'cart', text: "The shopping list buys whole eggs, slices and pieces." },
+      { icon: 'info', text: "Meals says when carbs and fat read low because a food had none given." },
+      { icon: 'check', text: "Saving a food under a name you already saved tells you it updates it, and short barcodes are checked too." },
+    ],
+  },
+  {
+    version: '1.1.132',
+    items: [
+      { icon: 'calendar', text: "A paused week sends no workout reminders, and Home says the week is paused instead of asking about missed sessions." },
+      { icon: 'undo', text: "Early in a new week you can still pause the week that just ended." },
+    ],
+  },
+  {
+    version: '1.1.131',
+    items: [
+      { icon: 'dumbbell', text: "Plans are grouped into Gym, Home, For your sport and Cardio, and each one says about how long a session takes." },
+      { icon: 'star', text: "Best fit now says why it fits, including when a safety answer keeps you on beginner plans for now." },
+      { icon: 'meals', text: "Foods saved while Hide calories was on are no longer counted in What you burn later." },
+    ],
+  },
+  {
     version: '1.1.130',
     items: [
       { icon: 'info', text: "The app file you download is now called tafra-<version>.apk." },

@@ -29,6 +29,7 @@ import { introKind, introLine, isNewOpen } from './lib/intro.js';
 import { needsSetup } from './lib/setup.js';
 import { tourDue } from './lib/tour.js';
 import { backAction, inGymMode } from './lib/gymMode.js';
+import { backStep } from './lib/backStep.js';
 import { pauseWorkout } from './lib/training.js';
 import { announce } from './lib/announce.js';
 import { needsScreening } from './lib/safety.js';
@@ -248,7 +249,9 @@ function listenBackButton() {
       announce(t('gym.paused'));
       return;
     }
-    if (canGoBack && window.history.length > 1 && window.location.hash !== '#/') window.history.back();
+    const step = backStep({ path, canGoBack, historyLength: window.history.length });
+    if (step === 'back') window.history.back();
+    else if (step === 'home') window.location.replace('#/');
     else CapApp.exitApp();
   });
 }

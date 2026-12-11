@@ -6,6 +6,7 @@ import { defaultTimes, sessionTimeOn, shiftTime } from './times.js';
 import { slotLabel } from './meals.js';
 import { programDayFor, sessionKeyOn } from './schedule.js';
 import { t } from './i18n.js';
+import { pausedDays } from './streakPause.js';
 
 export const DAYS_AHEAD = 14;
 
@@ -33,9 +34,11 @@ function at(iso, hhmm, lead = 0) {
 
 /** What is already logged, so a done day gets no reminder (P14-12):
  * { workouts: Set of dates with a finished workout, meals: Set of
- * "date|slot" with a completed meal }. */
+ * "date|slot" with a completed meal, paused: Set of dates in a paused
+ * week, which get no training reminders (T-24) }. */
 export function doneFrom(data) {
   return {
+    paused: pausedDays(data),
     workouts: new Set((data?.workouts || []).filter((w) => w.finished_at && w.log_date).map((w) => w.log_date)),
     meals: new Set((data?.meal_logs || []).filter((m) => m.completed).map((m) => `${m.log_date}|${m.meal_slot}`)),
   };
@@ -51,8 +54,10 @@ export function plannedReminders(today, content, now = new Date(), moves = [], e
   const when = (time) => (lead ? t('remind.inMin', { time, min: lead }) : t('remind.now', { time }));
   for (let i = 0; i < DAYS_AHEAD; i += 1) {
     const day = addDays(today, i);
+    // A paused week (sick or away): meals still remind, training doesn't.
+    const paused = Boolean(done.paused?.has(day));
     const sessionTime = sessionTimeOn(times, weekdayName(day));
-    if (times.remind_workouts !== false && sessionTime && sessionKeyOn(day, training, moves) !== 'rest' && !done.workouts?.has(day)) {
+    if (!paused && times.remind_workouts !== false && sessionTime && sessionKeyOn(day, training, moves) !== 'rest' && !done.workouts?.has(day)) {
       const session = programDayFor(day, training, moves);
       if (session) out.push({
         id: 1000 + i,
@@ -63,7 +68,7 @@ export function plannedReminders(today, content, now = new Date(), moves = [], e
       });
     }
     // Tonight's bedtime belongs to tomorrow's session; day 0's is gone by now.
-    if (times.remind_bedtime === true && bedtimeFits(sessionTime) && sessionKeyOn(day, training, moves) !== 'rest' && !done.workouts?.has(day)) {
+    if (!paused && times.remind_bedtime === true && bedtimeFits(sessionTime) && sessionKeyOn(day, training, moves) !== 'rest' && !done.workouts?.has(day)) {
       const session = programDayFor(day, training, moves);
       if (session) out.push({
         id: 4000 + i,
@@ -73,7 +78,7 @@ export function plannedReminders(today, content, now = new Date(), moves = [], e
         route: '/',
       });
     }
-    const night = times.remind_evening !== false ? eveningOption(evening?.[weekdayName(day)]) : null;
+    const night = !paused && times.remind_evening !== false ? eveningOption(evening?.[weekdayName(day)]) : null;
     if (night) out.push({ id: 3000 + i, at: at(day, times.evening_time, lead), title: t('remind.at', { what: night.label, time: times.evening_time }), body: `${when(times.evening_time)} · ${night.note}`, route: night.route });
     if (times.remind_meals === true) {
       nutrition.meal_slots.forEach((slot, j) => {
