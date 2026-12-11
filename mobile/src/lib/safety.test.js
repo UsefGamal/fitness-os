@@ -378,3 +378,25 @@ test('intervals: gentle sets take jumps away too, without saving the switch', ()
   const plain = { safety: { screen_version: 1, gates: {} } };
   assert.equal(intervalSafetyData(plain, TODAY), plain);
 });
+
+test('T-17 Ramadan health note: only for the answers that need a doctor, plus a skipped check', async () => {
+  const { ramadanHealthNote } = await import('./safety.js');
+  assert.equal(ramadanHealthNote({}), null);
+  assert.equal(ramadanHealthNote({ safety: { gates: { beginner_only: true } } }), null); // injury only
+  assert.equal(ramadanHealthNote({ safety: { gates: { needs_clearance: true, beginner_only: true } } }), 'doctor'); // heart
+  assert.equal(ramadanHealthNote({ safety: { skipped: true, gates: { no_deficit: true } } }), 'skipped');
+  // Calories hidden (the eating answer): no word about calories.
+  assert.equal(ramadanHealthNote({ safety: { hide_kcal: true, gates: { no_deficit: true } } }), 'doctor');
+  assert.equal(ramadanHealthNote({ safety: { gates: { protein_cap: true } } }), 'doctor'); // kidney
+  for (const g of ['pregnancy_safe', 'nursing_extra', 'steady_carbs', 'no_deficit', 'no_fasting_deficit']) {
+    assert.equal(ramadanHealthNote({ safety: { gates: { [g]: true } } }), g === 'pregnancy_safe' || g === 'nursing_extra' || g === 'steady_carbs' ? 'doctor' : 'doctor_no_deficit', g);
+  }
+  // From real answers: each of the five gives a note; heart or injury alone doesn't.
+  const { applyScreening, QUESTIONS } = await import('./safety.js');
+  const no = Object.fromEntries(QUESTIONS.map((q) => [q.key, false]));
+  for (const k of ['pregnant', 'breastfeeding', 'diabetes', 'kidney', 'eating', 'heart', 'bp_meds']) {
+    assert.ok(ramadanHealthNote(applyScreening({}, { ...no, [k]: true }, '2027-01-01', 'female')), k);
+  }
+  for (const k of ['injury']) assert.equal(ramadanHealthNote(applyScreening({}, { ...no, [k]: true }, '2027-01-01', 'female')), null, k);
+  assert.equal(ramadanHealthNote(applyScreening({}, { ...no, diabetes: true }, '2027-01-01')), 'doctor_no_deficit');
+});
