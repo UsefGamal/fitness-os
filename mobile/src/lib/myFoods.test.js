@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { mealLog } from './data.js';
 import { dayTotals } from './meals.js';
-import { cleanBarcode, cleanFood, clearCustomMeal, customMeals, foodByBarcode, forgetFood, logCustomMeal, MAX_MY_FOODS, myFoods, rememberFood } from './myFoods.js';
+import { cleanBarcode, cleanFood, clearCustomMeal, customMeals, foodByBarcode, forgetFood, logCustomMeal, MAX_MY_FOODS, myFoods, quietKcal, rememberFood } from './myFoods.js';
 
 const base = () => ({ meal_logs: [] });
 
@@ -115,4 +115,13 @@ test('a barcode is remembered with its food and finds it again', () => {
   d = rememberFood(d, { name: 'Skyr', kcal: 100, protein: 17, barcode: '6221234567891' });
   assert.equal(foodByBarcode(d, '6221234567891').name, 'Skyr');
   assert.equal(myFoods(d).filter((f) => f.barcode).length, 1);
+});
+
+test('Hide calories: the quiet default still saves a valid row (T-02)', () => {
+  assert.equal(quietKcal(400, 20, '', ''), 400);
+  assert.equal(quietKcal(150, 60, '', ''), 240, 'raised to what the protein holds');
+  assert.equal(quietKcal(150, 30, 50, 20), 500);
+  assert.ok(cleanFood({ name: '', kcal: quietKcal(150, 60, '', ''), protein: 60 }));
+  assert.ok(cleanFood({ name: 'Liver', kcal: quietKcal(400, 20, 10, 5), protein: 20, carbs: 10, fat: 5 }));
+  assert.equal(quietKcal(400, 300, 500, 500), 3000, 'never above the most a food can hold');
 });

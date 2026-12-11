@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { emptyData } from './data.js';
-import { bmr, capRefWeight, energyTarget, goalIssues, macroSplit, macroTargets, maxDeficit, minGoalWeight, pyRound, saveProfile, safeGoalDate, targetKcal, tdee } from './macros.js';
+import { bmr, capRefWeight, energyTarget, goalIssues, isOwnTarget, macroSplit, macroTargets, maxDeficit, minGoalWeight, pyRound, saveProfile, safeGoalDate, targetKcal, tdee } from './macros.js';
 import { content } from './testContent.js';
 import { QUESTIONS, applyScreening, skipScreening } from './safety.js';
 
@@ -349,4 +349,13 @@ test('target weights with no date: a reached goal does not cut', () => {
   const t = macroTargets(goalData({ target_date: null }, { weight: 80 }), N, '2026-12-03');
   assert.equal(t.deficit, 0);
   assert.equal(t.goal_weight, 81);
+});
+
+test('the plan fallback is never "your" target (T-04)', () => {
+  const empty = macroTargets(emptyData(content), N, '2026-11-10');
+  assert.equal(empty.source, 'plan');
+  assert.equal(isOwnTarget(empty), false);
+  const full = saveProfile(emptyData(content), { gender: 'male', date_of_birth: '1996-07-01', height_cm: 178, activity_level: 'moderate', start_weight_kg: 84, direction: 'lose' }, '2026-11-10');
+  assert.equal(isOwnTarget(macroTargets(full, N, '2026-11-10')), true);
+  assert.equal(isOwnTarget(null), false);
 });
