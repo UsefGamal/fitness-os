@@ -290,6 +290,16 @@ export const STATES = [
   { name: 'meals: first supplement from the chooser', route: '/meals', act: async (p) => { await addElse(p, en['add.supplement']); await p.getByRole('textbox', { name: en['supp.name'] }).waitFor(); } },
   { name: 'sheet: food found by barcode', route: '/meals', data: (d) => ({ ...d, my_foods: (d.my_foods || []).map((f, i) => (i === 0 ? { ...f, barcode: '6221234567891' } : f)) }), act: async (p) => { await mealAction(p, en['other.open']); await p.getByRole('textbox', { name: en['barcode.label'] }).fill('6221234567891'); await p.getByText(/^Found: /).waitFor(); } },
   { name: 'sheet: ate something else', route: '/meals', act: (p) => mealAction(p, en['other.open']) },
+  // T-09: typed text, then the backdrop: asks before throwing it away.
+  { name: 'sheet: discard what you typed?', route: '/meals', act: async (p) => { await mealAction(p, en['other.open']); await p.getByRole('textbox', { name: en['other.name'] }).fill('Koshari'); await p.locator('.sheet-x').click(); }, check: async (p) => { await p.getByText(en['sheet.discardQ']).first().waitFor(); await p.getByRole('button', { name: en['sheet.keep'] }).click(); if ((await p.getByRole('textbox', { name: en['other.name'] }).inputValue()) !== 'Koshari') throw new Error('typed text lost'); await p.locator('.sheet-x').click(); } },
+  // T-08: set up at 21:00 today, session 07:00: Home is calm.
+  { name: 'home: setup day, after the session time', route: '/', now: new Date('2026-11-06T19:30:00Z'), data: (d) => ({ ...d, setup: { ...(d.setup || {}), done_on: '2026-11-06', done_min: 21 * 60 }, workouts: d.workouts.filter((w) => w.log_date !== '2026-11-06'), settings: { ...d.settings, habits_invite: {}, modules: { ...(d.settings?.modules || {}), quests: false } } }), check: async (p) => { await p.locator('.page').first().waitFor(); if (await p.getByText(en['invite.title']).count()) throw new Error('habits invite on setup day'); if (await p.getByText(en['still.title']).count()) throw new Error('Still time today? on setup day'); } },
+  // T-02: Hide calories on, the sheet shows no kcal at all (saved foods too).
+  { name: 'sheet: ate something else, calories hidden', route: '/meals', data: (d) => ({ ...withExtras(d), safety: { ...(d.safety || {}), hide_kcal: true } }), act: (p) => mealAction(p, en['other.open']), check: async (p) => { if (await p.locator('.sheet').getByText(/kcal/i).count()) throw new Error('kcal shown with Hide calories on'); } },
+  // T-04: no profile yet, no plan-default "/ 1970 kcal" as if it were theirs.
+  { name: 'meals: empty profile', route: '/meals', data: (d) => ({ ...d, profile: {}, body_logs: [] }), check: async (p) => { await p.getByText(en['meals.setTargets']).waitFor(); if (await p.locator('.meals-top').getByText(/\/ \d+ kcal/).count()) throw new Error('plan kcal shown as a target'); } },
+  // T-03: photos due, but weight hidden: no photo card on Home.
+  { name: 'home: photos due, weight hidden', route: '/', data: (d) => ({ ...d, safety: { ...(d.safety || {}), hide_weight: true }, progress_photos: [{ id: 1, date: '2026-09-01', pose: 'front', file: 'a.jpg' }] }), check: async (p) => { await p.locator('.page').first().waitFor(); if (await p.getByText(en['photos.dueTitle']).count()) throw new Error('photo nudge with weight hidden'); } },
   { name: 'sheet: something else eaten, cooked twice', route: '/meals', data: cookedThenOther, act: (p) => openMeal(p, 2), check: async (p) => { await p.locator('.msheet-act', { hasText: en['cook.undoRow'] }).waitFor(); await p.locator('.msheet-act', { hasText: en['meals.changeOther'] }).waitFor(); } },
   { name: 'meals: undo something else', route: '/meals', data: cookedThenOther, act: async (p) => { await p.addStyleTag({ content: '.toast.undo-toast{display:flex!important}' }); await p.getByRole('button', { name: 'Lunch eaten' }).click(); }, check: (p) => p.locator('.undo-toast .undo').waitFor() },
   { name: 'stats: meals last 7 days', route: '/stats', check: (p) => p.getByText(en['mweek.title']).waitFor() },
@@ -691,16 +701,17 @@ export const STATES = [
     route: '/settings/help',
     act: async (p) => { await p.getByText(en['help.lost.q']).click(); await p.getByText(en['help.lost.a']).waitFor({ timeout: 5000 }); },
   },
-  // Q175: Export a backup first says what happened inside the sheet.
+  // Q175 / T-06: Send a backup first says what happened inside the sheet.
   {
-    name: 'sheet: delete everything, exported',
+    name: 'sheet: delete everything, sent',
     route: '/settings/privacy',
     act: async (p) => {
       await btnNamed(p, new RegExp(`^${en['wipe.title']}`)).click();
       await btnNamed(p, en['wipe.export']).click();
-      await p.getByText(en['send.offerDownloaded']).waitFor({ timeout: 5000 });
+      await p.locator('.sheet [role="status"]').waitFor({ timeout: 5000 });
     },
   },
+  { name: 'privacy: every copy', route: '/settings/privacy', check: (p) => p.getByText(en['privacy.google.title']).waitFor() },
   {
     name: 'sheet: delete everything',
     route: '/settings/privacy',
@@ -756,6 +767,8 @@ export const STATES = [
   },
   { name: 'calories hidden: meal sheet', route: '/meals', data: kcalOff, act: (p) => openMeal(p, 2), check: noKcal },
   { name: 'calories hidden: extras', route: '/meals', data: (d) => withExtras(kcalOff(d)), check: noKcal },
+  // T-05: a floor above maintenance on a cut gives maintenance, with one line.
+  { name: 'profile: no safe deficit at this size', route: '/profile', data: (d) => ({ ...d, profile: { ...d.profile, gender: 'female', date_of_birth: '1951-07-01', height_cm: 150, activity_level: 'sedentary', start_weight_kg: 45, direction: 'lose', goal_weight_low_kg: null, goal_weight_high_kg: null, goal_date: null }, goals: [], body_logs: [{ id: 1, log_date: '2026-11-01', weight_kg: 45 }] }), act: (p) => p.getByText(en['profile.how']).first().click(), check: (p) => p.getByText(/Any deficit would go under the lowest safe daily intake/).waitFor() },
   // Audit F5: Profile follows the same rule: protein, no kcal, BMR or deficit.
   {
     name: 'profile: calories hidden',

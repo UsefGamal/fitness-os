@@ -335,7 +335,7 @@ export default function Today() {
       </section>
       {weightFirst ? weightBlock : todayBlock}
       {weightFirst ? todayBlock : weightBlock}
-      {showHabitsInvite(data) ? <HabitsInviteCard onOpen={() => { update(openHabits); announce(t('invite.on')); navigate('/quests'); }} onHide={() => { update(hideHabitsInvite); announce(t('invite.hidden')); document.querySelector('.home-customize')?.focus({ preventScroll: true }); }} /> : null}
+      {showHabitsInvite(data, today) ? <HabitsInviteCard onOpen={() => { update(openHabits); announce(t('invite.on')); navigate('/quests'); }} onHide={() => { update(hideHabitsInvite); announce(t('invite.hidden')); document.querySelector('.home-customize')?.focus({ preventScroll: true }); }} /> : null}
       {/* Not over the tour: What's new waits until it ends. */}
       {(newsMode === 'sheet' && !tourDue(data, { workoutActive: Boolean(activeId) })) || (newsOpen && news.length) ? <WhatsNewSheet notes={news} onClose={() => { setNewsOpen(false); update((d) => markSeen(d, APP.version)); }} /> : null}
       {weighing ? <WeighInSheet data={data} update={update} today={today} onClose={() => setWeighing(false)} /> : null}

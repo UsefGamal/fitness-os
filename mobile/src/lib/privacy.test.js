@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import en from '../i18n/en.js';
-import { DELETE_WORD, deleteConfirmed, HELP_KEYS, helpAnswerKey, healthIdsToDelete, PRIVACY_KEYS, privacyState } from './privacy.js';
+import { DELETE_WORD, deleteConfirmed, HELP_KEYS, helpAnswerKey, healthIdsToDelete, PRIVACY_KEYS, privacyKeys, privacyState } from './privacy.js';
 
 test('thirteen help answers, each with a question and an answer', () => {
   assert.equal(HELP_KEYS.length, 13);
@@ -20,7 +20,7 @@ test('help only mentions automatic backup where the build has it (Q175)', () => 
   assert.match(en['help.backup.a'], /Send backup/);
   assert.match(en['help.newPhone.a'], /Send backup/);
   const lost = en[helpAnswerKey('lost')];
-  for (const must of [/Send backup/, /passphrase/, /Photos aren't in backups/, /Import backup/]) assert.match(lost, must);
+  for (const must of [/Send backup/, /Photos aren't in backups/, /Import backup/]) assert.match(lost, must);
   assert.ok(lost.split(/\s+/).length <= 40, 'a short answer');
 });
 
@@ -58,4 +58,18 @@ test('Health Connect ids: every workout and every pending delete, once', () => {
   const data = { workouts: [{ id: 3 }, { id: 5 }, { id: 'x' }], settings: { health: { deleted_workouts: [5, 9, -1, 'y'] } } };
   assert.deepEqual(healthIdsToDelete(data).sort((a, b) => a - b), [3, 5, 9]);
   assert.deepEqual(healthIdsToDelete({}), []);
+});
+
+test('the privacy page matches the build: a Google backup row, Automatic backup only where it exists (T-07)', () => {
+  assert.ok(privacyKeys().includes('google'));
+  assert.ok(!privacyKeys({ autoBackup: false }).includes('backup'));
+  assert.ok(privacyKeys({ autoBackup: true }).includes('backup'));
+  assert.match(en['privacy.google.line'], /screen lock/);
+});
+
+test('backup honesty: plain files said plainly, no passphrase in Help (T-06)', () => {
+  assert.match(en['send.plain'], /Not encrypted/);
+  assert.match(en['send.done'], /Check it arrived/);
+  assert.match(en['help.newPhone.a'], /Progress photos stay on the old phone/);
+  for (const k of HELP_KEYS) assert.doesNotMatch(en[helpAnswerKey(k)], /passphrase/i, k);
 });

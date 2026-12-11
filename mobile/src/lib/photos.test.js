@@ -58,3 +58,14 @@ test('photos are due every 4 weeks, only for people who take them, and Not now w
   // A new photo resets the 4 weeks.
   assert.equal(photosDue(addPhoto(d, { date: '2026-11-30', pose: 'side', file: 'b' }), '2026-12-01'), false);
 });
+
+test('no photo nudge while weight is hidden or the Weight module is off (T-03)', () => {
+  const d = addPhoto({ settings: {} }, { date: '2026-11-03', pose: 'front', file: 'a' });
+  assert.equal(photosDue({ ...d, safety: { hide_weight: true } }, '2026-12-01'), false);
+  const off = { ...d, settings: { ...d.settings, modules: { weight: false } } };
+  assert.equal(photosDue(off, '2026-12-01'), false);
+  // Back on: the 4-week nudge returns and the photos are untouched.
+  const back = { ...off, settings: { ...off.settings, modules: { weight: true } } };
+  assert.equal(photosDue(back, '2026-12-01'), true);
+  assert.equal(back.progress_photos.length, 1);
+});
