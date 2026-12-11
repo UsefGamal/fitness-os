@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.144',
+    items: [
+      { icon: 'timer', text: "Short on time? Tick About 30 minutes before you start: the first 2 or 3 exercises as planned, your plan unchanged." },
+    ],
+  },
+  {
     version: '1.1.143',
     items: [
       { icon: 'meals', text: "Ate something else but don't know the numbers? Tap Smaller, Same or Bigger than the planned meal. It's saved as \"about\"." },

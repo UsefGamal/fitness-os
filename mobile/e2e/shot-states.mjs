@@ -19,7 +19,7 @@ for (const full of names) {
       await ctx.clock.setFixedTime(state.now || new Date('2026-11-06T07:00:00Z'));
       const raw = harnessPerson();
       const d = state.data ? state.data(raw) : raw;
-      d.settings = { ...d.settings, theme, tour: { done_on: '2026-11-01' } };
+      d.settings = { ...d.settings, theme, whats_new_seen: '9.9.9', tour: { done_on: '2026-11-01' } };
       await ctx.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); localStorage.setItem('whats_new_seen', '9.9.9'); }, ['fitness-os-data-v1', JSON.stringify(d)]);
       await ctx.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = ':root{--sat:32px!important;--sab:48px!important}.fanfare,.popup-dim,.tour{display:none!important}'; document.head.appendChild(s); }); });
       const page = await ctx.newPage();

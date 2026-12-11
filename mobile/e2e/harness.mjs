@@ -74,6 +74,8 @@ const hugeText = (d) => ({ ...d, settings: { ...d.settings, text_size: 160 } });
 // UIUX-4: gym mode switched on.
 // A finished session two days back with every exercise in it, so the set
 // next set shows "last time 50 × 6" (the 27 Nov screenshot's row).
+// Friday is a rest day in the starting plan: open Full body A from the list.
+const openFullA = async (p) => { const a = p.getByRole('button', { name: /^Full body A/ }).first(); if (await a.count()) await a.click(); };
 // T-22: pain noted on the last two sessions, the first one today's session.
 const painData = (d) => ({
   ...d,
@@ -349,6 +351,8 @@ export const STATES = [
   // D-19: the install guide's file card names tafra-<version>.apk.
   { name: 'install guide: file name', route: '/settings/install', check: (p) => p.getByText(en['install.card.file']).first().waitFor() },
   // S-JRN-6: done this week / not done yet on Start's list.
+  { name: 'start: short on time', route: '/workout', act: async (p) => { await openFullA(p); await p.getByRole('checkbox', { name: new RegExp(en['short.title'].replace('?', '\\?')) }).click(); }, check: (p) => p.getByText(en['short.left'].replace('{n}', ''), { exact: false }).waitFor() },
+  { name: 'start: short on time, started', route: '/workout', act: async (p) => { await openFullA(p); await p.getByRole('checkbox', { name: new RegExp(en['short.title'].replace('?', '\\?')) }).click(); await p.locator('[data-tour="start-go"]').click(); } },
   { name: 'start: done this week', route: '/workout', data: (d) => ({ ...d, workouts: [...d.workouts, { id: 9801, log_date: '2026-11-03', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', started_at: 1, finished_at: '2026-11-03T08:00:00Z', sets: [] }] }), check: (p) => p.getByText(en['start.notDone'], { exact: false }).first().waitFor() },
   { name: 'start: log another session', route: '/workout', act: async (p) => { await p.getByRole('button', { name: /^Padel/ }).first().click(); await p.locator('.sheet').first().waitFor(); } },
   { name: 'library: search', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('press') },
