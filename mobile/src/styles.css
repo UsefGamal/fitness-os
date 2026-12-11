@@ -2024,3 +2024,46 @@ details.warm-more[open] { padding-bottom: 16px; }
 .set-next .swipe-top { background: var(--surface2); }
 .set-next-head .st-tick { margin-inline-start: auto; }
 .set-next .swipe-top { -webkit-user-select: none; user-select: none; }
+.trained-map figure { margin-top: 8px !important; }
+.set-next-head .voice-btn { margin-inline-start: auto; background: none; color: var(--muted); }
+.set-next-head .voice-btn + .st-tick { margin-inline-start: 0; }
+.voice-heard { margin: 2px 6px 4px; }
+
+/* Muscle map card + monthly recap (trendy pack). */
+.recap-links { background: var(--surface); border-radius: var(--r-lg); margin: 0 0 12px; }
+.recap-link .icon { color: var(--gold); }
+.recap-link .chev { color: var(--faint); }
+.recap { position: fixed; inset: 0; z-index: 70; background: var(--bg); display: flex; flex-direction: column;
+  padding: calc(var(--sat) + 12px) 20px calc(var(--sab) + 20px); }
+.recap-bar { margin-inline-end: 52px; }
+.recap-now { animation-duration: 5000ms !important; animation-timing-function: linear !important; }
+.recap-close { position: absolute; top: calc(var(--sat) + 0px); inset-inline-end: 8px; z-index: 2; }
+.recap-card { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; position: relative; z-index: 1; pointer-events: none;
+  animation: recap-in 460ms var(--ease-emph) both; }
+.recap-card .recap-done { pointer-events: auto; align-self: flex-start; margin-top: 12px; min-width: 160px; }
+.recap-big { font-size: var(--fs-hero); line-height: 1.05; font-weight: 800; color: var(--accent); overflow-wrap: anywhere; }
+.recap-card.end .recap-big { color: var(--text); font-size: calc(var(--fs-display) * var(--ts)); }
+.recap-line { font-size: calc(var(--fs-t3) * var(--ts)); color: var(--text); margin: 0; }
+.recap-taps { position: absolute; inset: calc(var(--sat) + 56px) 0 calc(var(--sab) + 40px); display: grid; grid-template-columns: 1fr 2fr; }
+.recap-tap { border: 0; background: none; padding: 0; }
+.recap-count { text-align: center; margin: 0; }
+@keyframes recap-in { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .recap-card { animation: none; } }
+/* reduce-motion mirror (recap) */
+:root[data-motion="reduce"] .recap-card { animation: none; }
+.layout-row { padding-block: 0; gap: 0; padding-inline-end: 4px; }
+.layout-show { display: flex; align-items: center; gap: 12px; min-height: 50px; border: 0; background: none; color: var(--text); text-align: start; padding: 0; font: inherit; }
+.layout-up { transform: rotate(-90deg); }
+.layout-down { transform: rotate(90deg); }
+.icon-btn:disabled { opacity: 0.35; }
+
+/* Frosted bars (trendy pack): the top and tab bars let the page show
+   through, softly blurred. Off when the phone asks for less transparency. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .appbar { background: color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+  .tabbar { background: color-mix(in srgb, var(--tabbar-bg) 80%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .appbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .tabbar { background: var(--tabbar-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

@@ -20,7 +20,7 @@ import WeightChart from '../components/WeightChart.jsx';
 import YearHeatmap from '../components/YearHeatmap.jsx';
 import { badges } from '../lib/achievements.js';
 import { nextDue } from '../lib/fitnessTest.js';
-import { addDays, dayMonth, formatDate, formatNumber, weekStart } from '../lib/dates.js';
+import { addDays, dayMonth, formatDate, formatNumber, fromISO, LOCALE, weekStart } from '../lib/dates.js';
 import { currentGoal, macroTargets, profileOf } from '../lib/macros.js';
 import { measuredBurn } from '../lib/measuredBurn.js';
 import { sparkLine, strengthMovers } from '../lib/movers.js';
@@ -28,6 +28,7 @@ import { lastTwoWeeks, THIN_WEEK, weeklyAverages, weightSummary } from '../lib/b
 import { AVG_WEEKS, muscleVolume } from '../lib/muscleVolume.js';
 import { keptWhileCutting, weeklyDays } from '../lib/overview.js';
 import * as D from '../lib/data.js';
+import { monthOf, recapMonths } from '../lib/monthRecap.js';
 import { e1rmSeries, trackedExercises, weekStreaks, weightVs, yearGrid } from '../lib/insights.js';
 import { entryFor } from '../lib/catalogue.js';
 import { trainedGroups, GROUP16, GROUPS16, groupsOfTarget, groupStats, recoverDays, recoveryOf } from '../lib/muscleGroups.js';
@@ -77,9 +78,22 @@ function Summary({ data, update, today }) {
   const navigate = useNavigate();
   const mealsOn = D.moduleOn(data, 'meals');
   const protein = mealsOn ? macroTargets(data, content.nutrition, today)?.protein : null;
+  const recaps = useMemo(() => recapMonths(data, today, content.nutrition.meal_slots.length), [data, today]);
   return (
     <>
       <BodyScores data={data} today={today} />
+      {/* Monthly recap (trendy pack): story cards for last month and this month so far. */}
+      {recaps.length ? (
+        <div className="recap-links">
+          {recaps.map((m) => (
+            <Link key={m} to={`/recap/${m}`} className="list-row recap-link">
+              <Icon name="star" className="icon" />
+              <span className="grow">{t(m === monthOf(today) ? 'recap.entrySoFar' : 'recap.entry', { month: fromISO(`${m}-01`).toLocaleDateString(LOCALE, { month: 'long' }) })}</span>
+              <Icon name="chev" className="icon chev" />
+            </Link>
+          ))}
+        </div>
+      ) : null}
       {questsOn(data) && (weeks.current > 0 || weeks.week.paused) ? (
         <div className="row between pause-row">
           <span className="muted small">{t(!weeks.week.paused ? 'pause.hint' : weeks.week.done >= weeks.week.need ? 'pause.keptNow' : 'pause.pausedNow')}</span>

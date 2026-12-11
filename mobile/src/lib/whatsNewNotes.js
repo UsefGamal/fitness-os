@@ -5,6 +5,16 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.147',
+    items: [
+      { icon: 'star', text: "After a workout you see a muscle map of what you trained. Stats has a story-style recap of your month." },
+      { icon: 'mic', text: "Tap the mic to say a set (\"60 kilos for 8\") or a food. Tafra fills the fields; you still tick." },
+      { icon: 'drop', text: "Long-press the Tafra icon to start a workout, add water, log weight or open meals." },
+      { icon: 'drop', text: "Add the Tafra water tile to Quick Settings: one tap adds 250 ml." },
+      { icon: 'home', text: "Settings > Look > Home layout: move or hide Home's blocks. The top and tab bars are softly see-through." },
+    ],
+  },
+  {
     version: '1.1.146',
     items: [
       { icon: 'trend', text: "Charts draw themselves in: the weight line sweeps across and the week bars grow up." },

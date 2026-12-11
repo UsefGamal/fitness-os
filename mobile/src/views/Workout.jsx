@@ -5,6 +5,8 @@ import ExercisePhotos from '../components/ExercisePhotos.jsx';
 import Sheet from '../components/Sheet.jsx';
 import { painBefore } from '../lib/painNote.js';
 import PainLimitSheet from '../components/PainLimitSheet.jsx';
+import { parseSet } from '../lib/voiceParse.js';
+import { listen, voiceAvailable } from '../store/voice.js';
 import SetPicker, { PICK_MAX_KG, PICK_MAX_REPS, PICK_MAX_SECS } from '../components/SetPicker.jsx';
 import SwipeRow from '../components/SwipeRow.jsx';
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
@@ -274,6 +276,18 @@ export default function Workout() {
   const [current, setCurrent] = useState(() => (active && day ? nextIndex(day, active, data, 0) : 0));
   const [weight, setWeight] = useState(0);
   const [reps, setReps] = useState(10);
+  // Voice logging (trendy pack): fills kg and reps; the tick still logs.
+  const [heard, setHeard] = useState(null);
+  const speakSet = async (timed) => {
+    const words = await listen(t('voice.setPrompt'));
+    if (!words) return;
+    const got = parseSet(words);
+    if (timed && got.secs) setReps(Math.min(PICK_MAX_SECS, got.secs));
+    if (!timed && got.kg !== undefined) setWeight(Math.min(PICK_MAX_KG, got.kg));
+    if (!timed && got.reps) setReps(Math.min(PICK_MAX_REPS, got.reps));
+    const ok = timed ? got.secs : got.kg !== undefined || got.reps;
+    setHeard(ok ? t('voice.heard', { words }) : t('voice.missed', { words }));
+  };
   const [toast, setToast] = useState('');
   const [finishing, setFinishing] = useState(false);
   const [equipOpen, setEquipOpen] = useState(false); // MOVE-2: equipment as a sheet
@@ -638,6 +652,7 @@ export default function Workout() {
   const timed = Boolean(ex && holdRange(ex.reps));
   const noWeight = (w) => !timed && D.missingWeight(exRow, w);
   const logSet = (w = weight, r = reps) => {
+    setHeard(null);
     if (!exRow || r < 1) return;
     if (noWeight(w)) return;
     // A drop set armed with the Drop set button: logged as a drop, then the
@@ -987,10 +1002,12 @@ export default function Workout() {
                       <div className="set-next-head">
                         <strong>{dropOn ? t('setType.drop') : t('picker.title', { n: r.n })}</strong>
                         {prev ? <span className="muted small">{t('sets.lastTime', { text: lastText([prev]) })}</span> : null}
+                        {voiceAvailable() ? <button type="button" className="st-tick voice-btn" aria-label={t('voice.setAria', { n: r.n })} onClick={() => speakSet(timed)}><Icon name="mic" /></button> : null}
                         {/* A grey tick here too: the bottom bar hides during a rest. */}
                         <button type="button" className="st-tick next" disabled={noWeight(weight)} aria-label={t('workout.logSet', { n: r.n })} onClick={() => logSet()}><Icon name="check" /></button>
                       </div>
                       </SwipeRow>
+                      {heard ? <p className="muted small voice-heard" role="status">{heard}</p> : null}
                       <div className={`set-steps${timed ? ' one' : ''}`}>
                         {timed ? null : (
                           <Stepper value={weight} unit={t('story.kg')} label={t('sets.kgOf', { n: r.n })} pick={t('workout.pickKg', { n: r.n, kg: weight })} onPick={openPick}

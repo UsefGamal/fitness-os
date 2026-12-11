@@ -412,6 +412,16 @@ export const STATES = [
   { name: 'home: paused week', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, streak_pauses: ['2026-11-04'] } }), check: (p) => p.getByText(en['pause.home']).waitFor() },
   // STR-1: the stretch card on a finished session, and its follow-along.
   { name: 'history: stretch what you trained', route: '/history/9001', data: doneBefore, check: (p) => p.getByText(en['cooldown.title']).first().waitFor() },
+  // Trendy pack: muscle map, monthly recap, voice logging, home layout, icon shortcuts.
+  { name: 'history: muscle map of what you trained', route: '/history/9001', data: doneBefore, check: (p) => p.getByText(en['history.trained']).first().waitFor() },
+  { name: 'stats: monthly recap link', route: '/stats', data: doneBefore, check: (p) => p.locator('.recap-link').first().waitFor() },
+  { name: 'recap: first card', route: '/recap/2026-11', data: doneBefore, check: (p) => p.locator('.recap-card').waitFor() },
+  { name: 'recap: last card', route: '/recap/2026-11', data: doneBefore, act: async (p) => { const next = p.getByRole('button', { name: en['recap.next'] }); while (await next.isEnabled()) await next.click(); }, check: (p) => p.getByText(en['recap.endBig']).waitFor() },
+  { name: 'workout: set said out loud', route: '/workout', data: doneBefore, act: async (p) => { await p.evaluate(() => { globalThis.__tafraVoice = () => '60 kilos for 8'; }); await startSession(p); await p.getByRole('button', { name: en['voice.setAria'].replace('{n}', 1) }).click(); }, check: (p) => p.locator('.voice-heard').waitFor() },
+  { name: 'sheet: ate something else, said out loud', route: '/meals', act: async (p) => { await p.evaluate(() => { globalThis.__tafraVoice = () => 'chicken shawarma 600 calories 35 grams of protein'; }); await mealAction(p, en['other.open']); await p.getByRole('button', { name: en['voice.food'] }).click(); }, check: async (p) => { await p.getByRole('textbox', { name: en['other.name'] }).and(p.locator('[value="Chicken shawarma"]')).waitFor(); } },
+  { name: 'settings: home layout, own order', route: '/settings/prefs', data: (d) => ({ ...d, settings: { ...d.settings, home_layout: { order: ['weight', 'week', 'stats'], hidden: ['stats'] } } }), check: (p) => p.getByText(en['layout.reset']).waitFor() },
+  { name: 'home: own layout, week hidden', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, home_layout: { order: ['weight', 'stats', 'week'], hidden: ['week'] } } }), check: async (p) => { if (await p.locator('.home-week').count()) throw new Error('week shown though hidden'); } },
+  { name: 'home: shortcut log weight', route: '/', act: (p) => p.evaluate(() => { window.location.hash = '#/?do=weigh'; }), check: (p) => p.locator('.sheet').first().waitFor() },
   // T-44: a session the app closed for you says so.
   { name: 'history: closed by the app', route: '/history/4', data: (d) => ({ ...d, workouts: d.workouts.map((w) => (w.id === 4 ? { ...w, auto_closed: true } : w)) }), check: (p) => p.getByText(en['history.autoClosed']).waitFor() },
   // T-38: a recovery week: Plan shows the fewer sets Workout will.

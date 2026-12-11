@@ -6,6 +6,8 @@ import { kcalHidden } from '../lib/safety.js';
 import { SIZE_FACTORS, sizedFood, cleanBarcode, cleanFood, foodByBarcode, forgetFood, logCustomMeal, MAX_CARBS_FAT, MAX_FOOD_NAME, MAX_KCAL, MAX_PROTEIN, myFoods, quietKcal, replacesFood } from '../lib/myFoods.js';
 import { readBarcode, scanFormats } from '../store/barcode.js';
 import { feedback } from '../store/feedback.js';
+import { listen, voiceAvailable } from '../store/voice.js';
+import { parseFood } from '../lib/voiceParse.js';
 import Icon from './Icon.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 import Stepper from './Stepper.jsx';
@@ -16,6 +18,7 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
   // typed save is a real entry and its label never lands in My foods.
   const name0 = entry?.about ? '' : entry?.name ?? '';
   const [name, setName] = useState(name0);
+  const [heard, setHeard] = useState('');
   // A snack added on top starts smaller than a whole meal (UX-13).
   const kcal0 = entry?.kcal ?? (adding ? 150 : 400);
   const protein0 = entry?.protein ?? (adding ? 10 : 20);
@@ -118,6 +121,21 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
               </div>
             ))}
           </div>
+        </div>
+      ) : null}
+      {/* Voice logging (trendy pack): say the food and its numbers; the fields fill, Save still saves. */}
+      {voiceAvailable() ? (
+        <div className="row voice-row">
+          <button type="button" className="btn secondary small" onClick={async () => {
+            const words = await listen(t('voice.foodPrompt'));
+            if (!words) return;
+            const got = parseFood(words);
+            if (got.name) setName(got.name.slice(0, MAX_FOOD_NAME));
+            if (got.kcal !== undefined && !hidden) setKcal(Math.min(MAX_KCAL, got.kcal));
+            if (got.protein !== undefined) setProtein(Math.min(MAX_PROTEIN, got.protein));
+            setHeard(t('voice.heardFood', { words }));
+          }}><Icon name="mic" /> {t('voice.food')}</button>
+          {heard ? <span className="muted small grow" role="status">{heard}</span> : null}
         </div>
       ) : null}
       <label className="field">

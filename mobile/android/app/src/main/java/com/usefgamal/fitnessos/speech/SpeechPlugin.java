@@ -1,11 +1,15 @@
 package com.usefgamal.fitnessos.speech;
 
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 
@@ -13,7 +17,11 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import androidx.activity.result.ActivityResult;
+
+import java.util.ArrayList;
 import com.usefgamal.fitnessos.timer.TonePlayer;
 
 import java.util.Locale;
@@ -106,6 +114,44 @@ public class SpeechPlugin extends Plugin {
         if (ready) say(text);
         else waiting = text;
         out.put("spoken", true);
+        call.resolve(out);
+    }
+
+    /**
+     * Voice logging (trendy pack): the phone's own speech screen, offline
+     * when the phone has the language pack. Tafra holds no microphone
+     * permission and sends nothing anywhere; it only gets the words back.
+     * Resolves { text } ("" when nothing was heard or there is no speech app).
+     */
+    @PluginMethod
+    public void listen(PluginCall call) {
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US")
+            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        String prompt = call.getString("prompt", "");
+        if (prompt != null && !prompt.isEmpty() && prompt.length() <= 80) i.putExtra(RecognizerIntent.EXTRA_PROMPT, prompt);
+        try {
+            startActivityForResult(call, i, "heard");
+        } catch (ActivityNotFoundException e) {
+            JSObject out = new JSObject();
+            out.put("text", "");
+            out.put("missing", true);
+            call.resolve(out);
+        }
+    }
+
+    @ActivityCallback
+    private void heard(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        JSObject out = new JSObject();
+        String text = "";
+        if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+            ArrayList<String> words = result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (words != null && !words.isEmpty() && words.get(0) != null) text = words.get(0);
+        }
+        out.put("text", text.length() > 200 ? text.substring(0, 200) : text);
         call.resolve(out);
     }
 

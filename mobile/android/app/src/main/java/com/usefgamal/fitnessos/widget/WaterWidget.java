@@ -90,6 +90,14 @@ public class WaterWidget extends AppWidgetProvider {
     }
 
     /** 1500 -> "1.5", 3000 -> "3" (the goal), like Home's water card. */
+    /** Today's water in ml, saved plus taps the app hasn't picked up yet; -1 when totals are hidden. */
+    static int todayMl(Context context) {
+        JSONObject snap = snapshot(context);
+        String today = LocalDate.now().toString();
+        if (snap != null && snap.optBoolean("hide", false)) return -1;
+        return (snap != null && today.equals(snap.optString("date")) ? snap.optInt("ml", 0) : 0) + pendingToday(context, today);
+    }
+
     static String litres(int ml) {
         double l = ml / 1000.0;
         if (ml % 1000 == 0) return String.valueOf(ml / 1000);
@@ -130,7 +138,8 @@ public class WaterWidget extends AppWidgetProvider {
         }
     }
 
-    private static synchronized void addTap(Context context, int ml) {
+    /** Also used by the Quick Settings tile (WaterTile). */
+    static synchronized void addTap(Context context, int ml) {
         JSONArray all = taps(context);
         if (all.length() >= MAX_TAPS) return; // the app hasn't been opened in a long while
         long id = Math.max(System.currentTimeMillis(), prefs(context).getLong(KEY_NEXT_ID, 0));

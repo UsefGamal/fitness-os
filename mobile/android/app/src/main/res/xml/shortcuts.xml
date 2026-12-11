@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon (trendy pack). Each opens fitnessos://open/<name>;
+     lib/routes.js only lets the names it lists through. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="workout" android:enabled="true" android:icon="@drawable/ic_shortcut_play"
+        android:shortcutShortLabel="@string/shortcut_workout" android:shortcutLongLabel="@string/shortcut_workout">
+        <intent android:action="android.intent.action.VIEW" android:data="fitnessos://open/workout"
+            android:targetPackage="com.usefgamal.fitnessos" android:targetClass="com.usefgamal.fitnessos.AppActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="water" android:enabled="true" android:icon="@drawable/ic_shortcut_drop"
+        android:shortcutShortLabel="@string/shortcut_water" android:shortcutLongLabel="@string/shortcut_water">
+        <intent android:action="android.intent.action.VIEW" android:data="fitnessos://open/water"
+            android:targetPackage="com.usefgamal.fitnessos" android:targetClass="com.usefgamal.fitnessos.AppActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="weigh" android:enabled="true" android:icon="@drawable/ic_shortcut_scale"
+        android:shortcutShortLabel="@string/shortcut_weigh" android:shortcutLongLabel="@string/shortcut_weigh">
+        <intent android:action="android.intent.action.VIEW" android:data="fitnessos://open/weigh"
+            android:targetPackage="com.usefgamal.fitnessos" android:targetClass="com.usefgamal.fitnessos.AppActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="meals" android:enabled="true" android:icon="@drawable/ic_shortcut_meals"
+        android:shortcutShortLabel="@string/shortcut_meals" android:shortcutLongLabel="@string/shortcut_meals">
+        <intent android:action="android.intent.action.VIEW" android:data="fitnessos://open/meals"
+            android:targetPackage="com.usefgamal.fitnessos" android:targetClass="com.usefgamal.fitnessos.AppActivity" />
+    </shortcut>
+</shortcuts>

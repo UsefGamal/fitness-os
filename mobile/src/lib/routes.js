@@ -4,7 +4,9 @@
 // intent shaped like either (pentest AND-02, JS-04), so both are matched
 // against fixed lists, never used as they come.
 
-const LINKS = new Map([['workout', '/workout'], ['plan', '/plan'], ['meals', '/meals']]);
+// water and weigh come from the app icon's long-press shortcuts (trendy pack):
+// Home reads ?do= once, adds 250 ml or opens the weigh-in sheet, then clears it.
+const LINKS = new Map([['workout', '/workout'], ['plan', '/plan'], ['meals', '/meals'], ['water', '/?do=water'], ['weigh', '/?do=weigh']]);
 
 /** fitnessos://open/<name> -> an app route, or null. */
 export function linkRoute(url) {
