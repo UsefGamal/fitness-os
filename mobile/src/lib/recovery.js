@@ -72,6 +72,12 @@ export function recoveryDay(day) {
   return { ...day, recovery: true, exercises: day.exercises.map((e) => ({ ...e, sets: recoverySets(e.sets), rir: recoveryRir(e.rir) })) };
 }
 
+/** The day as it will be trained on `iso` (T-38): fewer sets in a
+ * recovery week, so Plan and Home show what Workout will. */
+export function plannedDay(data, day, iso) {
+  return isRecoveryWeek(data, iso) ? recoveryDay(day) : day;
+}
+
 /** Workouts' history without recovery-week sessions, for progression. */
 export function withoutRecovery(history, workouts) {
   // Recovery-week sessions and the first easy session after a gap (BACK-1).

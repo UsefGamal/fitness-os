@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router';
 
 import { hm } from '../lib/activity.js';
 import { checkLine } from '../lib/dataCheck.js';
@@ -6,11 +7,17 @@ import { formatDate, fromISO, LOCALE } from '../lib/dates.js';
 import { firstName } from '../lib/home.js';
 import { t } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
+import { macroTargets, MIN_KCAL, profileOf } from '../lib/macros.js';
+import { setRecoveryWeek } from '../lib/recovery.js';
 import { programDayFor } from '../lib/schedule.js';
+import { keepTarget, lowerTarget, raiseTarget } from '../lib/targetCheck.js';
+import { announce } from '../lib/announce.js';
+import { weeklyAdjust } from '../lib/weeklyAdjust.js';
 import { identityLine, pictureLines, summaryLine, weekStats, weekText } from '../lib/weekStats.js';
 import { shareImage, shareText } from '../store/share.js';
 import { drawWeekPicture } from '../store/weekPicture.js';
 import { useToday } from '../store/today.js';
+import { useData } from '../store/useData.js';
 import Icon from './Icon.jsx';
 import Sheet from './Sheet.jsx';
 
@@ -36,6 +43,46 @@ function Row({ label, value }) {
       <div className="grow">{label}</div>
       <strong className="num">{value}</strong>
     </div>
+  );
+}
+
+/** This week's one change (T-25): what to do, and the button that does it. */
+function OneChange({ data, content, today }) {
+  const update = useData((st) => st.update);
+  const [done, setDone] = useState('');
+  const targets = macroTargets(data, content.nutrition, today);
+  const a = weeklyAdjust(data, { targets, slots: content.nutrition.meal_slots, minKcal: MIN_KCAL[profileOf(data).gender] ?? MIN_KCAL.female, today });
+  // The section stays where it is and only its words change, read out by
+  // TalkBack, since the button that was tapped is gone (review, T-25).
+  const finish = (line) => { setDone(line); announce(line); };
+  if (done) return <section className="card wrap-change stack" data-change="done"><div className="section-label" style={{ margin: 0 }}>{t('adjust.title')}</div><p className="small" style={{ margin: 0 }}>{done}</p></section>;
+  let text = t('adjust.keep');
+  let action = null;
+  let keep = null;
+  if (a.kind === 'target') {
+    const up = a.dir === 'up';
+    text = t(up ? 'adjust.targetUp' : 'adjust.targetDown', { step: a.step });
+    action = (
+      <button type="button" className="btn secondary" onClick={() => {
+        update((d) => (up ? raiseTarget : lowerTarget)(d, a.step, today));
+        finish(t('tcheck.done', { kcal: targets.kcal + (up ? a.step : -a.step) }));
+      }}>{t(up ? 'tcheck.raise' : 'tcheck.lower', { step: a.step })}</button>
+    );
+    keep = <button type="button" className="btn ghost small" onClick={() => { update((d) => keepTarget(d, today)); finish(t('adjust.kept')); }}>{t('tcheck.keep')}</button>;
+  } else if (a.kind === 'recovery') {
+    text = t('adjust.recovery', { n: a.weeks });
+    action = <button type="button" className="btn secondary" onClick={() => { update((d) => setRecoveryWeek(d, today, true)); finish(t('adjust.recoveryDone')); }}>{t('recovery.on')}</button>;
+  } else if (a.kind === 'checkin') {
+    text = t('adjust.checkin');
+    action = <Link className="btn secondary" to="/plan/checkin">{t('adjust.checkinOpen')}</Link>;
+  }
+  return (
+    <section className="card wrap-change stack" data-change={a.kind}>
+      <div className="section-label" style={{ margin: 0 }}>{t('adjust.title')}</div>
+      <p className="small" style={{ margin: 0 }}>{text}</p>
+      {action}
+      {keep}
+    </section>
   );
 }
 
@@ -80,6 +127,7 @@ export function WrapSheet({ data, content, week, onClose }) {
         {stats.sleepMin != null ? <Row label={t('wrap.rowSleep')} value={hm(stats.sleepMin)} /> : null}
       </div>
       {identity ? <p className="wrap-identity">{identity}</p> : null}
+      <OneChange data={data} content={content} today={today} />
       {comingUp ? <p className="finish-next small"><Icon name="calendar" className="icon" /> {t('finish.next', { label: comingUp.label, date: formatDate(comingUp.onDate) })}</p> : null}
 
       {name ? (

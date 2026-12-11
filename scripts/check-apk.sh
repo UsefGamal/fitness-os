@@ -23,6 +23,11 @@ id="$(sed -n "s/.* name='\([^']*\)'.*/\1/p" <<<"$badging")"
 code="$(sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" <<<"$badging")"
 name="$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" <<<"$badging")"
 echo "APK: $id $name ($code)"
+# T-36 (RT-Q163): the size, so a jump shows up in the run log and summary.
+bytes="$(wc -c <"$apk" | tr -d ' ')"
+size="$(awk -v b="$bytes" 'BEGIN { printf "%.1f MB", b / 1048576 }')"
+echo "APK size: $size ($bytes bytes)"
+if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then echo "APK $name: $size" >>"$GITHUB_STEP_SUMMARY"; fi
 
 if [[ "$id" != "$want_id" ]]; then
   echo "::error::Application ID is $id, expected $want_id." >&2

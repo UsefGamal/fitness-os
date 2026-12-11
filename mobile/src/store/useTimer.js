@@ -78,7 +78,7 @@ async function toShade() {
       paused: t('shade.paused'), pause: t('shade.pause'), resume: t('shade.resume'), left: t('shade.left'), sets: t('shade.sets'),
       next: t('shade.next'), go: t('shade.go'), openWorkout: t('shade.openWorkout'),
       logSet: t('shade.logSet'), startSet: t('shade.startSet'), doneSet: t('shade.doneSet'), setGoing: t('shade.setGoing'),
-      resting: t('shade.resting'), workoutPaused: t('shade.workoutPaused'), less15: t('shade.less15'), more15: t('shade.more15'), plus15: t('shade.plus15'), plus30: t('shade.plus30'),
+      resting: t('shade.resting'), workoutPaused: t('shade.workoutPaused'), less15: t('shade.less15'), more15: t('shade.more15'), less15Aria: t('shade.less15Aria'), more15Aria: t('shade.more15Aria'), pauseAria: t('shade.pauseAria'), resumeAria: t('shade.resumeAria'), plus15: t('shade.plus15'), plus30: t('shade.plus30'),
       skipRest: t('shade.skipRest'), logSetShort: t('shade.logSetShort'), open: t('shade.open'), pauseWorkout: t('shade.pauseWorkout'),
     };
     const w = currentWorkout();

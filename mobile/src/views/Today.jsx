@@ -31,7 +31,7 @@ import { t } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
 import { sessionMinutes } from '../lib/calendar.js';
 import { backupDue } from '../lib/durable.js';
-import { hardWeeksInARow, isRecoveryWeek, setRecoveryWeek } from '../lib/recovery.js';
+import { hardWeeksInARow, isRecoveryWeek, plannedDay, setRecoveryWeek } from '../lib/recovery.js';
 import { APP } from '../lib/version.js';
 import { markSeen, unseenNotes } from '../lib/whatsNew.js';
 import { tourDue } from '../lib/tour.js';
@@ -265,7 +265,7 @@ export default function Today() {
       <WorkoutCard
         next={next}
         day={nextDay}
-        minutes={nextDay ? sessionMinutes(safeDay(data, nextDay, today, content.training.safety_swaps?.swaps)) : null}
+        minutes={nextDay ? sessionMinutes(safeDay(data, plannedDay(data, nextDay, next?.onDate || today), today, content.training.safety_swaps?.swaps)) : null}
         time={sessionAt(times)}
         todays={todays}
         changed={isChangedOn(today, moves)}
