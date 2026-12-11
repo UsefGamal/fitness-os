@@ -5,6 +5,18 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.130',
+    items: [
+      { icon: 'info', text: "The app file you download is now called tafra-<version>.apk." },
+    ],
+  },
+  {
+    version: '1.1.129',
+    items: [
+      { icon: 'play', text: "Start marks each session of your plan as done this week or not done yet." },
+    ],
+  },
+  {
     version: '1.1.128',
     items: [
       { icon: 'dumbbell', text: "In your first two weeks, workouts explain what RIR means where you first see it." },
