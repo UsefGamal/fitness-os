@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.134',
+    items: [
+      { icon: 'home', text: "Back from a screen a reminder opened takes you Home instead of closing the app." },
+      { icon: 'download', text: "On older Android phones, Export CSV opens the share sheet when it cannot save." },
+      { icon: 'lock', text: "A backup made by a newer Tafra says to update the app, not that it is damaged." },
+      { icon: 'scale', text: "A weight corrected in Health Connect updates that day, unless you changed it in Tafra." },
+    ],
+  },
+  {
     version: '1.1.128',
     items: [
       { icon: 'dumbbell', text: "In your first two weeks, workouts explain what RIR means where you first see it." },
