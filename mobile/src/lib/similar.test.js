@@ -91,3 +91,18 @@ test('swap picks: closest or by group, never what the day already has', async ()
   assert.deepEqual(swapPicks(bench, list, { limit: 1, allow: (x) => x.id !== 'db' }).map((x) => x.id), ['push']);
   assert.deepEqual(swapPicks(bench, list, { group: 'back', allow: (x) => x.id !== 'row' }).map((x) => x.id), ['pd']);
 });
+
+test('T-39: risky lookalikes are never offered as swaps or "similar", to anyone', async () => {
+  const { neverOffered, swapPicks } = await import('./similar.js');
+  const guillotine = E('Guillotine_Bench_Press', ['chest'], ['shoulders', 'triceps']);
+  const btn = E('Standing_Barbell_Press_Behind_Neck', ['shoulders'], ['triceps']);
+  const btnLat = E('Wide-Grip_Pulldown_Behind_The_Neck', ['lats'], ['biceps'], { force: 'pull' });
+  const list = [...all, guillotine, btn, btnLat];
+  assert.ok([guillotine, btn, btnLat].every(neverOffered));
+  assert.equal(neverOffered(bench), false);
+  assert.equal(neverOffered({ name: 'Behind Neck Stretch', category: 'stretching' }), false);
+  assert.ok(!alternatives(bench, list).some((r) => r.entry === guillotine));
+  assert.ok(!swapPicks(bench, list).includes(guillotine));
+  assert.ok(!swapPicks(bench, list, { group: 'shoulders' }).includes(btn));
+  assert.ok(!forGroup('chest', list).some((r) => r.entry === guillotine));
+});

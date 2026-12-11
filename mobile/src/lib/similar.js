@@ -80,9 +80,20 @@ export function sharedWords(a, b) {
 }
 
 /** Catalogue entries most like `entry`, best first: [{ entry, score, cluster }]. */
+// Moves no coach would hand out as a swap, to anyone (T-39, RT-Q100):
+// the bar to the neck (guillotine, behind-the-neck presses and pulldowns),
+// loaded spine rounding, kipping. They stay in the Library for anyone who
+// looks them up; they are never recommended.
+const NEVER_OFFER = /guillotine|\bneck press|behind.{0,5}(the )?neck|jefferson curl|kipping/i;
+
+/** Is this move kept out of every swap and "similar" list? Stretches never are. */
+export function neverOffered(e) {
+  return e?.category !== 'stretching' && NEVER_OFFER.test(String(e?.name || ''));
+}
+
 export function alternatives(entry, entries, { limit = Infinity, minScore = 0.35 } = {}) {
   return entries
-    .filter((e) => e.id !== entry.id)
+    .filter((e) => e.id !== entry.id && !neverOffered(e))
     .map((e) => ({ entry: e, score: similarity(entry, e), cluster: clusterOf(e.equipment) }))
     .filter((r) => r.score >= minScore)
     .sort((x, y) => y.score - x.score || x.entry.name.localeCompare(y.entry.name))
@@ -105,7 +116,7 @@ export function byCluster(ranked, perCluster = 3) {
 export function forGroup(group, entries, { limit = 30 } = {}) {
   const rank = { beginner: 0, intermediate: 1, expert: 2 };
   return entries
-    .filter((e) => kind(e) === 'strength' && MUSCLE_GROUP[(e.primary || [])[0]] === group)
+    .filter((e) => kind(e) === 'strength' && MUSCLE_GROUP[(e.primary || [])[0]] === group && !neverOffered(e))
     .sort((x, y) => (rank[x.level] ?? 1) - (rank[y.level] ?? 1) || x.name.localeCompare(y.name))
     .slice(0, limit)
     .map((e) => ({ entry: e, score: 0, cluster: clusterOf(e.equipment) }));
@@ -128,7 +139,7 @@ const LEVEL = { beginner: 0, intermediate: 1, expert: 2 };
  * exerciseSafety.js), before the list is cut to `limit`. */
 export function swapPicks(entry, entries, { group = null, skip = [], limit = 8, allow = null } = {}) {
   const taken = new Set(skip.map((n) => String(n).toLowerCase()));
-  const free = (e) => e.id !== entry?.id && !taken.has(String(e.name).toLowerCase()) && (!allow || allow(e));
+  const free = (e) => e.id !== entry?.id && !taken.has(String(e.name).toLowerCase()) && !neverOffered(e) && (!allow || allow(e));
   if (!group) return entry ? alternatives(entry, entries).filter((r) => free(r.entry)).slice(0, limit).map((r) => r.entry) : [];
   const want = entry ? kind(entry) : 'strength';
   return entries
