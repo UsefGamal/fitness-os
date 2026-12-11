@@ -119,6 +119,9 @@ export function stillTime({ data, today, nowMinutes, sessionTime, scheduled, rec
   if ((data?.workouts || []).some((w) => w.log_date === today && (w.workout_type || 'gym') === 'gym')) return null;
   const at = minutesOf(sessionTime);
   if (at == null || nowMinutes - at <= STILL_AFTER_MIN) return null;
+  // Calm day 0 (T-08): set up after today's session time, nothing was missed.
+  const s = data?.setup;
+  if (s?.done_on === today && Number.isFinite(s.done_min) && s.done_min >= at) return null;
   return { moveTo };
 }
 

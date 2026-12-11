@@ -32,3 +32,9 @@ test('someone who turned Quests off themselves never sees it', () => {
 test('someone with Quests on never sees it', () => {
   assert.equal(showHabitsInvite({ settings: {} }), false);
 });
+
+test('not on setup day: the first look at Home has one card (T-08)', () => {
+  const d = { ...fresh, setup: { done_on: '2026-11-10' } };
+  assert.equal(showHabitsInvite(d, '2026-11-10'), false);
+  assert.equal(showHabitsInvite(d, '2026-11-11'), true);
+});

@@ -161,3 +161,14 @@ test('red-team F7: the easy session back never goes under the empty bar', () => 
   const at25 = [[{ weight_kg: 25, reps: 10 }]];
   assert.equal(comebackTarget(add, 'easy80', { planReps: '8-12', sessions: at25, step: 2.5, barKg: 20 }).weightKg, 20);
 });
+
+test('calm day 0: set up after the session time, no "Still time today?" (T-08)', () => {
+  const data = { ...ago(1), setup: { done_on: TODAY, done_min: 21 * 60 } };
+  const base = { data, today: TODAY, sessionTime: '07:00', scheduled: 'upper', moveTo: addDays(TODAY, 1) };
+  assert.equal(stillTime({ ...base, nowMinutes: 21 * 60 + 5 }), null);
+  // Set up at 06:00 for a 07:00 session: the row still comes.
+  const early = { ...base, data: { ...data, setup: { done_on: TODAY, done_min: 6 * 60 } } };
+  assert.deepEqual(stillTime({ ...early, nowMinutes: 10 * 60 }), { moveTo: addDays(TODAY, 1) });
+  // The next day is a normal day.
+  assert.deepEqual(stillTime({ ...base, today: addDays(TODAY, 1), nowMinutes: 10 * 60 }), { moveTo: addDays(TODAY, 1) });
+});
