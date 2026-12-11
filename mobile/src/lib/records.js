@@ -2,7 +2,7 @@
 // exercise page. Worked out from the logs every time, never stored. Work sets
 // only (isWorkSet, F-00), so warm-ups can never set a record. Pure, tested
 // in records.test.js.
-import { bodyMeasure, e1rm, E1RM_MAX_REPS, isLoadSet } from './data.js';
+import { bodyAmount, bodyMeasure, e1rm, E1RM_MAX_REPS, isLoadSet } from './data.js';
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
@@ -17,7 +17,7 @@ export function bodyRecords(data, exerciseId) {
       if (s.exercise_id !== exerciseId) continue;
       const m = bodyMeasure(data, s);
       if (m === 'reps' && (!reps || s.reps > reps.n)) reps = { n: s.reps, date: w.log_date };
-      if (m === 'hold' && (!hold || s.reps > hold.s)) hold = { s: s.reps, date: w.log_date };
+      if (m === 'hold' && (!hold || bodyAmount(s) > hold.s)) hold = { s: bodyAmount(s), date: w.log_date };
     }
   }
   return reps || hold ? { reps, hold } : null;

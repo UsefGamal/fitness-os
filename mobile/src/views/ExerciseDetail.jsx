@@ -119,7 +119,7 @@ function BodyRecords({ rec }) {
   if (!rec) return null;
   const rows = [
     rec.reps ? [t('records.mostReps'), t('records.repsN', { n: rec.reps.n }), rec.reps.date] : null,
-    rec.hold ? [t('records.longestHold'), t('records.holdS', { s: rec.hold.s }), rec.hold.date] : null,
+    rec.hold ? [t('records.longestHold'), rec.hold.s >= 60 ? `${Math.floor(rec.hold.s / 60)}:${String(rec.hold.s % 60).padStart(2, '0')}` : t('records.holdS', { s: rec.hold.s }), rec.hold.date] : null,
   ].filter(Boolean);
   return (
     <>

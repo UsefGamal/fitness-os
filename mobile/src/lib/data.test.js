@@ -307,6 +307,9 @@ test('T-46: bodyweight reps and timed holds set bests too', () => {
   assert.equal(D.bodyMeasure(d, { exercise_id: 3, reps: 13, weight_kg: 0 }), null, 'a 0 kg slip on a barbell lift');
   assert.equal(D.bodyMeasure(d, { exercise_id: 2, reps: 13, weight_kg: 10 }), null, 'with weight it is a load set');
   assert.equal(D.bodyMeasure(d, { exercise_id: 2, reps: 13, is_warmup: true }), null);
+  assert.equal(D.bodyMeasure(d, { exercise_id: 1, reps: 60, weight_kg: 20, track: 'time' }), null, 'a weighted hold is left out');
+  // Seconds come from duration_s when it is there.
+  assert.equal(D.setKind(d, 2, { exercise_id: 1, weight_kg: 0, reps: 40, duration_s: 50, track: 'time' }), 'best');
   // Longer hold, more reps: a best. Same or less: nothing.
   assert.equal(D.setKind(d, 2, { exercise_id: 1, weight_kg: 0, reps: 50, track: 'time' }), 'best');
   assert.equal(D.setKind(d, 2, { exercise_id: 1, weight_kg: 0, reps: 45, track: 'time' }), null);
