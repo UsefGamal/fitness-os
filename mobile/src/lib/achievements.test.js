@@ -66,6 +66,12 @@ test('the 5 kg badge is retired; "On the scale" is gone', () => {
   assert.equal(badges(notch, '2026-11-04').find((b) => b.id === 'waist5').date, '2026-10-01');
   assert.equal(newBadges(notch, '2026-11-04').some((b) => b.id === 'waist5'), false);
   assert.equal(JSON.stringify(notch), before);
+  // Recording new badges keeps the old ones, byte for byte.
+  const old = { ...notch, achievements: { waist5: '2026-10-01', lost5: '2026-09-20' } };
+  const after = recordBadges(old, newBadges(old, '2026-11-04').map((b) => b.id), '2026-11-04');
+  assert.equal(after.achievements.waist5, '2026-10-01');
+  assert.equal(after.achievements.lost5, '2026-09-20');
+  assert.ok(JSON.stringify(after.achievements).startsWith(JSON.stringify(old.achievements).slice(0, -1)));
   assert.ok(!ids('lose').includes('weigh30'));
   assert.equal(badges(body, '2026-11-04').find((b) => b.id === 'meals7').label, 'Every meal ticked');
   // A badge recorded before stays in the data; it is just not shown.
