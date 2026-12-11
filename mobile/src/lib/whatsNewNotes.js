@@ -11,6 +11,9 @@ export const WHATS_NEW = [
       { icon: 'download', text: "On older Android phones, Export CSV opens the share sheet when it cannot save." },
       { icon: 'lock', text: "A backup made by a newer Tafra says to update the app, not that it is damaged." },
       { icon: 'scale', text: "A weight corrected in Health Connect updates that day, unless you changed it in Tafra." },
+    ],
+  },
+  {
     version: '1.1.130',
     items: [
       { icon: 'info', text: "The app file you download is now called tafra-<version>.apk." },
