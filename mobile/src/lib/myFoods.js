@@ -51,6 +51,18 @@ const gtinOk = (d) => {
   return (10 - (sum % 10)) % 10 === Number(d[d.length - 1]);
 };
 
+/** A UPC-E (8 digits, starting 0 or 1) checks against the UPC-A it
+ * stands for. */
+function upcEOk(d) {
+  if (d[0] !== '0' && d[0] !== '1') return false;
+  const [s, a, b, c, e, f, p] = d.slice(0, 7);
+  const body = p <= '2' ? `${s}${a}${b}${p}0000${c}${e}${f}`
+    : p === '3' ? `${s}${a}${b}${c}00000${e}${f}`
+      : p === '4' ? `${s}${a}${b}${c}${e}00000${f}`
+        : `${s}${a}${b}${c}${e}${f}0000${p}`;
+  return gtinOk(`${body}${d[7]}`);
+}
+
 /** A product barcode as digits, or null. EAN-8 and UPC-E stay 8 digits;
  * UPC-A, EAN-13 and GTIN-14 become one 13-digit form (a scan may read the
  * same pack as 12 or 13 digits) and must pass the check digit, so a typo
@@ -58,7 +70,8 @@ const gtinOk = (d) => {
 export function cleanBarcode(raw) {
   let d = String(raw ?? '').replace(/[\s-]/g, '');
   if (!/^(\d{8}|\d{12,14})$/.test(d)) return null;
-  if (d.length === 8) return d;
+  // 8 digits: an EAN-8 or a UPC-E, each with its own check digit (T-33).
+  if (d.length === 8) return gtinOk(d) || upcEOk(d) ? d : null;
   if (d.length === 12) d = `0${d}`;
   if (d.length === 14 && d[0] === '0') d = d.slice(1);
   return gtinOk(d) ? d : null;
@@ -87,6 +100,17 @@ export function rememberFood(data, food) {
   const kept = !clean.barcode && old?.barcode ? { ...clean, barcode: old.barcode } : clean;
   const rest = myFoods(data).filter((f) => !same(f)).map((f) => (kept.barcode && f.barcode === kept.barcode ? (({ barcode: _b, ...k }) => k)(f) : f));
   return { ...data, my_foods: [kept, ...rest].slice(0, MAX_MY_FOODS) };
+}
+
+/** A saved food with this name whose numbers differ from `food`: saving
+ * would replace them (T-33), so the sheet says so first. Null otherwise. */
+export function replacesFood(data, food) {
+  const clean = cleanFood(food);
+  if (!clean?.name) return null;
+  const old = myFoods(data).find((f) => f.name.toLowerCase() === clean.name.toLowerCase());
+  if (!old) return null;
+  if (food?.kcal_guess === true && !old.kcal_guess) return null;
+  return ['kcal', 'protein', 'carbs', 'fat'].some((k) => (old[k] ?? null) !== (clean[k] ?? null)) ? old : null;
 }
 
 export function forgetFood(data, name) {

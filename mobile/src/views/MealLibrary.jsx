@@ -48,13 +48,17 @@ function LibraryScreen({ params }) {
     return byGoal ? sortForGoal(out, goal) : [...out].sort((a, b) => (a.name < b.name ? -1 : 1));
   }, [query, tags, kind, byGoal, goal]);
 
-  // Swap mode: recommendations for this slot and person.
-  const recs = useMemo(() => {
-    if (!swap) return [];
+  // Swap mode: the meal being swapped (fitted), so each row says how it differs (T-31).
+  const current = useMemo(() => {
+    if (!swap) return null;
     const { day } = dayFor(swap.date, data, N, today, fit);
     const meal = day.meals.find((m) => m.slot === swap.slot);
     const log = (data.meal_logs || []).find((m) => m.log_date === swap.date && m.meal_slot === swap.slot);
-    const current = meal ? shownOption(meal, log?.option_key) : null;
+    return meal ? shownOption(meal, log?.option_key) : null;
+  }, [swap?.slot, swap?.date, data, today, fit]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Swap mode: recommendations for this slot and person.
+  const recs = useMemo(() => {
+    if (!swap) return [];
     const week = [];
     for (let i = 0; i < 7; i += 1) {
       const d = dayFor(addDays(today, i), data, N, today, fit).day;
@@ -70,7 +74,7 @@ function LibraryScreen({ params }) {
       slotKcal: current?.kcal,
       factor: 1,
     });
-  }, [swap?.slot, swap?.date, data, today, fit, goal, fasting]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [swap?.slot, swap?.date, data, today, fit, goal, fasting, current]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const detail = (key) => `/meals/library/${encodeURIComponent(key)}${swap ? `?slot=${swap.slot}&date=${swap.date}` : ''}`;
   const toggleTag = (tag) => setTags((all) => (all.includes(tag) ? all.filter((x) => x !== tag) : [...all, tag]));
@@ -85,14 +89,14 @@ function LibraryScreen({ params }) {
         <>
           <div className="section-label">{t('lib.recommended')}</div>
           <div className="list">
-            {recs.map((r) => <MealRow key={r.meal.key} meal={r.meal} fit={fit} hideKcal={hideKcal} to={detail(r.meal.key)} reasons={r.reasons} />)}
+            {recs.map((r) => <MealRow key={r.meal.key} meal={r.meal} fit={fit} hideKcal={hideKcal} to={detail(r.meal.key)} reasons={r.reasons} vs={current} />)}
           </div>
         </>
       ) : null}
 
       <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('lib.search')} aria-label={t('lib.search')} style={{ margin: '16px 0 10px' }} />
       <div className="chip-row" role="group" aria-label={t('lib.title')}>
-        <button type="button" className={`chip${kind ? '' : ' accent'}`} onClick={() => setKind(null)}>{t('lib.all')}</button>
+        <button type="button" className={`chip${kind ? '' : ' accent'}`} style={{ minWidth: 44 }} onClick={() => setKind(null)}>{t('lib.all')}</button>
         {KINDS.map((k) => <button key={k} type="button" className={`chip${kind === k ? ' accent' : ''}`} onClick={() => setKind(kind === k ? null : k)}>{t(`lib.kind.${k}`)}</button>)}
       </div>
       <div className="chip-row">
@@ -107,7 +111,7 @@ function LibraryScreen({ params }) {
         <div key={g.protein}>
           <div className="section-label">{t(`lib.protein.${g.protein}`)}</div>
           <div className="list">
-            {g.meals.map((m) => <MealRow key={m.key} meal={m} fit={fit} hideKcal={hideKcal} to={detail(m.key)} />)}
+            {g.meals.map((m) => <MealRow key={m.key} meal={m} fit={fit} hideKcal={hideKcal} to={detail(m.key)} vs={current} />)}
           </div>
         </div>
       )) : <EmptyState art="meals" note={t('lib.none')} />}

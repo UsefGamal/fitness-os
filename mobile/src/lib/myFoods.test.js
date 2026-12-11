@@ -104,6 +104,12 @@ test('a barcode is remembered with its food and finds it again', () => {
   assert.equal(cleanBarcode('036000291452'), '0036000291452');
   assert.equal(cleanBarcode('00036000291452'), '0036000291452');
   assert.equal(cleanBarcode('96385074'), '96385074');
+  // T-33: 8 digits check too, as an EAN-8 or a UPC-E.
+  assert.equal(cleanBarcode('96385075'), null);
+  assert.equal(cleanBarcode('04252614'), '04252614');
+  assert.equal(cleanBarcode('04252615'), null);
+  assert.equal(cleanBarcode('01234543'), '01234543'); // UPC-E ending in 4
+  assert.equal(cleanBarcode('01234542'), null);
   // A broken row in an imported file is skipped, not a crash.
   assert.equal(foodByBarcode({ my_foods: [null, 3, { name: 'Oats', kcal: 300, protein: 10, barcode: '96385074' }] }, '96385074').name, 'Oats');
   let d = rememberFood({}, { name: 'Greek yogurt', kcal: 120, protein: 15, barcode: '6221234567891' });
@@ -124,6 +130,16 @@ test('Hide calories: the quiet default still saves a valid row (T-02)', () => {
   assert.ok(cleanFood({ name: '', kcal: quietKcal(150, 60, '', ''), protein: 60 }));
   assert.ok(cleanFood({ name: 'Liver', kcal: quietKcal(400, 20, 10, 5), protein: 20, carbs: 10, fat: 5 }));
   assert.equal(quietKcal(400, 300, 500, 500), 3000, 'never above the most a food can hold');
+});
+
+test('T-33: saving a food under a saved name with other numbers is flagged', async () => {
+  const { replacesFood } = await import('./myFoods.js');
+  const d = rememberFood({}, { name: 'Oats', kcal: 300, protein: 10 });
+  assert.equal(replacesFood(d, { name: 'oats', kcal: 300, protein: 10 }), null);
+  assert.equal(replacesFood(d, { name: 'Oats', kcal: 320, protein: 10 }).name, 'Oats');
+  assert.equal(replacesFood(d, { name: 'Oats', kcal: 300, protein: 10, carbs: 50 }).name, 'Oats');
+  assert.equal(replacesFood(d, { name: 'Rice', kcal: 300, protein: 10 }), null);
+  assert.equal(replacesFood(d, { name: '', kcal: 300, protein: 10 }), null);
 });
 
 test('a kcal guess made with Hide calories on is marked and never replaces real numbers', () => {
