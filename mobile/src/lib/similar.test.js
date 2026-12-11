@@ -100,6 +100,8 @@ test('T-39: risky lookalikes are never offered as swaps or "similar", to anyone'
   const list = [...all, guillotine, btn, btnLat];
   assert.ok([guillotine, btn, btnLat].every(neverOffered));
   assert.equal(neverOffered(bench), false);
+  for (const name of ['Bradford/Rocky Presses', 'Standing Bradford Press', 'Rocky Pull-Ups/Pulldowns', 'Kipping Pull-Up']) assert.ok(neverOffered({ name, category: 'strength' }), name);
+  assert.equal(neverOffered({ name: 'Fast Skipping', category: 'cardio' }), false);
   assert.equal(neverOffered({ name: 'Behind Neck Stretch', category: 'stretching' }), false);
   assert.ok(!alternatives(bench, list).some((r) => r.entry === guillotine));
   assert.ok(!swapPicks(bench, list).includes(guillotine));

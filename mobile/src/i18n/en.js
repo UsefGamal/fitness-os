@@ -395,7 +395,7 @@ export default {
   'help.veg.q': 'Is there a vegetarian meal plan?',
   'help.veg.a': 'Not yet. Many meals use chicken, fish or meat. You can swap meals from the library and add your own foods.',
   'help.travel.q': 'I\'m travelling. What should I do?',
-  'help.travel.a': 'Two things help. Stats > Pause a week keeps your streak and stops workout reminders for that week. Settings > Training > Equipment you have > Bodyweight only swaps each move for one you can do in a hotel room. Switch it back when you are home.',
+  'help.travel.a': 'Two things help. Stats > Pause a week keeps your streak and stops workout reminders that week. Settings > Training > Equipment & experience > Bodyweight only swaps moves for ones you can do without equipment, where a safe one exists. Switch it back when you are home.',
   'help.more': 'Something else? Send a bug report from Help and about and say what happened.',
   'privacy.intro': 'Everything stays on this phone unless you send it somewhere. Here is every copy, and what is on now.',
   'privacy.on': 'On',

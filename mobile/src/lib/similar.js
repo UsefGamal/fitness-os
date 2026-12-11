@@ -84,7 +84,7 @@ export function sharedWords(a, b) {
 // the bar to the neck (guillotine, behind-the-neck presses and pulldowns),
 // loaded spine rounding, kipping. They stay in the Library for anyone who
 // looks them up; they are never recommended.
-const NEVER_OFFER = /guillotine|\bneck press|behind.{0,5}(the )?neck|jefferson curl|kipping/i;
+const NEVER_OFFER = /guillotine|\bneck press|behind.{0,5}(the )?neck|bradford|rocky (press|pull)|jefferson curl|\bkipping/i;
 
 /** Is this move kept out of every swap and "similar" list? Stretches never are. */
 export function neverOffered(e) {
