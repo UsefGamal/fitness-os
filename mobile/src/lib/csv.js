@@ -166,7 +166,9 @@ export function guessGroup(name) {
 
 /** What an import would do: new workouts, duplicates skipped, new exercises. */
 export function previewImport(data, parsed) {
-  const have = new Set(data.workouts.map((w) => `${w.log_date}|${(w.notes || '').toLowerCase()}`));
+  // Same label toCsv writes (notes, else the type), so our own export
+  // imported back is all duplicates (T-35).
+  const have = new Set(data.workouts.map((w) => `${w.log_date}|${String(w.notes || w.workout_type || '').toLowerCase()}`));
   const known = new Set(data.exercises.map((e) => e.name.toLowerCase()));
   const fresh = parsed.workouts.filter((w) => !have.has(`${w.date}|${w.label.toLowerCase()}`));
   const newExercises = [...new Set(fresh.flatMap((w) => w.sets.map((s) => s.exercise)))].filter((n) => !known.has(n.toLowerCase()));

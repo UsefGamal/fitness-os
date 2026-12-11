@@ -109,6 +109,8 @@ export function readEncrypted(text) {
   } catch {
     throw new BackupCryptoError('damaged');
   }
+  // Made by a newer app version (T-35): say "update", not "damaged".
+  if (raw?.format === ENC_FORMAT && Number.isInteger(raw.v) && raw.v > ENC_VERSION) throw new BackupCryptoError('newer');
   const r = raw?.recovery;
   const ok = raw && raw.format === ENC_FORMAT && raw.v === ENC_VERSION && typeof raw.kid === 'string'
     && r && r.kdf === 'PBKDF2-SHA256' && Number.isInteger(r.rounds) && r.rounds >= 1000 && r.rounds <= 10000000

@@ -93,7 +93,9 @@ test('another key, a swapped header, a changed byte or a truncated file are refu
   // Cut short but still JSON: the data is shorter, the tag fails.
   await assert.rejects(decryptWithKey(JSON.stringify({ ...ja, data: toB64(fromB64(ja.data).slice(0, 10)) }), a.key), code('damaged'));
   // Odd headers.
-  for (const bad of [{ ...ja, v: 2 }, { ...ja, recovery: { ...ja.recovery, rounds: 5 } }, { ...ja, recovery: null }, { ...ja, kid: 4 }]) {
+  // T-35: a newer version's file asks for an update; a broken version number is damaged.
+  assert.throws(() => readEncrypted(JSON.stringify({ ...ja, v: 2 })), code('newer'));
+  for (const bad of [{ ...ja, v: 0 }, { ...ja, v: '2' }, { ...ja, recovery: { ...ja.recovery, rounds: 5 } }, { ...ja, recovery: null }, { ...ja, kid: 4 }]) {
     assert.throws(() => readEncrypted(JSON.stringify(bad)), code('damaged'));
   }
   assert.throws(() => readEncrypted('{"workouts":[]}'), code('not_encrypted'));
