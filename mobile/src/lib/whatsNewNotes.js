@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.138',
+    items: [
+      { icon: 'meals', text: "When your meal plan grows for a bigger calorie target, the extra comes from carbs and fat, not piles of protein." },
+    ],
+  },
+  {
     version: '1.1.137',
     items: [
       { icon: 'moon', text: "Ramadan meals are now at least an hour apart, and your session is about 2 hours after iftar, an hour after the iftar meal." },

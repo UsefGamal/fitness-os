@@ -5,7 +5,7 @@ import { addDays } from './dates.js';
 import { emptyData } from './data.js';
 import { mealDayFor } from './meals.js';
 import {
-  CLAMP, DAY_TOLERANCE, OPTION_TOLERANCE, dayKcal, isProteinFood, optionChoices, planDayFor, planFit, planKcal,
+  CLAMP, DAY_TOLERANCE, OPTION_TOLERANCE, PROTEIN_UP_LIMIT, dayKcal, planProtein, isProteinFood, optionChoices, planDayFor, planFit, planKcal,
   pluralName, portionText, portionsOf, scaleDay, scaleFactor, scaleOption, stepOf,
 } from './portions.js';
 import { macroTargets } from './macros.js';
@@ -320,4 +320,50 @@ test('NUT-3: with protein capped, plan days serve much less protein than the pla
     const plain = planDayFor(iso, emptyData(content), N, today).day;
     assert.ok(protein(capped) <= protein(plain) * 0.8, `day ${i}: ${protein(capped)} vs ${protein(plain)}`);
   }
+});
+
+test('T-20: scaling up, protein stays at or under max(plan day, target) x 1.15 and kcal within 5%', () => {
+  const protein = (day) => day.meals.reduce((a, m) => a + (m.options[0]?.protein || 0), 0);
+  let fitted = 0;
+  let total = 0;
+  for (const f of [1.1, 1.2, 1.3, 1.4]) {
+    for (const target of [98, 120, 160]) {
+      for (const d of N.days) {
+        total += 1;
+        const { day, fits } = scaleDay(d, f, N, { proteinUp: Math.max(1, target / planProtein(N)) * PROTEIN_UP_LIMIT, proteinTarget: target });
+        if (!fits) continue;
+        fitted += 1;
+        assert.ok(protein(day) <= Math.max(protein(d), target) * PROTEIN_UP_LIMIT + 0.5, `${f} ${target} day ${d.day_index}: ${protein(day)} g vs plan ${protein(d)} g`);
+        assert.ok(Math.abs(dayKcal(day) - dayKcal(d) * f) <= dayKcal(d) * f * DAY_TOLERANCE + 1, `${f} day ${d.day_index} kcal`);
+      }
+    }
+  }
+  // Carbs and fat carry the extra kcal on nearly every day.
+  assert.ok(fitted >= total * 0.85, `${fitted} of ${total} fitted`);
+});
+
+test('T-20: a teen gainer with a 98 g target no longer gets 218-251 g of protein', () => {
+  // The audit case (RT-Q105): a big kcal target, a small protein target.
+  const p = { d: { ...emptyData(content), profile: { height_cm: 185, date_of_birth: '2010-06-01', gender: 'male', activity_level: 'light' }, body_logs: [{ log_date: TODAY, weight_kg: 49 }] } };
+  p.d.goals = [{ id: 'g', set_on: TODAY, direction: 'gain', start_weight_kg: 49, target_low_kg: 55, target_high_kg: 57, target_date: null, ended_on: null }];
+  p.d.diet = { ...p.d.diet, mode: 'profile' };
+  const fit = planFit(p.d, N, TODAY);
+  assert.equal(fit.state, 'scaled');
+  assert.ok(fit.factor > 1.2, `factor ${fit.factor}`);
+  const target = macroTargets(p.d, N, TODAY).protein;
+  assert.ok(target < 110, `target ${target}`);
+  const protein = (day) => day.meals.reduce((a, m) => a + (m.options[0]?.protein || 0), 0);
+  let scaled = 0;
+  for (let i = 0; i < 14; i += 1) {
+    const iso = addDays(TODAY, i);
+    const plain = planDayFor(iso, emptyData(content), N, TODAY).day;
+    const r = planDayFor(iso, p.d, N, TODAY, fit);
+    assert.ok(protein(r.day) <= Math.max(protein(plain), target) * PROTEIN_UP_LIMIT + 0.5, `day ${i}: ${protein(r.day)} g, plan ${protein(plain)} g, target ${target} g`);
+    if (r.fit.state === 'scaled') {
+      scaled += 1;
+      assert.ok(Math.abs(dayKcal(r.day) - dayKcal(plain) * fit.factor) <= dayKcal(plain) * fit.factor * DAY_TOLERANCE + 1, `day ${i} kcal`);
+    }
+  }
+  // Not passing by falling back: most days really grow, with carbs and fat.
+  assert.ok(scaled >= 10, `${scaled} of 14 days scaled`);
 });
