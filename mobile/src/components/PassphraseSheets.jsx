@@ -4,6 +4,7 @@ import { MIN_PASSPHRASE, passphraseProblem } from '../lib/backupCrypto.js';
 import { t } from '../lib/i18n.js';
 import { setRecoveryPassphrase, unlockBackup } from '../store/autoBackup.js';
 import Sheet from './Sheet.jsx';
+import Icon from './Icon.jsx';
 
 /** A passphrase box, with Show so a long phrase can be checked on a phone. */
 function PassField({ label, value, onChange, show, autoComplete }) {
@@ -113,7 +114,10 @@ export function SendPassphraseSheet({ onSend, onClose }) {
       <div className="stack">
         <PassField label={t('pass.label', { n: MIN_PASSPHRASE })} value={pass} onChange={setPass} show={show} autoComplete="new-password" />
         <PassField label={t('pass.again')} value={again} onChange={setAgain} show={show} autoComplete="new-password" />
-        <label className="row small" style={{ gap: 8, minHeight: 44 }}><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> {t('pass.show')}</label>
+        <button type="button" role="checkbox" aria-checked={show} className="row small" style={{ gap: 10, minHeight: 44, background: 'none', border: 0, padding: 0, color: 'inherit' }} onClick={() => setShow(!show)}>
+          <span className={`check${show ? ' on' : ''}`} aria-hidden="true">{show ? <Icon name="check" /> : null}</span>
+          {t('pass.show')}
+        </button>
         <div className="muted small">{t('send.passHint')}</div>
         {tried && problem ? <div className="warn" role="alert">{t(`pass.${problem}`, { n: MIN_PASSPHRASE })}</div> : null}
         <button type="button" className="btn" onClick={() => go(pass)} disabled={busy}>{busy ? t('send.passWorking') : t('send.passSend')}</button>
