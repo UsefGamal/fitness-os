@@ -12,7 +12,12 @@
 // foods, whole pieces and slices. Carbs and fat move first; protein foods
 // keep their units (or grow, when scaling up) and an option's protein is
 // never lower than before, except under the protein_cap safety gate. No
-// food is ever removed. Worked out when shown; nothing is stored.
+// food is ever removed. Going up, protein is capped too (T-20, the
+// owner's rule): a fitted day's protein stays at or under max(the plan
+// day's, the person's target) x 1.15, so a big kcal target is met with
+// carbs and fat, not 250 g of protein for someone whose target is 98 g.
+// A tighter cap (target x 1.15 alone) left most gainer days unscaled:
+// carb foods carry protein too, so kcal could not grow. Worked out when shown; nothing is stored.
 import { mealDayFor, mealStart } from './meals.js';
 import { macroTargets } from './macros.js';
 import { parseShoppingUnit } from './shopping.js';
@@ -25,6 +30,8 @@ export const PROTEIN_SHARE = 0.35;
 // The least a capped plan day keeps of its protein foods (audit F2): low
 // enough that a 60 kg reference day lands near its cap, not 1.5x over it.
 const CAP_RATIO_MIN = 0.3;
+/** Scaling up, protein may reach max(plan, target) times this (T-20). */
+export const PROTEIN_UP_LIMIT = 1.15;
 const MACROS = ['kcal', 'protein', 'carbs', 'fat', 'fiber'];
 
 const optionA = (meal) => meal.options[0];
@@ -158,7 +165,7 @@ function build(option, parts, units, sum, err, score) {
 
 /** The best few ways to scale one option, best first (different kcal
  * each), so a day can pick the mix that lands closest. */
-export function optionChoices(option, factor, foods, { proteinCap = false, proteinFactor = 1, capRatio = 1 } = {}, keep = 6) {
+export function optionChoices(option, factor, foods, { proteinCap = false, proteinFactor = 1, capRatio = 1, proteinUp = 0 } = {}, keep = 6) {
   if ((factor === 1 && capRatio >= 1) || !option?.items?.length) return [{ ...option, changed: false, fits: true, score: 0 }];
   const parts = portionsOf(option).map(([key, count]) => {
     const macros = foods[key] || null;
@@ -170,6 +177,8 @@ export function optionChoices(option, factor, foods, { proteinCap = false, prote
   const floor = proteinCap ? -Infinity : factor >= 1 ? option.protein - 1e-6 : proteinFactor < 1 ? option.protein * proteinFactor - 1e-6 : -Infinity;
   const lists = parts.map((p) => candidates(p, factor, proteinCap, proteinFactor, capRatio));
   const ceil = capRatio < 1 ? option.protein * factor * capRatio : Infinity;
+  // Going up (T-20): never past the option's protein times proteinUp.
+  const upTo = factor > 1 && proteinUp > 0 ? option.protein * proteinUp + 1e-6 : Infinity;
   // Small search: an option has at most five foods and a handful of
   // candidates each. The best fit wins; ties go to the most even scaling.
   const byKcal = new Map();
@@ -177,9 +186,9 @@ export function optionChoices(option, factor, foods, { proteinCap = false, prote
   const visit = (i) => {
     if (i === parts.length) {
       const sum = totalsOf(parts, units);
-      if (sum.protein < floor) return;
+      if (sum.protein < floor || sum.protein > upTo) return;
       const err = Math.abs(sum.kcal - goal) / goal;
-      const keepTo = (p0) => (capRatio < 1 && p0.protein ? factor * capRatio : p0.protein && !proteinCap && factor < 1 ? Math.max(factor, proteinFactor) : factor);
+      const keepTo = (p0) => (capRatio < 1 && p0.protein ? factor * capRatio : p0.protein && !proteinCap && factor < 1 ? Math.max(factor, proteinFactor) : p0.protein && upTo < Infinity ? Math.min(factor, proteinUp) : factor);
       const shape = parts.reduce((n, p, j) => n + Math.abs(units[j] / p.count - keepTo(p)), 0) / parts.length;
       const over = ceil < Infinity && ceil > 0 ? Math.max(0, sum.protein / ceil - 1) : 0;
       const score = Math.max(err, 0.02) + 0.02 * shape + 0.5 * over;
@@ -249,24 +258,29 @@ export function scaleDay(day, factor, nutrition, opts = {}) {
   if (factor === 1 && !((opts.capRatio ?? 1) < 1)) return { day, fits: true };
   const names = nutrition.food_names || {};
   const goal = dayKcal(day) * factor;
+  // T-20: going up, the day's protein stays at or under max(the plan
+  // day's, the person's target) x PROTEIN_UP_LIMIT.
+  const planP = day.meals.reduce((n, m) => n + (optionA(m)?.protein || 0), 0);
+  const maxP = factor > 1 && opts.proteinTarget > 0 ? Math.max(planP, opts.proteinTarget) * PROTEIN_UP_LIMIT + 1e-6 : Infinity;
   const choices = day.meals.map((m) => (m.options[0] ? optionChoices(m.options[0], factor, nutrition.foods, opts) : [null]));
   const best = { total: Infinity, err: Infinity, pick: /** @type {any[]} */ ([]) };
   const pick = new Array(choices.length);
-  const visit = (i, kcal, score) => {
+  const visit = (i, kcal, score, protein) => {
     if (i === choices.length) {
       const err = Math.abs(kcal - goal) / goal;
-      const total = err <= DAY_TOLERANCE ? score : 100 + err;
+      // Too much protein never fits: the day then shows as written.
+      const total = protein > maxP ? 1000 + err : err <= DAY_TOLERANCE ? score : 100 + err;
       if (total < best.total - 1e-9) Object.assign(best, { total, err, pick: [...pick] });
       return;
     }
-    for (const c of choices[i]) { pick[i] = c; visit(i + 1, kcal + (c?.kcal || 0), score + (c?.score || 0)); }
+    for (const c of choices[i]) { pick[i] = c; visit(i + 1, kcal + (c?.kcal || 0), score + (c?.score || 0), protein + (c?.protein || 0)); }
   };
-  visit(0, 0, 0);
+  visit(0, 0, 0, 0);
   const meals = day.meals.map((meal, i) => ({
     ...meal,
     options: meal.options.map((o, j) => withText(j === 0 ? best.pick[i] : optionChoices(o, factor, nutrition.foods, opts, 1)[0], names)),
   }));
-  return { day: { ...day, meals }, fits: best.err <= DAY_TOLERANCE };
+  return { day: { ...day, meals }, fits: best.total < 100, overProtein: best.total >= 1000 };
 }
 
 /** How the plan fits this person: { state, factor, plan, cap }. */
@@ -274,7 +288,7 @@ export function planFit(data, nutrition, today) {
   const plan = planKcal(nutrition);
   const target = macroTargets(data, nutrition, today);
   // The plan's own band fits as written, unless protein is capped (audit F2).
-  if (target.source === 'plan' && !target.gated?.includes('protein_cap')) return { state: 'same', factor: 1, plan, cap: false, proteinFactor: 1, capRatio: 1 };
+  if (target.source === 'plan' && !target.gated?.includes('protein_cap')) return { state: 'same', factor: 1, plan, cap: false, proteinFactor: 1, capRatio: 1, proteinUp: 0, proteinTarget: 0 };
   const f = scaleFactor(target.kcal, plan);
   // A smaller person needs less protein than the plan holds: protein foods
   // may then shrink, never below their own target (and never below 60%).
@@ -285,8 +299,11 @@ export function planFit(data, nutrition, today) {
   // protein foods shrink toward the cap, even when the kcal already fit
   // (audit NUT-3). `kcalFar` keeps the "built for about N kcal" note.
   const capRatio = cap && planP > 0 && target.protein > 0 ? Math.max(CAP_RATIO_MIN, Math.min(1, target.protein / (planP * f.factor))) : 1;
-  if (capRatio < 0.95 && f.state !== 'scaled') return { ...f, state: 'scaled', factor: 1, plan, cap, proteinFactor: 1, capRatio, ...(f.state === 'far' ? { kcalFar: true } : {}) };
-  return { ...f, plan, cap, proteinFactor, capRatio: capRatio < 0.95 ? capRatio : 1 };
+  if (capRatio < 0.95 && f.state !== 'scaled') return { ...f, state: 'scaled', factor: 1, plan, cap, proteinFactor: 1, capRatio, proteinUp: 0, proteinTarget: 0, ...(f.state === 'far' ? { kcalFar: true } : {}) };
+  // Going up (T-20): each option's protein may grow to max(plan, target)
+  // x 1.15 of the plan's, no further; the day checks its own total.
+  const up = f.factor > 1 && planP > 0 ? { proteinUp: Math.max(1, (target.protein || 0) / planP) * PROTEIN_UP_LIMIT, proteinTarget: target.protein || 0 } : { proteinUp: 0, proteinTarget: 0 };
+  return { ...f, plan, cap, proteinFactor, capRatio: capRatio < 0.95 ? capRatio : 1, ...up };
 }
 
 const cache = new Map();
@@ -298,15 +315,17 @@ const cache = new Map();
 export function planDayFor(iso, data, nutrition, today, fit = planFit(data, nutrition, today)) {
   const day = mealDayFor(iso, nutrition, mealStart(data, nutrition));
   if (fit.state !== 'scaled') return { day, fit };
-  const key = `${day.day_index}|${fit.factor}|${fit.cap}|${fit.proteinFactor ?? 1}|${fit.capRatio ?? 1}`;
+  const key = `${day.day_index}|${fit.factor}|${fit.cap}|${fit.proteinFactor ?? 1}|${fit.capRatio ?? 1}|${fit.proteinUp ?? 0}|${fit.proteinTarget ?? 0}`;
   let hit = cache.get(key);
   if (!hit || hit.nutrition !== nutrition) {
-    hit = { nutrition, ...scaleDay(day, fit.factor, nutrition, { proteinCap: fit.cap, proteinFactor: fit.proteinFactor ?? 1, capRatio: fit.capRatio ?? 1 }) };
+    hit = { nutrition, ...scaleDay(day, fit.factor, nutrition, { proteinCap: fit.cap, proteinFactor: fit.proteinFactor ?? 1, capRatio: fit.capRatio ?? 1, proteinUp: fit.proteinUp ?? 0, proteinTarget: fit.proteinTarget ?? 0 }) };
     if (cache.size > 64) cache.clear();
     cache.set(key, hit);
   }
   // With protein capped, the lower-protein day is kept even when its kcal
   // miss the window: the cap matters more, and the drift note says so.
+  // Never a day over the protein ceiling (T-20), capped or not.
+  if (hit.overProtein) return { day, fit: { ...fit, state: 'far' } };
   return hit.fits || (fit.capRatio ?? 1) < 1 ? { day: hit.day, fit } : { day, fit: { ...fit, state: 'far' } };
 }
 
@@ -315,6 +334,6 @@ export function planDayFor(iso, data, nutrition, today, fit = planFit(data, nutr
  * the plan isn't scaled. */
 export function fitOption(option, fit, nutrition) {
   if (!option || fit?.state !== 'scaled' || !option.items?.length) return option;
-  const best = optionChoices(option, fit.factor, nutrition.foods, { proteinCap: fit.cap, proteinFactor: fit.proteinFactor ?? 1, capRatio: fit.capRatio ?? 1 }, 1)[0];
+  const best = optionChoices(option, fit.factor, nutrition.foods, { proteinCap: fit.cap, proteinFactor: fit.proteinFactor ?? 1, capRatio: fit.capRatio ?? 1, proteinUp: fit.proteinUp ?? 0 }, 1)[0];
   return withText(best, nutrition.food_names || {});
 }

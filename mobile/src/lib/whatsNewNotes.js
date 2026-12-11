@@ -13,6 +13,19 @@ export const WHATS_NEW = [
     ],
   },
   {
+    version: '1.1.138',
+    items: [
+      { icon: 'meals', text: "When your meal plan grows for a bigger calorie target, the extra comes from carbs and fat, not piles of protein." },
+    ],
+  },
+  {
+    version: '1.1.137',
+    items: [
+      { icon: 'moon', text: "Ramadan meals are now at least an hour apart, and your session is about 2 hours after iftar, an hour after the iftar meal." },
+      { icon: 'heart', text: "If a health answer means fasting needs care, Settings > Ramadan suggests checking with your doctor first." },
+    ],
+  },
+  {
     version: '1.1.136',
     items: [
       { icon: 'trophy', text: "Your week now ends with one change for the week ahead: a calorie step, a lighter week, the plan check-in, or keep going." },
