@@ -74,6 +74,14 @@ const hugeText = (d) => ({ ...d, settings: { ...d.settings, text_size: 160 } });
 // UIUX-4: gym mode switched on.
 // A finished session two days back with every exercise in it, so the set
 // next set shows "last time 50 × 6" (the 27 Nov screenshot's row).
+// T-22: pain noted on the last two sessions, the first one today's session.
+const painData = (d) => ({
+  ...d,
+  session_moves: [...(d.session_moves || []), { from: null, to: '2026-11-06', key: 'full_a' }],
+  workouts: [...d.workouts.filter((w) => w.log_date < '2026-10-29'),
+    { id: 9811, log_date: '2026-10-29', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', pain_note: 'Left knee aches on squats', started_at: 1, checklist_items: [], finished_at: Date.parse('2026-10-29T08:00:00Z'), sets: [] },
+    { id: 9812, log_date: '2026-10-31', workout_type: 'gym', session_key: 'full_b', notes: 'Full body B', pain_note: 'Knee again', started_at: 1, checklist_items: [], finished_at: Date.parse('2026-10-31T08:00:00Z'), sets: [] }],
+});
 const doneBefore = (d) => ({ ...d, workouts: [...d.workouts, { id: 9001, log_date: '2026-11-04', workout_type: 'strength', duration_min: 60, notes: 'Earlier', session_rpe: 7, is_deload: false, pain_note: null, result: null, session_key: null, started_at: null, finished_at: Date.parse('2026-11-04T08:00:00Z'), checklist_items: [], sets: d.exercises.flatMap((x, i) => [1, 2, 3].map((n) => ({ id: 90000 + i * 3 + n, exercise_id: x.id, set_number: n, reps: 6, weight_kg: 50, rpe: 8 }))) }] });
 const gymOn = (d) => ({ ...d, settings: { ...d.settings, training: { ...d.settings?.training, gym_mode: true } } });
 // MAINT-1: the goal range is where the weight already is; then the second
@@ -583,6 +591,12 @@ export const STATES = [
   // BACK-1: the last workout 11 days ago; and the session time long gone
   // (the starting plan rests on Fridays, so a session is put on it).
   { name: 'welcome back on Home', route: '/', data: (d) => ({ ...d, workouts: d.workouts.filter((w) => w.log_date <= '2026-10-26') }), check: (p) => p.getByText(en['back.title']).waitFor() },
+  { name: 'send backup: passphrase sheet', route: '/settings/data', act: async (p) => { await p.getByRole('button', { name: new RegExp(`^${en['send.title']}`) }).first().click(); await p.locator('.sheet').first().waitFor(); }, check: (p) => p.getByRole('button', { name: en['send.passSend'] }).waitFor() },
+  { name: 'pain: note before the session', route: '/workout', data: painData, act: async (p) => { const a = p.getByRole('button', { name: /^Full body A/ }).first(); if (await a.count()) await a.click(); }, check: (p) => p.getByText(en['pain.before']).first().waitFor() },
+  { name: 'pain: history note', route: '/history/9811', data: painData, check: (p) => p.getByRole('button', { name: en['pain.setLimit'] }).waitFor() },
+  { name: 'pain: set a limit sheet', route: '/history/9811', data: painData, act: async (p) => { await p.getByRole('button', { name: en['pain.setLimit'] }).click(); await p.locator('.sheet').first().waitFor(); }, check: (p) => p.getByRole('button', { name: en['pain.limitSave'] }).waitFor() },
+  { name: 'recheck: answers 6 months old', route: '/', data: (d) => ({ ...d, safety: { ...d.safety, screened_on: '2026-04-01' } }), check: (p) => p.getByRole('button', { name: en['recheck.same'] }).waitFor() },
+  { name: 'recheck: after a long break', route: '/', data: (d) => ({ ...d, workouts: [{ id: 9821, log_date: '2026-09-10', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', pain_note: null, started_at: 1, finished_at: Date.parse('2026-09-10T08:00:00Z'), sets: [] }], safety: { ...d.safety, screened_on: '2026-09-01' } }), check: (p) => p.getByRole('button', { name: en['recheck.check'] }).waitFor() },
   { name: 'missed yesterday on Home', route: '/', data: (d) => ({ ...d, workouts: d.workouts.filter((w) => w.log_date < '2026-11-05'), session_moves: [{ from: null, to: '2026-11-05', key: 'full_a' }, { from: null, to: '2026-11-06', key: 'rest' }] }), check: (p) => p.getByRole('button', { name: en['missed.today'] }).waitFor() },
   { name: 'still time today on Home', route: '/', now: AFTERNOON, data: (d) => ({ ...d, workouts: d.workouts.filter((w) => w.log_date < '2026-11-06'), session_moves: [{ from: null, to: '2026-11-06', key: 'full_a' }] }), check: (p) => p.getByText(en['still.title']).first().waitFor() },
   // WRAP-1: Sunday, the week that ended on Saturday (trained Friday, so
@@ -774,6 +788,7 @@ export const STATES = [
   { name: 'ramadan: meal sheet', route: '/meals', data: fasting, act: (p) => openMeal(p, 0), check: (p) => p.getByRole('dialog').getByText(new RegExp(`^${en['ramadan.meal.breakfast']} · `)).waitFor() },
   { name: 'light: ramadan Meals', route: '/meals', data: (d) => lightTheme(fasting(d)), check: (p) => p.getByText(en['ramadan.meal.breakfast']).first().waitFor() },
   { name: 'ramadan: settings', route: '/settings/times', data: fasting, check: (p) => p.getByText(en['ramadan.from']).first().waitFor() },
+  { name: 'ramadan: health note', route: '/settings/times', data: (d) => fasting({ ...d, safety: { ...d.safety, gates: { ...(d.safety?.gates || {}), steady_carbs: true, no_fasting_deficit: true } } }), check: (p) => p.getByText(en['ramadan.health.chip']).first().waitFor() },
   { name: 'after Eid on Home', route: '/', data: afterEid, check: (p) => p.getByText(en['ramadan.afterChip']).first().waitFor() },
   { name: 'safety limits on: Meals', route: '/meals', data: gated },
   // Audit NUT-2: calories hidden means no kcal anywhere in the full plan.

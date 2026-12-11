@@ -15,7 +15,13 @@ export default function Screening({ onDone, onCancel }) {
   // "No jumping for now" starts as it is now, so answering again keeps it
   // unless it is unticked.
   const wasLowImpact = useData((s) => s.data?.safety?.low_impact === true);
-  const [answers, setAnswers] = useState(() => (wasLowImpact ? { low_impact: true } : {}));
+  // Injury areas set before (here or from a pain note's "Set a limit",
+  // T-22) start ticked, so answering again never drops them unseen.
+  const areas = useData((s) => s.data?.safety?.injury_areas);
+  const [answers, setAnswers] = useState(() => ({
+    ...(wasLowImpact ? { low_impact: true } : {}),
+    ...(Array.isArray(areas) && areas.length ? { injury: true, injury_areas: [...areas] } : {}),
+  }));
   const ready = answeredAll(answers, gender);
   const save = () => { update((d) => applyScreening(d, answers, todayISO(), gender)); onDone?.(); };
   const skip = () => { update((d) => skipScreening(d, todayISO())); onDone?.(); };

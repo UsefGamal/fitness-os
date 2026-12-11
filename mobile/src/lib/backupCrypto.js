@@ -100,6 +100,16 @@ export async function encryptBackup(text, dataKey, { kid, recovery }) {
   return JSON.stringify({ ...header, iv: toB64(iv), data: toB64(data) });
 }
 
+/** Send backup with a passphrase (T-23): a fresh data key used once,
+ * wrapped with the passphrase alone, so the file opens on any phone with
+ * that passphrase (Import backup asks for it). Same format as automatic
+ * backups. */
+export async function encryptWithPassphrase(text, passphrase, { rounds = KDF_ROUNDS } = {}) {
+  const fresh = newDataKey();
+  const recovery = await makeRecovery(fresh.key, passphrase, { rounds });
+  return encryptBackup(text, fresh.key, { kid: fresh.kid, recovery });
+}
+
 /** The parsed file: { header, iv, data }. Throws not_encrypted or damaged. */
 export function readEncrypted(text) {
   if (!isEncrypted(text)) throw new BackupCryptoError('not_encrypted');
