@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.138',
+    items: [
+      { icon: 'meals', text: "When your meal plan grows for a bigger calorie target, the extra comes from carbs and fat, not piles of protein." },
+    ],
+  },
+  {
     version: '1.1.134',
     items: [
       { icon: 'home', text: "Back from a screen a reminder opened takes you Home instead of closing the app." },
