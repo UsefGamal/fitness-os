@@ -12,6 +12,9 @@ export const WHATS_NEW = [
       { icon: 'bell', text: "TalkBack reads each button on the rest timer notification clearly." },
       { icon: 'book', text: "History says when the app finished a session you left open, and Help answers \"I am travelling\"." },
       { icon: 'info', text: "Share a copy is gone: use Send backup to put your data somewhere safe." },
+    ],
+  },
+  {
     version: '1.1.130',
     items: [
       { icon: 'info', text: "The app file you download is now called tafra-<version>.apk." },
