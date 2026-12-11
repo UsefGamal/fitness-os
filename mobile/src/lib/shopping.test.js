@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { formatShoppingQty, parseShoppingUnit, picksFrom, shoppingList, shoppingStart } from './shopping.js';
+import { formatShoppingQty, parseShoppingUnit, picksFrom, shoppingList, shoppingStart, toBuy } from './shopping.js';
 import { applySwaps } from './mealLibrary.js';
 import { mealDayFor } from './meals.js';
 import { content } from './testContent.js';
@@ -40,7 +40,7 @@ test('the first plan week merges portions into ingredients to buy', () => {
     }
   }
   assert.equal(Object.keys(items).length, want.size);
-  for (const [k, total] of want) assert.equal(items[k], formatShoppingQty(total, k.split('|')[1]), k);
+  for (const [k, total] of want) assert.equal(items[k], formatShoppingQty(toBuy(total, k.split('|')[1]), k.split('|')[1]), k);
   assert.ok(items['chicken_breast|g'], 'chicken by weight');
   assert.ok(items['egg|pc'], 'eggs by count');
   // P14-19: sentence case, never a key.
@@ -71,4 +71,13 @@ test('the list starts where its ticks were made, and a new one after 7 days (3 D
   assert.equal(shoppingStart({ week: '2026-11-30', checked: ['egg'] }, '2026-12-06'), '2026-11-30', 'the 7th day');
   assert.equal(shoppingStart({ week: '2026-11-30', checked: ['egg'] }, '2026-12-07'), '2026-12-07', 'over: a new list');
   assert.equal(shoppingStart({ week: 'junk', checked: ['egg'] }, '2026-12-03'), '2026-12-03');
+});
+
+test('T-33: pieces, slices and whole items are bought whole; grams stay exact', () => {
+  assert.equal(toBuy(3.5, 'pc'), 4);
+  assert.equal(toBuy(3, 'pc'), 3);
+  assert.equal(toBuy(2.0000000001, 'slice'), 2);
+  assert.equal(toBuy(2.5, 'unit'), 3);
+  assert.equal(toBuy(437.5, 'g'), 437.5);
+  assert.equal(toBuy(1.5, 'tbsp'), 1.5);
 });

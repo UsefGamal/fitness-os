@@ -80,3 +80,11 @@ def test_no_promises_the_content_does_not_keep(routine):
     text = f"{routine['name']} {routine.get('about', '')}".lower()
     assert "injury-free" not in text and "injury free" not in text
     assert "5 km" not in text and "5k " not in text
+
+def test_every_routine_has_a_shelf():
+    shelves = {r["id"]: r["shelf"] for r in routines.ROUTINES}
+    assert set(shelves.values()) <= {"gym", "home", "sport", "cardio"}
+    assert set(routines.SHELVES) <= set(shelves)
+    for r in routines.ROUTINES:
+        if r["id"] not in routines.SHELVES:
+            assert r["shelf"] == ("home" if r["place"] == "home" else "gym")

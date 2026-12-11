@@ -118,3 +118,16 @@ test('each data set keys its Health Connect records, so a fresh start never over
 test('records written before the current generation are replaced by a higher version (AND-04)', () => {
   assert.ok(RECORD_GEN >= 2);
 });
+
+test('T-35: a Health Connect correction updates its own day, never one changed in the app', () => {
+  let data = D.emptyData(content);
+  data = mergeWeighIns(data, [{ time: at('2026-11-01', 7), kg: 91 }, { time: at('2026-11-02', 7), kg: 90 }]).data;
+  data = D.logBody(data, { log_date: '2026-11-02', weight_kg: 89.5 }); // fixed by hand in the app
+  data = D.logBody(data, { log_date: '2026-11-03', weight_kg: 89 }); // typed in the app
+  const r = mergeWeighIns(data, [{ time: at('2026-11-01', 7), kg: 90.4 }, { time: at('2026-11-02', 7), kg: 88 }, { time: at('2026-11-03', 7), kg: 70 }]);
+  assert.equal(r.added, 0);
+  assert.equal(r.updated, 1);
+  assert.deepEqual(r.data.body_logs.map((b) => [b.log_date, b.weight_kg]), [['2026-11-01', 90.4], ['2026-11-02', 89.5], ['2026-11-03', 89]]);
+  // The same reading again changes nothing.
+  assert.equal(mergeWeighIns(r.data, [{ time: at('2026-11-01', 7), kg: 90.4 }]).updated, 0);
+});

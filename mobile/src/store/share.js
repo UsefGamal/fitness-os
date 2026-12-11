@@ -41,11 +41,12 @@ const SHARED = /^fitness-os-[\w.-]+\.(json|csv|txt|ics|png|enc)$/;
  * is kept until the next share, because the app it went to may still be
  * reading it. */
 async function clearSharedCopies(Filesystem, Directory, keep) {
+  const kept = new Set([].concat(keep));
   try {
     const { files } = await Filesystem.readdir({ path: '', directory: Directory.Cache });
     for (const f of files || []) {
       const name = typeof f === 'string' ? f : f.name;
-      if (name !== keep && SHARED.test(name)) await Filesystem.deleteFile({ path: name, directory: Directory.Cache }).catch(() => {});
+      if (!kept.has(name) && SHARED.test(name)) await Filesystem.deleteFile({ path: name, directory: Directory.Cache }).catch(() => {});
     }
   } catch {
     // An empty or unreadable cache: nothing to clear.
@@ -91,6 +92,29 @@ export async function shareBackupFile(title, filename, text) {
     // Resolving is not enough: a back-out after the app was stopped
     // resolves too, with no target (lib/sendBackup.js shareOutcome).
     return shareOutcome(await Share.share({ title, url: uri, dialogTitle: title }));
+  } catch (err) {
+    return /cancel/i.test(String(err?.message || err)) ? 'cancelled' : 'failed';
+  }
+}
+
+/** Several text files in one share sheet (T-35: CSVs on Android 8-10,
+ * where Documents can't be written). Same outcomes as shareBackupFile.
+ * `files` is [{ name, text }]. */
+export async function shareTextFiles(title, files) {
+  if (!Capacitor.isNativePlatform()) {
+    for (const f of files) await shareTextFile(title, f.name, f.text);
+    return 'downloaded';
+  }
+  const uris = [];
+  try {
+    const { Directory, Encoding, Filesystem } = await import('@capacitor/filesystem');
+    await clearSharedCopies(Filesystem, Directory, files.map((f) => f.name));
+    for (const f of files) uris.push((await Filesystem.writeFile({ path: f.name, directory: Directory.Cache, encoding: Encoding.UTF8, data: f.text })).uri);
+  } catch {
+    return 'failed';
+  }
+  try {
+    return shareOutcome(await Share.share({ title, files: uris, dialogTitle: title }));
   } catch (err) {
     return /cancel/i.test(String(err?.message || err)) ? 'cancelled' : 'failed';
   }

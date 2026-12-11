@@ -68,7 +68,7 @@ export function UnlockSheet({ text, onOpen, onClose }) {
     try {
       onOpen(await unlockBackup(text, pass));
     } catch (err) {
-      setError(err?.code === 'wrong_passphrase' ? 'unlock.wrong' : 'unlock.damaged');
+      setError(err?.code === 'wrong_passphrase' ? 'unlock.wrong' : err?.code === 'newer' ? 'unlock.newer' : 'unlock.damaged');
     } finally {
       setBusy(false);
     }
