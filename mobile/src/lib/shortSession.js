@@ -16,9 +16,20 @@ export function shortKeep(day, minutes = SHORT_MIN) {
   if (ex.length <= 2 || sessionMinutes({ ...day, cardio_after: null }) <= minutes) return null;
   let keep = 2;
   if (sessionMinutes(plain(3)) <= minutes) keep = 3;
-  // A superset stays whole: its partner comes along.
-  while (keep < ex.length && ex[keep - 1]?.pair && ex[keep]?.pair && ex[keep].pair[0] === ex[keep - 1].pair[0]) keep += 1;
-  return keep < ex.length ? keep : null;
+  // A superset stays whole: its partner comes along. If that runs past
+  // the minutes, stop before the superset instead (never under 2).
+  const whole = (k) => {
+    let n = k;
+    while (n < ex.length && ex[n - 1]?.pair && ex[n]?.pair && ex[n].pair[0] === ex[n - 1].pair[0]) n += 1;
+    return n;
+  };
+  let n = whole(keep);
+  if (n > keep && sessionMinutes(plain(n)) > minutes) {
+    let k = keep;
+    while (k > 2 && whole(k) !== k) k -= 1;
+    n = whole(k) === k ? k : whole(k);
+  }
+  return n < ex.length ? n : null;
 }
 
 /** The short session's own minutes (no cardio after). */

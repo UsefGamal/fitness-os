@@ -9,9 +9,8 @@ const day = (list) => ({ key: 'upper', label: 'Upper', exercises: list, cardio_a
 
 test('keeps the first 2 or 3 exercises, about 30 minutes', () => {
   const long = day([ex('Bench'), ex('Row'), ex('Press'), ex('Pulldown'), ex('Curl'), ex('Pushdown')]);
-  const k = shortKeep(long);
-  assert.ok(k === 2 || k === 3, String(k));
-  assert.ok(shortMinutes(long, k) <= 30 || k === 2, `${shortMinutes(long, k)} min`);
+  assert.equal(shortKeep(long), 3);
+  assert.equal(shortMinutes(long, 3), 25);
   // Heavy sets with long rests: only 2.
   assert.equal(shortKeep(day([ex('Squat', 5, '3 min'), ex('Bench', 5, '3 min'), ex('Row', 5, '3 min'), ex('Curl')])), 2);
   // Quick sets: 3.
@@ -27,6 +26,9 @@ test('nothing to cut: already short, or 2 exercises', () => {
 test('a superset is never split', () => {
   const d = day([ex('Squat', 5, '3 min'), ex('Curl', 3, '60 s', 'A1'), ex('Pushdown', 3, '60 s', 'A2'), ex('Row'), ex('Press')]);
   assert.equal(shortKeep(d), 3);
+  // Whole superset past 30 min: stop before it.
+  const big = day([ex('A', 2, '60 s'), ex('B', 2, '60 s'), ex('C', 5, '3 min', 'A1'), ex('D', 5, '3 min', 'A2'), ex('E')]);
+  assert.equal(shortKeep(big), 2);
 });
 
 test('tweaks.keep: only those exercises today, plan sets unchanged; skip still works', () => {

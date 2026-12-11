@@ -293,7 +293,10 @@ export default function Workout() {
   const settings = trainingSettings(data);
   const [useBuild, setUseBuild] = useState(true);
   // Short on time (T-26): the first 2-3 exercises today, the plan unchanged.
-  const [shortOn, setShortOn] = useState(false);
+  // Kept per session, so picking another session starts with it off.
+  const [shortFor, setShortFor] = useState(null);
+  const shortOn = shortFor != null && shortFor === sessionKey;
+  const setShortOn = (on) => setShortFor(on ? sessionKey : null);
   useKeepAwake(Boolean(active), { idle: true, restRunning: Boolean(timer.endsAt) });
 
   // One toast at a time (MOVE-2): a record shows for 2.5 s, and an Undo
@@ -852,8 +855,9 @@ export default function Workout() {
             </details>
             {day.cardio_after ? <div className="muted small">{t('finish.cooldown', { what: day.cooldown[0] })}</div> : null}
             {thin ? <div className="small" role="status">{t('workout.shortNote', { done: totalDone, all: totalTarget })}</div> : null}
-            <button type="button" className={`btn${short ? ' secondary' : ''}`} onClick={finish}><Icon name="check" /> {t(short ? 'workout.saveShort' : 'workout.save')}</button>
-            <button type="button" className={`btn${short ? '' : ' ghost'}`} onClick={() => setFinishing(false)}>{t('workout.keepGoing')}</button>
+            {/* Short on time with every kept set done: Save stays the main button. */}
+            <button type="button" className={`btn${thin ? ' secondary' : ''}`} onClick={finish}><Icon name="check" /> {t(short ? 'workout.saveShort' : 'workout.save')}</button>
+            <button type="button" className={`btn${thin ? '' : ' ghost'}`} onClick={() => setFinishing(false)}>{t('workout.keepGoing')}</button>
           </div>
         </Sheet>
       ) : null}
