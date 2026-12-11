@@ -307,10 +307,51 @@ export function personalBests(data, excludeWorkoutId = null) {
   return best;
 }
 
+/** Bodyweight and hold bests (T-46). What a set is measured by when it
+ * has no load to estimate a 1RM from: 'hold' (a timed set, by seconds)
+ * or 'reps' (a no-weight set of a bodyweight move, by reps). null for
+ * everything else, including a 0 kg slip on a weighted lift. */
+export function bodyMeasure(data, set) {
+  if (!isWorkSet(set) || !(set.reps > 0)) return null;
+  // A hold with weight on (a loaded carry, a weighted plank) is left out:
+  // seconds alone can't compare 40 kg with 20 kg (panel review).
+  if (set.track === 'time') return set.weight_kg > 0 ? null : 'hold';
+  if (set.track === 'distance' || set.weight_kg > 0) return null;
+  const ex = (data.exercises || []).find((e) => e.id === set.exercise_id);
+  return ex && needsWeight(ex) ? null : 'reps';
+}
+
+/** Reps, or a hold's seconds (duration_s, kept in step with reps). */
+export const bodyAmount = (s) => (s.track === 'time' ? s.duration_s ?? s.reps : s.reps);
+
+/** The most reps (or longest hold, in seconds) of this kind of set for
+ * this exercise in other workouts; null when there is none. */
+function bodyBest(data, workoutId, set, measure) {
+  let best = null;
+  for (const w of data.workouts) {
+    if (w.id === workoutId) continue;
+    for (const s of w.sets) {
+      if (s.exercise_id !== set.exercise_id || bodyMeasure(data, s) !== measure) continue;
+      if (best == null || bodyAmount(s) > best) best = bodyAmount(s);
+    }
+  }
+  return best;
+}
+
 /** What a new set means (E7-S2): 'baseline' the first time an exercise is
  * ever logged (nothing to beat yet, so not a best), 'best' when it beats
- * every earlier workout, else null. */
+ * every earlier workout, else null. Bodyweight moves count reps and holds
+ * count seconds (T-46). */
 export function setKind(data, workoutId, set) {
+  const measure = bodyMeasure(data, set);
+  if (measure) {
+    const prev = bodyBest(data, workoutId, set, measure);
+    if (prev == null) {
+      const workout = data.workouts.find((w) => w.id === workoutId);
+      return workout?.sets.some((s) => s.id !== set.id && s.exercise_id === set.exercise_id && bodyMeasure(data, s) === measure) ? null : 'baseline';
+    }
+    return bodyAmount(set) > prev ? 'best' : null;
+  }
   if (!isLoadSet(set)) return null;
   const score = e1rm(set.weight_kg, set.reps);
   if (!(score > 0)) return null;

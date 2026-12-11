@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.142',
+    items: [
+      { icon: 'trophy', text: "Push-ups, planks and other no-weight moves now set new bests: more reps, or a longer hold." },
+      { icon: 'star', text: "An exercise's page shows its most reps in a set and its longest hold." },
+    ],
+  },
+  {
     version: '1.1.141',
     items: [
       { icon: 'info', text: "Text size now goes up to 160% (Settings, Look), and every screen was checked at that size on a small phone." },

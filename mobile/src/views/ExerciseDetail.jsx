@@ -15,7 +15,7 @@ import * as D from '../lib/data.js';
 import { CHART_METRICS, CHART_RANGES, exerciseSeries, inRange } from '../lib/insights.js';
 import { useToday } from '../store/today.js';
 import useViewState from '../components/useViewState.js';
-import { records } from '../lib/records.js';
+import { bodyRecords, records } from '../lib/records.js';
 import { LEVELS, strengthLevel } from '../lib/strengthLevel.js';
 import { effectiveDay } from '../lib/planEdit.js';
 import { activePlan } from '../lib/plan.js';
@@ -67,6 +67,7 @@ export default function ExerciseDetail() {
       </div>
       <StrengthLevel level={strengthLevel(data, ex, today)} />
       <Records rec={records(data, ex.id)} />
+      <BodyRecords rec={bodyRecords(data, ex.id)} />
       {history.length > 1 ? <ExerciseChart data={data} ex={ex} /> : null}
       {inPlan.length ? (
         <div className="card small">
@@ -110,6 +111,28 @@ function StrengthLevel({ level: s }) {
         {s.next ? t('strength.next', { level: t(`strength.level.${LEVELS[s.next.level]}`), ratio: s.next.ratio, kg: s.next.kg }) : t('strength.top')} {t('strength.from')}
       </p>
     </div>
+  );
+}
+
+/** Bodyweight and hold bests (T-46): most reps, longest hold. */
+function BodyRecords({ rec }) {
+  if (!rec) return null;
+  const rows = [
+    rec.reps ? [t('records.mostReps'), t('records.repsN', { n: rec.reps.n }), rec.reps.date] : null,
+    rec.hold ? [t('records.longestHold'), rec.hold.s >= 60 ? `${Math.floor(rec.hold.s / 60)}:${String(rec.hold.s % 60).padStart(2, '0')}` : t('records.holdS', { s: rec.hold.s }), rec.hold.date] : null,
+  ].filter(Boolean);
+  return (
+    <>
+      <div className="section-label">{t('records.bodyTitle')}</div>
+      <div className="list">
+        {rows.map(([label, value, date]) => (
+          <div key={label} className="list-row">
+            <div className="grow"><div>{label}</div><div className="meta">{formatDate(date)}</div></div>
+            <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{value}</strong>
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 

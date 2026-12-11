@@ -452,6 +452,7 @@ export const STATES = [
     },
     act: (p) => p.locator('.list-row[aria-expanded]').first().click(),
   },
+  { name: 'exercise: records without weight', route: '/library/9301', data: (d) => ({ ...d, exercises: [...d.exercises, { id: 9301, name: 'Plank', muscle_group: 'Core', equipment: 'Body Only' }], workouts: [...d.workouts, { id: 9302, log_date: '2026-11-04', workout_type: 'gym', session_key: null, notes: 'Core', started_at: 1, finished_at: Date.parse('2026-11-04T08:00:00Z'), sets: [{ id: 93021, exercise_id: 9301, set_number: 1, weight_kg: 0, reps: 75, track: 'time', duration_s: 75, is_warmup: false }] }] }), check: (p) => p.getByText(en['records.longestHold']).waitFor() },
   { name: 'sheet: add to a workout', route: '/library/1', act: (p) => btnNamed(p, en['addTo.button']).click() },
   { name: 'sheet: more menu', route: '/plan', act: (p) => btnNamed(p, en['more.label']).first().click() },
   {
