@@ -50,6 +50,7 @@ import MoreMenu from '../components/MoreMenu.jsx';
 import { t } from '../lib/i18n.js';
 import { announce, setLoggedLine } from '../lib/announce.js';
 import { isShortSession } from '../lib/summary.js';
+import { shortKeep, shortMinutes } from '../lib/shortSession.js';
 import { setChange, setsText as lastText } from '../lib/lastTime.js';
 import { gateOn, safeDay } from '../lib/safety.js';
 import { allowedFor, safetyRules } from '../lib/exerciseSafety.js';
@@ -291,6 +292,8 @@ export default function Workout() {
   const [noteText, setNoteText] = useState('');
   const settings = trainingSettings(data);
   const [useBuild, setUseBuild] = useState(true);
+  // Short on time (T-26): the first 2-3 exercises today, the plan unchanged.
+  const [shortOn, setShortOn] = useState(false);
   useKeepAwake(Boolean(active), { idle: true, restRunning: Boolean(timer.endsAt) });
 
   // One toast at a time (MOVE-2): a record shows for 2.5 s, and an Undo
@@ -535,7 +538,8 @@ export default function Workout() {
       if (back) r.data = { ...r.data, workouts: r.data.workouts.map((w) => (w.id === id ? { ...w, comeback: back.level, ...(back.level === 'short' ? {} : { easy: true }) } : w)) };
       // Do this again (UX-14): that time's swaps come along; equipment swaps win.
       const allSwaps = { ...carried, ...swaps };
-      return Object.keys(allSwaps).length ? setTweaks(r.data, id, { ...emptyTweaks(day.exercises.length), swaps: allSwaps }) : r.data;
+      const keep = shortOn ? shortKeep(day) : null;
+      return Object.keys(allSwaps).length || keep ? setTweaks(r.data, id, { ...emptyTweaks(day.exercises.length), swaps: allSwaps, ...(keep ? { keep } : {}) }) : r.data;
     });
     setActiveWorkout(id);
     setCurrent(0);
@@ -551,6 +555,7 @@ export default function Workout() {
 
   if (!active) {
     const prev = D.workoutOn(data, today);
+    const keepN = shortKeep(day);
     return (
       <div className="page">
         <h1 className="page-title">{day.label}</h1>
@@ -582,18 +587,28 @@ export default function Workout() {
             ) : null}
           </section>
         ) : null}
+        {keepN ? (
+          <div className="list" style={{ marginBottom: 12 }}>
+            <button type="button" role="checkbox" aria-checked={shortOn} className="list-row" onClick={() => setShortOn(!shortOn)}>
+              <Icon name="timer" />
+              <div className="grow"><div>{t('short.title')}</div><div className="meta">{t('short.note', { n: keepN, min: shortMinutes(day, keepN) })}</div></div>
+              <span className={`check${shortOn ? ' on' : ''}`} aria-hidden="true">{shortOn ? <Icon name="check" /> : null}</span>
+            </button>
+          </div>
+        ) : null}
         <button type="button" className="btn hero" onClick={start} data-tour="start-go"><Icon name="play" /> Start {day.label}</button>
         <div className="card" style={{ marginTop: 12 }}>
           <div className="row between"><strong>Warm up first</strong><Link to={`/follow?src=warmup:${day.key}`} className="small" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minHeight: 44 }}><Icon name="play" /> Follow along</Link></div>
           <div className="stack small muted" style={{ marginTop: 8 }}>{day.warmup.map((l) => <div key={l}>{l}</div>)}</div>
         </div>
         <div className="list">
-          {day.exercises.map((x, i) => (
+          {(shortOn && keepN ? day.exercises.slice(0, keepN) : day.exercises).map((x, i) => (
             <div key={`${x.name}-${i}`} className="list-row">
               <div className="grow"><div>{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div><div className="meta">{x.sets} × {x.reps}{x.rir ? ` · RIR ${x.rir}` : ''}</div></div>
             </div>
           ))}
         </div>
+        {shortOn && keepN ? <p className="muted small" style={{ margin: '8px 4px 0' }}>{t('short.left', { n: day.exercises.length - keepN })}</p> : null}
         {requested ? <button type="button" className="btn ghost" onClick={() => setParams({})}>Back to today's plan</button> : null}
         <IntervalsLink />
         {equipOpen ? <EquipmentSheet onClose={() => setEquipOpen(false)} /> : null}
@@ -771,7 +786,9 @@ export default function Workout() {
 
   const totalTarget = day.exercises.reduce((n, x) => n + x.sets, 0);
   const totalDone = Object.values(doneSets).reduce((n, s) => n + s.filter(plannedSet).length, 0);
-  const short = isShortSession(totalDone, totalTarget);
+  // Started short on time (T-26): saved as a short session.
+  const thin = isShortSession(totalDone, totalTarget);
+  const short = thin || Number.isInteger(active.tweaks?.keep);
   const ms = activeMs(active, now);
   const lengthTarget = targetProgress(ms, settings.target_min);
   const paused = Boolean(active.paused_at);
@@ -834,7 +851,7 @@ export default function Workout() {
               <label className="field" style={{ marginTop: 8 }}><span>{t('finish.pain')}</span><input type="text" value={pain} onChange={(e) => setPain(e.target.value)} placeholder={t('finish.optional')} /></label>
             </details>
             {day.cardio_after ? <div className="muted small">{t('finish.cooldown', { what: day.cooldown[0] })}</div> : null}
-            {short ? <div className="small" role="status">{t('workout.shortNote', { done: totalDone, all: totalTarget })}</div> : null}
+            {thin ? <div className="small" role="status">{t('workout.shortNote', { done: totalDone, all: totalTarget })}</div> : null}
             <button type="button" className={`btn${short ? ' secondary' : ''}`} onClick={finish}><Icon name="check" /> {t(short ? 'workout.saveShort' : 'workout.save')}</button>
             <button type="button" className={`btn${short ? '' : ' ghost'}`} onClick={() => setFinishing(false)}>{t('workout.keepGoing')}</button>
           </div>
