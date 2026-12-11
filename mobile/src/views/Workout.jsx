@@ -676,11 +676,14 @@ export default function Workout() {
       const kind = D.setKind(data, active.id, set);
       // TalkBack hears the set and, in the same line, a record (A11Y-1).
       announce(setLoggedLine({ setNo: after.sets.filter((x) => x.exercise_id === exRow.id && D.isWorkSet(x)).length, set, name: ex.name, kind }));
+      // T-46: bodyweight moves count reps, holds count seconds.
+      const measure = D.bodyMeasure(data, set);
+      const key = measure === 'hold' ? 'Hold' : measure === 'reps' ? 'Reps' : '';
       if (kind === 'best') {
         feedback('pr');
-        setToast(t('workout.best', { name: ex.name, kg: w, reps: r }));
+        setToast(t(`workout.best${key}`, { name: ex.name, kg: w, reps: r, s: r }));
       } else if (kind === 'baseline') {
-        setToast(t('workout.baseline', { name: ex.name, kg: w, reps: r }));
+        setToast(t(`workout.baseline${key}`, { name: ex.name, kg: w, reps: r, s: r }));
       }
       // The set tick (SA-03) never stacks: a best plays its own sound and
       // the rest-start cue replaces the tick.
