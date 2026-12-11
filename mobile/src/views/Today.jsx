@@ -1,6 +1,7 @@
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { cloneElement, Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { cloneElement, Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import DayPicker from '../components/DayPicker.jsx';
 import Icon from '../components/Icon.jsx';
 import QuickAction from '../components/QuickAction.jsx';
@@ -199,17 +200,20 @@ export default function Today() {
   const addWater = (ml) => { update((d) => D.addWater(d, today, ml)); feedback('water'); };
   // App icon long-press shortcuts (trendy pack): ?do=water adds 250 ml once
   // (with Undo), ?do=weigh opens the weigh-in sheet. The param is cleared at once.
+  // A link from outside the app only opens things (pentest AND-02): water
+  // asks first, and each one respects the modules and Hide weight.
   const [params, setParams] = useSearchParams();
   const doParam = params.get('do');
+  const [askWater, setAskWater] = useState(false);
+  const handled = useRef(null);
   useEffect(() => {
-    if (!doParam) return;
+    if (!doParam || handled.current === doParam) return;
+    handled.current = doParam;
     setParams({}, { replace: true });
-    if (doParam === 'water') {
-      update((d) => D.addWater(d, today, 250));
-      feedback('water');
-      offerUndo(t('home.shortcutWater'), (d) => D.addWater(d, today, -250));
-    } else if (doParam === 'weigh') setWeighing(true);
+    if (doParam === 'water' && D.moduleOn(data, 'water')) setAskWater(true);
+    else if (doParam === 'weigh' && D.moduleOn(data, 'weight') && !data.safety?.hide_weight) setWeighing(true);
   }, [doParam]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!doParam) handled.current = null; }, [doParam]);
 
   // Home order (design laws plan #11, Yusuf's pick): on a training day the
   // Today ticks (water, meals) come before the weight; on a rest day the
@@ -378,6 +382,7 @@ export default function Today() {
       {showHabitsInvite(data, today) ? <HabitsInviteCard onOpen={() => { update(openHabits); announce(t('invite.on')); navigate('/quests'); }} onHide={() => { update(hideHabitsInvite); announce(t('invite.hidden')); document.querySelector('.home-customize')?.focus({ preventScroll: true }); }} /> : null}
       {/* Not over the tour: What's new waits until it ends. */}
       {(newsMode === 'sheet' && !tourDue(data, { workoutActive: Boolean(activeId) })) || (newsOpen && news.length) ? <WhatsNewSheet notes={news} onClose={() => { setNewsOpen(false); update((d) => markSeen(d, APP.version)); }} /> : null}
+      {askWater ? <ConfirmSheet title={t('home.shortcutWaterQ')} action={t('home.shortcutWaterAdd')} danger={false} onClose={() => setAskWater(false)} onConfirm={() => { update((d) => D.addWater(d, today, 250)); feedback('water'); offerUndo(t('home.shortcutWater'), (d) => D.addWater(d, today, -250)); setAskWater(false); }} /> : null}
       {weighing ? <WeighInSheet data={data} update={update} today={today} onClose={() => setWeighing(false)} /> : null}
       {/* One thin line, not a card (UX-02). */}
       {line === 'news' ? (

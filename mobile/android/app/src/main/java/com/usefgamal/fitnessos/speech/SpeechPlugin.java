@@ -135,6 +135,7 @@ public class SpeechPlugin extends Plugin {
         try {
             startActivityForResult(call, i, "heard");
         } catch (ActivityNotFoundException e) {
+            bridge.releaseCall(call);
             JSObject out = new JSObject();
             out.put("text", "");
             out.put("missing", true);

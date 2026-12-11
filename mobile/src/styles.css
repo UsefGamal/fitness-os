@@ -1994,11 +1994,12 @@ details.warm-more[open] { padding-bottom: 16px; }
 .timer-bar { height: 8px; border-radius: 0; background: color-mix(in srgb, var(--surface3) 70%, transparent);
   --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 4 Q4 1 8 4 T16 4' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
   -webkit-mask: var(--wave) 0 0 / 16px 8px repeat-x; mask: var(--wave) 0 0 / 16px 8px repeat-x;
-  animation: wave-move 1.2s linear infinite; }
+  animation: wave-move 2s linear infinite; }
+[dir="rtl"] .timer-bar { animation-direction: reverse; }
 .timer-bar.still { animation: none; }
 
 /* A new best or badge card flips in with one soft shine. */
-@keyframes flip-in { 0% { transform: perspective(600px) rotateX(-70deg) translateY(-8px); opacity: 0; } 60% { transform: perspective(600px) rotateX(8deg); opacity: 1; } 100% { transform: none; } }
+@keyframes flip-in { 0% { transform: perspective(600px) rotateX(-35deg) translateY(-8px); opacity: 0; } 60% { transform: perspective(600px) rotateX(4deg); opacity: 1; } 100% { transform: none; } }
 @keyframes shine { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(260%) skewX(-20deg); } }
 .fanfare { animation: flip-in 560ms var(--spring); transform-origin: 50% 0; overflow: hidden; }
 .fanfare::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; pointer-events: none;
@@ -2055,15 +2056,22 @@ details.warm-more[open] { padding-bottom: 16px; }
 .layout-show { display: flex; align-items: center; gap: 12px; min-height: 50px; border: 0; background: none; color: var(--text); text-align: start; padding: 0; font: inherit; }
 .layout-up { transform: rotate(-90deg); }
 .layout-down { transform: rotate(90deg); }
-.icon-btn:disabled { opacity: 0.35; }
+.layout-row .icon-btn:disabled { opacity: 0.35; }
+[dir="rtl"] svg[data-icon='chev'].layout-up { transform: rotate(-90deg); }
+[dir="rtl"] svg[data-icon='chev'].layout-down { transform: rotate(90deg); }
+/* A swipe moves the row physically, so its labels sit physically too (RTL). */
+.swipe-under { direction: ltr; }
 
 /* Frosted bars (trendy pack): the top and tab bars let the page show
    through, softly blurred. Off when the phone asks for less transparency. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .appbar { background: color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
-  .tabbar { background: color-mix(in srgb, var(--tabbar-bg) 80%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+  .appbar { background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .tabbar { background: color-mix(in srgb, var(--tabbar-bg) 86%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 }
 @media (prefers-reduced-transparency: reduce) {
   .appbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .tabbar { background: var(--tabbar-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* The recap covers the whole screen: the bars step aside (and leave TalkBack's path). */
+:root.recap-open .appbar, :root.recap-open .tabbar { display: none; }

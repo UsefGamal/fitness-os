@@ -5,7 +5,8 @@
 // against fixed lists, never used as they come.
 
 // water and weigh come from the app icon's long-press shortcuts (trendy pack):
-// Home reads ?do= once, adds 250 ml or opens the weigh-in sheet, then clears it.
+// Home reads ?do= once, then clears it: water asks "Add 250 ml?" first and
+// weigh opens the weigh-in sheet, so a link still never changes data by itself.
 const LINKS = new Map([['workout', '/workout'], ['plan', '/plan'], ['meals', '/meals'], ['water', '/?do=water'], ['weigh', '/?do=weigh']]);
 
 /** fitnessos://open/<name> -> an app route, or null. */

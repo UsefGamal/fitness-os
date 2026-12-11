@@ -1007,7 +1007,7 @@ export default function Workout() {
                         <button type="button" className="st-tick next" disabled={noWeight(weight)} aria-label={t('workout.logSet', { n: r.n })} onClick={() => logSet()}><Icon name="check" /></button>
                       </div>
                       </SwipeRow>
-                      {heard ? <p className="muted small voice-heard" role="status">{heard}</p> : null}
+                      {voiceAvailable() ? <p className={heard ? 'muted small voice-heard' : 'sr-only'} role="status">{heard || ''}</p> : null}
                       <div className={`set-steps${timed ? ' one' : ''}`}>
                         {timed ? null : (
                           <Stepper value={weight} unit={t('story.kg')} label={t('sets.kgOf', { n: r.n })} pick={t('workout.pickKg', { n: r.n, kg: weight })} onPick={openPick}

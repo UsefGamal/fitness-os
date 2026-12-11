@@ -89,7 +89,6 @@ public class WaterWidget extends AppWidgetProvider {
         return v;
     }
 
-    /** 1500 -> "1.5", 3000 -> "3" (the goal), like Home's water card. */
     /** Today's water in ml, saved plus taps the app hasn't picked up yet; -1 when totals are hidden. */
     static int todayMl(Context context) {
         JSONObject snap = snapshot(context);
@@ -98,6 +97,7 @@ public class WaterWidget extends AppWidgetProvider {
         return (snap != null && today.equals(snap.optString("date")) ? snap.optInt("ml", 0) : 0) + pendingToday(context, today);
     }
 
+    /** 1500 -> "1.5", 3000 -> "3" (the goal), like Home's water card. */
     static String litres(int ml) {
         double l = ml / 1000.0;
         if (ml % 1000 == 0) return String.valueOf(ml / 1000);

@@ -135,7 +135,7 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
             if (got.protein !== undefined) setProtein(Math.min(MAX_PROTEIN, got.protein));
             setHeard(t('voice.heardFood', { words }));
           }}><Icon name="mic" /> {t('voice.food')}</button>
-          {heard ? <span className="muted small grow" role="status">{heard}</span> : null}
+          <span className="muted small grow" role="status">{heard}</span>
         </div>
       ) : null}
       <label className="field">

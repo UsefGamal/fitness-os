@@ -21,6 +21,12 @@ public class WaterTile extends TileService {
 
     @Override
     public void onClick() {
+        // On the lock screen the phone is unlocked first, so a pocket tap adds nothing.
+        if (isLocked()) unlockAndRun(this::add);
+        else add();
+    }
+
+    private void add() {
         WaterWidget.addTap(this, 250);
         WaterWidget.refresh(this);
         show();
