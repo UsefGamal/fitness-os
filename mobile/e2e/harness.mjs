@@ -69,9 +69,21 @@ const afterEid = (d) => ({ ...d, diet: { ...d.diet, ramadan: { from: '2026-10-05
 const firstWeek = (d) => ({ ...d, setup: { ...(d.setup || {}), done_on: '2026-11-04' }, workouts: d.workouts.filter((w) => !w.finished_at), settings: { ...d.settings, last_backup_at: null, last_sent_at: null, auto_backup: undefined, first_week: undefined, tour: { done_on: '2026-11-04' } } });
 // UIUX-2: the biggest text size.
 const bigText = (d) => ({ ...d, settings: { ...d.settings, text_size: 130 } });
+// T-42: the 160% step, on every route.
+const hugeText = (d) => ({ ...d, settings: { ...d.settings, text_size: 160 } });
 // UIUX-4: gym mode switched on.
 // A finished session two days back with every exercise in it, so the set
 // next set shows "last time 50 × 6" (the 27 Nov screenshot's row).
+// Friday is a rest day in the starting plan: open Full body A from the list.
+const openFullA = async (p) => { const a = p.getByRole('button', { name: /^Full body A/ }).first(); if (await a.count()) await a.click(); };
+// T-22: pain noted on the last two sessions, the first one today's session.
+const painData = (d) => ({
+  ...d,
+  session_moves: [...(d.session_moves || []), { from: null, to: '2026-11-06', key: 'full_a' }],
+  workouts: [...d.workouts.filter((w) => w.log_date < '2026-10-29'),
+    { id: 9811, log_date: '2026-10-29', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', pain_note: 'Left knee aches on squats', started_at: 1, checklist_items: [], finished_at: Date.parse('2026-10-29T08:00:00Z'), sets: [] },
+    { id: 9812, log_date: '2026-10-31', workout_type: 'gym', session_key: 'full_b', notes: 'Full body B', pain_note: 'Knee again', started_at: 1, checklist_items: [], finished_at: Date.parse('2026-10-31T08:00:00Z'), sets: [] }],
+});
 const doneBefore = (d) => ({ ...d, workouts: [...d.workouts, { id: 9001, log_date: '2026-11-04', workout_type: 'strength', duration_min: 60, notes: 'Earlier', session_rpe: 7, is_deload: false, pain_note: null, result: null, session_key: null, started_at: null, finished_at: Date.parse('2026-11-04T08:00:00Z'), checklist_items: [], sets: d.exercises.flatMap((x, i) => [1, 2, 3].map((n) => ({ id: 90000 + i * 3 + n, exercise_id: x.id, set_number: n, reps: 6, weight_kg: 50, rpe: 8 }))) }] });
 const gymOn = (d) => ({ ...d, settings: { ...d.settings, training: { ...d.settings?.training, gym_mode: true } } });
 // MAINT-1: the goal range is where the weight already is; then the second
@@ -290,6 +302,7 @@ export const STATES = [
   { name: 'meals: first supplement from the chooser', route: '/meals', act: async (p) => { await addElse(p, en['add.supplement']); await p.getByRole('textbox', { name: en['supp.name'] }).waitFor(); } },
   { name: 'sheet: food found by barcode', route: '/meals', data: (d) => ({ ...d, my_foods: (d.my_foods || []).map((f, i) => (i === 0 ? { ...f, barcode: '6221234567891' } : f)) }), act: async (p) => { await mealAction(p, en['other.open']); await p.getByRole('textbox', { name: en['barcode.label'] }).fill('6221234567891'); await p.getByText(/^Found: /).waitFor(); } },
   { name: 'sheet: ate something else', route: '/meals', act: (p) => mealAction(p, en['other.open']) },
+  { name: 'meals: something else sized bigger', route: '/meals', act: async (p) => { await mealAction(p, en['other.open']); await p.getByRole('button', { name: en['other.size.bigger'], exact: true }).click(); }, check: (p) => p.getByText(en['other.size.biggerName']).first().waitFor() },
   // T-09: typed text, then the backdrop: asks before throwing it away.
   { name: 'sheet: discard what you typed?', route: '/meals', act: async (p) => { await mealAction(p, en['other.open']); await p.getByRole('textbox', { name: en['other.name'] }).fill('Koshari'); await p.locator('.sheet-x').click(); }, check: async (p) => { await p.getByText(en['sheet.discardQ']).first().waitFor(); await p.getByRole('button', { name: en['sheet.keep'] }).click(); if ((await p.getByRole('textbox', { name: en['other.name'] }).inputValue()) !== 'Koshari') throw new Error('typed text lost'); await p.locator('.sheet-x').click(); } },
   // T-08: set up at 21:00 today, session 07:00: Home is calm.
@@ -338,6 +351,8 @@ export const STATES = [
   // D-19: the install guide's file card names tafra-<version>.apk.
   { name: 'install guide: file name', route: '/settings/install', check: (p) => p.getByText(en['install.card.file']).first().waitFor() },
   // S-JRN-6: done this week / not done yet on Start's list.
+  { name: 'start: short on time', route: '/workout', act: async (p) => { await openFullA(p); await p.getByRole('checkbox', { name: new RegExp(en['short.title'].replace('?', '\\?')) }).click(); }, check: (p) => p.getByText(en['short.left'].replace('{n}', ''), { exact: false }).waitFor() },
+  { name: 'start: short on time, started', route: '/workout', act: async (p) => { await openFullA(p); await p.getByRole('checkbox', { name: new RegExp(en['short.title'].replace('?', '\\?')) }).click(); await p.locator('[data-tour="start-go"]').click(); } },
   { name: 'start: done this week', route: '/workout', data: (d) => ({ ...d, workouts: [...d.workouts, { id: 9801, log_date: '2026-11-03', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', started_at: 1, finished_at: '2026-11-03T08:00:00Z', sets: [] }] }), check: (p) => p.getByText(en['start.notDone'], { exact: false }).first().waitFor() },
   { name: 'start: log another session', route: '/workout', act: async (p) => { await p.getByRole('button', { name: /^Padel/ }).first().click(); await p.locator('.sheet').first().waitFor(); } },
   { name: 'library: search', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('press') },
@@ -442,6 +457,7 @@ export const STATES = [
     },
     act: (p) => p.locator('.list-row[aria-expanded]').first().click(),
   },
+  { name: 'exercise: records without weight', route: '/library/9301', data: (d) => ({ ...d, exercises: [...d.exercises, { id: 9301, name: 'Plank', muscle_group: 'Core', equipment: 'Body Only' }], workouts: [...d.workouts, { id: 9302, log_date: '2026-11-04', workout_type: 'gym', session_key: null, notes: 'Core', started_at: 1, finished_at: Date.parse('2026-11-04T08:00:00Z'), sets: [{ id: 93021, exercise_id: 9301, set_number: 1, weight_kg: 0, reps: 75, track: 'time', duration_s: 75, is_warmup: false }] }] }), check: (p) => p.getByText(en['records.longestHold']).waitFor() },
   { name: 'sheet: add to a workout', route: '/library/1', act: (p) => btnNamed(p, en['addTo.button']).click() },
   { name: 'sheet: more menu', route: '/plan', act: (p) => btnNamed(p, en['more.label']).first().click() },
   {
@@ -581,6 +597,12 @@ export const STATES = [
   // BACK-1: the last workout 11 days ago; and the session time long gone
   // (the starting plan rests on Fridays, so a session is put on it).
   { name: 'welcome back on Home', route: '/', data: (d) => ({ ...d, workouts: d.workouts.filter((w) => w.log_date <= '2026-10-26') }), check: (p) => p.getByText(en['back.title']).waitFor() },
+  { name: 'send backup: passphrase sheet', route: '/settings/data', act: async (p) => { await p.getByRole('button', { name: new RegExp(`^${en['send.title']}`) }).first().click(); await p.locator('.sheet').first().waitFor(); }, check: (p) => p.getByRole('button', { name: en['send.passSend'] }).waitFor() },
+  { name: 'pain: note before the session', route: '/workout', data: painData, act: async (p) => { const a = p.getByRole('button', { name: /^Full body A/ }).first(); if (await a.count()) await a.click(); }, check: (p) => p.getByText(en['pain.before']).first().waitFor() },
+  { name: 'pain: history note', route: '/history/9811', data: painData, check: (p) => p.getByRole('button', { name: en['pain.setLimit'] }).waitFor() },
+  { name: 'pain: set a limit sheet', route: '/history/9811', data: painData, act: async (p) => { await p.getByRole('button', { name: en['pain.setLimit'] }).click(); await p.locator('.sheet').first().waitFor(); }, check: (p) => p.getByRole('button', { name: en['pain.limitSave'] }).waitFor() },
+  { name: 'recheck: answers 6 months old', route: '/', data: (d) => ({ ...d, safety: { ...d.safety, screened_on: '2026-04-01' } }), check: (p) => p.getByRole('button', { name: en['recheck.same'] }).waitFor() },
+  { name: 'recheck: after a long break', route: '/', data: (d) => ({ ...d, workouts: [{ id: 9821, log_date: '2026-09-10', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', pain_note: null, started_at: 1, finished_at: Date.parse('2026-09-10T08:00:00Z'), sets: [] }], safety: { ...d.safety, screened_on: '2026-09-01' } }), check: (p) => p.getByRole('button', { name: en['recheck.check'] }).waitFor() },
   { name: 'missed yesterday on Home', route: '/', data: (d) => ({ ...d, workouts: d.workouts.filter((w) => w.log_date < '2026-11-05'), session_moves: [{ from: null, to: '2026-11-05', key: 'full_a' }, { from: null, to: '2026-11-06', key: 'rest' }] }), check: (p) => p.getByRole('button', { name: en['missed.today'] }).waitFor() },
   { name: 'still time today on Home', route: '/', now: AFTERNOON, data: (d) => ({ ...d, workouts: d.workouts.filter((w) => w.log_date < '2026-11-06'), session_moves: [{ from: null, to: '2026-11-06', key: 'full_a' }] }), check: (p) => p.getByText(en['still.title']).first().waitFor() },
   // WRAP-1: Sunday, the week that ended on Saturday (trained Friday, so
@@ -773,6 +795,7 @@ export const STATES = [
   { name: 'ramadan: meal sheet', route: '/meals', data: fasting, act: (p) => openMeal(p, 0), check: (p) => p.getByRole('dialog').getByText(new RegExp(`^${en['ramadan.meal.breakfast']} · `)).waitFor() },
   { name: 'light: ramadan Meals', route: '/meals', data: (d) => lightTheme(fasting(d)), check: (p) => p.getByText(en['ramadan.meal.breakfast']).first().waitFor() },
   { name: 'ramadan: settings', route: '/settings/times', data: fasting, check: (p) => p.getByText(en['ramadan.from']).first().waitFor() },
+  { name: 'ramadan: health note', route: '/settings/times', data: (d) => fasting({ ...d, safety: { ...d.safety, gates: { ...(d.safety?.gates || {}), steady_carbs: true, no_fasting_deficit: true } } }), check: (p) => p.getByText(en['ramadan.health.chip']).first().waitFor() },
   { name: 'after Eid on Home', route: '/', data: afterEid, check: (p) => p.getByText(en['ramadan.afterChip']).first().waitFor() },
   { name: 'safety limits on: Meals', route: '/meals', data: gated },
   // Audit NUT-2: calories hidden means no kcal anywhere in the full plan.
@@ -829,6 +852,10 @@ export const STATES = [
   { name: 'text 130%: logging a set', route: '/workout', data: bigText, act: startSession, floor: { sel: '.set-next .st-tick, .step-btn, .step-val', min: 44 } },
   { name: 'text 130%: Meals', route: '/meals', data: bigText },
   { name: 'text 130%: meal sheet', route: '/meals', data: bigText, act: (p) => openMeal(p, 2) },
+  // T-42: 160% text on every route, the set logger and a meal sheet.
+  ...ROUTES.map((route) => ({ name: `text 160%: ${route}`, route, data: hugeText })),
+  { name: 'text 160%: logging a set', route: '/workout', data: hugeText, act: startSession, floor: { sel: '.set-next .st-tick, .step-btn, .step-val', min: 44 } },
+  { name: 'text 160%: meal sheet', route: '/meals', data: hugeText, act: (p) => openMeal(p, 2) },
 ];
 
 /** Interactive elements under 44 x 44, measured in the page. Inline links

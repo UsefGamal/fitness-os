@@ -2,7 +2,8 @@
 // skipping an exercise to the end, reordering, or swapping in another
 // exercise (machine taken). Stored on the workout as `tweaks`; pure helpers.
 //   tweaks = { order: [original index...], extra: { [orig]: n }, swaps: { [orig]: name },
-//              pairs: { [orig]: letter | '' } }   ('' = not in a superset today)
+//              pairs: { [orig]: letter | '' },   ('' = not in a superset today)
+//              keep?: n }   short on time (T-26): only the plan's first n exercises today
 
 export function emptyTweaks(n) {
   return { order: Array.from({ length: n }, (_, i) => i), extra: {}, swaps: {}, pairs: {} };
@@ -11,9 +12,13 @@ export function emptyTweaks(n) {
 function norm(tweaks, n) {
   const t = tweaks && Array.isArray(tweaks.order) ? tweaks : emptyTweaks(n);
   // The plan may have changed since: keep known indexes, append new ones.
-  const order = t.order.filter((i) => i < n);
+  let order = t.order.filter((i) => i < n);
   for (let i = 0; i < n; i += 1) if (!order.includes(i)) order.push(i);
-  return { order, extra: t.extra || {}, swaps: t.swaps || {}, pairs: t.pairs || {} };
+  const keep = Number.isInteger(t.keep) && t.keep > 0 && t.keep < n ? t.keep : null;
+  // Short on time: today's exercises first, so a position on screen is a
+  // position in `order` (skip and move work as without it).
+  if (keep) order = [...order.filter((i) => i < keep), ...order.filter((i) => i >= keep)];
+  return { order, extra: t.extra || {}, swaps: t.swaps || {}, pairs: t.pairs || {}, ...(keep ? { keep } : {}) };
 }
 
 /** The day as it runs today: exercises in the tweaked order, swapped names,
@@ -22,7 +27,7 @@ export function applyTweaks(day, tweaks) {
   const t = norm(tweaks, day.exercises.length);
   return {
     ...day,
-    exercises: t.order.map((i) => {
+    exercises: t.order.filter((i) => !t.keep || i < t.keep).map((i) => {
       const ex = day.exercises[i];
       const swapped = t.swaps[i];
       const paired = i in t.pairs ? withPair(ex, t.pairs[i]) : ex;

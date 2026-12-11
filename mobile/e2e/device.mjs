@@ -239,7 +239,7 @@ async function comebackDay(browser) {
   const peek = await context(browser, { store: { [KEY]: JSON.stringify(base) } });
   await peek.page.goto(`${URL0}#/workout`);
   // The name without a superset letter (".pair").
-  const first = (await peek.page.locator('.list .list-row .grow > div').first().evaluate((el) => [...el.childNodes].filter((n) => !n.classList?.contains('pair')).map((n) => n.textContent).join(''), null, { timeout: 20000 })).trim();
+  const first = (await peek.page.locator('.list:not(.short-time) .list-row .grow > div').first().evaluate((el) => [...el.childNodes].filter((n) => !n.classList?.contains('pair')).map((n) => n.textContent).join(''), null, { timeout: 20000 })).trim();
   await peek.ctx.close();
   const known = base.exercises.find((e) => e.name === first);
   const exId = known ? known.id : 9001;
@@ -406,11 +406,11 @@ async function encryptedBackup(browser) {
   await box.getByRole('button', { name: /Restore from this folder/ }).click();
   const unlock = page.getByRole('dialog');
   await unlock.getByText(/Open encrypted backup/).waitFor({ timeout: 10000 });
-  await unlock.getByLabel(/Recovery passphrase/).fill('blue kettle seven hill');
+  await unlock.getByLabel('Passphrase', { exact: true }).fill('blue kettle seven hill');
   await unlock.getByRole('button', { name: /^Open$/ }).click();
   await unlock.getByText(/does not open this backup/).waitFor({ timeout: 30000 });
   check('encrypted: a wrong passphrase is refused in plain words', true);
-  await unlock.getByLabel(/Recovery passphrase/).fill(PASS);
+  await unlock.getByLabel('Passphrase', { exact: true }).fill(PASS);
   await unlock.getByRole('button', { name: /^Open$/ }).click();
   await page.getByText(/Replace what's on this phone/).waitFor({ timeout: 30000 });
   check('encrypted: on a new phone the passphrase opens it to the usual preview', !errors.length, errors.join(' | '));

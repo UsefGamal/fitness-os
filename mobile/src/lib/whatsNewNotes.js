@@ -13,6 +13,59 @@ export const WHATS_NEW = [
     ],
   },
   {
+    version: '1.1.144',
+    items: [
+      { icon: 'timer', text: "Short on time? Tick About 30 minutes before you start: the first 2 or 3 exercises as planned, your plan unchanged." },
+    ],
+  },
+  {
+    version: '1.1.143',
+    items: [
+      { icon: 'meals', text: "Ate something else but don't know the numbers? Tap Smaller, Same or Bigger than the planned meal. It's saved as \"about\"." },
+    ],
+  },
+  {
+    version: '1.1.142',
+    items: [
+      { icon: 'trophy', text: "Push-ups, planks and other no-weight moves now set new bests: more reps, or a longer hold." },
+      { icon: 'star', text: "An exercise's page shows its most reps in a set and its longest hold." },
+    ],
+  },
+  {
+    version: '1.1.141',
+    items: [
+      { icon: 'info', text: "Text size now goes up to 160% (Settings, Look), and every screen was checked at that size on a small phone." },
+    ],
+  },
+  {
+    version: '1.1.140',
+    items: [
+      { icon: 'lock', text: "Coming soon, once tested on two phones: Send backup will lock the file with a passphrase you choose." },
+      { icon: 'info', text: "Import backup now asks for the passphrase of any locked backup, not only automatic ones." },
+    ],
+  },
+  {
+    version: '1.1.139',
+    items: [
+      { icon: 'heart', text: "After a break of 4 weeks or more, and every 6 months, Home asks if anything changed in your health answers." },
+      { icon: 'person', text: "A pain note now leads somewhere: Set a limit on that area, and the note shows before that session next time." },
+      { icon: 'info', text: "Pain noted two sessions in a row suggests seeing a doctor or physio. Your weights never change because of a note." },
+    ],
+  },
+  {
+    version: '1.1.138',
+    items: [
+      { icon: 'meals', text: "When your meal plan grows for a bigger calorie target, the extra comes from carbs and fat, not piles of protein." },
+    ],
+  },
+  {
+    version: '1.1.137',
+    items: [
+      { icon: 'moon', text: "Ramadan meals are now at least an hour apart, and your session is about 2 hours after iftar, an hour after the iftar meal." },
+      { icon: 'heart', text: "If a health answer means fasting needs care, Settings > Ramadan suggests checking with your doctor first." },
+    ],
+  },
+  {
     version: '1.1.136',
     items: [
       { icon: 'trophy', text: "Your week now ends with one change for the week ahead: a calorie step, a lighter week, the plan check-in, or keep going." },
