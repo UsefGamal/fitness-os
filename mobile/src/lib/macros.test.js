@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { emptyData } from './data.js';
-import { bmr, capRefWeight, energyTarget, goalIssues, macroSplit, macroTargets, maxDeficit, minGoalWeight, pyRound, saveProfile, safeGoalDate, targetKcal, tdee } from './macros.js';
+import { bmr, capRefWeight, energyTarget, goalIssues, isOwnTarget, macroSplit, macroTargets, maxDeficit, minGoalWeight, pyRound, saveProfile, safeGoalDate, targetKcal, tdee } from './macros.js';
 import { content } from './testContent.js';
 import { QUESTIONS, applyScreening, skipScreening } from './safety.js';
 
@@ -367,4 +367,13 @@ test('a floor at or above maintenance gives maintenance, not a surplus called a 
   const e = energyTarget({ tdee: 2000, rate: null, weight: 80, mode: 'lose', gender: 'female' });
   assert.ok(!e.reasons.includes('floor_maint') && e.kcal < 2000);
   assert.deepEqual(energyTarget({ tdee: 1100, rate: 0.5, weight: 45, mode: 'lose', gender: 'female' }).kcal, 1100);
+});
+
+test('the plan fallback is never "your" target (T-04)', () => {
+  const empty = macroTargets(emptyData(content), N, '2026-11-10');
+  assert.equal(empty.source, 'plan');
+  assert.equal(isOwnTarget(empty), false);
+  const full = saveProfile(emptyData(content), { gender: 'male', date_of_birth: '1996-07-01', height_cm: 178, activity_level: 'moderate', start_weight_kg: 84, direction: 'lose' }, '2026-11-10');
+  assert.equal(isOwnTarget(macroTargets(full, N, '2026-11-10')), true);
+  assert.equal(isOwnTarget(null), false);
 });

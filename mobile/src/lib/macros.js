@@ -229,6 +229,12 @@ export function capRefWeight(weightKg, goalKg, heightCm) {
   return known.length ? Math.min(...known) : null;
 }
 
+/** Is this target the person's own (T-04)? The plan's fallback numbers,
+ * used while the profile can't produce one, are not shown as "your" target. */
+export function isOwnTarget(target) {
+  return Boolean(target) && target.source !== 'plan';
+}
+
 /** Targets plus how they were worked out; falls back to the plan's static band. */
 export function macroTargets(data, nutrition, today) {
   const p = profileOf(data);
