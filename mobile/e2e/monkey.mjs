@@ -7,6 +7,10 @@
 //   npm run build && node e2e/monkey.mjs            every route (slow: ~2 s a tap)
 //   node e2e/monkey.mjs /plan /meals                only these routes
 //   PORT=4300 node e2e/monkey.mjs ...               run several side by side
+//   MONKEY_DOUBLE=1 node e2e/monkey.mjs ...         double-tap each one instead
+//
+// After each tap the app also goes to the background for a minute and
+// comes back (T-36, RT-Q174), the way a phone call or the Home button does.
 //
 // Exits 1 when something was found. Taps that leave the app (Back on a
 // page opened directly, with no history) are not counted.
@@ -67,6 +71,21 @@ async function settle(page, ms) {
   await page.waitForTimeout(100);
 }
 
+const DOUBLE = process.env.MONKEY_DOUBLE === '1';
+
+/** The app hidden for a minute (screen off, a call, Home), then shown again. */
+async function away(page) {
+  const flip = (hidden) => page.evaluate((h) => {
+    Object.defineProperty(document, 'visibilityState', { value: h ? 'hidden' : 'visible', configurable: true });
+    Object.defineProperty(document, 'hidden', { value: h, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden).catch(() => {});
+  await flip(true);
+  await settle(page, 60000);
+  await flip(false);
+  await settle(page, 1500);
+}
+
 for (const route of routes) {
   let { ctx, page, errs } = await open(route);
   const labels = await page.locator(SEL).evaluateAll((els) => els.map((e) => (e.getAttribute('aria-label') || e.innerText || e.title || '').trim().replace(/\s+/g, ' ').slice(0, 50)));
@@ -77,8 +96,11 @@ for (const route of routes) {
   for (let i = 0; i < labels.length; i += 1) {
     ({ ctx, page, errs } = await open(route));
     try {
-      await page.locator(SEL).nth(i).click({ timeout: 2000 });
+      const target = page.locator(SEL).nth(i);
+      if (DOUBLE) await target.dblclick({ timeout: 2000 });
+      else await target.click({ timeout: 2000 });
       await settle(page, 1500);
+      if ((await state(page)).inApp) await away(page);
       const st = await state(page);
       let second = null;
       const sheet = page.locator('[role=dialog] button:visible');

@@ -162,6 +162,7 @@ export default function History() {
           <button type="button" className="btn ghost small" style={{ display: 'inline-flex', minHeight: 44, padding: '0 6px' }} onClick={() => setEditDate(true)}>{t('history.changeDate')}</button>
         </p>
       )}
+      {w.auto_closed ? <p className="muted small" role="note" style={{ margin: '-8px 0 12px' }}>{t('history.autoClosed')}</p> : null}
       {again && !justFinished ? (
         <button type="button" className="btn secondary again-btn" onClick={() => navigate(again)}><Icon name="copy" /> {t('again.open')}</button>
       ) : null}

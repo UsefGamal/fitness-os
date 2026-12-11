@@ -97,6 +97,16 @@ def test_every_android_resource_xml_parses():
     assert not bad, "; ".join(bad)
 
 
+def test_shade_timer_buttons_have_talkback_labels():
+    """T-40 (RT-Q83): every button on the big rest timer notification gets
+    a spoken description, set in code so it follows the app's language."""
+    java = (LAYOUTS.parent.parent / "java/com/usefgamal/fitnessos/timer/RestTimerService.java").read_text()
+    layout = (LAYOUTS / "notif_timer_big.xml").read_text()
+    for button in ("n_less", "n_more", "n_pause", "n_skip"):
+        assert f'android:id="@+id/{button}"' in layout
+        assert f"setContentDescription(R.id.{button}," in java, button
+
+
 def test_today_widget_cannot_shrink_below_its_content():
     """T-37 (RT-Q159): shrunk to 110x70 dp the Today widget clipped its
     title and week row. Its smallest size holds the title block and all

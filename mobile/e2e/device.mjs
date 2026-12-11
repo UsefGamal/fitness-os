@@ -1,7 +1,8 @@
 // Device tests (P14-17): the states the screen harness doesn't reach.
 //   setup      a new phone opens on first-time setup, in both directions,
 //              with no sideways scroll and no page errors
-//   speed      a 3-year data file: Home shows in under 2 s at 6x slower CPU
+//   speed      a 3-year data file: Home shows in under 2 s at 6x slower CPU,
+//              and Stats and History each in under 3 s (T-36, RT-Q161)
 //   set-log    the same file: a logged set shows in under 100 ms at 6x
 //              slower CPU with no task over 50 ms, and Strong vibration
 //              buzzes (FEEL-1)
@@ -31,6 +32,8 @@ const KEY = 'fitness-os-data-v1';
 const FS_KEY = 'fitness-os-fake-fs';
 const TZ = 'Africa/Cairo';
 const HOME_BUDGET_MS = 2000;
+// Stats draws every chart from the whole file; History lists every workout.
+const PAGE_BUDGET_MS = 3000;
 // FEEL-1: tap to the new set row, and the longest main-thread task, at 6x.
 const SET_BUDGET_MS = 100;
 const TASK_BUDGET_MS = 50;
@@ -107,6 +110,15 @@ async function speed(browser) {
   await page.locator(HOME_READY).first().waitFor({ timeout: 20000 });
   const ms = Date.now() - t0;
   check('speed: Home with 3 years of data, 6x slower CPU', ms < HOME_BUDGET_MS && !errors.length, `${ms} ms, budget ${HOME_BUDGET_MS}${errors.length ? `; ${errors.join('; ')}` : ''}`);
+  // Moving to a page, as a tap on the tab bar or a link does.
+  for (const [name, route, ready] of [['Stats', '/stats', '.tab-title'], ['History', '/history', 'a.list-row[href^="#/history/"]']]) {
+    const t1 = Date.now();
+    await page.evaluate((r) => { window.location.hash = `#${r}`; }, route);
+    await page.locator(ready).first().waitFor({ timeout: 20000 });
+    const took = Date.now() - t1;
+    console.log(`     ${name} at 6x: ${took} ms`);
+    check(`speed: ${name} with 3 years of data, 6x slower CPU`, took < PAGE_BUDGET_MS && !errors.length, `${took} ms, budget ${PAGE_BUDGET_MS}${errors.length ? `; ${errors.join('; ')}` : ''}`);
+  }
   await ctx.close();
 }
 
