@@ -28,7 +28,7 @@ import { checkLine } from '../lib/dataCheck.js';
 import { widgetPrivate } from '../lib/widget.js';
 import { isEncrypted } from '../lib/backupCrypto.js';
 import { unlockBackup } from '../store/autoBackup.js';
-import { UnlockSheet } from '../components/PassphraseSheets.jsx';
+import { SendPassphraseSheet, UnlockSheet } from '../components/PassphraseSheets.jsx';
 import { ImportError, keepSafety, loosenedGates, MAX_FILE_BYTES, parseDataFile, summarize } from '../lib/dataFile.js';
 import { saveExport } from '../store/mirror.js';
 import { exportBackup, sendBackup } from '../store/sendBackup.js';
@@ -167,6 +167,7 @@ export default function Settings() {
   // BAK-1: an encrypted backup opens with this phone's key, or asks for
   // the recovery passphrase; then the same checks and preview as any file.
   const [locked, setLocked] = useState(null);
+  const [sending, setSending] = useState(false);
   const openText = async (text) => {
     if (isEncrypted(text)) {
       try {
@@ -292,11 +293,16 @@ export default function Settings() {
   // T-06: a sent backup is a plain file unless this build has automatic
   // backup on, whose keys then encrypt it too (store/autoBackup.js).
   const sendIsPlain = !(flagOn('auto_backup', APP) && data.settings?.auto_backup?.on === true);
-  const sendNow = async () => {
-    const r = await sendBackup();
-    if (r === 'shared') setOffer({ text: t('send.done'), ok: true });
+  // T-23: without automatic backup's keys, Send asks for a passphrase first.
+  const askPassphrase = sendIsPlain && flagOn('send_passphrase', APP);
+  const sendWith = async (opts) => {
+    const r = await sendBackup(opts);
+    setSending(false);
+    const extra = opts?.passphrase != null && r === 'shared' ? ` ${t('send.encrypted')}` : '';
+    if (r === 'shared') setOffer({ text: t('send.done') + extra, ok: true });
     else if (r === 'failed') setOffer({ text: t('send.failed'), ok: true });
   };
+  const sendNow = () => (askPassphrase ? setSending(true) : sendWith());
   const exportNow = async () => {
     const o = exportOffer(await exportBackup(), { native: isNative() });
     setMsg('');
@@ -352,7 +358,7 @@ export default function Settings() {
       <DataHealth data={data} today={todayISO()} />
       <div ref={backupsRef} className="section-label send-anchor">{t('set.groupBackup')}</div>
       <div className="list">
-        <button type="button" className="list-row" onClick={sendNow}><Icon name="share" /><div className="grow"><div>{t('send.title')}</div><div className="meta">{lastSentText(data)}</div>{sendIsPlain ? <div className="meta">{t('send.plain')}</div> : null}</div><Icon name="chev" className="icon chev" /></button>
+        <button type="button" className="list-row" onClick={sendNow}><Icon name="share" /><div className="grow"><div>{t('send.title')}</div><div className="meta">{lastSentText(data)}</div>{sendIsPlain && !askPassphrase ? <div className="meta">{t('send.plain')}</div> : null}</div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={exportNow}><Icon name="download" /><div className="grow"><div>{t('set.exportBackup')}</div><div className="meta">{t('set.exportNote')}</div></div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={() => fileRef.current?.click()}><Icon name="upload" /><div className="grow">{t('set.importBackup')}</div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={() => navigate('/snapshots')}><Icon name="undo" /><div className="grow"><div>{t('set.snapshots')}</div><div className="meta">{t('set.snapshotsNote')}</div></div><Icon name="chev" className="icon chev" /></button>
@@ -370,6 +376,7 @@ export default function Settings() {
       {csvOut ? <CsvSheet onClose={() => setCsvOut(false)} onExport={exportCsv} /> : null}
 
       <AutoBackup onRestore={openText} onMsg={setMsg} />
+      {sending ? <SendPassphraseSheet onSend={sendWith} onClose={() => setSending(false)} /> : null}
       {locked ? <UnlockSheet text={locked} onClose={() => setLocked(null)} onOpen={(plain) => { setLocked(null); restoreText(plain); }} /> : null}
 
       {pendingImport ? (
