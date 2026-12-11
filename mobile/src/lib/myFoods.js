@@ -55,13 +55,14 @@ export const SIZE_FACTORS = { smaller: 0.75, same: 1, bigger: 1.5 };
 
 /** The planned meal times the size's factor, labelled "about" and kept
  * as a guess (kcal_guess). Never remembered in My foods. Null without a
- * planned meal to size against. */
+ * planned meal to size against. Protein never grows past the planned
+ * meal's: a bigger plate of pasta is more carbs, not more chicken. */
 export function sizedFood(planned, size, name) {
   const f = SIZE_FACTORS[size];
   if (!f || !(planned?.kcal > 0)) return null;
   const g = (x) => (Number.isFinite(x) ? Math.round(x * f) : undefined);
   const kcal = Math.min(MAX_KCAL, g(planned.kcal));
-  const food = { name, kcal, protein: Math.min(MAX_PROTEIN, g(planned.protein || 0)), kcal_guess: true, about: size };
+  const food = { name, kcal, protein: Math.min(MAX_PROTEIN, Math.round((planned.protein || 0) * Math.min(f, 1))), kcal_guess: true, about: size };
   for (const k of ['carbs', 'fat']) if (Number.isFinite(planned[k])) food[k] = Math.min(MAX_CARBS_FAT, g(planned[k]));
   return cleanFood(food);
 }

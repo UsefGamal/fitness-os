@@ -155,8 +155,9 @@ test('T-30: smaller / same / bigger than the planned meal, saved as about, never
   assert.deepEqual(SIZE_FACTORS, { smaller: 0.75, same: 1, bigger: 1.5 });
   const planned = { kcal: 600, protein: 40, carbs: 60, fat: 20 };
   assert.deepEqual(sizedFood(planned, 'smaller', 'Smaller'), { name: 'Smaller', kcal: 450, protein: 30, carbs: 45, fat: 15, kcal_guess: true, about: 'smaller' });
+  assert.equal(sizedFood(planned, 'bigger', 'Bigger').carbs, 90);
   assert.equal(sizedFood(planned, 'same', 'Same').kcal, 600);
-  assert.equal(sizedFood(planned, 'bigger', 'Bigger').protein, 60);
+  assert.equal(sizedFood(planned, 'bigger', 'Bigger').protein, 40, 'protein never past the planned meal');
   // Carbs or fat unknown stay unknown.
   assert.equal('fat' in sizedFood({ kcal: 300, protein: 10 }, 'same', 'x'), false);
   assert.equal(sizedFood({ kcal: 0, protein: 0 }, 'same', 'x'), null);

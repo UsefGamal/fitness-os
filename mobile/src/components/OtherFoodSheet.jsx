@@ -12,7 +12,10 @@ import Stepper from './Stepper.jsx';
 
 function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
   const close = useCloseSheet();
-  const [name, setName] = useState(entry?.name ?? '');
+  // A sized "about" entry (T-30) opens with its numbers but no name, so a
+  // typed save is a real entry and its label never lands in My foods.
+  const name0 = entry?.about ? '' : entry?.name ?? '';
+  const [name, setName] = useState(name0);
   // A snack added on top starts smaller than a whole meal (UX-13).
   const kcal0 = entry?.kcal ?? (adding ? 150 : 400);
   const protein0 = entry?.protein ?? (adding ? 10 : 20);
@@ -30,7 +33,7 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
   const [codeTouched, setCodeTouched] = useState(false);
   const fileRef = useRef(null);
   // T-09: typed and not saved, so a stray close asks first.
-  const dirty = name.trim() !== (entry?.name ?? '').trim() || kcal !== kcal0 || protein !== protein0 || barcode.trim() !== (entry?.barcode ?? '') || String(carbs) !== String(entry?.carbs ?? '') || String(fat) !== String(entry?.fat ?? '');
+  const dirty = name.trim() !== name0.trim() || kcal !== kcal0 || protein !== protein0 || barcode.trim() !== (entry?.barcode ?? '') || String(carbs) !== String(entry?.carbs ?? '') || String(fat) !== String(entry?.fat ?? '');
   useEffect(() => { onDirty?.(dirty); }, [dirty, onDirty]);
   useEffect(() => {
     let live = true;
@@ -71,11 +74,11 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
   return (
     <div className="stack">
       {sizes.length ? (
-        <div role="group" aria-label={t('other.sizeTitle')}>
-          <div className="field-label">{t('other.sizeTitle')}</div>
-          <div className="seg size-seg">
+        <div role="group" aria-labelledby="size-title">
+          <div className="field-label" id="size-title">{t('other.sizeTitle')}</div>
+          <div className="row" style={{ gap: 8 }}>
             {sizes.map((k) => (
-              <button key={k} type="button" className={entry?.about === k ? 'on' : ''} aria-pressed={entry?.about === k} onClick={() => log(sizedFood(planned, k, t(`other.size.${k}Name`)))}>{t(`other.size.${k}`)}</button>
+              <button key={k} type="button" className="btn secondary small grow" onClick={() => log(sizedFood(planned, k, t(`other.size.${k}Name`)))}>{t(`other.size.${k}`)}</button>
             ))}
           </div>
           <div className="muted small" style={{ marginTop: 6 }}>{t('other.sizeNote')}</div>
