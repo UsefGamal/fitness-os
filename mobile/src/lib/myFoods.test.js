@@ -108,6 +108,8 @@ test('a barcode is remembered with its food and finds it again', () => {
   assert.equal(cleanBarcode('96385075'), null);
   assert.equal(cleanBarcode('04252614'), '04252614');
   assert.equal(cleanBarcode('04252615'), null);
+  assert.equal(cleanBarcode('01234543'), '01234543'); // UPC-E ending in 4
+  assert.equal(cleanBarcode('01234542'), null);
   // A broken row in an imported file is skipped, not a crash.
   assert.equal(foodByBarcode({ my_foods: [null, 3, { name: 'Oats', kcal: 300, protein: 10, barcode: '96385074' }] }, '96385074').name, 'Oats');
   let d = rememberFood({}, { name: 'Greek yogurt', kcal: 120, protein: 15, barcode: '6221234567891' });
