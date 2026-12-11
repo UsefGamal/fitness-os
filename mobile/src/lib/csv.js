@@ -168,7 +168,9 @@ export function guessGroup(name) {
 export function previewImport(data, parsed) {
   // Same label toCsv writes (notes, else the type), so our own export
   // imported back is all duplicates (T-35).
-  const have = new Set(data.workouts.map((w) => `${w.log_date}|${String(w.notes || w.workout_type || '').toLowerCase()}`));
+  // The label as readWorkoutCsv reads it back: trimmed and cut to length.
+  const label = (w) => String(w.notes || w.workout_type || 'Imported workout').trim().slice(0, CSV_MAX_NAME) || 'Imported workout';
+  const have = new Set(data.workouts.map((w) => `${w.log_date}|${label(w).toLowerCase()}`));
   const known = new Set(data.exercises.map((e) => e.name.toLowerCase()));
   const fresh = parsed.workouts.filter((w) => !have.has(`${w.date}|${w.label.toLowerCase()}`));
   const newExercises = [...new Set(fresh.flatMap((w) => w.sets.map((s) => s.exercise)))].filter((n) => !known.has(n.toLowerCase()));

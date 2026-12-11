@@ -24,7 +24,7 @@ export const KDF_ROUNDS = 600000;
 export const MIN_PASSPHRASE = 10;
 
 export class BackupCryptoError extends Error {
-  /** @param {'not_encrypted'|'damaged'|'wrong_passphrase'|'no_key'} code */
+  /** @param {'not_encrypted'|'damaged'|'wrong_passphrase'|'no_key'|'newer'} code */
   constructor(code) {
     super(code);
     this.code = code;

@@ -107,7 +107,8 @@ test('pentest PT-05: a workout CSV has size, row and name limits', () => {
 test('T-35: our own export imported back adds nothing, notes or not', () => {
   const d = base();
   d.workouts.push({ id: 2, log_date: '2026-11-03', workout_type: 'strength', notes: null, sets: [{ id: 2, exercise_id: 1, set_number: 1, weight_kg: 62.5, reps: 6, rpe: 8 }] });
+  d.workouts.push({ id: 3, log_date: '2026-11-04', workout_type: 'gym', notes: `  ${'Long notes '.repeat(15)}  `, sets: [{ id: 3, exercise_id: 1, set_number: 1, weight_kg: 60, reps: 8, rpe: null }] });
   const p = previewImport(d, readWorkoutCsv(toCsv(d)));
   assert.equal(p.workouts.length, 0);
-  assert.equal(p.duplicates, 2);
+  assert.equal(p.duplicates, 3);
 });
