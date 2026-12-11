@@ -112,3 +112,15 @@ test('the real 600,000 rounds: derivation time, measured', async () => {
   // A slow CI box is fine; this only notices a 10x regression.
   assert.ok(ms < 10000, `${ms} ms`);
 });
+
+test('T-23: a backup sent with a passphrase opens with that passphrase alone, on any phone', async () => {
+  const { encryptWithPassphrase, decryptWithPassphrase, isEncrypted, kidOf } = await import('./backupCrypto.js');
+  const plain = JSON.stringify({ format: 'fitness-os', workouts: [{ id: 1 }], note: 'café ✓' });
+  const a = await encryptWithPassphrase(plain, 'correct horse battery', { rounds: 1000 });
+  const b = await encryptWithPassphrase(plain, 'correct horse battery', { rounds: 1000 });
+  assert.ok(isEncrypted(a));
+  assert.ok(!a.includes('workouts'), 'nothing readable');
+  assert.notEqual(kidOf(a), kidOf(b), 'a fresh key each time');
+  assert.equal(await decryptWithPassphrase(a, 'correct horse battery'), plain);
+  await assert.rejects(() => decryptWithPassphrase(a, 'correct horse batterY'));
+});

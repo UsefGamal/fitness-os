@@ -28,8 +28,10 @@ test('theme: every dark colour token has a light value', () => {
   assert.ok(block(':root[data-theme="light"] {').includes(`--bg: ${THEME_BG.light}`));
 });
 
-test('text size: 100% by default, 115 or 130 when picked, anything else ignored', () => {
-  assert.deepEqual(TEXT_SIZES, [100, 115, 130]);
+test('text size: 100% by default, 115, 130 or 160 when picked, anything else ignored', () => {
+  assert.deepEqual(TEXT_SIZES, [100, 115, 130, 160]);
+  assert.equal(textScale(160), 1.6);
+  assert.equal(textSize({ settings: { text_size: 160 } }), 160);
   assert.equal(textSize({}), 100);
   assert.equal(textSize({ settings: { text_size: 130 } }), 130);
   assert.equal(textSize({ settings: { text_size: 200 } }), 100);
@@ -76,7 +78,7 @@ test('Arabic type: the whole scale grows and letter spacing is off (LF-12)', () 
   assert.match(css, /:root:lang\(ar\) \* \{ letter-spacing: 0 !important;/);
 });
 
-test('text size starts from the phone font size, capped at 130, and a picked size wins', () => {
+test('text size starts from the phone font size, capped at 130 (160 only by hand), and a picked size wins', () => {
   assert.equal(sizeForSystem(1), 100);
   assert.equal(sizeForSystem(0.85), 100);
   assert.equal(sizeForSystem(1.15), 115);

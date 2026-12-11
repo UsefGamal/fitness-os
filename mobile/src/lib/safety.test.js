@@ -378,3 +378,52 @@ test('intervals: gentle sets take jumps away too, without saving the switch', ()
   const plain = { safety: { screen_version: 1, gates: {} } };
   assert.equal(intervalSafetyData(plain, TODAY), plain);
 });
+
+test('T-21 anything changed: after a 28+ day break that began after the answers, and every 6 months', async () => {
+  const { recheckDue, confirmScreening, setInjuryAreas, hideRecheck, RECHECK_DAYS } = await import('./safety.js');
+  const d = { safety: { screen_version: 3, screened_on: '2027-01-01', gates: {} } };
+  assert.equal(recheckDue(d, '2027-02-01', 10), null);
+  assert.equal(recheckDue(d, '2027-02-01', 27), null);
+  assert.equal(recheckDue(d, '2027-02-01', 28), 'break');
+  // Answered during the break (after the last workout): not asked again.
+  assert.equal(recheckDue(d, '2027-01-20', 40), null);
+  assert.equal(recheckDue(d, '2027-07-01', null), null);
+  assert.equal(recheckDue(d, '2027-07-02', null), 'age');
+  assert.equal(RECHECK_DAYS, 182);
+  // "Not today": back the next day.
+  assert.equal(recheckDue(hideRecheck(d, '2027-07-02'), '2027-07-02', null), null);
+  assert.equal(recheckDue(hideRecheck(d, '2027-07-02'), '2027-07-03', null), 'age');
+  // Never answered: the app asks the whole check anyway; future dates are ignored.
+  assert.equal(recheckDue({}, '2027-07-02', 100), null);
+  assert.equal(recheckDue(d, '2026-12-01', null), null);
+  // "Nothing changed" keeps every answer, dated today.
+  const kept = confirmScreening({ safety: { ...d.safety, gates: { protein_cap: true }, injury_areas: ['knee'] } }, '2027-07-02');
+  assert.deepEqual(kept.safety, { ...d.safety, screened_on: '2027-07-02', gates: { protein_cap: true }, injury_areas: ['knee'] });
+  assert.equal(recheckDue(kept, '2027-07-02', 200), null);
+  // T-22 Set a limit: injury areas only, in order, none clears them.
+  assert.deepEqual(setInjuryAreas(d, ['knee', 'shoulder', 'nose']).safety.injury_areas, ['shoulder', 'knee']);
+  assert.equal('injury_areas' in setInjuryAreas({ safety: { injury_areas: ['knee'] } }, []).safety, false);
+  assert.deepEqual(setInjuryAreas(d, ['knee']).safety.gates, {});
+});
+
+test('T-17 Ramadan health note: only for the answers that need a doctor, plus a skipped check', async () => {
+  const { ramadanHealthNote } = await import('./safety.js');
+  assert.equal(ramadanHealthNote({}), null);
+  assert.equal(ramadanHealthNote({ safety: { gates: { beginner_only: true } } }), null); // injury only
+  assert.equal(ramadanHealthNote({ safety: { gates: { needs_clearance: true, beginner_only: true } } }), 'doctor'); // heart
+  assert.equal(ramadanHealthNote({ safety: { skipped: true, gates: { no_deficit: true } } }), 'skipped');
+  // Calories hidden (the eating answer): no word about calories.
+  assert.equal(ramadanHealthNote({ safety: { hide_kcal: true, gates: { no_deficit: true } } }), 'doctor');
+  assert.equal(ramadanHealthNote({ safety: { gates: { protein_cap: true } } }), 'doctor'); // kidney
+  for (const g of ['pregnancy_safe', 'nursing_extra', 'steady_carbs', 'no_deficit', 'no_fasting_deficit']) {
+    assert.equal(ramadanHealthNote({ safety: { gates: { [g]: true } } }), g === 'pregnancy_safe' || g === 'nursing_extra' || g === 'steady_carbs' ? 'doctor' : 'doctor_no_deficit', g);
+  }
+  // From real answers: each of the five gives a note; heart or injury alone doesn't.
+  const { applyScreening, QUESTIONS } = await import('./safety.js');
+  const no = Object.fromEntries(QUESTIONS.map((q) => [q.key, false]));
+  for (const k of ['pregnant', 'breastfeeding', 'diabetes', 'kidney', 'eating', 'heart', 'bp_meds']) {
+    assert.ok(ramadanHealthNote(applyScreening({}, { ...no, [k]: true }, '2027-01-01', 'female')), k);
+  }
+  for (const k of ['injury']) assert.equal(ramadanHealthNote(applyScreening({}, { ...no, [k]: true }, '2027-01-01', 'female')), null, k);
+  assert.equal(ramadanHealthNote(applyScreening({}, { ...no, diabetes: true }, '2027-01-01')), 'doctor_no_deficit');
+});

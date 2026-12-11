@@ -406,11 +406,11 @@ async function encryptedBackup(browser) {
   await box.getByRole('button', { name: /Restore from this folder/ }).click();
   const unlock = page.getByRole('dialog');
   await unlock.getByText(/Open encrypted backup/).waitFor({ timeout: 10000 });
-  await unlock.getByLabel(/Recovery passphrase/).fill('blue kettle seven hill');
+  await unlock.getByLabel('Passphrase', { exact: true }).fill('blue kettle seven hill');
   await unlock.getByRole('button', { name: /^Open$/ }).click();
   await unlock.getByText(/does not open this backup/).waitFor({ timeout: 30000 });
   check('encrypted: a wrong passphrase is refused in plain words', true);
-  await unlock.getByLabel(/Recovery passphrase/).fill(PASS);
+  await unlock.getByLabel('Passphrase', { exact: true }).fill(PASS);
   await unlock.getByRole('button', { name: /^Open$/ }).click();
   await page.getByText(/Replace what's on this phone/).waitFor({ timeout: 30000 });
   check('encrypted: on a new phone the passphrase opens it to the usual preview', !errors.length, errors.join(' | '));

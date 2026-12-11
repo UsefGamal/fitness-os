@@ -42,10 +42,10 @@ export function setTheme(data, choice) {
   return THEMES.includes(choice) ? { ...data, settings: { ...data.settings, theme: choice } } : data;
 }
 
-// Text size (UIUX-2): 100, 115 or 130 percent, in Settings > Look. Every
+// Text size (UIUX-2): 100, 115, 130 or 160 percent (T-42), in Settings > Look. Every
 // font size up to 34 px is `calc(Npx * var(--ts))`; the big timer digits
 // stay as they are, they are display sizes already.
-export const TEXT_SIZES = [100, 115, 130];
+export const TEXT_SIZES = [100, 115, 130, 160];
 
 // The WebView ignores Android's own font size (AppActivity sets its text
 // zoom to 100), so the two never multiply (design laws #12: system 130% x
@@ -54,6 +54,8 @@ export const TEXT_SIZES = [100, 115, 130];
 export function sizeForSystem(fontScale) {
   const f = Number(fontScale);
   if (!Number.isFinite(f) || f < 1.08) return 100;
+  // 160 is only ever picked by hand (T-42): a phone's own large font
+  // starts at 130, so nobody's screen jumps to the biggest size by itself.
   return f < 1.22 ? 115 : 130;
 }
 
@@ -62,7 +64,7 @@ export function textSize(data, fontScale = 1) {
   return TEXT_SIZES.includes(v) ? v : sizeForSystem(fontScale);
 }
 
-/** The --ts value for a size: 1, 1.15 or 1.3. */
+/** The --ts value for a size: 1, 1.15, 1.3 or 1.6. */
 export function textScale(size) {
   return (TEXT_SIZES.includes(size) ? size : 100) / 100;
 }

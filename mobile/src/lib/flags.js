@@ -13,6 +13,10 @@ export const FLAGS = {
   // BAK-1: off in release builds until it has passed on a Samsung, a
   // Xiaomi and an Infinix (the committee's ship rule).
   auto_backup: { release: false, note: 'Automatic backup to a folder the person picks' },
+  // T-23: Send backup asks for a passphrase and encrypts by default (D-09).
+  // Off in release builds until a sent backup has been restored on a fresh
+  // install on the A55 and one other phone (T-14); then set release: true.
+  send_passphrase: { release: false, note: 'Send backup encrypts with a passphrase by default' },
 };
 
 /** Whether `name` is on for a build. `release` is true for signed release
