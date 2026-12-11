@@ -14,8 +14,9 @@ export function questsOn(data) {
 
 /** Quests that no longer show or pay (design laws plan #3, #14): the 5 kg
  * milestone rewarded weight loss alone (PRODUCT.md), and extra cardio paid
- * points for more exercise in a deficit. Old ticks keep their points. */
-export const RETIRED_QUESTS = ['first_5kg', 'extra_cardio'];
+ * points for more exercise in a deficit; "3+ sessions this week" (T-45)
+ * doubled what the plan already counts. Old ticks keep their points. */
+export const RETIRED_QUESTS = ['first_5kg', 'extra_cardio', 'three_sessions_week'];
 
 /** The quests this person sees, with their own numbers: the water habit
  * names their water goal. A retired milestone that was already earned
@@ -102,7 +103,7 @@ export function syncQuests(data, today, quests) {
   const tasks = byKey(quests);
   const done = doneKeys(data, today, quests);
   const met = [...Object.entries(weeklyConditions(data, today)), ...Object.entries(onceConditions(data, today))]
-    .filter(([key, ok]) => ok && tasks[key] && !done.has(key))
+    .filter(([key, ok]) => ok && tasks[key] && !done.has(key) && !RETIRED_QUESTS.includes(key))
     .map(([key]) => key);
   if (!met.length) return data;
   let id = nextId(data.bonus_logs);

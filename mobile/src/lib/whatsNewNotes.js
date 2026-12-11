@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.145',
+    items: [
+      { icon: 'star', text: "With Quests off, ranks and score lines are hidden too, not just badges and the streak." },
+      { icon: 'trophy', text: "Bests on Stats show newest first. The top points badge is now Built to Last." },
+      { icon: 'info', text: "Retired: the 3-sessions-a-week quest and the Belt notch badge. Anything you already earned stays." },
+    ],
+  },
+  {
     version: '1.1.144',
     items: [
       { icon: 'timer', text: "Short on time? Tick About 30 minutes before you start: the first 2 or 3 exercises as planned, your plan unchanged." },

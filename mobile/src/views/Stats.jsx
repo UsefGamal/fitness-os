@@ -362,7 +362,8 @@ function Strength({ data, today }) {
   const series = id ? e1rmSeries(data, id) : [];
   const bests = [...D.personalBests(data).values()]
     .map((b) => ({ ...b, name: data.exercises.find((e) => e.id === b.exercise_id)?.name || 'Exercise' }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    // Newest first (T-45): what just moved is on top.
+    .sort((a, b) => (a.log_date === b.log_date ? a.name.localeCompare(b.name) : a.log_date < b.log_date ? 1 : -1));
   if (!tracked.length) {
     return (
       <EmptyState art="strength" title={t('stats.strEmptyTitle')} note={t('stats.strEmptyNote')}>

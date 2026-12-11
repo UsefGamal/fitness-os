@@ -23,10 +23,11 @@ test('weekly and once quests cannot be ticked by hand', () => {
   assert.equal(toggleDaily(d, '2026-11-04', 'first_5kg', Q), d);
 });
 
-test('three sessions in a Sunday-start week earns the weekly quest once', () => {
+test('a weekly quest counts for its Sunday-start week only', () => {
+  // An award from before T-45 retired the quest: done that week, not the next.
   const d = base();
   d.workouts = ['2026-11-01', '2026-11-02', '2026-11-03'].map((log_date, i) => ({ id: i + 1, log_date, sets: [], is_deload: false }));
-  const once = syncQuests(d, '2026-11-04', Q);
+  const once = { ...d, bonus_logs: [...d.bonus_logs, { id: 501, log_date: '2026-11-03', task_key: 'three_sessions_week', points: 25 }] };
   assert.ok(doneKeys(once, '2026-11-04', Q).has('three_sessions_week'));
   assert.equal(syncQuests(once, '2026-11-04', Q), once);
   // The next week starts fresh.
@@ -95,7 +96,7 @@ test('the water habit names the person\'s own goal', () => {
   assert.equal(label(base()), 'Hit your water goal (3 L)');
   assert.equal(label({ ...base(), settings: { ...base().settings, water_goal_ml: 2500 } }), 'Hit your water goal (2.5 L)');
   // Nothing else on the list changes.
-  assert.equal(questList(base(), Q, '2026-11-04').length, Q.bonus_tasks.length - 2);
+  assert.equal(questList(base(), Q, '2026-11-04').length, Q.bonus_tasks.length - 3);
 });
 
 test('quests are on until switched off; off earns nothing and keeps the points', () => {
@@ -107,4 +108,22 @@ test('quests are on until switched off; off earns nothing and keeps the points',
   assert.equal(totalPoints(off), 10);
   // The switch is not written into new data, so old backups read the same.
   assert.equal('quests' in base().settings.modules, false);
+});
+
+test('T-45: 3+ sessions a week is retired: never awarded again, old awards keep their points', () => {
+  const d = base();
+  const three = { ...d, workouts: ['2026-11-01', '2026-11-02', '2026-11-03'].map((log_date, i) => ({ id: 900 + i, log_date, workout_type: 'gym', finished_at: 1, sets: [] })) };
+  const synced = syncQuests(three, '2026-11-04', Q);
+  assert.equal(synced.bonus_logs.some((b) => b.task_key === 'three_sessions_week'), false);
+  assert.ok(!questList(d, Q, '2026-11-04').some((t) => t.key === 'three_sessions_week'));
+  const old = { ...d, bonus_logs: [...d.bonus_logs, { id: 77, log_date: '2026-10-20', task_key: 'three_sessions_week', points: 25 }] };
+  const before = JSON.stringify(old.bonus_logs);
+  assert.equal(totalPoints(old), totalPoints(d) + 25);
+  assert.equal(JSON.stringify(syncQuests(old, '2026-11-04', Q).bonus_logs.filter((b) => b.id === 77)), JSON.stringify(old.bonus_logs.filter((b) => b.id === 77)));
+  assert.equal(JSON.stringify(old.bonus_logs), before);
+});
+
+test('T-45: the top milestone is Built to Last', () => {
+  assert.equal(Q.milestones.at(-1)[1], 'Built to Last');
+  assert.ok(!JSON.stringify(Q.milestones).includes('Transformation'));
 });

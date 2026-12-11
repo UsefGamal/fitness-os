@@ -3,7 +3,9 @@ MILESTONES = [
     (250, "Consistency Builder", "silver"),
     (500, "Habit Master", "gold"),
     (1000, "Iron Will", "emerald"),
-    (2000, "Transformation Elite", "diamond"),
+    # Was "Transformation Elite" (T-45): no body-change promise. Names are
+    # worked out from points each time, never stored, so nothing to migrate.
+    (2000, "Built to Last", "diamond"),
 ]
 
 

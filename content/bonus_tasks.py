@@ -22,6 +22,8 @@ BONUS_TASKS = [
     {"key": "day_review", "label": "Evening review: one win, one slip, one plan", "points": 5, "icon": "book", "frequency": "daily"},
     {"key": "small_discomfort", "label": "One small discomfort (stairs, walk, phone away)", "points": 5, "icon": "bolt", "frequency": "daily"},
     {"key": "meal_prep_week", "label": "Meal-prep the whole week ahead", "points": 20, "icon": "lunchbox", "frequency": "weekly"},
+    # Retired (T-45): the plan already counts sessions; old ticks keep their
+    # label and points.
     {"key": "three_sessions_week", "label": "3+ training sessions this week", "points": 25, "icon": "dumbbell", "frequency": "weekly"},
     {"key": "no_missed_week", "label": "Ticked a habit 6 days this week", "points": 15, "icon": "calendar", "frequency": "weekly"},
     # Retired: rewarded weight loss alone (PRODUCT.md). Old awards are kept.

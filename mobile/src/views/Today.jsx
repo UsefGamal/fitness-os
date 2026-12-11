@@ -144,7 +144,9 @@ export default function Today() {
   // The honest comeback (Arise PR 7): how long, and where a score stands.
   // Held or eased, never "you lost".
   const isBack = card === 'back';
-  const away = useMemo(() => (isBack ? awayScore(data, today, content.training) : null), [isBack, data, today]);
+  // Quests off (T-45): just the days away, no score line.
+  const scoresShown = questsOn(data);
+  const away = useMemo(() => (isBack ? (scoresShown ? awayScore(data, today, content.training) : { days: back?.days ?? 0, key: null }) : null), [isBack, scoresShown, data, today, back?.days]);
   const awayText = !away ? null
     : !away.key ? t('back.away', { n: away.days })
       : away.now >= away.then ? t('back.held', { n: away.days, name: t(`scores.${away.key}`), score: away.now })

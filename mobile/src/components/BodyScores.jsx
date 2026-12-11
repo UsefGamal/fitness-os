@@ -7,6 +7,7 @@ import { bodyScores, SCORE_KEYS } from '../lib/bodyScores.js';
 import { entryFor } from '../lib/catalogue.js';
 import { dayMonth, formatNumber } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
+import { questsOn } from '../lib/quests.js';
 import { BAND_MIN, bandsFor, capOf, nextStep, RANK_KEYS, rankSeries, storedRank, syncRanks } from '../lib/ranks.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { content, useData } from '../store/useData.js';
@@ -95,7 +96,7 @@ function RankPart({ k, s, rank }) {
   );
 }
 
-function ScoreSheet({ k, s, rank, onClose }) {
+function ScoreSheet({ k, s, rank, showRanks = true, onClose }) {
   const b = s.value != null ? s.basis || {} : {};
   let rows = [];
   if (b.kind === 'lifts') rows = b.parts.map((p) => ({ key: p.key, label: t('scores.part.lift', { lift: t(`scores.liftName.${p.key}`), ratio: p.ratio }), meta: t('scores.part.liftMeta'), pts: t('scores.now', { n: p.value }) }));
@@ -109,7 +110,7 @@ function ScoreSheet({ k, s, rank, onClose }) {
         <span className={s.value == null ? 'muted' : 'score-num'}>{s.value == null ? t('scores.notEnough') : <bdi>{t('scores.now', { n: s.value })}</bdi>}</span>
       </div>
       {s.value == null ? <p className="muted small">{t('scores.notEnoughSheet', { do: t(`scores.do.${s.missing}`) })}</p> : null}
-      <RankPart k={k} s={s} rank={rank} />
+      {showRanks ? <RankPart k={k} s={s} rank={rank} /> : null}
       {rows.length ? (
         <div className="list score-parts">
           {rows.map((r) => (
@@ -150,7 +151,9 @@ export default function BodyScores({ data, today }) {
     const cur = useData.getState().data;
     if (syncRanks(cur, today, content.training, series).ups.length) update((d) => syncRanks(d, today, content.training, series).data);
   }, [series, today, activeWorkoutId, update]);
-  const ranks = Object.fromEntries(RANK_KEYS.map((k) => [k, storedRank(data, k, content.training)]));
+  // Quests off (T-45) hides ranks too; earned letters stay stored.
+  const showRanks = questsOn(data);
+  const ranks = showRanks ? Object.fromEntries(RANK_KEYS.map((k) => [k, storedRank(data, k, content.training)])) : {};
   return (
     <>
       <div className="section-head score-head">
@@ -179,7 +182,7 @@ export default function BodyScores({ data, today }) {
           );
         })}
       </div>
-      {open ? <ScoreSheet k={open} s={scores[open]} rank={ranks[open] || null} onClose={() => setOpen(null)} /> : null}
+      {open ? <ScoreSheet k={open} s={scores[open]} rank={ranks[open] || null} showRanks={showRanks} onClose={() => setOpen(null)} /> : null}
     </>
   );
 }
