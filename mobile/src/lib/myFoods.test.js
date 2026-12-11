@@ -141,3 +141,11 @@ test('T-33: saving a food under a saved name with other numbers is flagged', asy
   assert.equal(replacesFood(d, { name: 'Rice', kcal: 300, protein: 10 }), null);
   assert.equal(replacesFood(d, { name: '', kcal: 300, protein: 10 }), null);
 });
+
+test('a kcal guess made with Hide calories on is marked and never replaces real numbers', () => {
+  assert.equal(cleanFood({ name: 'Rice', kcal: 400, protein: 10, kcal_guess: true }).kcal_guess, true);
+  assert.equal('kcal_guess' in cleanFood({ name: 'Rice', kcal: 400, protein: 10, kcal_guess: 'yes' }), false);
+  const real = rememberFood({}, { name: 'Rice', kcal: 350, protein: 8 });
+  assert.equal(rememberFood(real, { name: 'rice', kcal: 400, protein: 10, kcal_guess: true }), real);
+  assert.equal(myFoods(rememberFood(real, { name: 'Rice', kcal: 360, protein: 8 }))[0].kcal, 360);
+});

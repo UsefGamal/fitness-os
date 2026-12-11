@@ -41,7 +41,9 @@ export function cleanFood(input) {
   if (protein * 4 + (extra.carbs || 0) * 4 + (extra.fat || 0) * 9 > kcal + 50) return null;
   const name = String(input?.name ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_FOOD_NAME);
   const barcode = cleanBarcode(input?.barcode);
-  return { name, kcal, protein, ...extra, ...(barcode ? { barcode } : {}) };
+  // Saved while Hide calories was on: the kcal is a guess, not what was eaten.
+  const guess = input?.kcal_guess === true ? { kcal_guess: true } : {};
+  return { name, kcal, protein, ...extra, ...(barcode ? { barcode } : {}), ...guess };
 }
 
 const gtinOk = (d) => {
@@ -92,6 +94,8 @@ export function rememberFood(data, food) {
   if (!clean || !clean.name) return data;
   const same = (f) => f.name.toLowerCase() === clean.name.toLowerCase();
   const old = myFoods(data).find(same);
+  // A guess made while Hide calories was on never replaces real numbers.
+  if (clean.kcal_guess && old && !old.kcal_guess) return data;
   // A barcode stays with its food, and with one food only.
   const kept = !clean.barcode && old?.barcode ? { ...clean, barcode: old.barcode } : clean;
   const rest = myFoods(data).filter((f) => !same(f)).map((f) => (kept.barcode && f.barcode === kept.barcode ? (({ barcode: _b, ...k }) => k)(f) : f));

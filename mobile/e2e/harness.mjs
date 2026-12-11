@@ -393,6 +393,8 @@ export const STATES = [
   { name: 'stats: body', route: '/stats?tab=body' },
   { name: 'stats: badges', route: '/stats?tab=badges' },
   { name: 'stats: pause a week sheet', route: '/stats', act: (p) => p.getByRole('button', { name: 'Pause a week' }).click() },
+  // T-24: this week paused: Home says so and doesn't nag about the session.
+  { name: 'home: paused week', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, streak_pauses: ['2026-11-04'] } }), check: (p) => p.getByText(en['pause.home']).waitFor() },
   // STR-1: the stretch card on a finished session, and its follow-along.
   { name: 'history: stretch what you trained', route: '/history/9001', data: doneBefore, check: (p) => p.getByText(en['cooldown.title']).first().waitFor() },
   { name: 'history: do this again', route: '/history/4', data: (d) => ({ ...d, workouts: d.workouts.map((w) => (w.id === 4 ? { ...w, session_key: 'full_a', notes: 'Full body A', tweaks: { order: [], extra: {}, swaps: { 0: 'Leg Press' }, pairs: {} } } : w)) }), check: (p) => p.getByRole('button', { name: en['again.open'] }).waitFor() },
@@ -754,7 +756,7 @@ export const STATES = [
   ]),
   { name: 'check-in card on Plan', route: '/plan', data: eightWeeks, check: (p) => p.getByText(en['checkin.cardTitle']).first().waitFor() },
   // T-01: beginner-only on, Best fit marks a starter routine only.
-  { name: 'routines: beginner only', route: '/plan/routines', data: (d) => ({ ...d, setup: { ...(d.setup || {}), days: 4, experience: 'some' }, safety: { ...(d.safety || {}), gates: { ...(d.safety?.gates || {}), beginner_only: true } } }), check: (p) => p.getByText(en['split.best']).first().waitFor() },
+  { name: 'routines: beginner only', route: '/plan/routines', data: (d) => ({ ...d, setup: { ...(d.setup || {}), days: 4, experience: 'some' }, safety: { ...(d.safety || {}), gates: { ...(d.safety?.gates || {}), beginner_only: true } } }), check: (p) => p.getByText(en['split.why.safety']).first().waitFor() },
   { name: 'plan check-in', route: '/plan/checkin', data: eightWeeks, check: (p) => p.getByRole('heading', { name: en['checkin.title'] }).waitFor() },
   { name: 'monday week on Plan', route: '/plan', data: (d) => ({ ...d, profile: { ...d.profile, week_start: 'mon' } }) },
   { name: 'time varies on Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, times: { ...d.settings?.times, session_varies: true } } }) },
