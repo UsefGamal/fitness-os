@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.133',
+    items: [
+      { icon: 'meals', text: "Swapping a meal shows how much more or less it has than the one now." },
+      { icon: 'cart', text: "The shopping list buys whole eggs, slices and pieces." },
+      { icon: 'info', text: "Meals says when carbs and fat read low because a food had none given." },
+      { icon: 'check', text: "Saving a food under a name you already saved tells you it updates it, and short barcodes are checked too." },
+    ],
+  },
+  {
     version: '1.1.128',
     items: [
       { icon: 'dumbbell', text: "In your first two weeks, workouts explain what RIR means where you first see it." },
