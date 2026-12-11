@@ -397,6 +397,10 @@ export const STATES = [
   { name: 'home: paused week', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, streak_pauses: ['2026-11-04'] } }), check: (p) => p.getByText(en['pause.home']).waitFor() },
   // STR-1: the stretch card on a finished session, and its follow-along.
   { name: 'history: stretch what you trained', route: '/history/9001', data: doneBefore, check: (p) => p.getByText(en['cooldown.title']).first().waitFor() },
+  // T-44: a session the app closed for you says so.
+  { name: 'history: closed by the app', route: '/history/4', data: (d) => ({ ...d, workouts: d.workouts.map((w) => (w.id === 4 ? { ...w, auto_closed: true } : w)) }), check: (p) => p.getByText(en['history.autoClosed']).waitFor() },
+  // T-38: a recovery week: Plan shows the fewer sets Workout will.
+  { name: 'plan: recovery week', route: '/plan', data: (d) => ({ ...d, program: { ...d.program, blocks: d.program.blocks.map((b, i) => (i === 0 ? { ...b, deload_weeks: ['2026-11-01'] } : b)) } }) },
   { name: 'history: do this again', route: '/history/4', data: (d) => ({ ...d, workouts: d.workouts.map((w) => (w.id === 4 ? { ...w, session_key: 'full_a', notes: 'Full body A', tweaks: { order: [], extra: {}, swaps: { 0: 'Leg Press' }, pairs: {} } } : w)) }), check: (p) => p.getByRole('button', { name: en['again.open'] }).waitFor() },
   { name: 'follow: stretch cool-down', route: '/follow?src=stretch:9001', data: doneBefore, check: (p) => p.getByText(en['cooldown.title']).first().waitFor() },
   // RT-2: a timed run-walk day and a sport plan's week.
