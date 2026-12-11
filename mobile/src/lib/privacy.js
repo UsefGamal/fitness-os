@@ -13,7 +13,7 @@ export function helpAnswerKey(k, { autoBackup = false } = {}) {
 
 /** Every place a copy of your data can be, in order: privacy.<key>.title
  * and privacy.<key>.line. */
-export const PRIVACY_KEYS = ['phone', 'photos', 'backup', 'exports', 'google', 'share', 'health', 'widget', 'reminders', 'report', 'internet'];
+export const PRIVACY_KEYS = ['phone', 'photos', 'backup', 'exports', 'google', 'health', 'widget', 'reminders', 'report', 'internet'];
 
 /** The rows this build shows (T-07): Automatic backup only where the
  * feature is in the build (flags.js auto_backup is off in release). */
@@ -32,7 +32,6 @@ export function privacyState(data) {
     backup: { state: s.auto_backup?.on === true ? 'on' : 'off' },
     exports: { state: null },
     google: { state: null },
-    share: { state: null },
     health: { state: s.health?.enabled === true ? 'on' : 'off' },
     widget: { state: null },
     reminders: { state: s.notifications === true ? 'on' : 'off' },

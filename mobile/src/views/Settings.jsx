@@ -28,7 +28,7 @@ import { widgetPrivate } from '../lib/widget.js';
 import { isEncrypted } from '../lib/backupCrypto.js';
 import { unlockBackup } from '../store/autoBackup.js';
 import { UnlockSheet } from '../components/PassphraseSheets.jsx';
-import { ImportError, keepSafety, loosenedGates, MAX_FILE_BYTES, parseDataFile, summarize, toShareCopy } from '../lib/dataFile.js';
+import { ImportError, keepSafety, loosenedGates, MAX_FILE_BYTES, parseDataFile, summarize } from '../lib/dataFile.js';
 import { saveExport } from '../store/mirror.js';
 import { exportBackup, sendBackup } from '../store/sendBackup.js';
 import { exportOffer, offPhoneDays } from '../lib/sendBackup.js';
@@ -51,7 +51,7 @@ import { activePlan } from '../lib/plan.js';
 import { notesUpTo } from '../lib/whatsNew.js';
 import { WHATS_NEW } from '../lib/whatsNewNotes.js';
 import WhatsNewSheet from '../components/WhatsNewSheet.jsx';
-import { shareText, shareTextFile } from '../store/share.js';
+import { shareText } from '../store/share.js';
 import ReportSheet from '../components/ReportSheet.jsx';
 import { useFontScale } from '../store/fontScale.js';
 
@@ -302,15 +302,6 @@ export default function Settings() {
     return r === 'shared' ? t('send.done') : r === 'downloaded' ? t('send.offerDownloaded') : r === 'failed' ? t('send.failed') : '';
   };
 
-  // P14-14: a copy to show someone, without health data; never restorable.
-  const shareCopy = async () => {
-    try {
-      await shareTextFile(t('share.title'), `fitness-os-copy-${todayISO()}.json`, toShareCopy(data));
-    } catch {
-      setMsg(t('share.failed'));
-    }
-  };
-
   const toggleReminders = async () => {
     const on = !data.settings.notifications;
     if (on && !(await enableReminders())) {
@@ -364,7 +355,6 @@ export default function Settings() {
       <div className="list">
         <button type="button" className="list-row" onClick={() => setCsvOut(true)}><Icon name="download" /><div className="grow"><div>{t('set.exportCsv')}</div><div className="meta">{t('set.exportCsvNote')}</div><div className="meta">{t('send.plain')}</div></div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={() => csvRef.current?.click()}><Icon name="upload" /><div className="grow"><div>{t('set.importStrong')}</div><div className="meta">{t('set.importStrongNote')}</div></div><Icon name="chev" className="icon chev" /></button>
-        <button type="button" className="list-row" onClick={shareCopy}><Icon name="upload" /><div className="grow"><div>{t('share.title')}</div><div className="meta">{t('share.note')}</div></div><Icon name="chev" className="icon chev" /></button>
       </div>
       <input ref={fileRef} type="file" accept="application/json,.json,.enc,application/octet-stream" hidden onChange={pick} />
       <input ref={csvRef} type="file" accept="text/csv,.csv,text/plain" hidden onChange={pickCsv} />
