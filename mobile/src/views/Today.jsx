@@ -42,7 +42,7 @@ import { content, useData } from '../store/useData.js';
 import { hasScreenLock, widgetStatus } from '../store/native.js';
 import { SESSIONS, SessionSheet } from './Session.jsx';
 import { useToday } from '../store/today.js';
-import { confirmScreening, kcalHidden, markClearanceSeen, recheckDue, safeDay } from '../lib/safety.js';
+import { confirmScreening, hideRecheck, kcalHidden, markClearanceSeen, recheckDue, safeDay } from '../lib/safety.js';
 import Screening from './Screening.jsx';
 import { homeCard } from '../lib/homeCard.js';
 import { photosLater } from '../lib/photos.js';
@@ -233,7 +233,8 @@ export default function Today() {
     </>
   );
 
-  if (rechecking) return <Screening onDone={() => { setRechecking(false); announce(t('recheck.saved')); }} onCancel={() => setRechecking(false)} />;
+  const endRecheck = () => { setRechecking(false); window.scrollTo?.(0, 0); };
+  if (rechecking) return <Screening onDone={() => { endRecheck(); announce(t('recheck.saved')); }} onCancel={endRecheck} />;
 
   return (
     <div className="page home">
@@ -308,9 +309,10 @@ export default function Today() {
       ) : null}
       {(card === 'back' && recheck) || card === 'recheck' ? (
         <div className="still-row" role="group" aria-label={t('recheck.title')}>
-          <span className="grow small"><strong>{t('recheck.title')}</strong> <span className="muted">{t(recheck === 'break' ? 'recheck.break' : 'recheck.age')}</span></span>
+          <span className="grow small"><strong>{t('recheck.title')}</strong> <span className="muted">{t(recheck === 'break' ? (data.profile?.gender === 'male' ? 'recheck.breakMale' : 'recheck.break') : 'recheck.age')}</span></span>
           <button type="button" className="btn small" style={{ width: 'auto' }} onClick={() => setRechecking(true)}>{t('recheck.check')}</button>
           <button type="button" className="btn ghost small" style={{ width: 'auto' }} onClick={() => { update((d) => confirmScreening(d, today)); announce(t('recheck.kept')); }}>{t('recheck.same')}</button>
+          <button type="button" className="icon-btn" aria-label={t('recheck.later')} onClick={() => update((d) => hideRecheck(d, today))}><Icon name="x" /></button>
         </div>
       ) : null}
       {!still && !missed && chalOpen ? <ChallengeLine data={data} ch={chal} st={chalState} today={today} training={T} quests={content.quests} update={update} /> : null}

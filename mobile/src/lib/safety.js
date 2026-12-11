@@ -268,7 +268,7 @@ export const RECHECK_BREAK_DAYS = 28;
 export const RECHECK_DAYS = 182;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 export function recheckDue(data, today, away = null) {
-  if (needsScreening(data)) return null;
+  if (needsScreening(data) || data?.settings?.recheck_seen === today) return null;
   const on = data?.safety?.screened_on;
   if (!ISO_DAY.test(on || '') || !today) return null;
   const since = daysBetween(on, today);
@@ -286,6 +286,11 @@ export function setInjuryAreas(data, areas) {
   const list = injuryAreas(areas);
   if (list.length) next.injury_areas = list; else delete next.injury_areas;
   return { ...data, safety: next };
+}
+
+/** "Not today" on the re-check line: back tomorrow. */
+export function hideRecheck(data, today) {
+  return { ...data, settings: { ...(data.settings || {}), recheck_seen: today } };
 }
 
 /** "Nothing changed": the same answers, dated today. */

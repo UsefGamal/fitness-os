@@ -380,7 +380,7 @@ test('intervals: gentle sets take jumps away too, without saving the switch', ()
 });
 
 test('T-21 anything changed: after a 28+ day break that began after the answers, and every 6 months', async () => {
-  const { recheckDue, confirmScreening, setInjuryAreas, RECHECK_DAYS } = await import('./safety.js');
+  const { recheckDue, confirmScreening, setInjuryAreas, hideRecheck, RECHECK_DAYS } = await import('./safety.js');
   const d = { safety: { screen_version: 3, screened_on: '2027-01-01', gates: {} } };
   assert.equal(recheckDue(d, '2027-02-01', 10), null);
   assert.equal(recheckDue(d, '2027-02-01', 27), null);
@@ -390,6 +390,9 @@ test('T-21 anything changed: after a 28+ day break that began after the answers,
   assert.equal(recheckDue(d, '2027-07-01', null), null);
   assert.equal(recheckDue(d, '2027-07-02', null), 'age');
   assert.equal(RECHECK_DAYS, 182);
+  // "Not today": back the next day.
+  assert.equal(recheckDue(hideRecheck(d, '2027-07-02'), '2027-07-02', null), null);
+  assert.equal(recheckDue(hideRecheck(d, '2027-07-02'), '2027-07-03', null), 'age');
   // Never answered: the app asks the whole check anyway; future dates are ignored.
   assert.equal(recheckDue({}, '2027-07-02', 100), null);
   assert.equal(recheckDue(d, '2026-12-01', null), null);
