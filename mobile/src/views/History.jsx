@@ -2,6 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
+import { InjuryAreas } from '../components/SafetyQuestions.jsx';
+import Sheet from '../components/Sheet.jsx';
+import { flipArea } from '../lib/injuryMap.js';
+import { painTwice } from '../lib/painNote.js';
+import { setInjuryAreas } from '../lib/safety.js';
 import Icon from '../components/Icon.jsx';
 import LeapMark from '../components/LeapMark.jsx';
 import MoreMenu from '../components/MoreMenu.jsx';
@@ -62,6 +67,8 @@ export default function History() {
   const [editing, setEditing] = useState(null);
   const [editDate, setEditDate] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  // "Set a limit" from a pain note (T-22): the injury areas, as in the safety check.
+  const [limits, setLimits] = useState(/** @type {string[] | null} */ (null));
   const w = data.workouts.find((x) => x.id === Number(id));
   if (!w) return <div className="page"><div className="card empty">That workout isn't here anymore.</div></div>;
   // Do this again (UX-14): start today from this session; today's planned one waits.
@@ -181,7 +188,23 @@ export default function History() {
         </div>
       ) : null}
       {!sum && cmp?.last ? <section className="card"><Compare cmp={cmp} data={data} w={w} /></section> : null}
-      {w.pain_note ? <div className="card small"><span className="chip warn">{t('history.painNote')}</span> {w.pain_note}</div> : null}
+      {w.pain_note ? (
+        <div className="card small stack" role="note">
+          <div><span className="chip warn">{t('history.painNote')}</span> {w.pain_note}</div>
+          {painTwice(data, w.id) ? <div><strong>{t('pain.twice')}</strong></div> : null}
+          <div className="muted">{t('pain.next')}</div>
+          <button type="button" className="btn secondary small" onClick={() => setLimits(data.safety?.injury_areas || [])}><Icon name="person" /> {t('pain.setLimit')}</button>
+        </div>
+      ) : null}
+      {limits ? (
+        <Sheet title={t('pain.limitTitle')} onClose={() => setLimits(null)}>
+          <div className="stack">
+            <p className="muted small" style={{ margin: 0 }}>{t('pain.limitNote')}</p>
+            <InjuryAreas picked={limits} onFlip={(area) => setLimits(flipArea(limits, area))} />
+            <button type="button" className="btn" onClick={() => { update((d) => setInjuryAreas(d, limits)); setLimits(null); }}><Icon name="check" /> {t('pain.limitSave')}</button>
+          </div>
+        </Sheet>
+      ) : null}
       {groups.map((g) => (
         <section key={g.exercise_id} className="card">
           <strong>{g.name}</strong>

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 
 import ExercisePhotos from '../components/ExercisePhotos.jsx';
 import Sheet from '../components/Sheet.jsx';
+import { painBefore } from '../lib/painNote.js';
 import SetPicker, { PICK_MAX_KG, PICK_MAX_REPS, PICK_MAX_SECS } from '../components/SetPicker.jsx';
 import SwipeRow from '../components/SwipeRow.jsx';
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
@@ -551,11 +552,20 @@ export default function Workout() {
 
   if (!active) {
     const prev = D.workoutOn(data, today);
+    // T-22: last time's pain note for this session, shown before it starts.
+    const painLast = painBefore(data, day.key);
     return (
       <div className="page">
         <h1 className="page-title">{day.label}</h1>
         <p className="page-sub">{day.focus}{day.cardio_after ? `, then ${day.cardio_after.minutes} min cycling` : ''}</p>
         {recovery ? <div className="card small" role="note"><span className="chip warn">{t('recovery.chip')}</span> {t('recovery.banner')}</div> : null}
+        {painLast ? (
+          <div className="card small stack" role="note">
+            <div><span className="chip warn">{t('pain.lastTime')}</span> {painLast.note}</div>
+            <div className="muted">{t('pain.before')}</div>
+            {painLast.twice ? <div><strong>{t('pain.twice')}</strong></div> : null}
+          </div>
+        ) : null}
         <SafetyChanges changes={day.safety_changes} />
         {againFrom && Object.keys(carried).length ? (
           <div className="card small" role="note">

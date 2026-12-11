@@ -258,6 +258,42 @@ export function gateOn(data, gate, today) {
   return (gate === 'no_deficit' || gate === 'beginner_only') && isMinorNow(data, today);
 }
 
+/** "Anything changed?" (T-21): safety answers don't last for ever. Ask
+ * again after a break of RECHECK_BREAK_DAYS or more that began after the
+ * last answers, and when the answers are RECHECK_DAYS (about 6 months)
+ * old. `away` is the days since the last workout (lib/comeback.js), or
+ * null. Nothing is locked meanwhile: every limit already on stays on.
+ * @returns {'break' | 'age' | null} */
+export const RECHECK_BREAK_DAYS = 28;
+export const RECHECK_DAYS = 182;
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+export function recheckDue(data, today, away = null) {
+  if (needsScreening(data)) return null;
+  const on = data?.safety?.screened_on;
+  if (!ISO_DAY.test(on || '') || !today) return null;
+  const since = daysBetween(on, today);
+  if (since < 0) return null;
+  if (away != null && away >= RECHECK_BREAK_DAYS && since >= away) return 'break';
+  if (since >= RECHECK_DAYS) return 'age';
+  return null;
+}
+
+/** Set the injury areas straight from a pain note (T-22 "Set a limit"):
+ * swaps then keep moves that load them out of the plan, as if picked in
+ * the safety check. Nothing else changes. */
+export function setInjuryAreas(data, areas) {
+  const next = { ...(data.safety || {}) };
+  const list = injuryAreas(areas);
+  if (list.length) next.injury_areas = list; else delete next.injury_areas;
+  return { ...data, safety: next };
+}
+
+/** "Nothing changed": the same answers, dated today. */
+export function confirmScreening(data, today) {
+  if (!data?.safety) return data;
+  return { ...data, safety: { ...data.safety, screened_on: today } };
+}
+
 /** The gates that keep a person on a beginner routine: beginner_only, a
  * doctor's OK still to come, or pregnancy. */
 export const BEGINNER_GATES = ['beginner_only', 'needs_clearance', 'pregnancy_safe'];

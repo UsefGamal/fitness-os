@@ -42,7 +42,8 @@ import { content, useData } from '../store/useData.js';
 import { hasScreenLock, widgetStatus } from '../store/native.js';
 import { SESSIONS, SessionSheet } from './Session.jsx';
 import { useToday } from '../store/today.js';
-import { kcalHidden, markClearanceSeen, safeDay } from '../lib/safety.js';
+import { confirmScreening, kcalHidden, markClearanceSeen, recheckDue, safeDay } from '../lib/safety.js';
+import Screening from './Screening.jsx';
 import { homeCard } from '../lib/homeCard.js';
 import { photosLater } from '../lib/photos.js';
 import { homeLine, homeOrder, whatsNewMode } from '../lib/interrupts.js';
@@ -135,7 +136,11 @@ export default function Today() {
   // The weekly target check (TARGET-1): after 3 flat weeks, a confirm-only offer.
   const targets = macroTargets(data, content.nutrition, today);
   const check = targetCheckDue(data, { targets, slots: content.nutrition.meal_slots, minKcal: MIN_KCAL[profileOf(data).gender] ?? MIN_KCAL.female, today });
-  const card = homeCard(data, content, today, { back: showBack(data, today), goal: goalCard, target: Boolean(check), first: showFirstWeek(data, today, firstSteps) });
+  // "Anything changed?" (T-21): after a long break (on the back line) or
+  // when the safety answers are 6 months old (its own line).
+  const recheck = recheckDue(data, today, back?.days ?? null);
+  const [rechecking, setRechecking] = useState(false);
+  const card = homeCard(data, content, today, { back: showBack(data, today), recheck: Boolean(recheck), goal: goalCard, target: Boolean(check), first: showFirstWeek(data, today, firstSteps) });
   // The honest comeback (Arise PR 7): how long, and where a score stands.
   // Held or eased, never "you lost".
   const isBack = card === 'back';
@@ -228,6 +233,8 @@ export default function Today() {
     </>
   );
 
+  if (rechecking) return <Screening onDone={() => { setRechecking(false); announce(t('recheck.saved')); }} onCancel={() => setRechecking(false)} />;
+
   return (
     <div className="page home">
       <header className="home-head">
@@ -297,6 +304,13 @@ export default function Today() {
         <div className="backup-line back-line" role="status">
           <span className="grow back-text"><strong>{t(awayText ? 'back.titleDot' : 'back.title')}</strong>{awayText ? <> {awayText}</> : null} <span className="muted">{t(back.level === 'short' ? 'back.short' : back.level === 'fresh' ? 'back.fresh' : 'back.easy')}</span></span>
           <button type="button" className="icon-btn" aria-label={t('back.hide')} onClick={() => update((d) => hideBack(d, today))}><Icon name="x" /></button>
+        </div>
+      ) : null}
+      {(card === 'back' && recheck) || card === 'recheck' ? (
+        <div className="still-row" role="group" aria-label={t('recheck.title')}>
+          <span className="grow small"><strong>{t('recheck.title')}</strong> <span className="muted">{t(recheck === 'break' ? 'recheck.break' : 'recheck.age')}</span></span>
+          <button type="button" className="btn small" style={{ width: 'auto' }} onClick={() => setRechecking(true)}>{t('recheck.check')}</button>
+          <button type="button" className="btn ghost small" style={{ width: 'auto' }} onClick={() => { update((d) => confirmScreening(d, today)); announce(t('recheck.kept')); }}>{t('recheck.same')}</button>
         </div>
       ) : null}
       {!still && !missed && chalOpen ? <ChallengeLine data={data} ch={chal} st={chalState} today={today} training={T} quests={content.quests} update={update} /> : null}

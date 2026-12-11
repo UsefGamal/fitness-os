@@ -38,7 +38,7 @@ export default function SafetyQuestions({ answers, onChange, gender = null }) {
 
 /** Injury map B: tap the body or a chip; both stay in step. The map is
  * hidden from TalkBack, which reads the chips. */
-function InjuryAreas({ picked, onFlip }) {
+export function InjuryAreas({ picked, onFlip }) {
   const fill = Object.fromEntries(picked.map((area) => [area, PICKED]));
   return (
     <div className="safety-areas">

@@ -213,3 +213,9 @@ test('wrap-up with Meals off: no meal-days or protein row, in the card or the te
   assert.equal(s.proteinDays, null);
   assert.doesNotMatch(weekText(s), /meal|Protein/i);
 });
+
+test('T-21: the 6-month re-check comes after welcome back, before the rest', () => {
+  const data = fortnight();
+  assert.equal(homeCard(data, content, '2026-11-08', { back: true, recheck: true }), 'back');
+  assert.equal(homeCard(data, content, '2026-11-08', { recheck: true, goal: true }), 'recheck');
+});
