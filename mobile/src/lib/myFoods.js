@@ -11,6 +11,15 @@ export const MAX_PROTEIN = 300;
 export const MAX_MY_FOODS = 30;
 export const MAX_CARBS_FAT = 500;
 
+/** The calories saved with a food while Hide calories is on (T-02): the
+ * sheet shows no kcal, so the default is kept, raised to what the protein,
+ * carbs and fat given hold so the row stays valid. */
+export function quietKcal(kcal, protein, carbs, fat) {
+  const g = (v) => (v == null || v === '' ? 0 : Math.max(0, Number(v) || 0));
+  const energy = g(protein) * 4 + g(carbs) * 4 + g(fat) * 9;
+  return Math.min(MAX_KCAL, Math.max(Math.round(Number(kcal) || 0), Math.ceil(energy / 10) * 10));
+}
+
 /** A safe food from form input, or null when the numbers make no sense. */
 export function cleanFood(input) {
   const kcal = Math.round(Number(input?.kcal));

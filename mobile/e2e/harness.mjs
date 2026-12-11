@@ -290,6 +290,12 @@ export const STATES = [
   { name: 'meals: first supplement from the chooser', route: '/meals', act: async (p) => { await addElse(p, en['add.supplement']); await p.getByRole('textbox', { name: en['supp.name'] }).waitFor(); } },
   { name: 'sheet: food found by barcode', route: '/meals', data: (d) => ({ ...d, my_foods: (d.my_foods || []).map((f, i) => (i === 0 ? { ...f, barcode: '6221234567891' } : f)) }), act: async (p) => { await mealAction(p, en['other.open']); await p.getByRole('textbox', { name: en['barcode.label'] }).fill('6221234567891'); await p.getByText(/^Found: /).waitFor(); } },
   { name: 'sheet: ate something else', route: '/meals', act: (p) => mealAction(p, en['other.open']) },
+  // T-02: Hide calories on, the sheet shows no kcal at all (saved foods too).
+  { name: 'sheet: ate something else, calories hidden', route: '/meals', data: (d) => ({ ...withExtras(d), safety: { ...(d.safety || {}), hide_kcal: true } }), act: (p) => mealAction(p, en['other.open']), check: async (p) => { if (await p.locator('.sheet').getByText(/kcal/i).count()) throw new Error('kcal shown with Hide calories on'); } },
+  // T-04: no profile yet, no plan-default "/ 1970 kcal" as if it were theirs.
+  { name: 'meals: empty profile', route: '/meals', data: (d) => ({ ...d, profile: {}, body_logs: [] }), check: async (p) => { await p.getByText(en['meals.setTargets']).waitFor(); if (await p.locator('.meals-top').getByText(/\/ \d+ kcal/).count()) throw new Error('plan kcal shown as a target'); } },
+  // T-03: photos due, but weight hidden: no photo card on Home.
+  { name: 'home: photos due, weight hidden', route: '/', data: (d) => ({ ...d, safety: { ...(d.safety || {}), hide_weight: true }, progress_photos: [{ id: 1, date: '2026-09-01', pose: 'front', file: 'a.jpg' }] }), check: async (p) => { await p.locator('.page').first().waitFor(); if (await p.getByText(en['photos.dueTitle']).count()) throw new Error('photo nudge with weight hidden'); } },
   { name: 'sheet: something else eaten, cooked twice', route: '/meals', data: cookedThenOther, act: (p) => openMeal(p, 2), check: async (p) => { await p.locator('.msheet-act', { hasText: en['cook.undoRow'] }).waitFor(); await p.locator('.msheet-act', { hasText: en['meals.changeOther'] }).waitFor(); } },
   { name: 'meals: undo something else', route: '/meals', data: cookedThenOther, act: async (p) => { await p.addStyleTag({ content: '.toast.undo-toast{display:flex!important}' }); await p.getByRole('button', { name: 'Lunch eaten' }).click(); }, check: (p) => p.locator('.undo-toast .undo').waitFor() },
   { name: 'stats: meals last 7 days', route: '/stats', check: (p) => p.getByText(en['mweek.title']).waitFor() },
@@ -750,6 +756,8 @@ export const STATES = [
   },
   { name: 'calories hidden: meal sheet', route: '/meals', data: kcalOff, act: (p) => openMeal(p, 2), check: noKcal },
   { name: 'calories hidden: extras', route: '/meals', data: (d) => withExtras(kcalOff(d)), check: noKcal },
+  // T-05: a floor above maintenance on a cut gives maintenance, with one line.
+  { name: 'profile: no safe deficit at this size', route: '/profile', data: (d) => ({ ...d, profile: { ...d.profile, gender: 'female', date_of_birth: '1951-07-01', height_cm: 150, activity_level: 'sedentary', start_weight_kg: 45, direction: 'lose', goal_weight_low_kg: null, goal_weight_high_kg: null, goal_date: null }, goals: [], body_logs: [{ id: 1, log_date: '2026-11-01', weight_kg: 45 }] }), act: (p) => p.getByText(en['profile.how']).first().click(), check: (p) => p.getByText(/Any deficit would go under the lowest safe daily intake/).waitFor() },
   // Audit F5: Profile follows the same rule: protein, no kcal, BMR or deficit.
   {
     name: 'profile: calories hidden',

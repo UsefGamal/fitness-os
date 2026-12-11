@@ -13,6 +13,20 @@ export const WHATS_NEW = [
     ],
   },
   {
+    version: '1.1.125',
+    items: [
+      { icon: 'meals', text: "If the lowest safe calorie target is above what you burn, your target is now maintenance, with a note in Profile." },
+    ],
+  },
+  {
+    version: '1.1.124',
+    items: [
+      { icon: 'meals', text: "With Hide calories on, \"I ate something else\" shows no calories either." },
+      { icon: 'camera', text: "No photo reminder on Home while weight is hidden or Weight is off." },
+      { icon: 'meals', text: "Before your profile is filled in, Meals shows what you ate, not a target that isn't yours." },
+    ],
+  },
+  {
     version: '1.1.123',
     items: [
       { icon: 'heart', text: "If your safety answers call for an easy start, Tafra only picks or suggests beginner plans." },
