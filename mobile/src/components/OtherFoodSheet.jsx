@@ -3,16 +3,19 @@ import { useEffect, useRef, useState } from 'react';
 import { t } from '../lib/i18n.js';
 import { addExtra } from '../lib/foodExtras.js';
 import { kcalHidden } from '../lib/safety.js';
-import { cleanBarcode, cleanFood, foodByBarcode, forgetFood, logCustomMeal, MAX_CARBS_FAT, MAX_FOOD_NAME, MAX_KCAL, MAX_PROTEIN, myFoods, quietKcal, replacesFood } from '../lib/myFoods.js';
+import { SIZE_FACTORS, sizedFood, cleanBarcode, cleanFood, foodByBarcode, forgetFood, logCustomMeal, MAX_CARBS_FAT, MAX_FOOD_NAME, MAX_KCAL, MAX_PROTEIN, myFoods, quietKcal, replacesFood } from '../lib/myFoods.js';
 import { readBarcode, scanFormats } from '../store/barcode.js';
 import { feedback } from '../store/feedback.js';
 import Icon from './Icon.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 import Stepper from './Stepper.jsx';
 
-function Form({ data, update, date, slot, entry, adding, onDirty }) {
+function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
   const close = useCloseSheet();
-  const [name, setName] = useState(entry?.name ?? '');
+  // A sized "about" entry (T-30) opens with its numbers but no name, so a
+  // typed save is a real entry and its label never lands in My foods.
+  const name0 = entry?.about ? '' : entry?.name ?? '';
+  const [name, setName] = useState(name0);
   // A snack added on top starts smaller than a whole meal (UX-13).
   const kcal0 = entry?.kcal ?? (adding ? 150 : 400);
   const protein0 = entry?.protein ?? (adding ? 10 : 20);
@@ -30,7 +33,7 @@ function Form({ data, update, date, slot, entry, adding, onDirty }) {
   const [codeTouched, setCodeTouched] = useState(false);
   const fileRef = useRef(null);
   // T-09: typed and not saved, so a stray close asks first.
-  const dirty = name.trim() !== (entry?.name ?? '').trim() || kcal !== kcal0 || protein !== protein0 || barcode.trim() !== (entry?.barcode ?? '') || String(carbs) !== String(entry?.carbs ?? '') || String(fat) !== String(entry?.fat ?? '');
+  const dirty = name.trim() !== name0.trim() || kcal !== kcal0 || protein !== protein0 || barcode.trim() !== (entry?.barcode ?? '') || String(carbs) !== String(entry?.carbs ?? '') || String(fat) !== String(entry?.fat ?? '');
   useEffect(() => { onDirty?.(dirty); }, [dirty, onDirty]);
   useEffect(() => {
     let live = true;
@@ -66,8 +69,21 @@ function Form({ data, update, date, slot, entry, adding, onDirty }) {
     feedback('meal');
     close();
   };
+  // T-30: no numbers needed, sized against the planned meal.
+  const sizes = !adding && sizedFood(planned, 'same', '') ? Object.keys(SIZE_FACTORS) : [];
   return (
     <div className="stack">
+      {sizes.length ? (
+        <div role="group" aria-labelledby="size-title">
+          <div className="field-label" id="size-title">{t('other.sizeTitle')}</div>
+          <div className="row" style={{ gap: 8 }}>
+            {sizes.map((k) => (
+              <button key={k} type="button" className="btn secondary small grow" onClick={() => log(sizedFood(planned, k, t(`other.size.${k}Name`)))}>{t(`other.size.${k}`)}</button>
+            ))}
+          </div>
+          <div className="muted small" style={{ marginTop: 6 }}>{t('other.sizeNote')}</div>
+        </div>
+      ) : null}
       <label className="field">
         <span>{t('barcode.label')}</span>
         <input type="text" inputMode="numeric" dir="ltr" value={barcode} maxLength={18} placeholder={t('other.optional')} aria-invalid={codeBad || undefined} onBlur={() => setCodeTouched(true)} onChange={(e) => { setBarcode(e.target.value); setScanMsg(''); }} />
@@ -126,11 +142,11 @@ function Form({ data, update, date, slot, entry, adding, onDirty }) {
 /** "I ate something else" for one meal (UX-20): a saved food in one tap,
  * or a name with calories and protein. It counts as eaten. With `adding`,
  * the food is added on top of the meal instead (UX-13, lib/foodExtras.js). */
-export default function OtherFoodSheet({ data, update, date, slot, mealName, entry, adding, onClose }) {
+export default function OtherFoodSheet({ data, update, date, slot, mealName, entry, adding, planned = null, onClose }) {
   const [dirty, setDirty] = useState(false);
   return (
     <Sheet title={t(adding ? 'extra.title' : 'other.title', { meal: mealName })} onClose={onClose} dirty={dirty}>
-      <Form data={data} update={update} date={date} slot={slot} entry={adding ? null : entry} adding={adding} onDirty={setDirty} />
+      <Form data={data} update={update} date={date} slot={slot} entry={adding ? null : entry} adding={adding} planned={planned} onDirty={setDirty} />
     </Sheet>
   );
 }

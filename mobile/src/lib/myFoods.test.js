@@ -149,3 +149,21 @@ test('a kcal guess made with Hide calories on is marked and never replaces real 
   assert.equal(rememberFood(real, { name: 'rice', kcal: 400, protein: 10, kcal_guess: true }), real);
   assert.equal(myFoods(rememberFood(real, { name: 'Rice', kcal: 360, protein: 8 }))[0].kcal, 360);
 });
+
+test('T-30: smaller / same / bigger than the planned meal, saved as about, never remembered', async () => {
+  const { sizedFood, SIZE_FACTORS, logCustomMeal, myFoods } = await import('./myFoods.js');
+  assert.deepEqual(SIZE_FACTORS, { smaller: 0.75, same: 1, bigger: 1.5 });
+  const planned = { kcal: 600, protein: 40, carbs: 60, fat: 20 };
+  assert.deepEqual(sizedFood(planned, 'smaller', 'Smaller'), { name: 'Smaller', kcal: 450, protein: 30, carbs: 45, fat: 15, kcal_guess: true, about: 'smaller' });
+  assert.equal(sizedFood(planned, 'bigger', 'Bigger').carbs, 90);
+  assert.equal(sizedFood(planned, 'same', 'Same').kcal, 600);
+  assert.equal(sizedFood(planned, 'bigger', 'Bigger').protein, 40, 'protein never past the planned meal');
+  // Carbs or fat unknown stay unknown.
+  assert.equal('fat' in sizedFood({ kcal: 300, protein: 10 }, 'same', 'x'), false);
+  assert.equal(sizedFood({ kcal: 0, protein: 0 }, 'same', 'x'), null);
+  assert.equal(sizedFood(planned, 'huge', 'x'), null);
+  const d = logCustomMeal({ meal_logs: [], my_foods: [] }, '2027-01-04', 'lunch', sizedFood(planned, 'bigger', 'Bigger than planned (about)'));
+  assert.equal(d.meal_logs[0].custom.about, 'bigger');
+  assert.equal(d.meal_logs[0].completed, true);
+  assert.deepEqual(myFoods(d), []);
+});
