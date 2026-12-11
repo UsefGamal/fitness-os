@@ -105,7 +105,7 @@ export function replacesFood(data, food) {
   if (!clean?.name) return null;
   const old = myFoods(data).find((f) => f.name.toLowerCase() === clean.name.toLowerCase());
   if (!old) return null;
-  if (clean.kcal_guess && !old.kcal_guess) return null;
+  if (food?.kcal_guess === true && !old.kcal_guess) return null;
   return ['kcal', 'protein', 'carbs', 'fat'].some((k) => (old[k] ?? null) !== (clean[k] ?? null)) ? old : null;
 }
 

@@ -96,7 +96,7 @@ function LibraryScreen({ params }) {
 
       <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('lib.search')} aria-label={t('lib.search')} style={{ margin: '16px 0 10px' }} />
       <div className="chip-row" role="group" aria-label={t('lib.title')}>
-        <button type="button" className={`chip${kind ? '' : ' accent'}`} onClick={() => setKind(null)}>{t('lib.all')}</button>
+        <button type="button" className={`chip${kind ? '' : ' accent'}`} style={{ minWidth: 44 }} onClick={() => setKind(null)}>{t('lib.all')}</button>
         {KINDS.map((k) => <button key={k} type="button" className={`chip${kind === k ? ' accent' : ''}`} onClick={() => setKind(kind === k ? null : k)}>{t(`lib.kind.${k}`)}</button>)}
       </div>
       <div className="chip-row">
