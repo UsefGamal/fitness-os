@@ -12,10 +12,12 @@
 // foods, whole pieces and slices. Carbs and fat move first; protein foods
 // keep their units (or grow, when scaling up) and an option's protein is
 // never lower than before, except under the protein_cap safety gate. No
-// food is ever removed. Going up, protein is capped too (T-20): a fitted
-// day's protein stays at or under max(the plan day's, the person's
-// target) x 1.15, so a big kcal target is met with carbs and fat, not
-// 250 g of protein for someone whose target is 98 g. Worked out when shown; nothing is stored.
+// food is ever removed. Going up, protein is capped too (T-20, the
+// owner's rule): a fitted day's protein stays at or under max(the plan
+// day's, the person's target) x 1.15, so a big kcal target is met with
+// carbs and fat, not 250 g of protein for someone whose target is 98 g.
+// A tighter cap (target x 1.15 alone) left most gainer days unscaled:
+// carb foods carry protein too, so kcal could not grow. Worked out when shown; nothing is stored.
 import { mealDayFor, mealStart } from './meals.js';
 import { macroTargets } from './macros.js';
 import { parseShoppingUnit } from './shopping.js';
@@ -278,7 +280,7 @@ export function scaleDay(day, factor, nutrition, opts = {}) {
     ...meal,
     options: meal.options.map((o, j) => withText(j === 0 ? best.pick[i] : optionChoices(o, factor, nutrition.foods, opts, 1)[0], names)),
   }));
-  return { day: { ...day, meals }, fits: best.total < 100 };
+  return { day: { ...day, meals }, fits: best.total < 100, overProtein: best.total >= 1000 };
 }
 
 /** How the plan fits this person: { state, factor, plan, cap }. */
@@ -322,6 +324,8 @@ export function planDayFor(iso, data, nutrition, today, fit = planFit(data, nutr
   }
   // With protein capped, the lower-protein day is kept even when its kcal
   // miss the window: the cap matters more, and the drift note says so.
+  // Never a day over the protein ceiling (T-20), capped or not.
+  if (hit.overProtein) return { day, fit: { ...fit, state: 'far' } };
   return hit.fits || (fit.capRatio ?? 1) < 1 ? { day: hit.day, fit } : { day, fit: { ...fit, state: 'far' } };
 }
 

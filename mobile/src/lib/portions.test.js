@@ -353,10 +353,17 @@ test('T-20: a teen gainer with a 98 g target no longer gets 218-251 g of protein
   const target = macroTargets(p.d, N, TODAY).protein;
   assert.ok(target < 110, `target ${target}`);
   const protein = (day) => day.meals.reduce((a, m) => a + (m.options[0]?.protein || 0), 0);
+  let scaled = 0;
   for (let i = 0; i < 14; i += 1) {
     const iso = addDays(TODAY, i);
     const plain = planDayFor(iso, emptyData(content), N, TODAY).day;
-    const { day } = planDayFor(iso, p.d, N, TODAY, fit);
-    assert.ok(protein(day) <= Math.max(protein(plain), target) * PROTEIN_UP_LIMIT + 0.5, `day ${i}: ${protein(day)} g, plan ${protein(plain)} g, target ${target} g`);
+    const r = planDayFor(iso, p.d, N, TODAY, fit);
+    assert.ok(protein(r.day) <= Math.max(protein(plain), target) * PROTEIN_UP_LIMIT + 0.5, `day ${i}: ${protein(r.day)} g, plan ${protein(plain)} g, target ${target} g`);
+    if (r.fit.state === 'scaled') {
+      scaled += 1;
+      assert.ok(Math.abs(dayKcal(r.day) - dayKcal(plain) * fit.factor) <= dayKcal(plain) * fit.factor * DAY_TOLERANCE + 1, `day ${i} kcal`);
+    }
   }
+  // Not passing by falling back: most days really grow, with carbs and fat.
+  assert.ok(scaled >= 10, `${scaled} of 14 days scaled`);
 });
