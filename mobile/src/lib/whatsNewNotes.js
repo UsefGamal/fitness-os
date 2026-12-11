@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.139',
+    items: [
+      { icon: 'heart', text: "After a break of 4 weeks or more, and every 6 months, Home asks if anything changed in your health answers." },
+      { icon: 'person', text: "A pain note now leads somewhere: Set a limit on that area, and the note shows before that session next time." },
+      { icon: 'info', text: "Pain noted two sessions in a row suggests seeing a doctor or physio. Your weights never change because of a note." },
+    ],
+  },
+  {
     version: '1.1.138',
     items: [
       { icon: 'meals', text: "When your meal plan grows for a bigger calorie target, the extra comes from carbs and fat, not piles of protein." },
