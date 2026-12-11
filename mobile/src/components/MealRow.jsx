@@ -24,8 +24,9 @@ const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `\u2212${-n}` : '0');
 /** "+120 kcal, −8 g protein than now" (T-31); protein only with calories hidden. */
 function diffText(d, hideKcal) {
   if (!d) return null;
-  if (hideKcal ? !d.protein : !d.kcal && !d.protein) return t('lib.diff.same');
-  return hideKcal ? t('lib.diff.protein', { protein: signed(d.protein) }) : t('lib.diff.both', { kcal: signed(d.kcal), protein: signed(d.protein) });
+  if (hideKcal) return d.protein ? t('lib.diff.protein', { protein: signed(d.protein) }) : t('lib.diff.sameProtein');
+  if (!d.kcal && !d.protein) return t('lib.diff.same');
+  return t('lib.diff.both', { kcal: signed(d.kcal), protein: signed(d.protein) });
 }
 
 /** One meal-library row: name, numbers fitted to the person (FIT-1), time,
@@ -41,7 +42,7 @@ export default function MealRow({ meal, fit, hideKcal, to, reasons, vs }) {
       <div className="grow">
         <div>{meal.name}</div>
         <div className="meta">{t(hideKcal ? 'lib.metaNoKcal' : 'lib.meta', { kcal: Math.round(shown.kcal), protein: Math.round(shown.protein), min: meal.minutes })}</div>
-        {diff ? <div className="meta">{diff}</div> : null}
+        {diff ? <div className="meta" dir="auto">{diff}</div> : null}
         {why ? <div className="meta accent-line">{why}</div> : null}
       </div>
       <Icon name="chev" className="icon chev" />

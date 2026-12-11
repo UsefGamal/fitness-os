@@ -2248,6 +2248,7 @@ export default {
   'lib.diff.both': '{kcal} kcal, {protein} g protein vs now',
   'lib.diff.protein': '{protein} g protein vs now',
   'lib.diff.same': 'About the same as now',
+  'lib.diff.sameProtein': 'Same protein as now',
   'lib.metaNoKcal': '{protein} g protein · {min} min',
   'lib.swapFor': 'Swap {meal} on {date}',
   'lib.swapNote': 'Pick a meal for this slot. Your plan for other days stays the same.',
