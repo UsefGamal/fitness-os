@@ -6,7 +6,7 @@ import Icon from '../components/Icon.jsx';
 import { formatDate, todayISO } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import { activeBlock } from '../lib/plan.js';
-import { routinesOf, startRoutine, trainingDays } from '../lib/routines.js';
+import { routineById, routinesOf, startRoutine, trainingDays } from '../lib/routines.js';
 import { bestWhy, byShelf, routineMinutes } from '../lib/routineCards.js';
 import { deleteSaved, savedAsRoutine, savedRoutines } from '../lib/savedRoutines.js';
 import { DAY_CHOICES } from '../lib/setup.js';
@@ -30,7 +30,7 @@ export default function Routines() {
   const today = todayISO();
   const days = daysAWeek(data, content);
   const best = bestFit(data, content, today, days);
-  const why = bestWhy(data, today);
+  const why = bestWhy(data, today, routineById(content, best), days);
   const row = (r) => {
     const isOpen = open === r.id;
     const weekDays = trainingDays(r);

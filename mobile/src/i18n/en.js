@@ -2463,6 +2463,7 @@ export default {
   'split.best': 'Best fit',
   'split.bestNote': 'Best fit for {n} days a week',
   'split.why.days': 'Best fit for {n} days a week and what you have trained.',
+  'split.why.home': 'Best fit for training at home with no equipment.',
   'split.why.new': 'Best fit while you are new: full body first.',
   'split.why.safety': 'Best fit for now: an answer in your safety check keeps you on beginner plans. Settings > Safety.',
   'split.tipTitle': 'For {n} days a week, {name} fits best.',

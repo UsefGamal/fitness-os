@@ -33,6 +33,10 @@ test('Best fit says why: new, days, or a safety answer', () => {
   assert.equal(bestWhy(fresh, today), 'new');
   const trained = { ...fresh, setup: { experience: 'some' } };
   assert.equal(bestWhy(trained, today), 'days');
+  // Home on 5 days: the home plan is 3 days, so the reason is home, not days.
+  assert.equal(bestWhy(trained, today, routineById(content, 'home-3'), 5), 'home');
+  assert.equal(bestWhy(trained, today, routineById(content, 'home-3'), 3), 'days');
+  assert.equal(bestWhy(trained, today, routineById(content, 'upper-lower-4'), 4), 'days');
   assert.equal(bestWhy({ ...trained, safety: { gates: { beginner_only: true } } }, today), 'safety');
   // Someone new and gated is already on beginner plans: "new" says enough.
   assert.equal(bestWhy({ ...fresh, safety: { gates: { needs_clearance: true } } }, today), 'new');

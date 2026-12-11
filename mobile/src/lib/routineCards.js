@@ -27,9 +27,12 @@ export function routineMinutes(r) {
 
 /** Why the Best fit is the best fit: 'safety' (a safety answer keeps a
  * person who has trained on beginner plans for now), 'new' (new to
- * training, full body first) or 'days' (fits the days a week). */
-export function bestWhy(data, today) {
+ * training, full body first), 'days' (fits the days a week) or 'home'
+ * (the plan for training at home, whatever the days). `best` is the Best
+ * fit routine, `days` the days a week the person said. */
+export function bestWhy(data, today, best = null, days = null) {
   const trained = isExperienced(data, today);
   if (trained && beginnerOnlyOn(data, today)) return 'safety';
-  return trained ? 'days' : 'new';
+  if (!trained) return 'new';
+  return best && days && best.days !== days && best.place === 'home' ? 'home' : 'days';
 }
