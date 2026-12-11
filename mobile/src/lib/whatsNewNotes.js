@@ -11,6 +11,9 @@ export const WHATS_NEW = [
       { icon: 'cart', text: "The shopping list buys whole eggs, slices and pieces." },
       { icon: 'info', text: "Meals says when carbs and fat read low because a food had none given." },
       { icon: 'check', text: "Saving a food under a name you already saved tells you it updates it, and short barcodes are checked too." },
+    ],
+  },
+  {
     version: '1.1.130',
     items: [
       { icon: 'info', text: "The app file you download is now called tafra-<version>.apk." },
