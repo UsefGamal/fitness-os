@@ -126,13 +126,30 @@ export function effectiveTimes(data, content, iso) {
     return s.dayShift > 0 ? LAST_TIME : s.time;
   };
   const evening = isFasting(r, t.evening_time) ? at(r.iftar, 210) : t.evening_time;
+  const session = at(r.iftar, TRAIN_AFTER_IFTAR);
+  const meals = afterSession(eveningMeals(r.iftar), session);
   return {
     ...t,
-    session_time: at(r.iftar, TRAIN_AFTER_IFTAR),
+    session_time: session,
     evening_time: evening,
-    meal_times: { ...t.meal_times, breakfast: at(r.suhoor, -45), ...eveningMeals(r.iftar) },
+    meal_times: { ...t.meal_times, breakfast: at(r.suhoor, -45), ...meals },
     ramadan: true,
   };
+}
+
+/** With a late iftar the late meals can land just before or during the
+ * session. Then both go after it (75 min after it starts), eaten together
+ * when there is no hour left before LAST_TIME. No meal is ever within an
+ * hour before the session. */
+export function afterSession(meals, session) {
+  const s = mins(session);
+  const late = ['snack2', 'dinner'];
+  if (!late.some((k) => mins(meals[k]) > s - MEAL_GAP && mins(meals[k]) < s + MEAL_GAP)) return meals;
+  const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  const last = mins(LAST_TIME);
+  const first = Math.min(s + 75, last);
+  const second = first + MEAL_GAP <= last ? first + MEAL_GAP : first;
+  return { ...meals, snack2: hhmm(Math.max(first, s)), dinner: hhmm(Math.max(second, s)) };
 }
 
 /** The evening meal times after `iftar`: each at its MEAL_AFTER_IFTAR spot,

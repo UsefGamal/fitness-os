@@ -120,10 +120,10 @@ test('clock: a late summer iftar never pushes a time past midnight', () => {
   const t = effectiveTimes(d, content, '2027-02-10');
   assert.equal(t.session_time, '22:50');
   // No room for four meals an hour apart before 23:30: the two iftar
-  // meals are eaten together, the late ones pulled earlier.
+  // meals are eaten together, and the late ones go after the session.
   assert.equal(t.meal_times.snack1, '20:50');
   assert.equal(t.meal_times.lunch, '20:50');
-  assert.equal(t.meal_times.snack2, '22:30');
+  assert.equal(t.meal_times.snack2, LAST_TIME);
   assert.equal(t.meal_times.dinner, LAST_TIME);
   assert.equal(t.meal_times.breakfast, '01:55');
   const r = ramadanOf(d);
@@ -134,6 +134,7 @@ test('clock: a late summer iftar never pushes a time past midnight', () => {
 
 // T-18: no two Ramadan meals under an hour apart (same time = eaten
 // together), on the first and the last day, for any iftar 16:00-22:00.
+const toMin = (x) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3));
 const gapsOk = (times) => {
   const v = Object.values(times).map((x) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3))).sort((a, b) => a - b);
   for (let i = 1; i < v.length; i += 1) if (v[i] !== v[i - 1] && v[i] - v[i - 1] < MEAL_GAP) return false;
@@ -149,7 +150,10 @@ test('meals: an hour apart on the first and last day, early to late iftar', () =
       const evening = { snack1: t.meal_times.snack1, lunch: t.meal_times.lunch, snack2: t.meal_times.snack2, dinner: t.meal_times.dinner };
       assert.ok(gapsOk(evening), `${iftar} ${day} ${JSON.stringify(evening)}`);
       assert.equal(t.meal_times.snack1, iftar);
-      for (const v of Object.values(evening)) assert.ok(v >= iftar && v <= LAST_TIME, `${iftar} ${v}`);
+      for (const v of Object.values(evening)) assert.ok(v >= iftar && v <= '23:59', `${iftar} ${v}`); // same day
+      // No meal in the hour before the session (nobody lifts on a full stomach).
+      const sm = toMin(t.session_time);
+      for (const v of Object.values(evening)) assert.ok(!(toMin(v) > sm - 60 && toMin(v) < sm), `${iftar}: ${v} before ${t.session_time}`);
     }
   }
   // An ordinary iftar keeps all four meals apart.

@@ -264,11 +264,17 @@ export function gateOn(data, gate, today) {
  * the gates, so they stand in for the answers. 'no_deficit' adds that the
  * app keeps no deficit while fasting. Null for everyone else. It only
  * advises; it never stops anyone fasting.
- * @returns {'doctor' | 'doctor_no_deficit' | null} */
-export const RAMADAN_NOTE_GATES = ['pregnancy_safe', 'nursing_extra', 'steady_carbs', 'protein_cap', 'no_deficit', 'no_fasting_deficit'];
+ * @returns {'doctor' | 'doctor_no_deficit' | 'skipped' | null} */
+// needs_clearance adds the heart and blood-pressure medicine answers
+// (panel review): both are classic reasons to ask a doctor about fasting.
+export const RAMADAN_NOTE_GATES = ['pregnancy_safe', 'nursing_extra', 'steady_carbs', 'protein_cap', 'no_deficit', 'no_fasting_deficit', 'needs_clearance'];
 export function ramadanHealthNote(data) {
+  // A skipped check has no answers to point at: its own line.
+  if (data?.safety?.skipped === true) return 'skipped';
   const g = data?.safety?.gates || {};
   if (!RAMADAN_NOTE_GATES.some((k) => g[k] === true)) return null;
+  // With calories hidden (the eating answer) the line says nothing about them.
+  if (kcalHidden(data)) return 'doctor';
   return g.no_deficit === true || g.no_fasting_deficit === true ? 'doctor_no_deficit' : 'doctor';
 }
 

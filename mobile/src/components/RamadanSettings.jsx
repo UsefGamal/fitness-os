@@ -15,7 +15,8 @@ export default function RamadanSettings({ data, update }) {
   const r = ramadanOf(data);
   const set = (changes) => { update((d) => setRamadan(d, changes)); };
   // The smaller deficit while fasting moves the goal date a little.
-  const health = on ? ramadanHealthNote(data) : null;
+  // Shown before the switch too: the time to ask a doctor is before fasting.
+  const health = ramadanHealthNote(data);
   const slip = on ? goalSlipDays(data, (iso) => macroTargets(data, content.nutrition, iso)) : null;
   return (
     <>
