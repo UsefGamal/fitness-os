@@ -69,6 +69,8 @@ const afterEid = (d) => ({ ...d, diet: { ...d.diet, ramadan: { from: '2026-10-05
 const firstWeek = (d) => ({ ...d, setup: { ...(d.setup || {}), done_on: '2026-11-04' }, workouts: d.workouts.filter((w) => !w.finished_at), settings: { ...d.settings, last_backup_at: null, last_sent_at: null, auto_backup: undefined, first_week: undefined, tour: { done_on: '2026-11-04' } } });
 // UIUX-2: the biggest text size.
 const bigText = (d) => ({ ...d, settings: { ...d.settings, text_size: 130 } });
+// T-42: the 160% step, on every route.
+const hugeText = (d) => ({ ...d, settings: { ...d.settings, text_size: 160 } });
 // UIUX-4: gym mode switched on.
 // A finished session two days back with every exercise in it, so the set
 // next set shows "last time 50 × 6" (the 27 Nov screenshot's row).
@@ -828,6 +830,10 @@ export const STATES = [
   { name: 'text 130%: logging a set', route: '/workout', data: bigText, act: startSession, floor: { sel: '.set-next .st-tick, .step-btn, .step-val', min: 44 } },
   { name: 'text 130%: Meals', route: '/meals', data: bigText },
   { name: 'text 130%: meal sheet', route: '/meals', data: bigText, act: (p) => openMeal(p, 2) },
+  // T-42: 160% text on every route, the set logger and a meal sheet.
+  ...ROUTES.map((route) => ({ name: `text 160%: ${route}`, route, data: hugeText })),
+  { name: 'text 160%: logging a set', route: '/workout', data: hugeText, act: startSession, floor: { sel: '.set-next .st-tick, .step-btn, .step-val', min: 44 } },
+  { name: 'text 160%: meal sheet', route: '/meals', data: hugeText, act: (p) => openMeal(p, 2) },
 ];
 
 /** Interactive elements under 44 x 44, measured in the page. Inline links

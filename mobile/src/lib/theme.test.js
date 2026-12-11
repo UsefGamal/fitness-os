@@ -29,7 +29,9 @@ test('theme: every dark colour token has a light value', () => {
 });
 
 test('text size: 100% by default, 115 or 130 when picked, anything else ignored', () => {
-  assert.deepEqual(TEXT_SIZES, [100, 115, 130]);
+  assert.deepEqual(TEXT_SIZES, [100, 115, 130, 160]);
+  assert.equal(textScale(160), 1.6);
+  assert.equal(textSize({ settings: { text_size: 160 } }), 160);
   assert.equal(textSize({}), 100);
   assert.equal(textSize({ settings: { text_size: 130 } }), 130);
   assert.equal(textSize({ settings: { text_size: 200 } }), 100);

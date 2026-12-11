@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.141',
+    items: [
+      { icon: 'info', text: "Text size now goes up to 160% (Settings, Look), and every screen was checked at that size on a small phone." },
+    ],
+  },
+  {
     version: '1.1.136',
     items: [
       { icon: 'trophy', text: "Your week now ends with one change for the week ahead: a calorie step, a lighter week, the plan check-in, or keep going." },
