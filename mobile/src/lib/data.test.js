@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import * as D from './data.js';
+import { bodyRecords } from './records.js';
 import { content } from './testContent.js';
 
 const fresh = () => D.emptyData(content);
@@ -290,4 +291,38 @@ test('Undo after deleting a weigh-in brings the whole day back', () => {
   assert.equal(merged.weight_kg, 80.4);
   assert.equal(merged.waist_cm, 88);
   assert.equal(D.restoreBody(relogged, row).body_logs.length, 2);
+});
+
+test('T-46: bodyweight reps and timed holds set bests too', () => {
+  const d = {
+    exercises: [{ id: 1, name: 'Plank', equipment: 'Body Only' }, { id: 2, name: 'Push-Up', equipment: 'Bodyweight' }, { id: 3, name: 'Bench Press', equipment: 'Barbell' }, { id: 4, name: 'Dip', equipment: '' }],
+    workouts: [
+      { id: 1, log_date: '2027-01-01', sets: [{ id: 1, exercise_id: 1, weight_kg: 0, reps: 45, track: 'time', duration_s: 45 }, { id: 2, exercise_id: 2, weight_kg: 0, reps: 12 }, { id: 3, exercise_id: 3, weight_kg: 60, reps: 8 }] },
+      { id: 2, log_date: '2027-01-03', sets: [] },
+    ],
+  };
+  assert.equal(D.bodyMeasure(d, { exercise_id: 1, reps: 50, track: 'time' }), 'hold');
+  assert.equal(D.bodyMeasure(d, { exercise_id: 2, reps: 13, weight_kg: 0 }), 'reps');
+  assert.equal(D.bodyMeasure(d, { exercise_id: 4, reps: 13 }), 'reps', 'no equipment recorded counts as bodyweight');
+  assert.equal(D.bodyMeasure(d, { exercise_id: 3, reps: 13, weight_kg: 0 }), null, 'a 0 kg slip on a barbell lift');
+  assert.equal(D.bodyMeasure(d, { exercise_id: 2, reps: 13, weight_kg: 10 }), null, 'with weight it is a load set');
+  assert.equal(D.bodyMeasure(d, { exercise_id: 2, reps: 13, is_warmup: true }), null);
+  assert.equal(D.bodyMeasure(d, { exercise_id: 1, reps: 60, weight_kg: 20, track: 'time' }), null, 'a weighted hold is left out');
+  // Seconds come from duration_s when it is there.
+  assert.equal(D.setKind(d, 2, { exercise_id: 1, weight_kg: 0, reps: 40, duration_s: 50, track: 'time' }), 'best');
+  // Longer hold, more reps: a best. Same or less: nothing.
+  assert.equal(D.setKind(d, 2, { exercise_id: 1, weight_kg: 0, reps: 50, track: 'time' }), 'best');
+  assert.equal(D.setKind(d, 2, { exercise_id: 1, weight_kg: 0, reps: 45, track: 'time' }), null);
+  assert.equal(D.setKind(d, 2, { exercise_id: 2, weight_kg: 0, reps: 13 }), 'best');
+  assert.equal(D.setKind(d, 2, { exercise_id: 2, weight_kg: 0, reps: 12 }), null);
+  // The first ever: a baseline, once per workout.
+  assert.equal(D.setKind(d, 2, { exercise_id: 4, reps: 8 }), 'baseline');
+  const after = { ...d, workouts: [d.workouts[0], { id: 2, log_date: '2027-01-03', sets: [{ id: 9, exercise_id: 4, weight_kg: 0, reps: 8 }] }] };
+  assert.equal(D.setKind(after, 2, { exercise_id: 4, reps: 9 }), null);
+  // Weighted lifts are unchanged.
+  assert.equal(D.setKind(d, 2, { exercise_id: 3, weight_kg: 62.5, reps: 8 }), 'best');
+  // Records: most reps and longest hold.
+  assert.deepEqual(bodyRecords(d, 1), { reps: null, hold: { s: 45, date: '2027-01-01' } });
+  assert.deepEqual(bodyRecords(d, 2), { reps: { n: 12, date: '2027-01-01' }, hold: null });
+  assert.equal(bodyRecords(d, 3), null);
 });

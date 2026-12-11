@@ -258,6 +258,67 @@ export function gateOn(data, gate, today) {
   return (gate === 'no_deficit' || gate === 'beginner_only') && isMinorNow(data, today);
 }
 
+/** "Anything changed?" (T-21): safety answers don't last for ever. Ask
+ * again after a break of RECHECK_BREAK_DAYS or more that began after the
+ * last answers, and when the answers are RECHECK_DAYS (about 6 months)
+ * old. `away` is the days since the last workout (lib/comeback.js), or
+ * null. Nothing is locked meanwhile: every limit already on stays on.
+ * @returns {'break' | 'age' | null} */
+export const RECHECK_BREAK_DAYS = 28;
+export const RECHECK_DAYS = 182;
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+export function recheckDue(data, today, away = null) {
+  if (needsScreening(data) || data?.settings?.recheck_seen === today) return null;
+  const on = data?.safety?.screened_on;
+  if (!ISO_DAY.test(on || '') || !today) return null;
+  const since = daysBetween(on, today);
+  if (since < 0) return null;
+  if (away != null && away >= RECHECK_BREAK_DAYS && since >= away) return 'break';
+  if (since >= RECHECK_DAYS) return 'age';
+  return null;
+}
+
+/** Set the injury areas straight from a pain note (T-22 "Set a limit"):
+ * swaps then keep moves that load them out of the plan, as if picked in
+ * the safety check. Nothing else changes. */
+export function setInjuryAreas(data, areas) {
+  const next = { ...(data.safety || {}) };
+  const list = injuryAreas(areas);
+  if (list.length) next.injury_areas = list; else delete next.injury_areas;
+  return { ...data, safety: next };
+}
+
+/** "Not today" on the re-check line: back tomorrow. */
+export function hideRecheck(data, today) {
+  return { ...data, settings: { ...(data.settings || {}), recheck_seen: today } };
+}
+
+/** "Nothing changed": the same answers, dated today. */
+export function confirmScreening(data, today) {
+  if (!data?.safety) return data;
+  return { ...data, safety: { ...data.safety, screened_on: today } };
+}
+
+/** The Ramadan health note (T-17): which line Settings > Ramadan shows when
+ * the safety check said pregnant, breastfeeding, diabetes, kidney or an
+ * eating issue (or was skipped, which counts as yes). The check keeps only
+ * the gates, so they stand in for the answers. 'no_deficit' adds that the
+ * app keeps no deficit while fasting. Null for everyone else. It only
+ * advises; it never stops anyone fasting.
+ * @returns {'doctor' | 'doctor_no_deficit' | 'skipped' | null} */
+// needs_clearance adds the heart and blood-pressure medicine answers
+// (panel review): both are classic reasons to ask a doctor about fasting.
+export const RAMADAN_NOTE_GATES = ['pregnancy_safe', 'nursing_extra', 'steady_carbs', 'protein_cap', 'no_deficit', 'no_fasting_deficit', 'needs_clearance'];
+export function ramadanHealthNote(data) {
+  // A skipped check has no answers to point at: its own line.
+  if (data?.safety?.skipped === true) return 'skipped';
+  const g = data?.safety?.gates || {};
+  if (!RAMADAN_NOTE_GATES.some((k) => g[k] === true)) return null;
+  // With calories hidden (the eating answer) the line says nothing about them.
+  if (kcalHidden(data)) return 'doctor';
+  return g.no_deficit === true || g.no_fasting_deficit === true ? 'doctor_no_deficit' : 'doctor';
+}
+
 /** The gates that keep a person on a beginner routine: beginner_only, a
  * doctor's OK still to come, or pregnancy. */
 export const BEGINNER_GATES = ['beginner_only', 'needs_clearance', 'pregnancy_safe'];
