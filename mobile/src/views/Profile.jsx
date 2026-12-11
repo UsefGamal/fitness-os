@@ -100,6 +100,7 @@ export default function Profile() {
           </div>
         )}
         <div className="muted small">{t(hideKcal ? 'profile.macrosNoKcal' : 'profile.macros', preview)}</div>
+        {!hideKcal && preview.source !== 'plan' ? <div className="muted small" style={{ marginTop: 4 }}>{t('profile.estimate')}</div> : null}
         {preview.gated?.length ? <div className="small safety-note">{preview.gated.map((g) => t(hideKcal && NO_KCAL_GATES.has(g) ? `safety.gateNoKcal.${g}` : `safety.gate.${g}`)).join(' ')}</div> : null}
         {preview.source !== 'plan' && !hideKcal ? (
           <details className="explain">

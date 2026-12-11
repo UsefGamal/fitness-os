@@ -4,7 +4,7 @@ import test from 'node:test';
 
 import { emptyData, mealLog } from './data.js';
 import { parseDataFile, toDataFile } from './dataFile.js';
-import { backfillEaten, dayTotals, eatenMeals, eatenOf, mealDayFor, mealDayNumber, mealStart, pickOption, slotLabel, tickMeal } from './meals.js';
+import { backfillEaten, dayTotals, eatenMeals, eatenOf, mealDayFor, mealDayNumber, mealStart, pickOption, refeedShown, slotLabel, tickMeal } from './meals.js';
 import { applySwaps } from './mealLibrary.js';
 import { migrate } from './migrate.js';
 import { clearCustomMeal, logCustomMeal } from './myFoods.js';
@@ -146,4 +146,14 @@ test('the copied numbers survive a backup, and the widget counts them', () => {
   // The widget's protein line uses the copy, not today's content.
   const moved = { ...d, meal_logs: d.meal_logs.map((m) => ({ ...m, eaten: { ...m.eaten, protein: 77 } })) };
   assert.match(widgetDays(moved, content, DAY)[0].stats, /^Protein 77\//);
+});
+
+test('the refeed label is only for someone in a deficit (T-11)', () => {
+  const day = { is_refeed: true };
+  assert.equal(refeedShown(day, { mode: 'lose', deficit: 500 }), true);
+  assert.equal(refeedShown(day, { mode: 'recomp', deficit: 300 }), true);
+  for (const target of [{ mode: 'maintain', deficit: 0 }, { mode: 'gain', deficit: -300 }, { mode: 'lose', deficit: 0 }, { source: 'plan' }, null]) {
+    assert.equal(refeedShown(day, target), false, JSON.stringify(target));
+  }
+  assert.equal(refeedShown({ is_refeed: false }, { mode: 'lose', deficit: 500 }), false);
 });

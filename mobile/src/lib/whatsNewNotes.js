@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.128',
+    items: [
+      { icon: 'dumbbell', text: "In your first two weeks, workouts explain what RIR means where you first see it." },
+      { icon: 'meals', text: "Refeed days only show if you're eating under maintenance, with a line on why." },
+      { icon: 'book', text: "Help: what Tafra doesn't do, and a vegetarian answer. Report a bug or just send a note." },
+      { icon: 'info', text: "Clearer words on weight, targets and plan names, and no meal rows in the week wrap-up with Meals off." },
+    ],
+  },
+  {
     version: '1.1.127',
     items: [
       { icon: 'home', text: "Set up in the evening? Home no longer asks about today's session you couldn't have done." },

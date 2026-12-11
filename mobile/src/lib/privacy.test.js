@@ -4,8 +4,8 @@ import test from 'node:test';
 import en from '../i18n/en.js';
 import { DELETE_WORD, deleteConfirmed, HELP_KEYS, helpAnswerKey, healthIdsToDelete, PRIVACY_KEYS, privacyKeys, privacyState } from './privacy.js';
 
-test('eleven help answers, each with a question and an answer', () => {
-  assert.equal(HELP_KEYS.length, 11);
+test('thirteen help answers, each with a question and an answer', () => {
+  assert.equal(HELP_KEYS.length, 13);
   for (const k of HELP_KEYS) {
     assert.ok(en[`help.${k}.q`], k);
     assert.ok(en[helpAnswerKey(k)], k);

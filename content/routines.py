@@ -315,7 +315,7 @@ _TWO = {"sunday": "full_a", "wednesday": "full_b"}
 STARTER_2 = {
     **FULL_BODY,
     "id": "starter-2",
-    "name": "Full body, 2 days (starter)",
+    "name": "Starter full body, 2 days",
     "about": "Your whole body twice a week. The best start if you are new to the gym and have 2 days.",
     "schedule": [{**d, "session": _TWO.get(d["day"], "rest"), "cardio_after": None} for d in _STARTER["schedule"]],
     "labels": {k: v for k, v in _STARTER["labels"].items() if k in _TWO.values()},
@@ -513,8 +513,8 @@ CIRCUIT_20 = routine(
 )
 
 WALK_TO_RUN = routine(
-    "walk-to-run-3", "Walk to 5 km run, 3 days",
-    "From walking to running 5 km. Each run is a timed bout and the rest between is a brisk walk. When you finish every run, the next ones are 5 seconds longer; most people run 20 minutes non-stop after 2-3 months.",
+    "walk-to-run-3", "Walk to run, 3 days",
+    "From walking toward running non-stop. Each run is a timed bout and the rest between is a brisk walk. When you finish every run, the next ones are 5 seconds longer, so it builds slowly, over months.",
     "beginner", "home",
     {"run_a": "Run A", "run_b": "Run B", "run_c": "Run C"},
     {"run_a": "Short runs, walk between", "run_b": "Medium runs, walk between", "run_c": "Longer runs, walk between"},
@@ -582,7 +582,7 @@ PADEL_STRENGTH = routine(
 
 FOOTBALL_STRENGTH = routine(
     "football-2", "Football player, 2 days",
-    "Two strength days for football: hamstrings and groin to stay injury-free, single-leg power for sprints and core. Train and play on the other days.",
+    "Two strength days for football: hamstrings and groin to lower the injury risk, single-leg power for sprints and core. Train and play on the other days.",
     "beginner", "gym",
     {"foot_a": "Strength", "foot_b": "Speed"},
     {"foot_a": "Squat, hamstrings, groin, core", "foot_b": "Single-leg, hinge, jumps, calves"},

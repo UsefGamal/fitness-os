@@ -74,7 +74,7 @@ export function WrapSheet({ data, content, week, onClose }) {
       <div className="list">
         <Row label={t('wrap.rowSessions')} value={s.planned && s.done <= s.planned ? t('wrap.ofN', { done: s.done, planned: s.planned }) : s.done} />
         <Row label={t('wrap.rowSets')} value={stats.workSets} />
-        <Row label={t('wrap.rowMealDays')} value={stats.mealDays} />
+        {stats.mealDays != null ? <Row label={t('wrap.rowMealDays')} value={stats.mealDays} /> : null}
         {stats.proteinDays != null ? <Row label={t('wrap.rowProtein')} value={stats.proteinDays} /> : null}
         {stats.steps != null ? <Row label={t('wrap.rowSteps')} value={stats.steps.toLocaleString(LOCALE)} /> : null}
         {stats.sleepMin != null ? <Row label={t('wrap.rowSleep')} value={hm(stats.sleepMin)} /> : null}
