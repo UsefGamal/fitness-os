@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.157',
+    items: [
+      { icon: 'star', text: 'Polish: greys lean gently toward your colour, and fades at the edges look smoother.' },
+      { icon: 'dumbbell', text: 'Exercise photos change without a flash between them.' },
+      { icon: 'check', text: 'Buttons keep their words on one line, and a clear ring shows where you are with a keyboard.' },
+    ],
+  },
+  {
     version: '1.1.156',
     items: [
       { icon: 'dumbbell', text: 'Library: swipe through the muscle groups as cards, each with its muscles lit.' },

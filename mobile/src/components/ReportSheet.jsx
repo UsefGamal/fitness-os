@@ -22,14 +22,14 @@ export default function ReportSheet({ onClose }) {
   return (
     <Sheet title={t('report.title')} onClose={onClose}>
       <p className="muted small" style={{ margin: '0 4px 10px' }}>{t('report.note')}</p>
-      <textarea
+      <textarea className="code"
         aria-label={t('report.title')}
         value={text}
         maxLength={EDIT_MAX}
         onChange={(e) => setText(e.target.value)}
         rows={12}
         spellCheck={false}
-        style={{ width: '100%', fontSize: 'calc(var(--fs-body) * var(--ts))', fontFamily: 'ui-monospace, monospace', lineHeight: 1.35 }}
+        style={{ width: '100%', fontSize: 'calc(var(--fs-body) * var(--ts))', lineHeight: 1.35 }}
       />
       <p className="muted small" style={{ margin: '6px 4px 10px', textAlign: 'end' }}>{t('report.length', { n: text.length, max: EDIT_MAX })}</p>
       {msg ? <div className="card small" role="status">{msg}</div> : null}
