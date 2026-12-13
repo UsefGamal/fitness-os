@@ -70,8 +70,12 @@ import { keepTarget, lowerTarget, raiseTarget, targetCheckDue } from '../lib/tar
 import { goalProgress } from '../lib/progress.js';
 import { announce } from '../lib/announce.js';
 import { firstWeekSteps, hideFirstWeek, markWidgetDone, showFirstWeek } from '../lib/firstWeek.js';
+import StarDust from '../components/StarDust.jsx';
+import { auroraMood, nightState, sessionOn, tomorrowOf } from '../lib/night.js';
 
 const QUICK = { home: ['dumbbell', 'accent'], recovery: ['heart', 'accent'], cardio: ['chart', 'accent'], padel: ['racket', 'accent'] };
+
+const NIGHT_DEPS = { activePlan, sessionKeyOn, programDayFor, effectiveTimes, sessionAt };
 
 export default function Today() {
   const data = useData((s) => s.data);
@@ -191,6 +195,9 @@ export default function Today() {
   const [newsOpen, setNewsOpen] = useState(false);
   const line = homeLine({ news: newsMode === 'line', backup: Boolean(backup), firstWeekAsksBackup: card === 'first' && firstSteps.some((s) => s.key === 'backup' && !s.done) });
   const name = firstName(data.profile);
+  // Night look (lib/night.js): after the evening wind-down time.
+  const night = nightState(nowMin, sessionOn(data, content, tomorrowOf(today, nowMin), NIGHT_DEPS));
+  const mood = auroraMood({ night: night.night, doneToday: Boolean(todays?.finished_at), trainingDay: Boolean(next && !next.isRestToday) });
   const greet = t(`home.greet.${partOfDay(new Date().getHours())}`);
   // The typed welcome line (Arise PR 6): once, right after setup. Read on
   // the first render only, so clearing the flag doesn't take it away.
@@ -269,8 +276,9 @@ export default function Today() {
 
   return (
     <div className="page home">
-      {/* Aurora (Dec 2026): a slow, soft colour glow behind the top of Home. */}
-      <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
+      {/* Aurora (Dec 2026): a slow, soft glow behind the top of Home whose
+          mood follows the day; at night a quiet star sky instead. */}
+      {mood === 'night' ? <div className="night-sky" aria-hidden="true"><StarDust count={50} /></div> : <div className="aurora" data-mood={mood} aria-hidden="true"><i /><i /><i /></div>}
       <header className="home-head">
         {/* The Tafra mark and Settings sit in the top bar (AppBar.jsx). */}
         <h1 className="greeting">
@@ -279,6 +287,13 @@ export default function Today() {
         <div className="muted small home-date">{formatDate(today)}</div>
         {welcome ? <TypedLine className="welcome-line" text={welcome} onShown={welcomeShown} /> : null}
       </header>
+      {night.night ? (
+        <Link to="/night" className="card row night-card">
+          <Icon name="moon" className="icon" />
+          <span className="grow"><strong>{t('night.card')}</strong><span className="muted small" style={{ display: 'block' }}>{night.tomorrow ? t('night.cardLine', { time: night.tomorrow.time, label: night.tomorrow.label }) : t('night.cardRest')}</span></span>
+          <Icon name="chev" className="icon chev" />
+        </Link>
+      ) : null}
 
       {data.setup?.needs_body ? (
         <Link to="/profile" className="card row banner" role="note">
