@@ -2110,6 +2110,7 @@ details.warm-more[open] { padding-bottom: 16px; }
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   animation: glow-spin 6s linear 600ms 1 backwards; }
 @keyframes glow-spin { from { --glow-a: 0deg; opacity: 1; } to { --glow-a: 360deg; opacity: 1; } }
+.stat-tile.card-glow::before { border-radius: var(--r-lg); }
 
 /* Home's cards rise in as they scroll into view (scroll-driven, no
    JavaScript). Only position and size move, never opacity, so text keeps
@@ -2225,6 +2226,10 @@ a.bento-tile:active, button.bento-tile:active { background: var(--surface2); }
 .holo-big svg { width: 64px; height: 64px; }
 .holo-label { font-weight: 700; text-align: center; padding: 0 10px; }
 .holo-sub { color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); }
+.holo-num .holo-big { font-size: 48px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.holo-num .holo-label { font-size: calc(var(--fs-sub) * var(--ts)); }
+.holo-share { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: -6px 0 12px; }
+.holo-share .btn { width: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .bento-bars i, .r-card { animation: none; }

@@ -1,5 +1,5 @@
 // Small inline icon set (our own strokes, 24x24).
-const PATHS = {
+export const ICON_PATHS = {
   home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
   play: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM10 8l6 4-6 4z',
@@ -63,7 +63,7 @@ export default function Icon({ name, className = 'icon', title, draw = false }) 
   return (
     <svg className={className} data-icon={name} viewBox="0 0 24 24" aria-hidden={title ? undefined : true} role={title ? 'img' : undefined}>
       {title ? <title>{title}</title> : null}
-      <path d={PATHS[name]} pathLength={draw ? 1 : undefined} />
+      <path d={ICON_PATHS[name]} pathLength={draw ? 1 : undefined} />
     </svg>
   );
 }

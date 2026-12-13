@@ -80,7 +80,7 @@ function RankPart({ k, s, rank }) {
   const step = nextLine(k, nextStep(k, rank?.letter || null, s.value, data, content.training), cap);
   return (
     <div className="rank-part">
-      {rank?.letter ? <HoloCard big={rank.letter} label={t(`scores.${k}`)} sub={t('rank.cardSub')} /> : null}
+      {rank?.letter ? <HoloCard big={rank.letter} label={t(`scores.${k}`)} sub={t('rank.cardSub')} share={{ big: rank.letter, label: t(`scores.${k}`), sub: t('rank.cardSub'), file: `tafra-rank-${k}.png` }} /> : null}
       <div className="rank-head"><bdi>{head}</bdi></div>
       {step ? <div className="muted small">{step}</div> : null}
       <div className="section-label rank-bands-label">{t('rank.bands')}</div>

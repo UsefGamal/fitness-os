@@ -72,6 +72,7 @@ import { announce } from '../lib/announce.js';
 import { firstWeekSteps, hideFirstWeek, markWidgetDone, showFirstWeek } from '../lib/firstWeek.js';
 import StarDust from '../components/StarDust.jsx';
 import { auroraMood, nightState, sessionOn, tomorrowOf } from '../lib/night.js';
+import { nextLight } from '../lib/nextLight.js';
 
 const QUICK = { home: ['dumbbell', 'accent'], recovery: ['heart', 'accent'], cardio: ['chart', 'accent'], padel: ['racket', 'accent'] };
 
@@ -198,6 +199,12 @@ export default function Today() {
   // Night look (lib/night.js): after the evening wind-down time.
   const night = nightState(nowMin, sessionOn(data, content, tomorrowOf(today, nowMin), NIGHT_DEPS), sessionDue);
   const mood = auroraMood({ night: night.night, doneToday: Boolean(todays?.finished_at), trainingDay: Boolean(next && !next.isRestToday) });
+  // One light at a time (lib/nextLight.js): the workout while due, then a late meal or water.
+  const light = nextLight({
+    nowMin, night: night.night, active: Boolean(activeId), sessionDue,
+    meals: { on: D.moduleOn(data, 'meals'), times: content.nutrition.meal_slots.map((sl) => times.meal_times?.[sl]), done: content.nutrition.meal_slots.map((sl) => Boolean(D.mealLog(data, today, sl)?.completed)) },
+    water: { on: D.moduleOn(data, 'water'), ml: water, goal: D.waterGoal(data) },
+  });
   const greet = t(`home.greet.${partOfDay(new Date().getHours())}`);
   // The typed welcome line (Arise PR 6): once, right after setup. Read on
   // the first render only, so clearing the flag doesn't take it away.
@@ -244,7 +251,7 @@ export default function Today() {
   // Today's activity (Home simplify): one grid of the same tiles. Water is
   // wide for its buttons; an odd last tile takes the whole row.
   const halves = [];
-  if (D.moduleOn(data, 'meals')) halves.push(<StatTile key="meals" to="/meals" icon="meals" tone="meals" value={mealsDone} of={mealSlots} label={`${t('home.meals')} · ${mealDay.label}`} />);
+  if (D.moduleOn(data, 'meals')) halves.push(<StatTile key="meals" to="/meals" icon="meals" tone="meals" glow={light === 'meals'} value={mealsDone} of={mealSlots} label={`${t('home.meals')} · ${mealDay.label}`} />);
   if (steps) halves.push(<StatTile key="steps" to="/stats?tab=body" icon="steps" tone="steps" value={steps.value} label={t('home.tile.steps')} />);
   if (questsOn(data)) halves.push(<StatTile key="quests" to="/quests" icon="star" tone="quests" value={questsDone} of={dailyQuests.length} label={t('home.quests')} />);
   const waterOn = D.moduleOn(data, 'water');
@@ -257,7 +264,7 @@ export default function Today() {
       </div>
       <div className="tile-grid" data-tour="today">
         {waterOn ? (
-          <StatTile wide icon="drop" tone="water" value={water} of={`${D.waterGoal(data)} ml`} label={t('home.water')}>
+          <StatTile wide icon="drop" tone="water" glow={light === 'water'} value={water} of={`${D.waterGoal(data)} ml`} label={t('home.water')}>
             <div className="row" style={{ gap: 8 }}>
               <button type="button" className="mini-btn water-add" aria-label={t('home.addWater', { ml: 250 })} onClick={() => addWater(250)}>{t('home.add250')}</button>
               <button type="button" className="mini-btn" aria-label={t('home.addWater', { ml: 500 })} onClick={() => addWater(500)}>{t('home.add500')}</button>
@@ -329,7 +336,7 @@ export default function Today() {
         readyText={readyText}
         starter={starterProgress(data)}
         last={next && !next.isRestToday ? lastTimePreview(data, next.key, today) : null}
-        glow={sessionDue && !activeId}
+        glow={light === 'workout'}
         onChange={() => setPicking(true)}
         onStart={() => navigate('/workout', { state: { go: true } })}
         onStartShort={() => navigate('/workout', { state: { short: true, go: true } })}
