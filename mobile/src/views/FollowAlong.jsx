@@ -10,8 +10,14 @@ import { cooldownLines, workedMuscles } from '../lib/cooldown.js';
 import { recoveryPlan, weekMuscles } from '../lib/recoverySession.js';
 import { amountOf, followSteps, startOf } from '../lib/followAlong.js';
 import { effectiveDay } from '../lib/planEdit.js';
+import { targetFor } from '../lib/muscles.js';
+import { safeDay } from '../lib/safety.js';
+import { applyTweaks } from '../lib/tweaks.js';
+import { warmupFor } from '../lib/warmupDrills.js';
+import { isRecoveryWeek, recoveryDay } from '../lib/recovery.js';
+import { allowedFor, safetyRules } from '../lib/exerciseSafety.js';
 import { activePlan } from '../lib/plan.js';
-import { clock, COUNTDOWN_BEEPS, stepAt, totalSeconds } from '../lib/training.js';
+import { clock, COUNTDOWN_BEEPS, stepAt, totalSeconds, trainingSettings } from '../lib/training.js';
 import { DONE_CUE, followCue } from '../lib/cues.js';
 import { speak, stopSpeaking } from '../store/speak.js';
 import { useKeepAwake } from '../store/awake.js';
@@ -23,7 +29,7 @@ import { t } from '../lib/i18n.js';
 
 /** What to play for `src`: recovery | warmup:<day> | cooldown:<day> |
  * home-warmup:<i> | home-cooldown:<i> | stretch:<workout id> (STR-1). */
-function source(src, data) {
+function source(src, data, catalogue, activeId) {
   const T = activePlan(data, content);
   const [kind, arg] = (src || 'recovery').split(':');
   if (kind === 'recovery') {
@@ -33,9 +39,18 @@ function source(src, data) {
     return { title: 'Recovery', lines, log: 'recovery' };
   }
   if (kind === 'warmup' || kind === 'cooldown') {
-    const day = effectiveDay(arg, T, data);
-    if (!day) return null;
-    const lines = kind === 'warmup' ? day.warmup : day.cooldown || [];
+    const base = effectiveDay(arg, T, data);
+    if (!base) return null;
+    // The warm-up follows the day the Start page shows (WUP-1): recovery
+    // week, safety swaps, and today's own swaps once that session runs.
+    const today = todayISO();
+    const running = data.workouts.find((w) => w.id === activeId && !w.finished_at && w.session_key === arg) || null;
+    const recovery = running ? Boolean(running.is_deload) : isRecoveryWeek(data, today);
+    const safe = safeDay(data, recovery ? recoveryDay(base) : base, today, content.training.safety_swaps?.swaps) || base;
+    const day = running ? applyTweaks(safe, running.tweaks) : safe;
+    const rules = safetyRules(data, today, content.training.safety_swaps, trainingSettings(data).level);
+    const targetOf = (name) => targetFor(name, T, catalogue ? entryFor(name, T, catalogue.byId) : null);
+    const lines = kind === 'warmup' ? warmupFor(day, T, { targetOf, allow: (n) => allowedFor(rules, n, catalogue ? entryFor(n, T, catalogue.byId) : null) }).lines : day.cooldown || [];
     // A cool-down saves as a stretch session, so it counts for Mobility.
     return { title: `${day.label} ${kind === 'warmup' ? 'warm-up' : 'cool-down'}`, lines, ...(kind === 'cooldown' ? { log: 'recovery' } : {}) };
   }
@@ -60,10 +75,15 @@ export default function FollowAlong() {
   const data = useData((s) => s.data);
   const update = useData((s) => s.update);
   const { catalogue } = useCatalogue();
+  const activeWorkoutId = useData((s) => s.activeWorkoutId);
   // Worked out once per source, so what plays is what is saved, even across
   // midnight or a data change, and not again on every timer tick.
   const srcKey = params.get('src');
-  const src = useMemo(() => source(srcKey, data), [srcKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The catalogue can arrive a moment later (own exercises' muscles); once
+  // the timer runs, what plays stays put.
+  const [frozen, setFrozen] = useState(null);
+  const fresh = useMemo(() => source(srcKey, data, catalogue, activeWorkoutId), [srcKey, catalogue]); // eslint-disable-line react-hooks/exhaustive-deps
+  const src = frozen?.key === srcKey ? frozen.src : fresh;
   const steps = useMemo(() => (src ? followSteps(src.lines) : []), [src]);
   const [run, setRun] = useState(null); // { startedAt, pausedAt, pausedMs }
   const [now, setNow] = useState(Date.now());
@@ -145,6 +165,7 @@ export default function FollowAlong() {
     unlockAudio();
     last.current = null;
     setSaved(false);
+    setFrozen({ key: srcKey, src });
     setRun({ startedAt: Date.now(), pausedAt: null, pausedMs: 0 });
   };
   const togglePause = () => setRun((r) => (r.pausedAt ? { ...r, pausedAt: null, pausedMs: r.pausedMs + (Date.now() - r.pausedAt) } : { ...r, pausedAt: Date.now() }));

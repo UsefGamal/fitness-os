@@ -37,6 +37,7 @@ from content import (  # noqa: E402
     recovery_program,
     routines,
     safety_swaps,
+    warmup_drills,
 )
 from content.tdee import ACTIVITY_LEVELS, ACTIVITY_MULTIPLIERS, GENDERS  # noqa: E402
 
@@ -96,6 +97,14 @@ def build_content() -> dict:
                     "stretches": [
                         {"name": name, "hold": hold, "floor": floor, "muscles": muscles, "note": note}
                         for name, (hold, floor, muscles, note) in cooldown_stretches.COOLDOWN_STRETCHES.items()
+                    ],
+                },
+                "warmup": {
+                    "max": warmup_drills.WARMUP_MAX,
+                    "opener": warmup_drills.WARMUP_OPENER,
+                    "drills": [
+                        {"name": name, "amount": amount, "floor": floor, "muscles": muscles}
+                        for name, (amount, floor, muscles) in warmup_drills.WARMUP_DRILLS.items()
                     ],
                 },
                 "safety_swaps": {"areas": safety_swaps.AREAS, "swaps": safety_swaps.SWAPS, "fine": safety_swaps.FINE},

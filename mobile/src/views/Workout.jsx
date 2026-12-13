@@ -34,6 +34,7 @@ import { targetFor, targetText } from '../lib/muscles.js';
 import { swapPicks } from '../lib/similar.js';
 import { pairedWithNext, pairWithNext, roundDone, roundRest, unpair } from '../lib/superset.js';
 import { firstForMuscles, warmupPlan } from '../lib/warmup.js';
+import { warmupFor } from '../lib/warmupDrills.js';
 import { addExtraSet, applyTweaks, emptyTweaks, exerciseNote, moveBy, pairsFrom, setExerciseNote, setTweaks, skipToEnd, swapFor } from '../lib/tweaks.js';
 import { buildSession, buildSwaps, ownedKinds } from '../lib/equipment.js';
 import { activeMs, clock, pauseWorkout, rememberedRest, rememberRest, restFor, restoreSet, resumeWorkout, targetProgress, trainingSettings } from '../lib/training.js';
@@ -657,7 +658,7 @@ export default function Workout() {
         <button type="button" className="btn hero" onClick={start} data-tour="start-go"><Icon name="play" /> Start {day.label}</button>
         <div className="card" style={{ marginTop: 12 }}>
           <div className="row between"><strong>Warm up first</strong><Link to={`/follow?src=warmup:${day.key}`} className="small" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minHeight: 44 }}><Icon name="play" /> Follow along</Link></div>
-          <div className="stack small muted" style={{ marginTop: 8 }}>{day.warmup.map((l) => <div key={l}>{l}</div>)}</div>
+          <div className="stack small muted" style={{ marginTop: 8 }}>{warmupFor(day, T, { targetOf: (n) => targetFor(n, T, entryOf(n)), allow: (n) => !unsafe(n) }).lines.map((l) => <div key={l}>{l}</div>)}</div>
         </div>
         <div className="list">
           {(shortOn && keepN ? day.exercises.slice(0, keepN) : day.exercises).map((x, i) => (

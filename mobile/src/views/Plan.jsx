@@ -28,6 +28,7 @@ import { dismissSplitTip, splitTip } from '../lib/splitFit.js';
 import { isRecoveryWeek, plannedDay, setRecoveryWeek } from '../lib/recovery.js';
 import { sessionIcs, sessionMinutes } from '../lib/calendar.js';
 import { MUSCLE, dayMuscles, targetFor } from '../lib/muscles.js';
+import { warmupFor } from '../lib/warmupDrills.js';
 import { moveSession, moveTargets, undoMove, weekView } from '../lib/schedule.js';
 import { swapPicks } from '../lib/similar.js';
 import { useCatalogue } from '../store/catalogue.js';
@@ -213,6 +214,8 @@ export default function Plan() {
   };
   // The muscles an exercise targets, for its row's small body map.
   const targetOf = (name) => targetFor(name, T, catalogue ? entryFor(name, T, catalogue.byId) : null);
+  const warmRules = safetyRules(data, today, content.training.safety_swaps, trainingSettings(data).level);
+  const warm = day ? warmupFor(day, T, { targetOf, allow: (n) => allowedFor(warmRules, n) }) : null;
   // With a routine running, choosing another and the recovery week live in the menu (UX-07, UX-05).
   const block = activeBlock(data);
   const tip = splitTip(data, content, today);
@@ -290,10 +293,10 @@ export default function Plan() {
               <details className="warm-more">
                 <summary>
                   <Icon name="flame" className="icon" />
-                  <span className="grow"><span className="warm-title">{t('plan.warmTitle')}</span><span className="warm-sub">{t('plan.warmSub', { what: day.pre_cardio, n: day.warmup_items.length })}</span></span>
+                  <span className="grow"><span className="warm-title">{t('plan.warmTitle')}</span><span className="warm-sub">{t('plan.warmSub', { what: warm.opener, n: warm.lines.length - (warm.opener ? 1 : 0) })}</span></span>
                   <Icon name="chev" className="icon chev" />
                 </summary>
-                <div className="stack" style={{ marginTop: 8 }}>{day.warmup.slice(1).map((line) => <div key={line} className="muted small">{line}</div>)}</div>
+                <div className="stack" style={{ marginTop: 8 }}>{warm.lines.slice(warm.opener ? 1 : 0).map((line) => <div key={line} className="muted small">{line}</div>)}</div>
                 <Link to={`/follow?src=warmup:${day.key}`} className="btn ghost small" style={{ marginTop: 6 }}><Icon name="play" /> {t('plan.follow')}</Link>
               </details>
               {day.exercises.map((ex, i) => (

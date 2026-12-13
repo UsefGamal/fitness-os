@@ -356,6 +356,10 @@ export const STATES = [
   { name: 'exercise: chart top set, 3 months', route: '/library/1', act: async (p) => { await p.getByRole('button', { name: en['chart.m.top'], exact: true }).click(); await p.getByRole('button', { name: en['chart.r.3m'], exact: true }).click(); } },
   { name: 'start: recovery from the week', route: '/workout', act: async (p) => { await p.getByRole('button', { name: /^Recovery/ }).first().click(); await p.locator('.sheet').first().waitFor(); await p.getByRole('button', { name: '10 min' }).click(); } },
   { name: 'follow: recovery, 35 min', route: '/follow?src=recovery:35' },
+  // WUP-1: the warm-up drills follow the day's exercises, on Plan, Start and the follow-along.
+  { name: 'plan: warm-up open', route: '/plan', act: async (p) => { await p.locator('details.warm-more summary').first().click(); }, check: (p) => p.getByText('Reach and Pull-down', { exact: false }).first().waitFor() },
+  { name: 'start: warm-up card', route: '/workout', act: async (p) => { await openFullA(p); await p.getByText('Warm up first').scrollIntoViewIfNeeded(); } },
+  { name: 'follow: warm-up', route: '/follow?src=warmup:full_a', check: (p) => p.getByText('Reach and Pull-down', { exact: false }).first().waitFor() },
   // D-19: the install guide's file card names tafra-<version>.apk.
   { name: 'install guide: file name', route: '/settings/install', check: (p) => p.getByText(en['install.card.file']).first().waitFor() },
   // S-JRN-6: done this week / not done yet on Start's list.
