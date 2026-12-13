@@ -75,7 +75,7 @@ import { auroraMood, nightState, sessionOn, tomorrowOf } from '../lib/night.js';
 
 const QUICK = { home: ['dumbbell', 'accent'], recovery: ['heart', 'accent'], cardio: ['chart', 'accent'], padel: ['racket', 'accent'] };
 
-const NIGHT_DEPS = { activePlan, sessionKeyOn, programDayFor, effectiveTimes, sessionAt };
+const NIGHT_DEPS = { activePlan, sessionKeyOn, programDayFor, effectiveTimes };
 
 export default function Today() {
   const data = useData((s) => s.data);
@@ -196,7 +196,7 @@ export default function Today() {
   const line = homeLine({ news: newsMode === 'line', backup: Boolean(backup), firstWeekAsksBackup: card === 'first' && firstSteps.some((s) => s.key === 'backup' && !s.done) });
   const name = firstName(data.profile);
   // Night look (lib/night.js): after the evening wind-down time.
-  const night = nightState(nowMin, sessionOn(data, content, tomorrowOf(today, nowMin), NIGHT_DEPS));
+  const night = nightState(nowMin, sessionOn(data, content, tomorrowOf(today, nowMin), NIGHT_DEPS), sessionDue);
   const mood = auroraMood({ night: night.night, doneToday: Boolean(todays?.finished_at), trainingDay: Boolean(next && !next.isRestToday) });
   const greet = t(`home.greet.${partOfDay(new Date().getHours())}`);
   // The typed welcome line (Arise PR 6): once, right after setup. Read on
@@ -290,7 +290,7 @@ export default function Today() {
       {night.night ? (
         <Link to="/night" className="card row night-card">
           <Icon name="moon" className="icon" />
-          <span className="grow"><strong>{t('night.card')}</strong><span className="muted small" style={{ display: 'block' }}>{night.tomorrow ? t('night.cardLine', { time: night.tomorrow.time, label: night.tomorrow.label }) : t('night.cardRest')}</span></span>
+          <span className="grow"><strong>{t('night.card')}</strong><span className="muted small" style={{ display: 'block' }}>{night.tomorrow ? t(night.tomorrow.time ? 'night.cardLine' : 'night.cardLabel', { time: night.tomorrow.time, label: night.tomorrow.label }) : t('night.cardRest')}</span></span>
           <Icon name="chev" className="icon chev" />
         </Link>
       ) : null}

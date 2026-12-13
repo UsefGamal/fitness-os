@@ -32,3 +32,12 @@ test('aurora mood: night, done, train, rest', () => {
   assert.equal(auroraMood({ trainingDay: true }), 'train');
   assert.equal(auroraMood({}), 'rest');
 });
+
+test('night waits for today and hides a bed time that has passed', () => {
+  const t = { label: 'A', time: '07:00' };
+  assert.equal(nightState(21 * 60 + 30, t, true).night, false);
+  assert.equal(nightState(60, t, true).night, true);
+  assert.equal(nightState(21 * 60 + 30, t).bed, '22:30');
+  assert.equal(nightState(23 * 60, t).bed, null);
+  assert.equal(nightState(60, t).bed, null);
+});

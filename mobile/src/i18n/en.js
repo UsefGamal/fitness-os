@@ -1749,6 +1749,7 @@ export default {
   'night.home': 'Back to Home',
   'night.card': 'Tonight',
   'night.cardLine': 'Tomorrow {time} · {label}',
+  'night.cardLabel': 'Tomorrow: {label}',
   'night.cardRest': 'Rest day tomorrow',
   'stats.consistency': 'Training consistency',
   'stats.last6': 'Last 6 months',

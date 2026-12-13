@@ -8,10 +8,9 @@ import { nightState, sessionOn, tomorrowOf } from '../lib/night.js';
 import { activePlan } from '../lib/plan.js';
 import { effectiveTimes } from '../lib/ramadan.js';
 import { programDayFor, sessionKeyOn } from '../lib/schedule.js';
-import { sessionAt } from '../lib/times.js';
 import { content, useData } from '../store/useData.js';
 
-const DEPS = { activePlan, sessionKeyOn, programDayFor, effectiveTimes, sessionAt };
+const DEPS = { activePlan, sessionKeyOn, programDayFor, effectiveTimes };
 const BEFORE_BED = ['night.kit', 'night.water', 'night.phone'];
 
 /** Wind down (Dec 2026): the bedtime reminder opens this quiet, starry
@@ -35,7 +34,7 @@ export default function Night() {
         <section className="night-next">
           <div className="muted small">{t('night.tomorrow')}</div>
           <div className="night-session"><bdi>{next.label}</bdi></div>
-          <div className="night-time">{next.time}</div>
+          {next.time ? <div className="night-time">{next.time}</div> : null}
           {bed ? <p className="small" style={{ margin: '8px 0 0' }}>{t('night.bed', { bed })}</p> : null}
         </section>
       ) : (

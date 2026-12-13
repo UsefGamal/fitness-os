@@ -2239,7 +2239,13 @@ a.bento-tile:active, button.bento-tile:active { background: var(--surface2); }
    night: a star sky (dark) or a dim blue wash (light) instead. */
 .aurora[data-mood="rest"] i:nth-child(1) { --blob: var(--nile); opacity: 0.35; }
 .aurora[data-mood="rest"] { opacity: 0.38; }
-.aurora[data-mood="done"] { opacity: 0.62; animation: aurora-bloom 2.4s var(--ease-emph) both; }
+.aurora[data-mood="done"] { opacity: 0.62; }
+.route .page > .aurora[data-mood="done"] { animation: aurora-bloom 2.4s var(--ease-emph) both; }
+:root[data-theme="light"] .aurora[data-mood="rest"] { opacity: 0.2; }
+:root[data-theme="light"] .aurora[data-mood="done"] { opacity: 0.42; }
+:root[data-palette="mono"] .aurora[data-mood="rest"] { opacity: 0.16; }
+:root[data-palette="mono"] .aurora[data-mood="done"] { opacity: 0.34; }
+:root.low-power .route .page > .aurora[data-mood="done"] { animation: none; }
 @keyframes aurora-bloom { from { opacity: 0.95; } }
 .night-sky { position: absolute; inset-inline: 0; top: 0; height: 460px; z-index: -1; pointer-events: none; color: var(--text);
   background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--nile) 14%, transparent), transparent 70%);
@@ -2261,6 +2267,6 @@ a.bento-tile:active, button.bento-tile:active { background: var(--surface2); }
 .night-list li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; color: var(--text-body); }
 .night-list .icon { width: 18px; height: 18px; color: var(--nile); flex: none; }
 
-@media (prefers-reduced-motion: reduce) { .aurora[data-mood="done"] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .route .page > .aurora[data-mood="done"] { animation: none; } }
 /* reduce-motion mirror: Settings > Look > Reduce motion */
-:root[data-motion="reduce"] .aurora[data-mood="done"] { animation: none; }
+:root[data-motion="reduce"] .route .page > .aurora[data-mood="done"] { animation: none; }
