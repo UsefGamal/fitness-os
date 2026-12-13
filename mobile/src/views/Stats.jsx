@@ -11,6 +11,7 @@ import { celebratesWeightLoss } from '../lib/safety.js';
 import EmptyState from '../components/EmptyState.jsx';
 import Sheet from '../components/Sheet.jsx';
 import PauseSheet from '../components/PauseSheet.jsx';
+import HoloCard from '../components/HoloCard.jsx';
 import Icon from '../components/Icon.jsx';
 import LineChart from '../components/LineChart.jsx';
 import MealWeek from '../components/MealWeek.jsx';
@@ -27,6 +28,7 @@ import { sparkLine, strengthMovers } from '../lib/movers.js';
 import { lastTwoWeeks, THIN_WEEK, weeklyAverages, weightSummary } from '../lib/bodyStats.js';
 import { AVG_WEEKS, muscleVolume } from '../lib/muscleVolume.js';
 import { keptWhileCutting, weeklyDays } from '../lib/overview.js';
+import { bento } from '../lib/bento.js';
 import * as D from '../lib/data.js';
 import { monthOf, recapMonths } from '../lib/monthRecap.js';
 import { e1rmSeries, trackedExercises, weekStreaks, weightVs, yearGrid } from '../lib/insights.js';
@@ -67,7 +69,66 @@ function FitnessTestRow({ data, today }) {
 
 /** The shared header: the four body scores, consistency with the calendar folded
  * away, and the two links. */
-function Summary({ data, update, today }) {
+/** Bento (Dec 2026, trendy round 2): Overview opens on one grid of flat
+ * tiles of mixed sizes: kg lifted this week by day, the week streak ring,
+ * the heaviest set, sleep and weight change. Tiles with nothing to show
+ * step aside; each that has more opens it. */
+/** +0.4 / −1.3 / 0: a real minus sign, and a plus so a gain reads as one. */
+const signed = (v) => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v)}`;
+
+function Bento({ data, today, onTab }) {
+  const weightOn = D.moduleOn(data, 'weight') && data.safety?.hide_weight !== true;
+  const b = useMemo(() => bento(data, today, { weightOn }), [data, today, weightOn]);
+  const max = Math.max(...b.week.perDay, 1);
+  const ring = b.streak.need ? Math.min(1, b.streak.done / b.streak.need) : 0;
+  const C = 2 * Math.PI * 40;
+  const tall = b.best && b.sleepH != null;
+  return (
+    <div className="bento" role="group" aria-label={t('bento.title')}>
+      <Link to="/history" className="bento-tile wide">
+        <span className="bento-label">{t('bento.week')}</span>
+        <span className="bento-value">{b.week.total ? t('bento.kg', { n: b.week.total.toLocaleString(LOCALE) }) : t('bento.none')}</span>
+        <span className="bento-bars" aria-hidden="true">
+          {b.week.perDay.map((v, i) => <i key={b.week.days[i]} className={b.week.days[i] === today ? 'today' : undefined} style={{ '--h': `${Math.max(v ? 12 : 4, Math.round((v / max) * 100))}%`, '--i': i }} />)}
+        </span>
+      </Link>
+      {questsOn(data) ? (
+        <div className={`bento-tile${tall ? ' tall' : ''}`}>
+          <span className="bento-label">{t('bento.streak')}</span>
+          <span className="bento-value">{b.streak.weeks}</span>
+          <span className="bento-label">{t(b.streak.weeks === 1 ? 'bento.weekOne' : 'bento.weeks')}</span>
+          <svg className="bento-ring" viewBox="0 0 100 100" role="img" aria-label={t('bento.ring', { done: b.streak.done, need: b.streak.need })}>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--surface3)" strokeWidth="10" />
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--accent-stroke)" strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - ring)} transform="rotate(-90 50 50)" />
+            <text x="50" y="57" textAnchor="middle" className="bento-ring-t">{t('bento.ringShort', { done: b.streak.done, need: b.streak.need })}</text>
+          </svg>
+        </div>
+      ) : null}
+      {b.best ? (
+        <div className="bento-tile">
+          <span className="bento-label">{t('bento.best')}</span>
+          <span className="bento-value">{b.best.kg}<span className="of"> {t('bento.unitKg')}</span></span>
+          {b.best.name ? <span className="bento-label">{b.best.name}</span> : null}
+        </div>
+      ) : null}
+      {b.sleepH != null ? (
+        <div className="bento-tile">
+          <span className="bento-label">{t('bento.sleep')}</span>
+          <span className="bento-value sleep">{b.sleepH}<span className="of"> {t('bento.unitH')}</span></span>
+          <span className="bento-label">{t('bento.sleepSub')}</span>
+        </div>
+      ) : null}
+      {b.weight != null && onTab ? (
+        <button type="button" className="bento-tile wide" onClick={() => onTab('body')}>
+          <span className="bento-label">{t('bento.weight')}</span>
+          <span className="bento-value">{signed(b.weight)}<span className="of"> {t('bento.unitKg')}</span></span>
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function Summary({ data, update, today, onTab }) {
   const [pausing, setPausing] = useState(false);
   const grid = useMemo(() => yearGrid(data, today), [data, today]);
   const weeks = weekStreaks(data, today);
@@ -81,6 +142,7 @@ function Summary({ data, update, today }) {
   const recaps = useMemo(() => recapMonths(data, today, content.nutrition.meal_slots.length), [data, today]);
   return (
     <>
+      <Bento data={data} today={today} onTab={onTab} />
       <BodyScores data={data} today={today} />
       {/* Monthly recap (trendy pack): story cards for last month and this month so far. */}
       {recaps.length ? (
@@ -541,6 +603,7 @@ function BadgeSheet({ b, onClose }) {
   return (
     <Sheet title={b.label} onClose={onClose}>
       <div className="stack">
+        {b.earned ? <HoloCard big={<Icon name={b.icon} />} label={b.label} sub={b.date ? formatDate(b.date) : null} /> : null}
         <p style={{ margin: 0 }}>{b.note}</p>
         <div className="progress" role="progressbar" aria-label={b.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(b.fraction * 100)}><span style={{ transform: `scaleX(${b.fraction})` }} /></div>
         <div className="row between small"><span className="muted">{t(`badge.state.${st}`)}{SPECIAL_BADGES.has(b.id) ? ` · ${t('badge.special')}` : ''}</span><strong>{progressText(b)}</strong></div>
@@ -776,7 +839,7 @@ export default function Stats() {
       <div className="seg stats-tabs" data-tour="stats-tabs" role="tablist" aria-label={t('tab.stats')}>
         {tabs.map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(`stats.tab.${k}`)}</button>)}
       </div>
-      {tab === 'overview' ? <Summary data={data} update={update} today={today} /> : null}
+      {tab === 'overview' ? <Summary data={data} update={update} today={today} onTab={weightOn ? setTab : null} /> : null}
       {tab === 'muscles' ? <Muscles data={data} today={today} /> : null}
       {tab === 'strength' ? <Strength data={data} today={today} /> : null}
       {tab === 'body' && weightOn ? <Body data={data} update={update} today={today} /> : null}

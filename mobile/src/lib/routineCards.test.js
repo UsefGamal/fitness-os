@@ -41,3 +41,11 @@ test('Best fit says why: new, days, or a safety answer', () => {
   // Someone new and gated is already on beginner plans: "new" says enough.
   assert.equal(bestWhy({ ...fresh, safety: { gates: { needs_clearance: true } } }, today), 'new');
 });
+
+test('carousel: best fit first, then same days, capped; one alone is no carousel', async () => {
+  const { carouselPicks } = await import('./routineCards.js');
+  const list = [{ id: 'a', days: 3 }, { id: 'b', days: 4 }, { id: 'c', days: 3 }, { id: 'd', days: 3 }];
+  assert.deepEqual(carouselPicks(list, 'b', 3).map((r) => r.id), ['b', 'a', 'c', 'd']);
+  assert.deepEqual(carouselPicks(list, 'b', 3, 2).map((r) => r.id), ['b', 'a']);
+  assert.deepEqual(carouselPicks(list, 'b', 5), []);
+});

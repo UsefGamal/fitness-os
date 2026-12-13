@@ -11,6 +11,7 @@ import { questsOn } from '../lib/quests.js';
 import { BAND_MIN, bandsFor, capOf, nextStep, RANK_KEYS, rankSeries, storedRank, syncRanks } from '../lib/ranks.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { content, useData } from '../store/useData.js';
+import HoloCard from './HoloCard.jsx';
 
 const liftNames = (lifts) => {
   const names = lifts.map((l) => t(`scores.lift.${l}`));
@@ -79,6 +80,7 @@ function RankPart({ k, s, rank }) {
   const step = nextLine(k, nextStep(k, rank?.letter || null, s.value, data, content.training), cap);
   return (
     <div className="rank-part">
+      {rank?.letter ? <HoloCard big={rank.letter} label={t(`scores.${k}`)} sub={t('rank.cardSub')} /> : null}
       <div className="rank-head"><bdi>{head}</bdi></div>
       {step ? <div className="muted small">{step}</div> : null}
       <div className="section-label rank-bands-label">{t('rank.bands')}</div>

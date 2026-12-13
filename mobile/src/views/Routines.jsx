@@ -7,13 +7,15 @@ import { formatDate, todayISO } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import { activeBlock } from '../lib/plan.js';
 import { routineById, routinesOf, startRoutine, trainingDays } from '../lib/routines.js';
-import { bestWhy, byShelf, routineMinutes } from '../lib/routineCards.js';
+import { bestWhy, byShelf, carouselPicks, routineMinutes } from '../lib/routineCards.js';
 import { deleteSaved, savedAsRoutine, savedRoutines } from '../lib/savedRoutines.js';
 import { DAY_CHOICES } from '../lib/setup.js';
 import { bestFit, daysAWeek, isBestFit, isExperienced, setTrainingDays } from '../lib/splitFit.js';
 import { content, useData } from '../store/useData.js';
 import useViewState from '../components/useViewState.js';
 
+/** Card tints, from the tag colours (never green, never red). */
+const TONES = ['var(--violet)', 'var(--sun)', 'var(--coral)'];
 const SHORT = { sunday: 'short.sun', monday: 'short.mon', tuesday: 'short.tue', wednesday: 'short.wed', thursday: 'short.thu', friday: 'short.fri', saturday: 'short.sat' };
 
 /** Ready-made routines (E4-S18): pick a plan, see its week, switch to it. */
@@ -31,13 +33,19 @@ export default function Routines() {
   const days = daysAWeek(data, content);
   const best = bestFit(data, content, today, days);
   const why = bestWhy(data, today, routineById(content, best), days);
+  const picks = carouselPicks(list, best, days);
+  // A card opens its routine in the list below and scrolls to it.
+  const openFromCarousel = (id) => {
+    setOpen(id);
+    requestAnimationFrame(() => document.getElementById(`routine-${id}`)?.scrollIntoView({ block: 'start', behavior: document.documentElement.dataset.motion === 'reduce' ? 'auto' : 'smooth' }));
+  };
   const row = (r) => {
     const isOpen = open === r.id;
     const weekDays = trainingDays(r);
     const fits = isBestFit(r.id, best);
     const mins = routineMinutes(r);
     return (
-      <section key={r.id} className="list" style={{ margin: 0 }}>
+      <section key={r.id} id={`routine-${r.id}`} className="list" style={{ margin: 0 }}>
         <button type="button" className="list-row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : r.id)}>
           <div className="grow">
             <div>{r.name}{r.saved ? <span className="chip small" style={{ marginInlineStart: 8 }}>{t('addTo.yours')}</span> : null}{r.id === running ? <span className="chip small" style={{ marginInlineStart: 8 }}>{t('routines.running')}</span> : null}{fits ? <span className="chip accent small" style={{ marginInlineStart: 8 }}>{t('split.best')}</span> : null}</div>
@@ -90,6 +98,21 @@ export default function Routines() {
         ))}
       </div>
       {isExperienced(data, today) ? null : <p className="muted small" style={{ margin: '0 4px 12px' }}>{t('split.newNote')}</p>}
+      {picks.length ? (
+        <>
+          <div className="section-label">{t('routines.carousel')}</div>
+          {/* Routine carousel (Dec 2026): swipe big cards, the middle one grows (scroll-driven CSS). */}
+          <div className="r-carousel">
+            {picks.map((r, i) => (
+              <button key={r.id} type="button" className="r-card" style={{ '--tone': TONES[i % TONES.length] }} onClick={() => openFromCarousel(r.id)}>
+                {isBestFit(r.id, best) ? <span className="chip accent small">{t('split.best')}</span> : null}
+                <span className="r-card-name">{r.name}</span>
+                <span className="r-card-meta">{t('routines.days', { n: r.days })}{routineMinutes(r) ? ` · ${t('routines.minutes', { n: routineMinutes(r) })}` : ''}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      ) : null}
       {saved.length ? (
         <>
           <div className="section-label">{t('routines.savedLabel')}</div>
