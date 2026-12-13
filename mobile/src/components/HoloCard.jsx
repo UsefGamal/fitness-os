@@ -1,6 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+import Icon from './Icon.jsx';
+import { t } from '../lib/i18n.js';
 
 import { tiltFromPhone, tiltFromPoint } from '../lib/tilt.js';
+import { drawHoloPicture } from '../store/holoPicture.js';
+import { shareImage } from '../store/share.js';
 
 const resting = () => {
   const root = document.documentElement;
@@ -12,9 +17,21 @@ const resting = () => {
  * leans and shines with the phone's tilt or a finger drag. The tilt sensor
  * is listened to only while the card is on screen; under reduced motion or
  * a low battery it stays flat with a still shine. Decoration only: the
- * same words are in the sheet as text. */
-export default function HoloCard({ big, label, sub }) {
+ * same words are in the sheet as text. `share` ({ big | icon, label, sub,
+ * file }) adds a "Share as picture" button under it. */
+export default function HoloCard({ big, label, sub, share = null, small = false }) {
   const ref = useRef(null);
+  const [saved, setSaved] = useState('');
+  const sendPicture = async () => {
+    setSaved('');
+    try {
+      const url = drawHoloPicture(share);
+      const r = await shareImage(t('holo.shareTitle'), share.file, url);
+      setSaved(r === 'downloaded' ? 'saved' : '');
+    } catch {
+      setSaved('failed');
+    }
+  };
   useEffect(() => {
     const el = ref.current;
     if (!el || resting()) return undefined;
@@ -52,12 +69,20 @@ export default function HoloCard({ big, label, sub }) {
     };
   }, []);
   return (
+    <>
     <div className="holo-wrap" aria-hidden="true">
-      <div ref={ref} className="holo">
+      <div ref={ref} className={`holo${small ? ' holo-num' : ''}`}>
         <span className="holo-big">{big}</span>
         {label ? <span className="holo-label">{label}</span> : null}
         {sub ? <span className="holo-sub">{sub}</span> : null}
       </div>
     </div>
+    {share ? (
+      <div className="holo-share">
+        <button type="button" className="btn secondary small" onClick={sendPicture}><Icon name="share" /> {t('holo.share')}</button>
+        <span className="muted small" role="status">{saved ? t(saved === 'failed' ? 'holo.failed' : 'holo.saved') : ''}</span>
+      </div>
+    ) : null}
+    </>
   );
 }

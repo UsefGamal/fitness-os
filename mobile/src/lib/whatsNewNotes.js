@@ -5,10 +5,18 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.153',
+    version: '1.1.154',
     items: [
       { icon: 'flame', text: "The warm-up now follows today's exercises: swap a lift or make your own workout and the warm-up moves change too." },
       { icon: 'check', text: "Your own workouts get a warm-up too: an easy walk or bike, then a few moves for the muscles you train." },
+    ],
+  },
+  {
+    version: '1.1.153',
+    items: [
+      { icon: 'share', text: 'Share your rank card or an earned badge as a picture, in your own colours.' },
+      { icon: 'trophy', text: 'A new best now shows as a shiny card on the finish screen, ready to share.' },
+      { icon: 'star', text: "One light at a time on Home: after the workout it moves to a late meal or to water when you're behind." },
     ],
   },
   {
