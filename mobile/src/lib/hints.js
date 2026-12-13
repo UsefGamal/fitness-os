@@ -22,9 +22,11 @@ export function readHints(store = globalThis.localStorage) {
   }
 }
 
-/** Counts one use of `key` and saves it. Returns the new counts. */
-export function noteHintUsed(key, store = globalThis.localStorage) {
-  const next = bumpHint(readHints(store), key);
+/** Counts one use of `key` and saves it (up to `limit`). Returns the new counts. */
+export function noteHintUsed(key, store = globalThis.localStorage, limit = 6) {
+  const now = readHints(store);
+  if (!hintDue(now, key, limit)) return now; // retired: no more writes
+  const next = bumpHint(now, key);
   try { store?.setItem(KEY, JSON.stringify(next)); } catch { /* no storage: the hint just keeps showing */ }
   return next;
 }

@@ -17,7 +17,7 @@ export default function StarDust({ count = 60 }) {
   useEffect(() => {
     const cv = ref.current;
     const cx = cv?.getContext?.('2d');
-    if (!cx) return undefined;
+    if (!cx || getComputedStyle(cv).display === 'none') return undefined; // light theme: no stars, no loop
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let stars = [];
     let w = 0;

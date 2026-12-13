@@ -41,7 +41,7 @@ export default function SwipeRow({ children, onLeft, onRight, leftLabel = 'Delet
   return (
     <div className={`swipe${peek && onRight ? ' swipe-peek' : ''}`}>
       <div className="swipe-under" aria-hidden="true">
-        <span className={`swipe-right${dx >= LIMIT ? ' on' : ''}`}>{dx > 0 ? rightLabel : ''}</span>
+        <span className={`swipe-right${dx >= LIMIT ? ' on' : ''}`}>{dx > 0 || peek ? rightLabel : ''}</span>
         <span className={`swipe-left${dx <= -LIMIT ? ' on' : ''}`}>{dx < 0 ? leftLabel : ''}</span>
       </div>
       <div className="swipe-top" style={{ transform: dx ? `translateX(${dx}px)` : undefined, transition: dx ? 'none' : undefined }}

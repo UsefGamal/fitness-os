@@ -2150,6 +2150,7 @@ details.warm-more[open] { padding-bottom: 16px; }
 .split-start .split-more .chev { transform: rotate(90deg); transition: transform var(--dur-std) var(--spring); }
 .split-start.open .split-more { border-radius: var(--r-pill); }
 .split-start.open .split-more .chev { transform: rotate(-90deg); }
+.split-menu[hidden] { display: none; }
 .split-menu { display: grid; gap: 2px; margin-top: 8px; padding: 4px; background: var(--surface2); border-radius: var(--r-lg);
   transform-origin: top right; animation: split-menu-in var(--dur-std) var(--spring) both; }
 .split-item { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--r-md); background: none; color: var(--text); font: inherit; text-align: start; }
@@ -2159,12 +2160,12 @@ details.warm-more[open] { padding-bottom: 16px; }
 [dir="rtl"] .split-menu { transform-origin: top left; }
 
 /* Material 3 Expressive squeeze: the pressed choice widens and squares off a little, its neighbours make room. */
-.seg button { transition: flex-grow var(--dur-std) var(--spring), border-radius var(--dur-std) var(--spring); }
-.seg button:active { flex-grow: 1.25; border-radius: var(--r-xs); }
+.seg button { transition: transform 0.12s ease, opacity 0.12s ease, background-color 0.12s ease, flex-grow var(--dur-std) var(--spring), border-radius var(--dur-std) var(--spring); }
+.seg button:not(.on):active { flex-grow: 1.25; border-radius: var(--r-xs); }
 
 .swipe-hint { display: flex; align-items: center; gap: 4px; margin: 4px 4px 0; }
 .swipe-hint .icon { width: 16px; height: 16px; flex: none; animation: hint-nudge 1.6s ease-in-out 3; }
-[dir="rtl"] .swipe-hint .icon { transform: scaleX(-1); }
+[dir="rtl"] .swipe-hint svg[data-icon='chev'] { transform: none; } /* the swipe is to the right in both directions */
 .swipe-peek .swipe-top { animation: swipe-peek 1.2s var(--ease-emph) 800ms 1; }
 @keyframes hint-nudge { 50% { translate: 4px 0; } }
 @keyframes swipe-peek { 30% { translate: 28px 0; } 60%, 100% { translate: 0 0; } }

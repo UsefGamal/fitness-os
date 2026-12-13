@@ -316,7 +316,12 @@ export default function Workout() {
   const shortOn = shortFor != null && shortFor === sessionKey;
   const setShortOn = (on) => setShortFor(on ? sessionKey : null);
   // Hints that fade once learned (lib/hints.js): swipe a set to tick it.
-  const [swipeHint, setSwipeHint] = useState(() => hintDue(readHints(), 'swipe-tick'));
+  // Shown in at most 6 workouts, so tapping the tick instead also retires it;
+  // the row peeks only once per workout (on the first set shown).
+  const [swipeHint, setSwipeHint] = useState(() => { const c = readHints(); return hintDue(c, 'swipe-tick') && hintDue(c, 'swipe-tick-shown', 6); });
+  const [swipePeek, setSwipePeek] = useState(swipeHint);
+  useEffect(() => { if (swipeHint) noteHintUsed('swipe-tick-shown'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (location.state?.short) navigate({ search: location.search }, { replace: true, state: null }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [painLimit, setPainLimit] = useState(false); // T-22 Set a limit, before the session
   useKeepAwake(Boolean(active), { idle: true, restRunning: Boolean(timer.endsAt) });
 
@@ -657,6 +662,7 @@ export default function Workout() {
   const noWeight = (w) => !timed && D.missingWeight(exRow, w);
   const logSet = (w = weight, r = reps) => {
     setHeard(null);
+    setSwipePeek(false);
     if (!exRow || r < 1) return;
     if (noWeight(w)) return;
     // A drop set armed with the Drop set button: logged as a drop, then the
@@ -1002,7 +1008,7 @@ export default function Workout() {
                   return (
                     <div key={`open-${r.n}`} className="set-next">
                       {/* Swipe the head right to tick the set (motion pack); the tick button stays. */}
-                      <SwipeRow onRight={noWeight(weight) ? undefined : () => { setSwipeHint(hintDue(noteHintUsed('swipe-tick'), 'swipe-tick')); logSet(); }} rightLabel={t('sets.swipeDone')} peek={swipeHint}>
+                      <SwipeRow onRight={noWeight(weight) ? undefined : () => { setSwipeHint(hintDue(noteHintUsed('swipe-tick'), 'swipe-tick')); logSet(); }} rightLabel={t('sets.swipeDone')} peek={swipeHint && swipePeek}>
                       <div className="set-next-head">
                         <strong>{dropOn ? t('setType.drop') : t('picker.title', { n: r.n })}</strong>
                         {prev ? <span className="muted small">{t('sets.lastTime', { text: lastText([prev]) })}</span> : null}
