@@ -2081,55 +2081,57 @@ details.warm-more[open] { padding-bottom: 16px; }
    and a soft blur under the top bar. Everything rests under reduced motion
    (phone or Settings) and on a low battery (:root.low-power, lowPower.js). */
 .page.home { position: relative; isolation: isolate; }
-.aurora { position: absolute; inset-inline: 0; top: 0; height: 420px; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0.34;
+.aurora { position: absolute; inset-inline: 0; top: 0; height: 420px; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0.5;
   -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent); }
-.aurora i { position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; filter: blur(56px); will-change: transform; }
-.aurora i:nth-child(1) { background: var(--accent-stroke); left: -18%; top: 4%; opacity: 0.5; animation: aurora-a 26s ease-in-out infinite alternate; }
-.aurora i:nth-child(2) { background: var(--nile); right: -22%; top: -8%; animation: aurora-b 32s ease-in-out infinite alternate; }
-.aurora i:nth-child(3) { background: var(--violet); left: 18%; top: 30%; opacity: 0.6; animation: aurora-a 38s ease-in-out infinite alternate-reverse; }
+.aurora i { position: absolute; width: 80%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--blob), transparent); }
+.aurora i:nth-child(1) { --blob: var(--accent-stroke); left: -22%; top: 0; opacity: 0.5; animation: aurora-a 26s ease-in-out infinite alternate; }
+.aurora i:nth-child(2) { --blob: var(--nile); right: -26%; top: -10%; animation: aurora-b 32s ease-in-out infinite alternate; }
+.aurora i:nth-child(3) { --blob: var(--violet); left: 14%; top: 28%; opacity: 0.6; animation: aurora-a 38s ease-in-out infinite alternate-reverse; }
+.route .page > .aurora { animation: none; }
 @keyframes aurora-a { to { transform: translate(28%, 16%) scale(1.15); } }
 @keyframes aurora-b { to { transform: translate(-26%, 20%) scale(0.9); } }
-:root[data-theme="light"] .aurora { opacity: 0.2; }
-:root[data-palette="mono"] .aurora { opacity: 0.16; }
+:root[data-theme="light"] .aurora { opacity: 0.3; }
+:root[data-palette="mono"] .aurora { opacity: 0.24; }
 
 /* Squircle corners where the WebView has corner-shape (Chrome 139+);
    older ones keep today's round corners. */
 @supports (corner-shape: squircle) {
   .card, .stat-tile { corner-shape: squircle; border-radius: var(--r-xl); }
   .sheet { corner-shape: squircle; }
+  .tour-spot { corner-shape: squircle; }
 }
 
 /* A thin light circles today's workout card until it starts (4 laps, then rests). */
 @property --glow-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .card-glow { position: relative; }
-.card-glow::before { content: ""; position: absolute; inset: 0; border-radius: var(--r-xl); corner-shape: inherit; padding: 1.5px; pointer-events: none;
+.card-glow::before { content: ""; position: absolute; inset: 0; opacity: 0; border-radius: var(--r-xl); corner-shape: inherit; padding: 1.5px; pointer-events: none;
   background: conic-gradient(from var(--glow-a), transparent 0 70%, var(--accent-stroke) 86%, transparent 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: glow-spin 6s linear 600ms 4 both; }
-@keyframes glow-spin { from { --glow-a: 0deg; } to { --glow-a: 360deg; } }
+  animation: glow-spin 6s linear 600ms 4 backwards; }
+@keyframes glow-spin { from { --glow-a: 0deg; opacity: 1; } to { --glow-a: 360deg; opacity: 1; } }
 
-/* Cards rise in as they scroll into view (scroll-driven, no JavaScript).
-   Only position and size move, never opacity, so text keeps its contrast. */
+/* Home's cards rise in as they scroll into view (scroll-driven, no
+   JavaScript). Only position and size move, never opacity, so text keeps
+   its contrast. Not while the tab's own entrance (.rise) runs. */
 @supports (animation-timeline: view()) {
-  .page > .card { animation: scroll-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 65%; }
+  .route:not(.rise) .page.home > .card { animation: scroll-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 65%; }
 }
 @keyframes scroll-rise { from { translate: 0 22px; scale: 0.97; } }
 
-/* A soft fade-blur under the frosted top bar instead of a hard edge. */
+/* A soft fade under the see-through top bar instead of a hard edge. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .appbar::after { content: ""; position: absolute; inset-inline: 0; top: 100%; height: 20px; pointer-events: none;
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    background: linear-gradient(color-mix(in srgb, var(--bg) 55%, transparent), transparent);
-    -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+  .appbar::after { content: ""; position: absolute; inset-inline: 0; top: 100%; height: 18px; pointer-events: none;
+    background: linear-gradient(color-mix(in srgb, var(--bg) 60%, transparent), transparent); }
 }
+@media (prefers-reduced-transparency: reduce) { .appbar::after { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .aurora i, .card-glow::before, .page > .card { animation: none !important; }
+  .aurora i, .card-glow::before, .page.home > .card { animation: none !important; }
   .card-glow::before { display: none; }
 }
 /* reduce-motion mirror: Settings > Look > Reduce motion */
-:root[data-motion="reduce"] .aurora i, :root[data-motion="reduce"] .page > .card { animation: none !important; }
+:root[data-motion="reduce"] .aurora i, :root[data-motion="reduce"] .page.home > .card { animation: none !important; }
 :root[data-motion="reduce"] .card-glow::before { display: none; }
-:root.low-power .aurora i, :root.low-power .page > .card { animation: none !important; }
+:root.low-power .aurora i, :root.low-power .page.home > .card { animation: none !important; }
 :root.low-power .card-glow::before { display: none; }
