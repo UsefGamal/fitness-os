@@ -29,7 +29,7 @@ export default function Night() {
   return (
     <div className="page night-page">
       <StarDust count={80} />
-      <Icon name="moon" className="night-moon" />
+      <Icon name="moon" className="icon night-moon" />
       <h1 className="page-title">{t('night.title')}</h1>
       {next ? (
         <section className="night-next">
