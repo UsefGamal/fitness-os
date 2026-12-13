@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.153',
+    items: [
+      { icon: 'share', text: 'Share your rank card or an earned badge as a picture, in your own colours.' },
+      { icon: 'trophy', text: 'A new best now shows as a shiny card on the finish screen, ready to share.' },
+      { icon: 'star', text: "One light at a time on Home: after the workout it moves to a late meal or to water when you're behind." },
+    ],
+  },
+  {
     version: '1.1.152',
     items: [
       { icon: 'moon', text: "Night look: after 9 PM (earlier before an early session) Home shows a quiet star sky and leads with tomorrow." },

@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import PainLimitSheet from '../components/PainLimitSheet.jsx';
 import { painBefore, painTwice } from '../lib/painNote.js';
+import HoloCard from '../components/HoloCard.jsx';
 import Icon from '../components/Icon.jsx';
 import LeapMark from '../components/LeapMark.jsx';
 import MoreMenu from '../components/MoreMenu.jsx';
@@ -128,8 +129,9 @@ export default function History() {
             </div>
           ) : null}
           {rises.length ? <p className="finish-rise small">{rises.map((r, i) => <span key={r.key}>{i ? ' · ' : ''}<bdi>{t('finish.scoreUp', { name: t(`scores.${r.key}`), from: r.from, to: r.to })}</bdi></span>)}</p> : null}
+          {topBest ? <HoloCard small big={String(topBest.kg)} label={topBest.name} sub={t('holo.bestSub', { reps: topBest.reps })} share={{ big: `${topBest.kg} kg`, label: topBest.name, sub: t('holo.bestShare', { reps: topBest.reps }), file: `tafra-best-${w.id}.png` }} /> : null}
           {topBest ? (
-            <div className="finish-hero">
+            <div className="finish-hero sr-only">
               <span className="muted small">{t('finish.newBest', { name: topBest.name })}</span>
               <span className="hero-num finish-hero-num">{t('workout.setLine', { kg: topBest.kg, reps: topBest.reps })}</span>
             </div>

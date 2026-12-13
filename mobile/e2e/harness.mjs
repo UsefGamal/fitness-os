@@ -314,6 +314,7 @@ export const STATES = [
   // T-03: photos due, but weight hidden: no photo card on Home.
   { name: 'home: split start menu', route: '/', now: new Date('2026-11-08T04:30:00Z'), act: async (p) => { await btnNamed(p, en['home.startMore']).click(); }, check: (p) => p.locator('.split-menu').getByRole('button', { name: en['home.startShortTime'] }).waitFor() },
   { name: 'home: night look', route: '/', now: new Date('2026-11-07T21:30:00Z'), check: (p) => p.locator('.night-card').waitFor() },
+  { name: 'home: next thing light', route: '/', now: new Date('2026-11-07T14:00:00Z'), check: (p) => p.locator('.stat-tile.card-glow').waitFor() },
   { name: 'night: wind down', route: '/night', now: new Date('2026-11-07T21:30:00Z'), check: (p) => p.locator('.night-next').waitFor() },
   { name: 'light: night: wind down', route: '/night', now: new Date('2026-11-07T21:30:00Z'), data: lightTheme, check: (p) => p.locator('.night-next').waitFor() },
   { name: 'home: rest day aurora', route: '/', check: (p) => p.locator('.aurora[data-mood="rest"]').waitFor({ state: 'attached' }) },
@@ -610,6 +611,8 @@ export const STATES = [
   // 7002 is withScores' last gym session.
   { name: 'finish: badge backlog', route: '/history/7002', finished: true, data: (d) => ({ ...withScores(d), achievements: {} }), check: (p) => p.locator('.finish-more').waitFor() },
   { name: 'finish: score rose', route: '/history/9102', finished: true, data: squatDays, check: (p) => p.locator('.finish-rise').waitFor() },
+  { name: 'finish: best as holo card', route: '/history/9102', finished: true, data: squatDays, check: (p) => p.locator('.holo-share').waitFor() },
+  { name: 'light: finish: best as holo card', route: '/history/9102', finished: true, data: (d) => lightTheme(squatDays(d)), check: (p) => p.locator('.holo-share').waitFor() },
   { name: 'home: welcome back with a score', route: '/', data: (d) => { const s = squatDays(d); return { ...s, workouts: s.workouts.filter((w) => w.log_date <= '2026-10-26') }; }, check: (p) => p.getByText(/held at/).waitFor() },
   // BACK-1: the last workout 11 days ago; and the session time long gone
   // (the starting plan rests on Fridays, so a session is put on it).

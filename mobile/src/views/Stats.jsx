@@ -607,7 +607,7 @@ function BadgeSheet({ b, onClose }) {
   return (
     <Sheet title={b.label} onClose={onClose}>
       <div className="stack">
-        {b.earned ? <HoloCard big={<Icon name={b.icon} />} label={b.label} sub={b.date ? formatDate(b.date) : null} /> : null}
+        {b.earned ? <HoloCard big={<Icon name={b.icon} />} label={b.label} sub={b.date ? formatDate(b.date) : null} share={{ icon: b.icon, label: b.label, sub: b.date ? formatDate(b.date) : '', file: `tafra-badge-${b.id}.png` }} /> : null}
         <p style={{ margin: 0 }}>{b.note}</p>
         <div className="progress" role="progressbar" aria-label={b.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(b.fraction * 100)}><span style={{ transform: `scaleX(${b.fraction})` }} /></div>
         <div className="row between small"><span className="muted">{t(`badge.state.${st}`)}{SPECIAL_BADGES.has(b.id) ? ` · ${t('badge.special')}` : ''}</span><strong>{progressText(b)}</strong></div>
