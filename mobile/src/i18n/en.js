@@ -1727,7 +1727,7 @@ export default {
   'bento.weeks': 'weeks',
   'bento.weekOne': 'week',
   'bento.ring': '{done} of {need} workouts this week',
-  'bento.best': 'Heaviest set, 30 days',
+  'bento.best': 'Heaviest set',
   'bento.sleep': 'Sleep',
   'bento.sleepSub': 'a night, last 7',
   'bento.weight': 'Weight, last 30 days',
