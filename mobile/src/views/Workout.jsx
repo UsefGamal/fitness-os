@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { hintDue, noteHintUsed, readHints } from '../lib/hints.js';
 
@@ -330,6 +330,15 @@ export default function Workout() {
     hintCounted.current = activeKey;
     noteHintUsed('swipe-tick-shown');
   }, [swipeHint, activeKey]);
+  // Once swipe to tick is learned: swipe a done set left to delete it.
+  const [delHint, setDelHint] = useState(() => { const c = readHints(); return !swipeHint && hintDue(c, 'swipe-delete') && hintDue(c, 'swipe-delete-shown', 6); });
+  const delCounted = useRef(null);
+  const hasDone = Boolean(active?.sets?.length);
+  useEffect(() => {
+    if (!delHint || !hasDone || activeKey == null || delCounted.current === activeKey) return;
+    delCounted.current = activeKey;
+    noteHintUsed('swipe-delete-shown');
+  }, [delHint, hasDone, activeKey]);
   useEffect(() => { if (location.state?.short) navigate({ search: location.search }, { replace: true, state: null }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [painLimit, setPainLimit] = useState(false); // T-22 Set a limit, before the session
   useKeepAwake(Boolean(active), { idle: true, restRunning: Boolean(timer.endsAt) });
@@ -999,7 +1008,8 @@ export default function Workout() {
                     const chg = changeText(r.n ? prevWork[r.n - 1] : null, s);
                     const line = t('sets.line', { set: TYPE_LETTER[type] ? t(`setType.${type}`) : t('picker.title', { n: r.n || s.set_number }), what: isTime ? setLabel(s) : kgReps(s.weight_kg, s.reps) });
                     return (
-                      <SwipeRow key={s.id} onLeft={() => removeSet(s)} onRight={() => logSet(s.weight_kg, s.reps)}>
+                      <Fragment key={s.id}>
+                      <SwipeRow onLeft={() => { if (delHint) setDelHint(hintDue(noteHintUsed('swipe-delete'), 'swipe-delete')); removeSet(s); }} onRight={() => logSet(s.weight_kg, s.reps)}>
                         <button type="button" className="set-done" aria-label={t('sets.editAria', { line: chg ? `${line} ${chg}` : line })} onClick={() => setTyping(s)}>
                           <Icon name="check" className="icon set-done-tick" />
                           <span className="grow">{line}</span>
@@ -1007,6 +1017,8 @@ export default function Workout() {
                           {rpeKey(s) ? <span className="set-chg">{t(`rpe.${rpeKey(s)}`)}</span> : null}
                         </button>
                       </SwipeRow>
+                      {delHint && r.n === 1 ? <p className="muted small swipe-hint"><Icon name="back" className="icon" /> {t('hint.swipeDelete')}</p> : null}
+                      </Fragment>
                     );
                   }
                   if (!r.next) {

@@ -312,6 +312,8 @@ export const STATES = [
   // T-04: no profile yet, no plan-default "/ 1970 kcal" as if it were theirs.
   { name: 'meals: empty profile', route: '/meals', data: (d) => ({ ...d, profile: {}, body_logs: [] }), check: async (p) => { await p.getByText(en['meals.setTargets']).waitFor(); if (await p.locator('.meals-top').getByText(/\/ \d+ kcal/).count()) throw new Error('plan kcal shown as a target'); } },
   // T-03: photos due, but weight hidden: no photo card on Home.
+  { name: 'home: start menu, last workout again', route: '/', now: new Date('2026-11-08T04:30:00Z'), data: (d) => ({ ...d, workouts: [...d.workouts, { id: 9851, log_date: '2026-11-05', workout_type: 'gym', session_key: 'full_b', notes: 'Full body B', started_at: 1, checklist_items: [], finished_at: Date.parse('2026-11-05T08:00:00Z'), sets: [] }] }), act: async (p) => { await btnNamed(p, en['home.startMore']).click(); }, check: (p) => p.locator('.split-menu').getByText(en['home.startAgain']).waitFor() },
+  { name: 'home: weight split button', route: '/', act: (p) => p.locator('.split-log').scrollIntoViewIfNeeded(), check: (p) => p.getByRole('link', { name: en['home.weightPhoto'] }).waitFor() },
   { name: 'home: split start menu', route: '/', now: new Date('2026-11-08T04:30:00Z'), act: async (p) => { await btnNamed(p, en['home.startMore']).click(); }, check: (p) => p.locator('.split-menu').getByRole('button', { name: en['home.startShortTime'] }).waitFor() },
   { name: 'home: night look', route: '/', now: new Date('2026-11-07T21:30:00Z'), check: (p) => p.locator('.night-card').waitFor() },
   { name: 'home: next thing light', route: '/', now: new Date('2026-11-07T14:00:00Z'), check: (p) => p.locator('.stat-tile.card-glow').waitFor() },

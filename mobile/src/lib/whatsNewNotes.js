@@ -5,10 +5,19 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.154',
+    version: '1.1.155',
     items: [
       { icon: 'flame', text: "The warm-up now follows today's exercises: swap a lift or make your own workout and the warm-up moves change too." },
       { icon: 'check', text: "Your own workouts get a warm-up too: an easy walk or bike, then a few moves for the muscles you train." },
+    ],
+  },
+  {
+    version: '1.1.154',
+    items: [
+      { icon: 'copy', text: "Start's arrow menu has Do your last workout again." },
+      { icon: 'scale', text: 'Stats shows how much your weight changed since you started.' },
+      { icon: 'camera', text: 'Log weight has a camera half for a progress photo; each meal has a quick Ate something else.' },
+      { icon: 'bulb', text: 'Small tips for swiping between tabs, deleting a set and the app icon menu, gone once you know them.' },
     ],
   },
   {
