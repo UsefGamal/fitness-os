@@ -313,6 +313,10 @@ export const STATES = [
   { name: 'meals: empty profile', route: '/meals', data: (d) => ({ ...d, profile: {}, body_logs: [] }), check: async (p) => { await p.getByText(en['meals.setTargets']).waitFor(); if (await p.locator('.meals-top').getByText(/\/ \d+ kcal/).count()) throw new Error('plan kcal shown as a target'); } },
   // T-03: photos due, but weight hidden: no photo card on Home.
   { name: 'home: split start menu', route: '/', now: new Date('2026-11-08T04:30:00Z'), act: async (p) => { await btnNamed(p, en['home.startMore']).click(); }, check: (p) => p.locator('.split-menu').getByRole('button', { name: en['home.startShortTime'] }).waitFor() },
+  { name: 'home: night look', route: '/', now: new Date('2026-11-07T21:30:00Z'), check: (p) => p.locator('.night-card').waitFor() },
+  { name: 'night: wind down', route: '/night', now: new Date('2026-11-07T21:30:00Z'), check: (p) => p.locator('.night-next').waitFor() },
+  { name: 'light: night: wind down', route: '/night', now: new Date('2026-11-07T21:30:00Z'), data: lightTheme, check: (p) => p.locator('.night-next').waitFor() },
+  { name: 'home: rest day aurora', route: '/', check: (p) => p.locator('.aurora[data-mood="rest"]').waitFor({ state: 'attached' }) },
   { name: 'home: photos due, weight hidden', route: '/', data: (d) => ({ ...d, safety: { ...(d.safety || {}), hide_weight: true }, progress_photos: [{ id: 1, date: '2026-09-01', pose: 'front', file: 'a.jpg' }] }), check: async (p) => { await p.locator('.page').first().waitFor(); if (await p.getByText(en['photos.dueTitle']).count()) throw new Error('photo nudge with weight hidden'); } },
   { name: 'sheet: something else eaten, cooked twice', route: '/meals', data: cookedThenOther, act: (p) => openMeal(p, 2), check: async (p) => { await p.locator('.msheet-act', { hasText: en['cook.undoRow'] }).waitFor(); await p.locator('.msheet-act', { hasText: en['meals.changeOther'] }).waitFor(); } },
   // T-33: extras with no carbs or fat given: Meals says the numbers read low.

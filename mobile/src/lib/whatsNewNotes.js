@@ -5,10 +5,18 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.152',
+    version: '1.1.153',
     items: [
       { icon: 'flame', text: "The warm-up now follows today's exercises: swap a lift or make your own workout and the warm-up moves change too." },
       { icon: 'check', text: "Your own workouts get a warm-up too: an easy walk or bike, then a few moves for the muscles you train." },
+    ],
+  },
+  {
+    version: '1.1.152',
+    items: [
+      { icon: 'moon', text: "Night look: after 9 PM (earlier before an early session) Home shows a quiet star sky and leads with tomorrow." },
+      { icon: 'moon', text: "The bedtime reminder opens a Wind down screen: tomorrow's workout, when to be in bed, three small things to do first." },
+      { icon: 'star', text: "Home's glow follows your day: calm blues on rest days, brighter once today's workout is done." },
     ],
   },
   {

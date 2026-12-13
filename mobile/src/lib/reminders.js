@@ -75,7 +75,7 @@ export function plannedReminders(today, content, now = new Date(), moves = [], e
         at: at(day, sessionTime, BEDTIME_LEAD),
         title: t('remind.bedtime'),
         body: t('remind.bedtimeBody', { bed: bedFor(sessionTime), what: session.label, time: sessionTime }),
-        route: '/',
+        route: '/night',
       });
     }
     const night = !paused && times.remind_evening !== false ? eveningOption(evening?.[weekdayName(day)]) : null;
