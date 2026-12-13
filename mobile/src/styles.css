@@ -2135,3 +2135,45 @@ details.warm-more[open] { padding-bottom: 16px; }
 :root[data-motion="reduce"] .card-glow::before { display: none; }
 :root.low-power .aurora i, :root.low-power .page.home > .card { animation: none !important; }
 :root.low-power .card-glow::before { display: none; }
+
+/* Trendy round 2 (Dec 2026), part 2: star dust behind the full rest timer,
+   the split Start button, squeeze-on-press segmented controls, and gesture
+   hints that fade once learned. */
+.timer-full { isolation: isolate; }
+.star-dust { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; color: var(--text); opacity: 0.8; }
+:root[data-theme="light"] .star-dust { display: none; }
+
+.split-start { display: flex; gap: 3px; }
+.split-start .split-main { flex: 1; width: auto; border-start-end-radius: var(--r-xs); border-end-end-radius: var(--r-xs); }
+.split-start .split-more { flex: none; width: 58px; padding: 0; border-start-start-radius: var(--r-xs); border-end-start-radius: var(--r-xs);
+  transition: border-radius var(--dur-std) var(--spring); }
+.split-start .split-more .chev { transform: rotate(90deg); transition: transform var(--dur-std) var(--spring); }
+.split-start.open .split-more { border-radius: var(--r-pill); }
+.split-start.open .split-more .chev { transform: rotate(-90deg); }
+.split-menu[hidden] { display: none; }
+.split-menu { display: grid; gap: 2px; margin-top: 8px; padding: 4px; background: var(--surface2); border-radius: var(--r-lg);
+  transform-origin: top right; animation: split-menu-in var(--dur-std) var(--spring) both; }
+.split-item { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--r-md); background: none; color: var(--text); font: inherit; text-align: start; }
+.split-item:active { background: var(--surface3); }
+.split-item svg { width: 20px; height: 20px; color: var(--muted); }
+@keyframes split-menu-in { from { opacity: 0; transform: scale(0.85); } }
+[dir="rtl"] .split-menu { transform-origin: top left; }
+
+/* Material 3 Expressive squeeze: the pressed choice widens and squares off a little, its neighbours make room. */
+.seg button { transition: transform 0.12s ease, opacity 0.12s ease, background-color 0.12s ease, flex-grow var(--dur-std) var(--spring), border-radius var(--dur-std) var(--spring); }
+.seg button:not(.on):active { flex-grow: 1.25; border-radius: var(--r-xs); }
+
+.swipe-hint { display: flex; align-items: center; gap: 4px; margin: 4px 4px 0; }
+.swipe-hint .icon { width: 16px; height: 16px; flex: none; animation: hint-nudge 1.6s ease-in-out 3; }
+[dir="rtl"] .swipe-hint svg[data-icon='chev'] { transform: none; } /* the swipe is to the right in both directions */
+.swipe-peek .swipe-top { animation: swipe-peek 1.2s var(--ease-emph) 800ms 1; }
+@keyframes hint-nudge { 50% { translate: 4px 0; } }
+@keyframes swipe-peek { 30% { translate: 28px 0; } 60%, 100% { translate: 0 0; } }
+[dir="rtl"] .swipe-peek .swipe-top { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .split-menu, .swipe-hint .icon, .swipe-peek .swipe-top { animation: none; }
+  .seg button { transition: none; }
+}
+/* reduce-motion mirror: Settings > Look > Reduce motion */
+:root[data-motion="reduce"] .split-menu, :root[data-motion="reduce"] .swipe-hint .icon, :root[data-motion="reduce"] .swipe-peek .swipe-top { animation: none; }
