@@ -82,6 +82,7 @@ catchErrors();
 collectNativeCrashes().catch(() => {});
 const Quests = lazy(() => import('./views/Quests.jsx'));
 const Recap = lazy(() => import('./views/Recap.jsx'));
+const Night = lazy(() => import('./views/Night.jsx'));
 const Challenges = lazy(() => import('./views/Challenges.jsx'));
 const Challenge = lazy(() => import('./views/Challenge.jsx'));
 const Shopping = lazy(() => import('./views/Shopping.jsx'));
@@ -196,6 +197,7 @@ const router = createHashRouter([
       { path: '/shopping', element: <Shopping /> },
       { path: '/session/:type', element: <Session /> },
       { path: '/recap/:month', element: <Recap /> },
+      { path: '/night', element: <Night /> },
       { path: '/quests', element: <Quests /> },
       { path: '/challenges', element: <Challenges /> },
       { path: '/challenge', element: <Challenge /> },

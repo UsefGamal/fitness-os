@@ -17,7 +17,7 @@ test('widget links open only the three screens', () => {
 });
 
 test('reminder taps open only routes the app schedules', () => {
-  for (const ok of ['/workout', '/meals', '/plan', '/session/recovery', ...INTERVAL_PRESETS.map((p) => `/intervals?preset=${p.key}`)]) {
+  for (const ok of ['/workout', '/meals', '/plan', '/night', '/session/recovery', ...INTERVAL_PRESETS.map((p) => `/intervals?preset=${p.key}`)]) {
     assert.equal(reminderRoute(ok), ok, ok);
   }
   for (const bad of ['/snapshots', '/settings', '/photos', '//evil.example', '/workout/../snapshots', '/intervals?preset=x&y=1',

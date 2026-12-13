@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.152',
+    items: [
+      { icon: 'moon', text: "Night look: after 9 PM (earlier before an early session) Home shows a quiet star sky and leads with tomorrow." },
+      { icon: 'moon', text: "The bedtime reminder opens a Wind down screen: tomorrow's workout, when to be in bed, three small things to do first." },
+      { icon: 'star', text: "Home's glow follows your day: calm blues on rest days, brighter once today's workout is done." },
+    ],
+  },
+  {
     version: '1.1.151',
     items: [
       { icon: 'check', text: "Fixed: buttons no longer flash a bright halo when tapped (very visible in Mono calm), and the Start arrow presses smoothly." },

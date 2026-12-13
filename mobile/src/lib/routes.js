@@ -15,9 +15,10 @@ export function linkRoute(url) {
   return m ? LINKS.get(m[1]) || null : null;
 }
 
-// The routes lib/reminders.js schedules: the session, meals, the plan, and
+// The routes lib/reminders.js schedules: the session, meals, the plan, the
+// bedtime wind-down screen (/night), and
 // the 8 PM plan's recovery session or an interval preset (lib/evening.js).
-const REMINDER_ROUTES = [/^\/(workout|meals|plan)$/, /^\/session\/recovery$/, /^\/intervals\?preset=[a-z0-9_-]{1,40}$/];
+const REMINDER_ROUTES = [/^\/(workout|meals|plan|night)$/, /^\/session\/recovery$/, /^\/intervals\?preset=[a-z0-9_-]{1,40}$/];
 
 /** A reminder's route when it is one the app schedules, else null. */
 export function reminderRoute(route) {
