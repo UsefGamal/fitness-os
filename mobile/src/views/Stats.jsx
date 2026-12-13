@@ -143,22 +143,26 @@ function Bento({ data, update, today, onTab }) {
   // Choose your tiles (lib/statsTiles.js): hold the tiles, or Edit tiles.
   const [editing, setEditing] = useState(false);
   const hold = useRef(0);
-  const startHold = () => { clearTimeout(hold.current); hold.current = window.setTimeout(() => setEditing(true), 550); };
+  const from = useRef(null);
+  const held = useRef(false);
+  const startHold = (e) => { clearTimeout(hold.current); held.current = false; from.current = { x: e.clientX, y: e.clientY }; hold.current = window.setTimeout(() => { held.current = true; setEditing(true); }, 550); };
   const stopHold = () => clearTimeout(hold.current);
+  // The click after a hold must not open the tile under the sheet.
+  const eatClick = (e) => { if (held.current) { e.preventDefault(); e.stopPropagation(); held.current = false; } };
   useEffect(() => () => clearTimeout(hold.current), []);
   return (
     <>
-      <div className="bento" role="group" aria-label={t('bento.title')} onPointerDown={startHold} onPointerUp={stopHold} onPointerLeave={stopHold} onPointerCancel={stopHold} onPointerMove={(e) => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 6) stopHold(); }} onContextMenu={(e) => e.preventDefault()}>
+      <div className="bento" role="group" aria-label={t('bento.title')} onPointerDown={startHold} onPointerUp={stopHold} onPointerLeave={stopHold} onPointerCancel={stopHold} onPointerMove={(e) => { if (from.current && Math.hypot(e.clientX - from.current.x, e.clientY - from.current.y) > 8) stopHold(); }} onClickCapture={eatClick} onContextMenu={(e) => e.preventDefault()}>
         {tileOrder(data).filter(shown).map((k) => <Fragment key={k}>{tiles[k]}</Fragment>)}
       </div>
       {update ? <button type="button" className="btn ghost small bento-edit" onClick={() => setEditing(true)}><Icon name="gear" /> {t('tiles.edit')}</button> : null}
-      {editing && update ? <TilesSheet data={data} update={update} onClose={() => setEditing(false)} /> : null}
+      {editing && update ? <TilesSheet data={data} update={update} empty={Object.keys(tiles).filter((k) => !tiles[k])} onClose={() => setEditing(false)} /> : null}
     </>
   );
 }
 
 /** Show, hide and reorder the Stats tiles (the week tile always stays). */
-function TilesSheet({ data, update, onClose }) {
+function TilesSheet({ data, update, empty = [], onClose }) {
   return (
     <Sheet title={t('tiles.title')} onClose={onClose}>
       <div className="list">
@@ -169,7 +173,7 @@ function TilesSheet({ data, update, onClose }) {
             <div key={k} className="list-row layout-row">
               <button type="button" className="grow layout-show" aria-pressed={on} disabled={k === 'week'} onClick={() => update((d) => toggleTile(d, k))}>
                 <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
-                <span>{name}</span>
+                <span>{name}{empty.includes(k) ? <span className="meta" style={{ display: 'block' }}>{t('tiles.empty')}</span> : null}</span>
               </button>
               <button type="button" className="icon-btn" disabled={i === 0} aria-label={t('layout.up', { name })} onClick={() => update((d) => moveTile(d, k, -1))}><Icon name="chev" className="icon layout-up" /></button>
               <button type="button" className="icon-btn" disabled={i === all.length - 1} aria-label={t('layout.down', { name })} onClick={() => update((d) => moveTile(d, k, 1))}><Icon name="chev" className="icon layout-down" /></button>

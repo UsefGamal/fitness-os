@@ -1740,6 +1740,7 @@ export default {
   'tiles.edit': 'Edit tiles',
   'tiles.title': 'Your Stats tiles',
   'tiles.note': 'Tip: hold the tiles to open this. The week tile always stays.',
+  'tiles.empty': 'Nothing to show yet',
   'tiles.reset': 'Back to the usual tiles',
   'tiles.week': 'Lifted this week',
   'tiles.streak': 'Week streak',
