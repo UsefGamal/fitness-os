@@ -2204,6 +2204,7 @@ a.bento-tile:active, button.bento-tile:active { background: var(--surface2); }
   background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 34%, var(--surface)), var(--surface) 75%); color: var(--text); font: inherit; text-align: start; }
 @supports (corner-shape: squircle) { .r-card { corner-shape: squircle; } }
 .r-card .chip { margin-bottom: auto; }
+.r-card .r-best { background: var(--accent-dim); color: var(--accent); }
 .r-card-name { font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
 .r-card-meta { color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); }
 @supports (animation-timeline: view(inline)) {

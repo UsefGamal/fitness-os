@@ -105,7 +105,7 @@ export default function Routines() {
           <div className="r-carousel">
             {picks.map((r, i) => (
               <button key={r.id} type="button" className="r-card" style={{ '--tone': TONES[i % TONES.length] }} onClick={() => openFromCarousel(r.id)}>
-                {isBestFit(r.id, best) ? <span className="chip accent small">{t('split.best')}</span> : null}
+                {isBestFit(r.id, best) ? <span className="chip small r-best">{t('split.best')}</span> : null}
                 <span className="r-card-name">{r.name}</span>
                 <span className="r-card-meta">{t('routines.days', { n: r.days })}{routineMinutes(r) ? ` · ${t('routines.minutes', { n: routineMinutes(r) })}` : ''}</span>
               </button>
