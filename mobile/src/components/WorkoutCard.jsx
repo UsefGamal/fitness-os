@@ -13,7 +13,7 @@ const shortDate = (d) => formatDate(d).replace(/^\S+\s/, '');
  * action. Today's session with its size and time and the Start button; on a
  * rest day, the next session and "Train today instead". The muscles and
  * the warm-up live on Plan; last time folds away under the session. */
-export default function WorkoutCard({ next, day, time, todays, changed, ready, readyText, starter, last, minutes, onChange, onStart }) {
+export default function WorkoutCard({ next, day, time, todays, changed, ready, readyText, starter, last, minutes, glow, onChange, onStart }) {
   const readyChip = ready && READY[ready] ? (
     <span className={`chip${ready === 'good' ? ' accent' : ' warn'}`}><Icon name={ready === 'good' ? 'check' : 'heart'} className="icon" /> {t(READY[ready])}</span>
   ) : null;
@@ -54,7 +54,7 @@ export default function WorkoutCard({ next, day, time, todays, changed, ready, r
   const count = day?.exercises?.length || 0;
   const size = [count ? t(count === 1 ? 'home.exOne' : 'home.exN', { n: count }) : null, minutes ? t('home.aboutMin', { min: minutes }) : null, time].filter(Boolean).join(' · ');
   return (
-    <section className="card workout-card" data-tour="workout">
+    <section className={`card workout-card${glow ? ' card-glow' : ''}`} data-tour="workout">
       <div className="card-head">
         <h2 className="card-title">{t('home.planToday')}</h2>
         {readyChip || (changed ? <span className="chip">{t('week.changed')}</span> : null)}

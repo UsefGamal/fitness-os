@@ -51,6 +51,7 @@ import Plan from './views/Plan.jsx';
 import Settings from './views/Settings.jsx';
 import Today from './views/Today.jsx';
 import Workout from './views/Workout.jsx';
+import { watchLowPower } from './lib/lowPower.js';
 import { paletteChoice, reduceMotion, textScale, textSize, themeChoice } from './lib/theme.js';
 import { applyTheme, followPhone } from './store/theme.js';
 import { ghostOut, installMotion, morphLanded } from './store/motionFx.js';
@@ -298,6 +299,8 @@ export default function App() {
     if (calmMotion) root.dataset.motion = 'reduce';
     else delete root.dataset.motion;
   }, [calmMotion]);
+  // Ambient motion rests on a low battery (lib/lowPower.js).
+  useEffect(() => watchLowPower(document.documentElement), []);
   const [intro, setIntro] = useState(undefined); // undefined: not decided yet, null: no intro
   const [setup, setSetup] = useState(false);
   const [perms, setPerms] = useState(false);

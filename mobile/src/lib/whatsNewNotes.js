@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.148',
+    items: [
+      { icon: 'star', text: "Home has a soft, slow colour glow at the top, and cards have smoother corners." },
+      { icon: 'play', text: "A thin light circles today's workout card until you start." },
+      { icon: 'home', text: "Cards rise gently into place as you scroll. All of it rests when Reduce motion is on or the battery is low." },
+    ],
+  },
+  {
     version: '1.1.147',
     items: [
       { icon: 'star', text: "After a workout you see a muscle map of what you trained. Stats has a story-style recap of your month." },

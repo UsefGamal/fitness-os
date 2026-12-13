@@ -269,6 +269,8 @@ export default function Today() {
 
   return (
     <div className="page home">
+      {/* Aurora (Dec 2026): a slow, soft colour glow behind the top of Home. */}
+      <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
       <header className="home-head">
         {/* The Tafra mark and Settings sit in the top bar (AppBar.jsx). */}
         <h1 className="greeting">
@@ -312,6 +314,7 @@ export default function Today() {
         readyText={readyText}
         starter={starterProgress(data)}
         last={next && !next.isRestToday ? lastTimePreview(data, next.key, today) : null}
+        glow={sessionDue && !activeId}
         onChange={() => setPicking(true)}
         onStart={() => navigate('/workout', { state: { go: true } })}
       />
