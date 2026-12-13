@@ -73,9 +73,13 @@ import { firstWeekSteps, hideFirstWeek, markWidgetDone, showFirstWeek } from '..
 import StarDust from '../components/StarDust.jsx';
 import { auroraMood, nightState, sessionOn, tomorrowOf } from '../lib/night.js';
 import { nextLight } from '../lib/nextLight.js';
+import { lastAgain } from '../lib/doAgain.js';
+import { homeHint, noteHintUsed, readHints } from '../lib/hints.js';
+import { Capacitor } from '@capacitor/core';
 
 const QUICK = { home: ['dumbbell', 'accent'], recovery: ['heart', 'accent'], cardio: ['chart', 'accent'], padel: ['racket', 'accent'] };
 
+const hintLaunch = { counted: false };
 const NIGHT_DEPS = { activePlan, sessionKeyOn, programDayFor, effectiveTimes };
 
 export default function Today() {
@@ -219,10 +223,18 @@ export default function Today() {
   const [params, setParams] = useSearchParams();
   const doParam = params.get('do');
   const [askWater, setAskWater] = useState(false);
+  // One fading gesture hint (lib/hints.js), counted once per app launch.
+  const [hint] = useState(() => homeHint(readHints(), { native: Capacitor.isNativePlatform() && (D.moduleOn(data, 'water') || (D.moduleOn(data, 'weight') && !data.safety?.hide_weight)) }));
+  useEffect(() => {
+    if (!hint || hintLaunch.counted) return;
+    hintLaunch.counted = true;
+    noteHintUsed(`${hint}-shown`);
+  }, [hint]);
   const handled = useRef(null);
   useEffect(() => {
     if (!doParam || handled.current === doParam) return;
     handled.current = doParam;
+    noteHintUsed('icon-shortcuts');
     setParams({}, { replace: true });
     if (doParam === 'water' && D.moduleOn(data, 'water')) setAskWater(true);
     else if (doParam === 'weigh' && D.moduleOn(data, 'weight') && !data.safety?.hide_weight) setWeighing(true);
@@ -337,6 +349,7 @@ export default function Today() {
         starter={starterProgress(data)}
         last={next && !next.isRestToday ? lastTimePreview(data, next.key, today) : null}
         glow={light === 'workout'}
+        again={(() => { const a = activeId ? null : lastAgain(data.workouts, T, { today, exclude: next && !next.isRestToday ? next.key : null }); return a ? { label: a.label, go: () => navigate(a.path) } : null; })()}
         onChange={() => setPicking(true)}
         onStart={() => navigate('/workout', { state: { go: true } })}
         onStartShort={() => navigate('/workout', { state: { short: true, go: true } })}
@@ -481,6 +494,7 @@ export default function Today() {
         </div>
       </details>
       {logging ? <SessionSheet type={logging} onClose={() => setLogging(null)} /> : null}
+      {hint ? <p className="muted small swipe-hint home-hint"><Icon name={hint === 'swipe-tabs' ? 'swap' : 'bolt'} className="icon" /> {t(`hint.${hint === 'swipe-tabs' ? 'swipeTabs' : 'iconShortcuts'}`)}</p> : null}
       {/* Personal density (Home simplify): hide what you don't use. */}
       <Link to="/settings/modules" className="home-customize">{t('home.customize')}</Link>
     </div>

@@ -16,6 +16,7 @@ const setKg = (s) => (isWorkSet(s) && s.weight_kg > 0 && s.reps > 0 ? s.weight_k
  * - best: the heaviest work set in the last 30 days, or null
  * - sleepH: average hours over the last 7 nights with watch data (3+), or null
  * - weight: change over the last 30 days (2+ weigh-ins), or null; null when weight is off
+ * - sinceStart: change since the first weigh-in, when that is older than 30 days, else null
  */
 export function bento(data, today, { weightOn = true } = {}) {
   const start = weekStart(today, data);
@@ -43,10 +44,15 @@ export function bento(data, today, { weightOn = true } = {}) {
   const sleepH = nights.length >= MIN_NIGHTS ? Math.round((nights.reduce((a, b) => a + b, 0) / nights.length / 60) * 10) / 10 : null;
 
   let weight = null;
+  let sinceStart = null;
   if (weightOn) {
+    // Since the first weigh-in ever, when that is older than the 30 days (else it says the same).
+    const all = (data?.body_logs || []).filter((l) => l.weight_kg > 0 && l.log_date <= today)
+      .sort((a, b) => (a.log_date < b.log_date ? -1 : a.log_date > b.log_date ? 1 : 0));
+    if (all.length >= 2 && all[0].log_date < from30) sinceStart = Math.round((all[all.length - 1].weight_kg - all[0].weight_kg) * 10) / 10;
     const logs = (data?.body_logs || []).filter((l) => l.weight_kg > 0 && l.log_date >= from30 && l.log_date <= today)
       .sort((a, b) => (a.log_date < b.log_date ? -1 : a.log_date > b.log_date ? 1 : 0));
     if (logs.length >= 2) weight = Math.round((logs[logs.length - 1].weight_kg - logs[0].weight_kg) * 10) / 10;
   }
-  return { week: { days, perDay, total }, streak, best, sleepH, weight };
+  return { week: { days, perDay, total }, streak, best, sleepH, weight, sinceStart };
 }
