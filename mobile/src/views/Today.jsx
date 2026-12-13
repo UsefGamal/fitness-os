@@ -317,6 +317,7 @@ export default function Today() {
         glow={sessionDue && !activeId}
         onChange={() => setPicking(true)}
         onStart={() => navigate('/workout', { state: { go: true } })}
+        onStartShort={() => navigate('/workout', { state: { short: true } })}
       />
       {paused ? <div className="backup-line back-line" role="status" style={{ paddingInlineEnd: 12 }}><span className="grow small">{t('pause.home')}</span></div> : null}
       {still ? (

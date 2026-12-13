@@ -1,0 +1,30 @@
+// Hints that fade once learned (Dec 2026, trendy round 2): a gesture tip
+// shows at the moment it helps, until the person has used the gesture
+// three times, then never again. Counts live on this phone only (not in
+// the backup). Pure helpers + a tiny storage wrapper; hints.test.js.
+
+export const HINT_LIMIT = 3;
+const KEY = 'tafra-hints';
+
+/** True while `key` has been used fewer than `limit` times. */
+export const hintDue = (counts, key, limit = HINT_LIMIT) => ((counts && counts[key]) || 0) < limit;
+
+/** The counts with one more use of `key`. */
+export const bumpHint = (counts, key) => ({ ...(counts || {}), [key]: ((counts && counts[key]) || 0) + 1 });
+
+/** Reads the counts from `store` (localStorage); a broken or missing store is no counts. */
+export function readHints(store = globalThis.localStorage) {
+  try {
+    const v = JSON.parse(store?.getItem(KEY) || '{}');
+    return v && typeof v === 'object' ? v : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Counts one use of `key` and saves it. Returns the new counts. */
+export function noteHintUsed(key, store = globalThis.localStorage) {
+  const next = bumpHint(readHints(store), key);
+  try { store?.setItem(KEY, JSON.stringify(next)); } catch { /* no storage: the hint just keeps showing */ }
+  return next;
+}

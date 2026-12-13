@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 
 import { formatDate, longWeekday } from '../lib/dates.js';
@@ -13,7 +14,28 @@ const shortDate = (d) => formatDate(d).replace(/^\S+\s/, '');
  * action. Today's session with its size and time and the Start button; on a
  * rest day, the next session and "Train today instead". The muscles and
  * the warm-up live on Plan; last time folds away under the session. */
-export default function WorkoutCard({ next, day, time, todays, changed, ready, readyText, starter, last, minutes, glow, onChange, onStart }) {
+/** Split Start (Dec 2026, Material 3 Expressive): the big half starts, the
+ * arrow half opens other ways to start (short on time, another workout). */
+function SplitStart({ onStart, onStartShort, onChange }) {
+  const [open, setOpen] = useState(false);
+  const pick = (f) => () => { setOpen(false); f?.(); };
+  return (
+    <>
+      <div className={`split-start${open ? ' open' : ''}`}>
+        <button type="button" className="btn hero split-main" onClick={onStart}><Icon name="play" /> {t('home.start')}</button>
+        <button type="button" className="btn hero split-more" aria-label={t('home.startMore')} aria-expanded={open} aria-controls="start-more" onClick={() => setOpen(!open)}><Icon name="chev" className="icon chev" /></button>
+      </div>
+      {open ? (
+        <div id="start-more" className="split-menu" role="group" aria-label={t('home.startMore')}>
+          <button type="button" className="split-item" onClick={pick(onStartShort)}><Icon name="timer" /> {t('home.startShortTime')}</button>
+          <button type="button" className="split-item" onClick={pick(onChange)}><Icon name="swap" /> {t('home.changeWorkout')}</button>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+export default function WorkoutCard({ next, day, time, todays, changed, ready, readyText, starter, last, minutes, glow, onChange, onStart, onStartShort }) {
   const readyChip = ready && READY[ready] ? (
     <span className={`chip${ready === 'good' ? ' accent' : ' warn'}`}><Icon name={ready === 'good' ? 'check' : 'heart'} className="icon" /> {t(READY[ready])}</span>
   ) : null;
@@ -78,8 +100,10 @@ export default function WorkoutCard({ next, day, time, todays, changed, ready, r
       ) : null}
       {todays?.finished_at ? (
         <Link className="btn secondary" to={`/history/${todays.id}`}><Icon name="check" /> {t(todays.sets.length === 1 ? 'home.doneSetOne' : 'home.doneSets', { n: todays.sets.length })}</Link>
+      ) : todays ? (
+        <button type="button" className="btn hero" onClick={onStart}><Icon name="play" /> {t('home.resume')}</button>
       ) : (
-        <button type="button" className="btn hero" onClick={onStart}><Icon name="play" /> {t(todays ? 'home.resume' : 'home.start')}</button>
+        <SplitStart onStart={onStart} onStartShort={onStartShort} onChange={onChange} />
       )}
       {links(!todays)}
     </section>

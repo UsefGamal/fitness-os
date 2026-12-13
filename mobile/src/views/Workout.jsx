@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { hintDue, noteHintUsed, readHints } from '../lib/hints.js';
 
 import ExercisePhotos from '../components/ExercisePhotos.jsx';
 import Sheet from '../components/Sheet.jsx';
@@ -310,9 +311,12 @@ export default function Workout() {
   const [useBuild, setUseBuild] = useState(true);
   // Short on time (T-26): the first 2-3 exercises today, the plan unchanged.
   // Kept per session, so picking another session starts with it off.
-  const [shortFor, setShortFor] = useState(null);
+  // Home's split Start (Dec 2026) can ask for the short version up front.
+  const [shortFor, setShortFor] = useState(() => (location.state?.short ? sessionKey : null));
   const shortOn = shortFor != null && shortFor === sessionKey;
   const setShortOn = (on) => setShortFor(on ? sessionKey : null);
+  // Hints that fade once learned (lib/hints.js): swipe a set to tick it.
+  const [swipeHint, setSwipeHint] = useState(() => hintDue(readHints(), 'swipe-tick'));
   const [painLimit, setPainLimit] = useState(false); // T-22 Set a limit, before the session
   useKeepAwake(Boolean(active), { idle: true, restRunning: Boolean(timer.endsAt) });
 
@@ -998,7 +1002,7 @@ export default function Workout() {
                   return (
                     <div key={`open-${r.n}`} className="set-next">
                       {/* Swipe the head right to tick the set (motion pack); the tick button stays. */}
-                      <SwipeRow onRight={noWeight(weight) ? undefined : () => logSet()} rightLabel={t('sets.swipeDone')}>
+                      <SwipeRow onRight={noWeight(weight) ? undefined : () => { setSwipeHint(hintDue(noteHintUsed('swipe-tick'), 'swipe-tick')); logSet(); }} rightLabel={t('sets.swipeDone')} peek={swipeHint}>
                       <div className="set-next-head">
                         <strong>{dropOn ? t('setType.drop') : t('picker.title', { n: r.n })}</strong>
                         {prev ? <span className="muted small">{t('sets.lastTime', { text: lastText([prev]) })}</span> : null}
@@ -1007,6 +1011,7 @@ export default function Workout() {
                         <button type="button" className="st-tick next" disabled={noWeight(weight)} aria-label={t('workout.logSet', { n: r.n })} onClick={() => logSet()}><Icon name="check" /></button>
                       </div>
                       </SwipeRow>
+                      {swipeHint && !noWeight(weight) ? <p className="muted small swipe-hint"><Icon name="chev" className="icon" /> {t('hint.swipeTick')}</p> : null}
                       {voiceAvailable() ? <p className={heard ? 'muted small voice-heard' : 'sr-only'} role="status">{heard || ''}</p> : null}
                       <div className={`set-steps${timed ? ' one' : ''}`}>
                         {timed ? null : (

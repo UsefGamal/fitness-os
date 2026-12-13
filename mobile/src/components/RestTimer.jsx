@@ -7,6 +7,7 @@ import { restTip } from '../lib/restTips.js';
 import { feedback } from '../store/feedback.js';
 import { useTimer } from '../store/useTimer.js';
 import Icon from './Icon.jsx';
+import StarDust from './StarDust.jsx';
 import { t } from '../lib/i18n.js';
 import { announce } from '../lib/announce.js';
 
@@ -122,6 +123,7 @@ export default function RestTimer({ compact = false }) {
   if (full) {
     return (
       <div className="timer-full" role="timer" aria-live="off">
+        <StarDust />
         <button type="button" className="icon-btn timer-close" aria-label={t('aria.backToWorkout')} onClick={() => setFull(false)}><Icon name="chev" /></button>
         <div className="muted">{done ? 'Rest done' : paused ? 'Paused' : 'Rest'}</div>
         <svg viewBox="0 0 280 280" className={`ring${done ? ' done' : restEnding(left, !paused) ? ' ending' : ''}`} aria-hidden="true">

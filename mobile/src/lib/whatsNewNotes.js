@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.149',
+    items: [
+      { icon: 'play', text: "Start workout has an arrow beside it: start the short version or change today's workout." },
+      { icon: 'timer', text: "The full-screen rest timer has a quiet sky of drifting stars (dark theme)." },
+      { icon: 'star', text: "Choice buttons squeeze softly when pressed, and a tip shows how to swipe a set to tick it until you've done it a few times." },
+    ],
+  },
+  {
     version: '1.1.148',
     items: [
       { icon: 'star', text: "Home has a soft, slow colour glow at the top, and cards have smoother corners." },
