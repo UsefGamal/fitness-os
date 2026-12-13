@@ -14,7 +14,7 @@ import { bestFit, daysAWeek, isBestFit, isExperienced, setTrainingDays } from '.
 import { content, useData } from '../store/useData.js';
 import useViewState from '../components/useViewState.js';
 
-/** Card tints, from the tag colours (never green, never red). */
+/** Card tints, from the muscle-tag colours (never red). */
 const TONES = ['var(--violet)', 'var(--sun)', 'var(--coral)'];
 const SHORT = { sunday: 'short.sun', monday: 'short.mon', tuesday: 'short.tue', wednesday: 'short.wed', thursday: 'short.thu', friday: 'short.fri', saturday: 'short.sat' };
 
@@ -37,7 +37,7 @@ export default function Routines() {
   // A card opens its routine in the list below and scrolls to it.
   const openFromCarousel = (id) => {
     setOpen(id);
-    requestAnimationFrame(() => document.getElementById(`routine-${id}`)?.scrollIntoView({ block: 'start', behavior: document.documentElement.dataset.motion === 'reduce' ? 'auto' : 'smooth' }));
+    requestAnimationFrame(() => document.getElementById(`routine-${id}`)?.scrollIntoView({ block: 'center', behavior: document.documentElement.dataset.motion === 'reduce' ? 'auto' : 'smooth' }));
   };
   const row = (r) => {
     const isOpen = open === r.id;

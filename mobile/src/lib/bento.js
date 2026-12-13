@@ -24,8 +24,8 @@ export function bento(data, today, { weightOn = true } = {}) {
   const perDay = days.map((d) => Math.round(workouts.filter((w) => w.log_date === d).reduce((a, w) => a + (w.sets || []).reduce((b, s) => b + setKg(s), 0), 0)));
   const total = perDay.reduce((a, b) => a + b, 0);
 
-  const s = weekStreaks(data, today);
-  const streak = { weeks: s.current, done: s.week?.done ?? 0, need: s.week?.need ?? 0 };
+  const s = data?.workouts ? weekStreaks(data, today) : { current: 0, week: null };
+  const streak = { weeks: s.current, done: s.week?.done ?? 0, need: s.week?.need ?? 0, paused: Boolean(s.week?.paused) };
 
   const from30 = addDays(today, -29);
   let best = null;

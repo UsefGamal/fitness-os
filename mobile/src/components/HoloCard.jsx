@@ -41,11 +41,13 @@ export default function HoloCard({ big, label, sub }) {
     const orient = (e) => { if (Date.now() - touched > 1200) put(tiltFromPhone(e.beta, e.gamma)); };
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerleave', leave);
+    el.addEventListener('pointercancel', leave);
     window.addEventListener('deviceorientation', orient);
     return () => {
       cancelAnimationFrame(raf);
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerleave', leave);
+      el.removeEventListener('pointercancel', leave);
       window.removeEventListener('deviceorientation', orient);
     };
   }, []);

@@ -67,22 +67,24 @@ function FitnessTestRow({ data, today }) {
   );
 }
 
-/** The shared header: the four body scores, consistency with the calendar folded
- * away, and the two links. */
+/** +0.4 / −1.3 / 0: a real minus sign, and a plus so a gain reads as one. */
+const signed = (v) => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${formatNumber(Math.abs(v))}`;
+
 /** Bento (Dec 2026, trendy round 2): Overview opens on one grid of flat
  * tiles of mixed sizes: kg lifted this week by day, the week streak ring,
  * the heaviest set, sleep and weight change. Tiles with nothing to show
  * step aside; each that has more opens it. */
-/** +0.4 / −1.3 / 0: a real minus sign, and a plus so a gain reads as one. */
-const signed = (v) => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v)}`;
-
 function Bento({ data, today, onTab }) {
   const weightOn = D.moduleOn(data, 'weight') && data.safety?.hide_weight !== true;
   const b = useMemo(() => bento(data, today, { weightOn }), [data, today, weightOn]);
   const max = Math.max(...b.week.perDay, 1);
   const ring = b.streak.need ? Math.min(1, b.streak.done / b.streak.need) : 0;
   const C = 2 * Math.PI * 40;
-  const tall = b.best && b.sleepH != null;
+  const quests = questsOn(data);
+  const tall = quests && b.best && b.sleepH != null;
+  // A lone half tile would leave a hole: it takes the full row.
+  const halves = [quests, Boolean(b.best), b.sleepH != null].filter(Boolean).length;
+  const lone = halves === 1 ? ' wide' : '';
   return (
     <div className="bento" role="group" aria-label={t('bento.title')}>
       <Link to="/history" className="bento-tile wide">
@@ -92,29 +94,29 @@ function Bento({ data, today, onTab }) {
           {b.week.perDay.map((v, i) => <i key={b.week.days[i]} className={b.week.days[i] === today ? 'today' : undefined} style={{ '--h': `${Math.max(v ? 12 : 4, Math.round((v / max) * 100))}%`, '--i': i }} />)}
         </span>
       </Link>
-      {questsOn(data) ? (
-        <div className={`bento-tile${tall ? ' tall' : ''}`}>
+      {quests ? (
+        <div className={`bento-tile${tall ? ' tall' : ''}${lone}${b.streak.paused ? ' paused' : ''}`}>
           <span className="bento-label">{t('bento.streak')}</span>
           <span className="bento-value">{b.streak.weeks}</span>
           <span className="bento-label">{t(b.streak.weeks === 1 ? 'bento.weekOne' : 'bento.weeks')}</span>
-          <svg className="bento-ring" viewBox="0 0 100 100" role="img" aria-label={t('bento.ring', { done: b.streak.done, need: b.streak.need })}>
+          <svg className="bento-ring" viewBox="0 0 100 100" role="img" aria-label={b.streak.paused ? t('pause.pausedNow') : t('bento.ring', { done: b.streak.done, need: b.streak.need })}>
             <circle cx="50" cy="50" r="40" fill="none" stroke="var(--surface3)" strokeWidth="10" />
             <circle cx="50" cy="50" r="40" fill="none" stroke="var(--accent-stroke)" strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - ring)} transform="rotate(-90 50 50)" />
-            <text x="50" y="57" textAnchor="middle" className="bento-ring-t">{t('bento.ringShort', { done: b.streak.done, need: b.streak.need })}</text>
+            <text x="50" y="57" textAnchor="middle" className="bento-ring-t">{b.streak.paused ? t('bento.paused') : t('bento.ringShort', { done: b.streak.done, need: b.streak.need })}</text>
           </svg>
         </div>
       ) : null}
       {b.best ? (
-        <div className="bento-tile">
+        <div className={`bento-tile${lone}`}>
           <span className="bento-label">{t('bento.best')}</span>
-          <span className="bento-value">{b.best.kg}<span className="of"> {t('bento.unitKg')}</span></span>
+          <span className="bento-value">{formatNumber(b.best.kg)}<span className="of"> {t('bento.unitKg')}</span></span>
           {b.best.name ? <span className="bento-label">{b.best.name}</span> : null}
         </div>
       ) : null}
       {b.sleepH != null ? (
-        <div className="bento-tile">
+        <div className={`bento-tile${lone}`}>
           <span className="bento-label">{t('bento.sleep')}</span>
-          <span className="bento-value sleep">{b.sleepH}<span className="of"> {t('bento.unitH')}</span></span>
+          <span className="bento-value sleep">{formatNumber(b.sleepH)}<span className="of"> {t('bento.unitH')}</span></span>
           <span className="bento-label">{t('bento.sleepSub')}</span>
         </div>
       ) : null}
@@ -128,6 +130,8 @@ function Bento({ data, today, onTab }) {
   );
 }
 
+/** The shared header: the four body scores, consistency with the calendar folded
+ * away, and the two links. */
 function Summary({ data, update, today, onTab }) {
   const [pausing, setPausing] = useState(false);
   const grid = useMemo(() => yearGrid(data, today), [data, today]);
