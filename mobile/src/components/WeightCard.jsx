@@ -86,7 +86,11 @@ export default function WeightCard({ data, today, onLog }) {
           ) : null}
         </>
       ) : null}
-      <button type="button" className="btn outline hero-log" onClick={onLog}><Icon name="plus" /> {t('home.weightLog')}</button>
+      {/* Split button (Dec 2026): log the weight, or add a progress photo. */}
+      <div className="split-start split-log">
+        <button type="button" className="btn outline hero-log split-main" onClick={onLog}><Icon name="plus" /> {t('home.weightLog')}</button>
+        <Link to="/photos" className="btn outline hero-log split-more" aria-label={t('home.weightPhoto')}><Icon name="camera" /></Link>
+      </div>
     </section>
   );
 }

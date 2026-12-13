@@ -30,3 +30,11 @@ export function noteHintUsed(key, store = globalThis.localStorage, limit = 6) {
   try { store?.setItem(KEY, JSON.stringify(next)); } catch { /* no storage: the hint just keeps showing */ }
   return next;
 }
+
+/** The one gesture hint Home shows, or null: swipe between tabs first, then
+ * (on the phone app) holding the app icon. Each shows on at most 6 launches. */
+export function homeHint(counts, { native = false } = {}) {
+  if (hintDue(counts, 'swipe-tabs') && hintDue(counts, 'swipe-tabs-shown', 6)) return 'swipe-tabs';
+  if (native && hintDue(counts, 'icon-shortcuts', 1) && hintDue(counts, 'icon-shortcuts-shown', 6)) return 'icon-shortcuts';
+  return null;
+}

@@ -17,6 +17,18 @@ export function againPath(workout, training) {
   return key ? `/workout?session=${encodeURIComponent(key)}&again=${workout.id}` : null;
 }
 
+/** The latest finished workout that can be started again, as { path, label },
+ * or null (Start menu, Dec 2026). */
+export function lastAgain(workouts, training) {
+  let best = null;
+  for (const w of workouts || []) {
+    if (!againKey(w, training)) continue;
+    if (!best || w.log_date > best.log_date || (w.log_date === best.log_date && w.id > best.id)) best = w;
+  }
+  if (!best) return null;
+  return { path: againPath(best, training), label: programDay(best.session_key, training)?.label || '' };
+}
+
 /** Swaps from the past workout that are safe to bring to today's session.
  * Tweaks keep swaps by the exercise's place in the plan day ({ [orig]: name },
  * lib/tweaks.js), so a swap is only kept when it is the same session

@@ -17,7 +17,7 @@ const shortDate = (d) => formatDate(d).replace(/^\S+\s/, '');
 /** Split Start (Dec 2026, Material 3 Expressive): the big half starts, the
  * arrow half opens another way to start (short on time) and Change workout.
  * Closes on a pick, an outside tap or Escape; focus moves into it. */
-function SplitStart({ open, setOpen, onStart, onStartShort, onChange }) {
+function SplitStart({ open, setOpen, onStart, onStartShort, onChange, again }) {
   const box = useRef(null);
   const first = useRef(null);
   useEffect(() => {
@@ -38,13 +38,14 @@ function SplitStart({ open, setOpen, onStart, onStartShort, onChange }) {
       </div>
       <div id="start-more" className="split-menu" role="group" aria-label={t('home.startMore')} hidden={!open}>
         <button ref={first} type="button" className="split-item" onClick={pick(onStartShort)}><Icon name="timer" /> {t('home.startShortTime')}</button>
+        {again ? <button type="button" className="split-item" onClick={pick(again.go)}><Icon name="copy" /> <span className="grow">{t('home.startAgain')}<span className="split-sub"><bdi>{again.label}</bdi></span></span></button> : null}
         <button type="button" className="split-item" onClick={pick(onChange)}><Icon name="swap" /> {t('home.changeWorkout')}</button>
       </div>
     </div>
   );
 }
 
-export default function WorkoutCard({ next, day, time, todays, changed, ready, readyText, starter, last, minutes, glow, onChange, onStart, onStartShort }) {
+export default function WorkoutCard({ next, day, time, todays, changed, ready, readyText, starter, last, minutes, glow, again, onChange, onStart, onStartShort }) {
   const [menu, setMenu] = useState(false);
   const readyChip = ready && READY[ready] ? (
     <span className={`chip${ready === 'good' ? ' accent' : ' warn'}`}><Icon name={ready === 'good' ? 'check' : 'heart'} className="icon" /> {t(READY[ready])}</span>
@@ -113,7 +114,7 @@ export default function WorkoutCard({ next, day, time, todays, changed, ready, r
       ) : todays ? (
         <button type="button" className="btn hero" onClick={onStart}><Icon name="play" /> {t('home.resume')}</button>
       ) : (
-        <SplitStart open={menu} setOpen={setMenu} onStart={onStart} onStartShort={onStartShort} onChange={onChange} />
+        <SplitStart open={menu} setOpen={setMenu} onStart={onStart} onStartShort={onStartShort} onChange={onChange} again={again} />
       )}
       {/* Change workout sits in the open Start menu, so not twice. */}
       {links(!todays && !menu)}

@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.154',
+    items: [
+      { icon: 'copy', text: "Start's arrow menu has Do your last workout again." },
+      { icon: 'scale', text: 'Stats shows how much your weight changed since you started.' },
+      { icon: 'camera', text: 'Log weight has a camera half for a progress photo; each meal has a quick Ate something else.' },
+      { icon: 'bulb', text: 'Small tips for swiping between tabs, deleting a set and the app icon menu, gone once you know them.' },
+    ],
+  },
+  {
     version: '1.1.153',
     items: [
       { icon: 'share', text: 'Share your rank card or an earned badge as a picture, in your own colours.' },

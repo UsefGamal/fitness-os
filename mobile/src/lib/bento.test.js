@@ -40,3 +40,10 @@ test('bento: weight off, too few nights, nothing logged', () => {
   assert.equal(empty.weight, null);
   assert.equal(empty.streak.weeks, 0);
 });
+
+test('bento: weight since the first weigh-in, only when older than 30 days', () => {
+  const d = { workouts: [], body_logs: [{ log_date: '2026-08-01', weight_kg: 92 }, { log_date: '2026-10-20', weight_kg: 88 }, { log_date: '2026-11-10', weight_kg: 86.7 }] };
+  assert.equal(bento(d, '2026-11-12').sinceStart, -5.3);
+  assert.equal(bento({ workouts: [], body_logs: d.body_logs.slice(1) }, '2026-11-12').sinceStart, null);
+  assert.equal(bento(d, '2026-11-12', { weightOn: false }).sinceStart, null);
+});

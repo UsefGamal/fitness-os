@@ -124,6 +124,7 @@ function Bento({ data, today, onTab }) {
         <button type="button" className="bento-tile wide" onClick={() => onTab('body')}>
           <span className="bento-label">{t('bento.weight')}</span>
           <span className="bento-value">{signed(b.weight)}<span className="of"> {t('bento.unitKg')}</span></span>
+          {b.sinceStart != null ? <span className="bento-label">{t('bento.sinceStart', { kg: signed(b.sinceStart) })}</span> : null}
         </button>
       ) : null}
     </div>
