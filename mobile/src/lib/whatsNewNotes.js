@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.156',
+    items: [
+      { icon: 'dumbbell', text: 'Library: swipe through the muscle groups as cards, each with its muscles lit.' },
+      { icon: 'plus', text: 'Home: Other sessions open as a row of cards you swipe through.' },
+      { icon: 'chart', text: 'Stats: choose your tiles. Hold them or tap Edit tiles to hide or reorder.' },
+    ],
+  },
+  {
     version: '1.1.155',
     items: [
       { icon: 'flame', text: "The warm-up now follows today's exercises: swap a lift or make your own workout and the warm-up moves change too." },

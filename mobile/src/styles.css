@@ -2189,7 +2189,7 @@ details.warm-more[open] { padding-bottom: 16px; }
 
 /* Trendy round 2 (Dec 2026), part 3: bento Stats, the routine carousel and
    holographic rank and badge cards. */
-.bento { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 12px; }
+.bento { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 12px; grid-auto-flow: row dense; }
 .bento-tile { display: flex; flex-direction: column; gap: 2px; min-height: 92px; padding: 14px; border: 0; border-radius: var(--r-xl); background: var(--surface); color: var(--text); font: inherit; text-align: start; text-decoration: none; }
 @supports (corner-shape: squircle) { .bento-tile { corner-shape: squircle; } }
 .bento-tile.wide { grid-column: 1 / -1; }
@@ -2214,6 +2214,14 @@ a.bento-tile:active, button.bento-tile:active { background: var(--surface2); }
 @supports (corner-shape: squircle) { .r-card { corner-shape: squircle; } }
 .r-card .chip { margin-bottom: auto; }
 .r-card .r-best { background: var(--accent-dim); color: var(--accent); }
+.bento-edit { width: auto; margin: -4px 0 8px auto; display: flex; }
+.muscle-cards .m-card-item { flex: none; width: 46%; display: flex; scroll-snap-align: start; }
+.muscle-cards .m-card { --tone: var(--coral); width: 100%; min-height: 0; justify-content: flex-start; scroll-snap-align: none; }
+.m-card .muscle-thumb { width: 96px; height: 96px; margin-bottom: 8px; border-radius: var(--r-md); overflow: hidden; display: grid; place-items: center; }
+.m-card .muscle-thumb figure, .m-card .muscle-thumb svg { width: 96px; height: 96px; }
+.other-sessions .tile-grid.swipe-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px; }
+.other-sessions .tile-grid.swipe-row::-webkit-scrollbar { display: none; }
+.other-sessions .tile-grid.swipe-row > * { flex: none; width: 62%; scroll-snap-align: start; }
 .r-card-name { font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
 .r-card-meta { color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); }
 @supports (animation-timeline: view(inline)) {

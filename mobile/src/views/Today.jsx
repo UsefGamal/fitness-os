@@ -475,7 +475,7 @@ export default function Today() {
           <span className="muted small">{otherToday.length ? t('home.loggedToday') : t('home.otherNote')}</span>
           <Icon name="chev" className="icon chev" />
         </summary>
-        <div className="tile-grid">
+        <div className="tile-grid swipe-row">
           {Object.entries(SESSIONS).map(([key, s]) => {
             const logged = otherToday.find((w) => w.workout_type === key);
             return (
