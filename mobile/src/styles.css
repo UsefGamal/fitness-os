@@ -2175,6 +2175,8 @@ details.warm-more[open] { padding-bottom: 16px; }
 [dir="rtl"] .swipe-hint svg[data-icon='chev'], [dir="rtl"] .swipe-hint svg[data-icon='back'] { transform: none; } /* rows swipe the same way in both directions */
 .swipe-peek .swipe-top { animation: swipe-peek 1.2s var(--ease-emph) 800ms 1; }
 @keyframes hint-nudge { 50% { translate: 4px 0; } }
+.swipe-hint svg[data-icon='back'] { animation-name: hint-nudge-back; }
+@keyframes hint-nudge-back { 50% { translate: -4px 0; } }
 @keyframes swipe-peek { 30% { translate: 28px 0; } 60%, 100% { translate: 0 0; } }
 [dir="rtl"] .swipe-peek .swipe-top { animation: none; }
 

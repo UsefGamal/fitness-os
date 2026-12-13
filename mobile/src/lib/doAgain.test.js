@@ -35,4 +35,6 @@ test('the Start menu offers the latest finished session again', () => {
   assert.deepEqual(lastAgain(list, training), { path: '/workout?session=lower_a&again=2', label: 'Lower A' });
   assert.equal(lastAgain([w({ workout_type: 'cardio' })], training), null);
   assert.equal(lastAgain([], training), null);
+  assert.equal(lastAgain(list, training, { exclude: 'lower_a' }), null);
+  assert.equal(lastAgain(list, training, { today: '2026-11-02' }).label, 'Upper A');
 });

@@ -19,13 +19,14 @@ export function againPath(workout, training) {
 
 /** The latest finished workout that can be started again, as { path, label },
  * or null (Start menu, Dec 2026). */
-export function lastAgain(workouts, training) {
+/** @param {any[]} workouts @param {any} training @param {{ today?: string, exclude?: string|null }} [opts] */
+export function lastAgain(workouts, training, { today = '9999-12-31', exclude = null } = {}) {
   let best = null;
   for (const w of workouts || []) {
-    if (!againKey(w, training)) continue;
+    if (!againKey(w, training) || w.log_date > today) continue;
     if (!best || w.log_date > best.log_date || (w.log_date === best.log_date && w.id > best.id)) best = w;
   }
-  if (!best) return null;
+  if (!best || best.session_key === exclude) return null;
   return { path: againPath(best, training), label: programDay(best.session_key, training)?.label || '' };
 }
 

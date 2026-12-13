@@ -263,7 +263,7 @@ export default function Meals() {
                   </span>
                 </button>
                 {/* Split tick (Dec 2026): ate the plan, or ate something else; once the meal's time has come. */}
-                {!r.eatenOn && (date < today || (date === today && String(startTime(r.time) || '').padStart(5, '0') <= clock())) ? <button type="button" className="icon-btn mrow-else" aria-label={t('meals.elseAria', { meal: label(meal.slot) })} aria-haspopup="dialog" onClick={() => act(meal, r, 'other')}><Icon name="swap" /></button> : null}
+                {!r.eatenOn && (date < today || (date === today && Boolean(startTime(r.time)) && String(startTime(r.time)).padStart(5, '0') <= clock())) ? <button type="button" className="icon-btn mrow-else" aria-label={t('meals.elseAria', { meal: label(meal.slot) })} aria-haspopup="dialog" onClick={() => act(meal, r, 'other')}><Icon name="swap" /></button> : null}
                 <button type="button" className={`check big-check${r.eatenOn ? ' on' : ''}`} aria-pressed={r.eatenOn} aria-label={t('meals.eatenAria', { meal: label(meal.slot) })} onClick={() => tick(meal, r)}>
                   {r.eatenOn ? <Icon name="check" /> : null}
                 </button>

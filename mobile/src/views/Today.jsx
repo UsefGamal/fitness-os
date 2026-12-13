@@ -224,7 +224,7 @@ export default function Today() {
   const doParam = params.get('do');
   const [askWater, setAskWater] = useState(false);
   // One fading gesture hint (lib/hints.js), counted once per app launch.
-  const [hint] = useState(() => homeHint(readHints(), { native: Capacitor.isNativePlatform() }));
+  const [hint] = useState(() => homeHint(readHints(), { native: Capacitor.isNativePlatform() && (D.moduleOn(data, 'water') || (D.moduleOn(data, 'weight') && !data.safety?.hide_weight)) }));
   useEffect(() => {
     if (!hint || hintLaunch.counted) return;
     hintLaunch.counted = true;
@@ -349,7 +349,7 @@ export default function Today() {
         starter={starterProgress(data)}
         last={next && !next.isRestToday ? lastTimePreview(data, next.key, today) : null}
         glow={light === 'workout'}
-        again={(() => { const a = lastAgain(data.workouts, T); return a ? { label: a.label, go: () => navigate(a.path) } : null; })()}
+        again={(() => { const a = activeId ? null : lastAgain(data.workouts, T, { today, exclude: next && !next.isRestToday ? next.key : null }); return a ? { label: a.label, go: () => navigate(a.path) } : null; })()}
         onChange={() => setPicking(true)}
         onStart={() => navigate('/workout', { state: { go: true } })}
         onStartShort={() => navigate('/workout', { state: { short: true, go: true } })}
