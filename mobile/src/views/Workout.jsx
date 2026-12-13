@@ -649,7 +649,7 @@ export default function Workout() {
         <button type="button" className="btn hero" onClick={start} data-tour="start-go"><Icon name="play" /> Start {day.label}</button>
         <div className="card" style={{ marginTop: 12 }}>
           <div className="row between"><strong>Warm up first</strong><Link to={`/follow?src=warmup:${day.key}`} className="small" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minHeight: 44 }}><Icon name="play" /> Follow along</Link></div>
-          <div className="stack small muted" style={{ marginTop: 8 }}>{warmupFor(day, content.training, (n) => targetFor(n, content.training, entryOf(n))).lines.map((l) => <div key={l}>{l}</div>)}</div>
+          <div className="stack small muted" style={{ marginTop: 8 }}>{warmupFor(day, T, { targetOf: (n) => targetFor(n, T, entryOf(n)), allow: (n) => !unsafe(n) }).lines.map((l) => <div key={l}>{l}</div>)}</div>
         </div>
         <div className="list">
           {(shortOn && keepN ? day.exercises.slice(0, keepN) : day.exercises).map((x, i) => (

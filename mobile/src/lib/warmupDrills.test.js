@@ -36,10 +36,10 @@ test('an unchanged plan day keeps its opener and every one of its own items', ()
 });
 
 test('a swap that brings a new muscle brings its drill', () => {
-  const upper = dayOf(tempo, 'upper');
-  const before = warmupFor(upper, T);
+  const push = dayOf(ppl, 'push');
+  const before = warmupFor(push, T);
   assert.ok(!before.drills.some((l) => l.startsWith('Bodyweight Squat')));
-  const swapped = { ...upper, exercises: [...upper.exercises, { name: 'Leg Press', sets: 4 }] };
+  const swapped = { ...push, exercises: [{ name: 'Leg Press', sets: 4 }, ...push.exercises.slice(1)] };
   const after = warmupFor(swapped, T);
   assert.ok(after.drills.some((l) => l.startsWith('Bodyweight Squat')), after.drills.join(' / '));
 });
@@ -83,4 +83,26 @@ test('every drill line plays on the follow-along timer', () => {
   const lines = T.warmup.drills.map((r) => `${r.name}, ${r.amount}`);
   const steps = followSteps(lines);
   for (const s of steps) assert.ok(s.seconds > 0 && s.name && !/\d/.test(s.name), s.label);
+});
+
+test('a lower day drops the push-up item; the drills stay short', () => {
+  const ul = T.routines.find((r) => r.program.some((d) => d.key === 'lower_a'));
+  const w = warmupFor(dayOf(ul, 'lower_a'), T);
+  assert.ok(!w.items.some((l) => l.startsWith('Push-up')), w.items.join(' / '));
+  assert.ok(w.drills.length + w.items.length <= T.warmup.max);
+  const leg = warmupFor(dayOf(tempo, 'leg'), T);
+  assert.equal(leg.drills.length <= 1, true, leg.drills.join(' / '));
+});
+
+test('a blocked drill or item is left out (safety limits)', () => {
+  const legs = dayOf(ppl, 'legs');
+  const noSquat = (n) => !/squat|lunge/i.test(n);
+  const w = warmupFor(legs, T, { allow: noSquat });
+  assert.ok(w.lines.every((l) => noSquat(l)), w.lines.join(' / '));
+  assert.ok(w.drills.length >= 1);
+});
+
+test('an item that repeats the opener is left out', () => {
+  const day = { pre_cardio: '5 min brisk walk or jog in place', warmup_items: [{ name: 'Jog in place', sets: 1, reps: '1 min' }], exercises: [{ name: 'Push-up', sets: 3 }] };
+  assert.ok(!warmupFor(day, T).items.length);
 });

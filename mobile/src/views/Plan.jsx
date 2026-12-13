@@ -214,7 +214,8 @@ export default function Plan() {
   };
   // The muscles an exercise targets, for its row's small body map.
   const targetOf = (name) => targetFor(name, T, catalogue ? entryFor(name, T, catalogue.byId) : null);
-  const warm = day ? warmupFor(day, T, targetOf) : null;
+  const warmRules = safetyRules(data, today, content.training.safety_swaps, trainingSettings(data).level);
+  const warm = day ? warmupFor(day, T, { targetOf, allow: (n) => allowedFor(warmRules, n) }) : null;
   // With a routine running, choosing another and the recovery week live in the menu (UX-07, UX-05).
   const block = activeBlock(data);
   const tip = splitTip(data, content, today);

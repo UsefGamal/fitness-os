@@ -43,16 +43,18 @@ const nameKey = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 /** The day's warm-up as lines for the card and the follow-along: the opener
  * (the day's easy walk or bike, or the table's when the day has none), the
  * drills for main muscles nothing else warms, then the plan's own items,
- * closest to the first lift. A plan item stays while today trains its body
- * part (a rotator cuff drill stays on a push day, a glute bridge goes from a
- * pull day); one whose muscles are unknown stays too. Drills fill up to `max`
- * lines with the items, and at least 2 when a main muscle is still cold.
+ * closest to the first lift. A plan item stays while its main muscles sit in
+ * a body part today trains (a rotator cuff drill stays on a push day, a glute
+ * bridge goes from a pull day); one whose muscles are unknown stays too,
+ * unless it repeats the opener. Drills fill up to `max` lines with the items,
+ * and at least 1 when a main muscle is still cold. `allow` (the safety
+ * limits, lib/exerciseSafety.js) drops any drill or item it blocks.
  * @param {{ pre_cardio?: string, warmup_items?: any[], exercises?: any[] }} day
  * @param {any} training content.training
- * @param {(name: string) => ({ main: string[], helpers?: string[] } | null)} [targetOf]
+ * @param {{ targetOf?: (name: string) => ({ main: string[], helpers?: string[] } | null), allow?: (name: string) => boolean }} [opts]
  * @returns {{ opener: string, drills: string[], items: string[], lines: string[] }} */
-export function warmupFor(day, training, targetOf = (name) => targetFor(name, training)) {
-  const table = training?.warmup?.drills || [];
+export function warmupFor(day, training, { targetOf = (name) => targetFor(name, training), allow = () => true } = {}) {
+  const table = (training?.warmup?.drills || []).filter((r) => allow(r.name));
   const max = training?.warmup?.max || 6;
   const opener = day?.pre_cardio || training?.warmup?.opener || '';
   const today = dayMuscles(day?.exercises, targetOf);
@@ -61,15 +63,17 @@ export function warmupFor(day, training, targetOf = (name) => targetFor(name, tr
   const names = new Set();
   const items = [];
   for (const item of day?.warmup_items || []) {
+    if (!allow(item.name)) continue;
     const target = targetOf(item.name);
-    const reach = target ? [...(target.main || []), ...(target.helpers || [])] : [];
-    if (target && ![...groupsOf(reach)].some((g) => parts.has(g))) continue;
+    const main = target?.main || [];
+    if (target && ![...groupsOf(main)].some((g) => parts.has(g))) continue;
+    if (!target && opener && nameKey(opener).includes(nameKey(item.name))) continue;
     items.push(itemLine(item));
     names.add(nameKey(item.name));
-    for (const m of reach) covered.add(m);
+    for (const m of main) covered.add(m);
   }
   const picked = new Set();
-  const room = Math.max(2, max - items.length);
+  const room = Math.max(1, max - items.length);
   for (const m of today.main) {
     if (picked.size >= room) break;
     if (covered.has(m)) continue;
