@@ -1137,9 +1137,9 @@ p, .page-sub, .muted, .meta, .session-sub { text-wrap: pretty; }
 
 /* A press glows from where the finger touched (colour 3). */
 .btn, .mini-btn, .chip-btn, .pill-btn, .tbtn, .st-tick, button.chip, .tpre { position: relative; overflow: hidden; isolation: isolate; }
-.glow::before { content: ''; position: absolute; z-index: -1; left: var(--px, 50%); top: var(--py, 50%); width: 240px; height: 240px; margin: -120px 0 0 -120px; border-radius: 50%; pointer-events: none;
+.press-glow::before { content: ''; position: absolute; z-index: -1; left: var(--px, 50%); top: var(--py, 50%); width: 240px; height: 240px; margin: -120px 0 0 -120px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 45%, transparent), transparent); animation: glow-out 520ms ease-out forwards; }
-.btn:not(.secondary):not(.ghost).glow::before { background: radial-gradient(closest-side, rgba(255, 255, 255, .45), transparent); }
+.btn:not(.secondary):not(.ghost).press-glow::before { background: radial-gradient(closest-side, rgba(255, 255, 255, .45), transparent); }
 @keyframes glow-out { from { transform: scale(.1); opacity: 1; } to { transform: scale(1); opacity: 0; } }
 
 /* Done is green: a ticked row flashes green and keeps a soft tint (colour 1);
@@ -1226,12 +1226,12 @@ label.field input { transition: box-shadow 300ms ease; }
   .sheet, .toast, .fanfare, .timer-pill, .tab.active svg, .route .page > *, .check.on.pop, .st-tick.on, .set-done, .set-next,
   polygon.lit, .skel::after, input[aria-invalid="true"], .shake, .fanfare .medal, .ring.done { animation: none !important; }
   .roll-d, .compact-title, .progress > span { transition: none; }
-  .glow::before { display: none; }
+  .press-glow::before { display: none; }
 }
 /* reduce-motion mirror: Settings > Look > Reduce motion */
 :root[data-motion="reduce"] .sheet, :root[data-motion="reduce"] .toast, :root[data-motion="reduce"] .fanfare, :root[data-motion="reduce"] .timer-pill, :root[data-motion="reduce"] .tab.active svg, :root[data-motion="reduce"] .route .page > *, :root[data-motion="reduce"] .check.on.pop, :root[data-motion="reduce"] .st-tick.on, :root[data-motion="reduce"] .set-done, :root[data-motion="reduce"] .set-next, :root[data-motion="reduce"] polygon.lit, :root[data-motion="reduce"] .skel::after, :root[data-motion="reduce"] input[aria-invalid="true"], :root[data-motion="reduce"] .shake, :root[data-motion="reduce"] .fanfare .medal, :root[data-motion="reduce"] .ring.done { animation: none !important; }
 :root[data-motion="reduce"] .roll-d, :root[data-motion="reduce"] .compact-title, :root[data-motion="reduce"] .progress > span { transition: none; }
-:root[data-motion="reduce"] .glow::before { display: none; }
+:root[data-motion="reduce"] .press-glow::before { display: none; }
 
 /* Body map (BeFit item 16): one figure under the muscles, then fine lines. */
 .body-under path { fill: var(--body-skin); stroke: var(--body-skin); stroke-width: 3.4; stroke-linejoin: round; }
@@ -2101,21 +2101,21 @@ details.warm-more[open] { padding-bottom: 16px; }
   .tour-spot { corner-shape: squircle; }
 }
 
-/* A thin light circles today's workout card until it starts (4 laps, then rests). */
+/* A thin light circles today's workout card once when Home opens, then rests. */
 @property --glow-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .card-glow { position: relative; }
 .card-glow::before { content: ""; position: absolute; inset: 0; opacity: 0; border-radius: var(--r-xl); corner-shape: inherit; padding: 1.5px; pointer-events: none;
   background: conic-gradient(from var(--glow-a), transparent 0 70%, var(--accent-stroke) 86%, transparent 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: glow-spin 6s linear 600ms 4 backwards; }
+  animation: glow-spin 6s linear 600ms 1 backwards; }
 @keyframes glow-spin { from { --glow-a: 0deg; opacity: 1; } to { --glow-a: 360deg; opacity: 1; } }
 
 /* Home's cards rise in as they scroll into view (scroll-driven, no
    JavaScript). Only position and size move, never opacity, so text keeps
    its contrast. Not while the tab's own entrance (.rise) runs. */
 @supports (animation-timeline: view()) {
-  .route:not(.rise) .page.home > .card { animation: scroll-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 65%; }
+  .route:not(.rise) .page.home > .card:not(:has(.sheet-wrap)) { animation: scroll-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 65%; }
 }
 @keyframes scroll-rise { from { translate: 0 22px; scale: 0.97; } }
 
@@ -2146,7 +2146,7 @@ details.warm-more[open] { padding-bottom: 16px; }
 .split-start { display: flex; gap: 3px; }
 .split-start .split-main { flex: 1; width: auto; border-start-end-radius: var(--r-xs); border-end-end-radius: var(--r-xs); }
 .split-start .split-more { flex: none; width: 58px; padding: 0; border-start-start-radius: var(--r-xs); border-end-start-radius: var(--r-xs);
-  transition: border-radius var(--dur-std) var(--spring); }
+  transition: transform 0.12s ease, border-radius var(--dur-std) var(--spring); }
 .split-start .split-more .chev { transform: rotate(90deg); transition: transform var(--dur-std) var(--spring); }
 .split-start.open .split-more { border-radius: var(--r-pill); }
 .split-start.open .split-more .chev { transform: rotate(-90deg); }

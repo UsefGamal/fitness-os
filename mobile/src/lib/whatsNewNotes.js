@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.151',
+    items: [
+      { icon: 'check', text: "Fixed: buttons no longer flash a bright halo when tapped (very visible in Mono calm), and the Start arrow presses smoothly." },
+      { icon: 'play', text: "Short on time now starts the short workout in one tap. The light round today's card circles once, then rests." },
+      { icon: 'check', text: "Fixed: a sheet opened from a Home card could open squeezed inside the card." },
+    ],
+  },
+  {
     version: '1.1.150',
     items: [
       { icon: 'trend', text: "Stats opens on a glance grid: kg lifted this week by day, your week streak ring, heaviest set, sleep and weight change." },
