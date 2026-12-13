@@ -21,11 +21,16 @@ const resting = () => {
  * file }) adds a "Share as picture" button under it. */
 export default function HoloCard({ big, label, sub, share = null, small = false }) {
   const ref = useRef(null);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState('');
   const sendPicture = async () => {
-    const url = drawHoloPicture(share);
-    const r = await shareImage(t('holo.shareTitle'), share.file, url);
-    setSaved(r === 'downloaded');
+    setSaved('');
+    try {
+      const url = drawHoloPicture(share);
+      const r = await shareImage(t('holo.shareTitle'), share.file, url);
+      setSaved(r === 'downloaded' ? 'saved' : '');
+    } catch {
+      setSaved('failed');
+    }
   };
   useEffect(() => {
     const el = ref.current;
@@ -75,7 +80,7 @@ export default function HoloCard({ big, label, sub, share = null, small = false 
     {share ? (
       <div className="holo-share">
         <button type="button" className="btn secondary small" onClick={sendPicture}><Icon name="share" /> {t('holo.share')}</button>
-        {saved ? <span className="muted small" role="status">{t('holo.saved')}</span> : null}
+        <span className="muted small" role="status">{saved ? t(saved === 'failed' ? 'holo.failed' : 'holo.saved') : ''}</span>
       </div>
     ) : null}
     </>

@@ -1741,6 +1741,8 @@ export default {
   'holo.shareTitle': 'My Tafra card',
   'holo.saved': 'Saved the picture to your downloads.',
   'holo.bestSub': 'kg × {reps} · new best',
+  'holo.bestShare': '× {reps} reps · new best',
+  'holo.failed': "Couldn't share the picture. Try again.",
   'routines.carousel': 'Fits your week',
   'night.title': 'Wind down',
   'night.tomorrow': 'Tomorrow',

@@ -129,7 +129,7 @@ export default function History() {
             </div>
           ) : null}
           {rises.length ? <p className="finish-rise small">{rises.map((r, i) => <span key={r.key}>{i ? ' · ' : ''}<bdi>{t('finish.scoreUp', { name: t(`scores.${r.key}`), from: r.from, to: r.to })}</bdi></span>)}</p> : null}
-          {topBest ? <HoloCard small big={String(topBest.kg)} label={topBest.name} sub={t('holo.bestSub', { reps: topBest.reps })} share={{ big: `${topBest.kg} kg`, label: topBest.name, sub: t('holo.bestSub', { reps: topBest.reps }), file: `tafra-best-${w.id}.png` }} /> : null}
+          {topBest ? <HoloCard small big={String(topBest.kg)} label={topBest.name} sub={t('holo.bestSub', { reps: topBest.reps })} share={{ big: `${topBest.kg} kg`, label: topBest.name, sub: t('holo.bestShare', { reps: topBest.reps }), file: `tafra-best-${w.id}.png` }} /> : null}
           {topBest ? (
             <div className="finish-hero sr-only">
               <span className="muted small">{t('finish.newBest', { name: topBest.name })}</span>

@@ -201,8 +201,8 @@ export default function Today() {
   const mood = auroraMood({ night: night.night, doneToday: Boolean(todays?.finished_at), trainingDay: Boolean(next && !next.isRestToday) });
   // One light at a time (lib/nextLight.js): the workout while due, then a late meal or water.
   const light = nextLight({
-    nowMin, night: night.night, active: Boolean(activeId), sessionDue,
-    meals: { on: D.moduleOn(data, 'meals'), times: content.nutrition.meal_slots.map((sl) => times.meal_times?.[sl]), done: content.nutrition.meal_slots.map((sl) => Boolean(D.mealLog(data, today, sl)?.completed)) },
+    nowMin, night: night.night, ramadan: ramadanActive(data, today), active: Boolean(activeId), sessionDue,
+    meals: { on: D.moduleOn(data, 'meals'), times: content.nutrition.meal_slots.map((sl) => times.meal_times?.[sl] || content.nutrition.meal_slot_windows?.[sl]?.split('–')[0]), done: content.nutrition.meal_slots.map((sl) => Boolean(D.mealLog(data, today, sl)?.completed)) },
     water: { on: D.moduleOn(data, 'water'), ml: water, goal: D.waterGoal(data) },
   });
   const greet = t(`home.greet.${partOfDay(new Date().getHours())}`);
