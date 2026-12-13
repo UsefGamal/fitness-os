@@ -2177,3 +2177,59 @@ details.warm-more[open] { padding-bottom: 16px; }
 }
 /* reduce-motion mirror: Settings > Look > Reduce motion */
 :root[data-motion="reduce"] .split-menu, :root[data-motion="reduce"] .swipe-hint .icon, :root[data-motion="reduce"] .swipe-peek .swipe-top { animation: none; }
+
+/* Trendy round 2 (Dec 2026), part 3: bento Stats, the routine carousel and
+   holographic rank and badge cards. */
+.bento { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 12px; }
+.bento-tile { display: flex; flex-direction: column; gap: 2px; min-height: 92px; padding: 14px; border: 0; border-radius: var(--r-xl); background: var(--surface); color: var(--text); font: inherit; text-align: start; text-decoration: none; }
+@supports (corner-shape: squircle) { .bento-tile { corner-shape: squircle; } }
+.bento-tile.wide { grid-column: 1 / -1; }
+.bento-tile.tall { grid-row: span 2; }
+.bento-label { color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bento-value { font-size: calc(var(--fs-t2) * var(--ts)); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bento-value .of { font-size: calc(var(--fs-sub) * var(--ts)); color: var(--muted); font-weight: 600; }
+.bento-value.sleep { color: var(--nile); }
+.bento-bars { display: flex; align-items: flex-end; gap: 5px; height: 48px; margin-top: 8px; }
+.bento-bars i { flex: 1; height: var(--h); background: var(--accent-stroke); border-radius: var(--r-xs); opacity: 0.55; transform-origin: 50% 100%; animation: bar-grow 520ms var(--spring) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.bento-bars i.today { opacity: 1; }
+.bento-ring { width: 100%; max-width: 112px; margin: auto auto 0; display: block; }
+.bento-tile.paused .bento-ring circle + circle { stroke: var(--faint); }
+.bento-tile.paused .bento-ring-t { font-size: calc(var(--fs-foot) * var(--ts)); fill: var(--muted); }
+.bento-ring-t { font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 800; fill: var(--text); }
+a.bento-tile:active, button.bento-tile:active { background: var(--surface2); }
+
+.r-carousel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px var(--gutter) 12px; margin: 0 calc(-1 * var(--gutter)) 8px; scroll-padding-inline: var(--gutter); }
+.r-carousel::-webkit-scrollbar { display: none; }
+.r-card { flex: none; width: 74%; min-height: 176px; scroll-snap-align: center; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 4px; padding: 16px; border: 0; border-radius: var(--r-xl);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 34%, var(--surface)), var(--surface) 75%); color: var(--text); font: inherit; text-align: start; }
+@supports (corner-shape: squircle) { .r-card { corner-shape: squircle; } }
+.r-card .chip { margin-bottom: auto; }
+.r-card .r-best { background: var(--accent-dim); color: var(--accent); }
+.r-card-name { font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.r-card-meta { color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); }
+@supports (animation-timeline: view(inline)) {
+  .r-card { animation: r-card-focus linear both; animation-timeline: view(inline); }
+}
+@keyframes r-card-focus { 0%, 100% { scale: 0.9; } 50% { scale: 1; } }
+
+.holo-wrap { display: grid; place-items: center; padding: 8px 0 16px; perspective: 700px; }
+.holo { position: relative; width: 168px; aspect-ratio: 3 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; overflow: hidden; touch-action: pan-y;
+  border-radius: var(--r-xl); background: var(--surface2); color: var(--text); box-shadow: var(--card-shadow);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 120ms linear; contain: paint; }
+@supports (corner-shape: squircle) { .holo { corner-shape: squircle; } }
+.holo::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0.55;
+  background: linear-gradient(115deg, transparent 28%, color-mix(in srgb, var(--accent-stroke) 45%, transparent) 44%, color-mix(in srgb, var(--nile) 45%, transparent) 52%, color-mix(in srgb, var(--violet) 40%, transparent) 60%, transparent 74%);
+  background-size: 260% 260%; background-position: var(--shine, 50%) 50%; }
+:root[data-theme="light"] .holo::after { mix-blend-mode: multiply; opacity: 0.3; }
+.holo-big { font-size: 64px; font-weight: 800; line-height: 1; color: var(--accent); }
+.holo-big svg { width: 64px; height: 64px; }
+.holo-label { font-weight: 700; text-align: center; padding: 0 10px; }
+.holo-sub { color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-bars i, .r-card { animation: none; }
+  .holo { transition: none; }
+}
+/* reduce-motion mirror: Settings > Look > Reduce motion */
+:root[data-motion="reduce"] .bento-bars i, :root[data-motion="reduce"] .r-card { animation: none; }
+:root.low-power .r-card { animation: none; }

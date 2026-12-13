@@ -36,3 +36,12 @@ export function bestWhy(data, today, best = null, days = null) {
   if (!trained) return 'new';
   return best && days && best.days !== days && best.place === 'home' ? 'home' : 'days';
 }
+
+/** The routine carousel (Dec 2026): the best fit first, then the others
+ * that train on `days` days, at most `max`. Empty when only one would show. */
+export function carouselPicks(list, best, days, max = 6) {
+  const first = list.filter((r) => r.id === best);
+  const rest = list.filter((r) => r.id !== best && r.days === days);
+  const picks = [...first, ...rest].slice(0, max);
+  return picks.length > 1 ? picks : [];
+}

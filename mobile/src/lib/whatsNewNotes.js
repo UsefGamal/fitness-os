@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.150',
+    items: [
+      { icon: 'trend', text: "Stats opens on a glance grid: kg lifted this week by day, your week streak ring, heaviest set, sleep and weight change." },
+      { icon: 'calendar', text: "Routines starts with big swipe cards of the plans that fit your week." },
+      { icon: 'star', text: "Your rank and earned badges show as a shiny card that leans when you tilt the phone." },
+    ],
+  },
+  {
     version: '1.1.149',
     items: [
       { icon: 'play', text: "Start workout has an arrow beside it: start the short version or change today's workout." },
