@@ -17,16 +17,23 @@ const PAGE = 40;
 /** The 16 groups as rows, each with its muscles lit on a small map and
  * how many exercises work it (BeFit items 10 and 17). */
 export function ByMuscle({ counts, onPick }) {
+  // Swipe cards (Dec 2026, trendy round 2 features): the 16 groups as a
+  // sideways row of cards, each with its muscles lit, snapping one by one.
   return (
-    <div className="list by-muscle">
-      {GROUPS16.map((g) => (
-        <button key={g.key} type="button" className="list-row" onClick={() => onPick(g.key)}>
-          <span className="muscle-thumb" aria-hidden="true"><BodyMap bare zoom primary={g.muscles} size={56} label="" /></span>
-          <div className="grow"><div>{g.label}</div>{counts ? <div className="meta">{counts.stretch[g.key] ? t('mg.countStretch', { n: counts.train[g.key], s: counts.stretch[g.key] }) : t('mg.count', { n: counts.train[g.key] })}</div> : null}</div>
-          <Icon name="chev" className="icon chev" />
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="section-label">{t('library.byMuscle')}</div>
+      <div className="r-carousel muscle-cards" role="list" aria-label={t('library.byMuscle')}>
+        {GROUPS16.map((g) => (
+          <div key={g.key} role="listitem" className="m-card-item">
+            <button type="button" className="r-card m-card" onClick={() => onPick(g.key)}>
+              <span className="muscle-thumb" aria-hidden="true"><BodyMap bare zoom primary={g.muscles} size={96} label="" /></span>
+              <span className="r-card-name">{g.label}</span>
+              {counts ? <span className="r-card-meta">{counts.stretch[g.key] ? t('mg.countStretch', { n: counts.train[g.key], s: counts.stretch[g.key] }) : t('mg.count', { n: counts.train[g.key] })}</span> : null}
+            </button>
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 

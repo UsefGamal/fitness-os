@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 
 import BodyMap from '../components/BodyMap.jsx';
@@ -10,6 +10,7 @@ import { milestones } from '../lib/milestones.js';
 import { celebratesWeightLoss } from '../lib/safety.js';
 import EmptyState from '../components/EmptyState.jsx';
 import Sheet from '../components/Sheet.jsx';
+import { customTiles, moveTile, resetTiles, tileHidden, tileOrder, toggleTile } from '../lib/statsTiles.js';
 import PauseSheet from '../components/PauseSheet.jsx';
 import HoloCard from '../components/HoloCard.jsx';
 import Icon from '../components/Icon.jsx';
@@ -74,19 +75,20 @@ const signed = (v) => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${formatNumber(Math
  * tiles of mixed sizes: kg lifted this week by day, the week streak ring,
  * the heaviest set, sleep and weight change. Tiles with nothing to show
  * step aside; each that has more opens it. */
-function Bento({ data, today, onTab }) {
+function Bento({ data, update, today, onTab }) {
   const weightOn = D.moduleOn(data, 'weight') && data.safety?.hide_weight !== true;
   const b = useMemo(() => bento(data, today, { weightOn }), [data, today, weightOn]);
   const max = Math.max(...b.week.perDay, 1);
   const ring = b.streak.need ? Math.min(1, b.streak.done / b.streak.need) : 0;
   const C = 2 * Math.PI * 40;
   const quests = questsOn(data);
-  const tall = quests && b.best && b.sleepH != null;
+  const shown = (k) => !tileHidden(data, k);
+  const tall = !customTiles(data) && quests && b.best && b.sleepH != null;
   // A lone half tile would leave a hole: it takes the full row.
-  const halves = [quests, Boolean(b.best), b.sleepH != null].filter(Boolean).length;
+  const halves = [quests && shown('streak'), Boolean(b.best) && shown('best'), b.sleepH != null && shown('sleep')].filter(Boolean).length;
   const lone = halves === 1 ? ' wide' : '';
-  return (
-    <div className="bento" role="group" aria-label={t('bento.title')}>
+  const tiles = {
+    week: (
       <Link to="/history" className="bento-tile wide">
         <span className="bento-label">{t('bento.week')}</span>
         <span className="bento-value">{b.week.total ? t('bento.kg', { n: b.week.total.toLocaleString(LOCALE) }) : t('bento.none')}</span>
@@ -94,7 +96,8 @@ function Bento({ data, today, onTab }) {
           {b.week.perDay.map((v, i) => <i key={b.week.days[i]} className={b.week.days[i] === today ? 'today' : undefined} style={{ '--h': `${Math.max(v ? 12 : 4, Math.round((v / max) * 100))}%`, '--i': i }} />)}
         </span>
       </Link>
-      {quests ? (
+    ),
+    streak: quests ? (
         <div className={`bento-tile${tall ? ' tall' : ''}${lone}${b.streak.paused ? ' paused' : ''}`}>
           <span className="bento-label">{t('bento.streak')}</span>
           <span className="bento-value">{b.streak.weeks}</span>
@@ -105,22 +108,22 @@ function Bento({ data, today, onTab }) {
             <text x="50" y="57" textAnchor="middle" className="bento-ring-t">{b.streak.paused ? t('bento.paused') : b.streak.need && b.streak.done >= b.streak.need ? t('bento.kept') : t('bento.ringShort', { done: b.streak.done, need: b.streak.need })}</text>
           </svg>
         </div>
-      ) : null}
-      {b.best ? (
+      ) : null,
+    best: b.best ? (
         <div className={`bento-tile${lone}`}>
           <span className="bento-label">{t('bento.best')}</span>
           <span className="bento-value">{formatNumber(b.best.kg)}<span className="of"> {t('bento.unitKg')}</span></span>
           {b.best.name ? <span className="bento-label">{b.best.name}</span> : null}
         </div>
-      ) : null}
-      {b.sleepH != null ? (
+      ) : null,
+    sleep: b.sleepH != null ? (
         <div className={`bento-tile${lone}`}>
           <span className="bento-label">{t('bento.sleep')}</span>
           <span className="bento-value sleep">{formatNumber(b.sleepH)}<span className="of"> {t('bento.unitH')}</span></span>
           <span className="bento-label">{t('bento.sleepSub')}</span>
         </div>
-      ) : null}
-      {(b.weight != null || b.sinceStart != null) && onTab ? (
+      ) : null,
+    weight: (b.weight != null || b.sinceStart != null) && onTab ? (
         <button type="button" className="bento-tile wide" onClick={() => onTab('body')}>
           {b.weight != null ? (
             <>
@@ -135,8 +138,48 @@ function Bento({ data, today, onTab }) {
             </>
           )}
         </button>
-      ) : null}
-    </div>
+      ) : null,
+  };
+  // Choose your tiles (lib/statsTiles.js): hold the tiles, or Edit tiles.
+  const [editing, setEditing] = useState(false);
+  const hold = useRef(0);
+  const startHold = () => { clearTimeout(hold.current); hold.current = window.setTimeout(() => setEditing(true), 550); };
+  const stopHold = () => clearTimeout(hold.current);
+  useEffect(() => () => clearTimeout(hold.current), []);
+  return (
+    <>
+      <div className="bento" role="group" aria-label={t('bento.title')} onPointerDown={startHold} onPointerUp={stopHold} onPointerLeave={stopHold} onPointerCancel={stopHold} onPointerMove={(e) => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 6) stopHold(); }} onContextMenu={(e) => e.preventDefault()}>
+        {tileOrder(data).filter(shown).map((k) => <Fragment key={k}>{tiles[k]}</Fragment>)}
+      </div>
+      {update ? <button type="button" className="btn ghost small bento-edit" onClick={() => setEditing(true)}><Icon name="gear" /> {t('tiles.edit')}</button> : null}
+      {editing && update ? <TilesSheet data={data} update={update} onClose={() => setEditing(false)} /> : null}
+    </>
+  );
+}
+
+/** Show, hide and reorder the Stats tiles (the week tile always stays). */
+function TilesSheet({ data, update, onClose }) {
+  return (
+    <Sheet title={t('tiles.title')} onClose={onClose}>
+      <div className="list">
+        {tileOrder(data).map((k, i, all) => {
+          const on = !tileHidden(data, k);
+          const name = t(`tiles.${k}`);
+          return (
+            <div key={k} className="list-row layout-row">
+              <button type="button" className="grow layout-show" aria-pressed={on} disabled={k === 'week'} onClick={() => update((d) => toggleTile(d, k))}>
+                <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
+                <span>{name}</span>
+              </button>
+              <button type="button" className="icon-btn" disabled={i === 0} aria-label={t('layout.up', { name })} onClick={() => update((d) => moveTile(d, k, -1))}><Icon name="chev" className="icon layout-up" /></button>
+              <button type="button" className="icon-btn" disabled={i === all.length - 1} aria-label={t('layout.down', { name })} onClick={() => update((d) => moveTile(d, k, 1))}><Icon name="chev" className="icon layout-down" /></button>
+            </div>
+          );
+        })}
+      </div>
+      <p className="muted small" style={{ margin: '8px 4px 0' }}>{t('tiles.note')}</p>
+      {customTiles(data) ? <button type="button" className="btn ghost small" onClick={() => update(resetTiles)}>{t('tiles.reset')}</button> : null}
+    </Sheet>
   );
 }
 
@@ -156,7 +199,7 @@ function Summary({ data, update, today, onTab }) {
   const recaps = useMemo(() => recapMonths(data, today, content.nutrition.meal_slots.length), [data, today]);
   return (
     <>
-      <Bento data={data} today={today} onTab={onTab} />
+      <Bento data={data} update={update} today={today} onTab={onTab} />
       <BodyScores data={data} today={today} />
       {/* Monthly recap (trendy pack): story cards for last month and this month so far. */}
       {recaps.length ? (
