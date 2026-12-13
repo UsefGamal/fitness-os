@@ -320,7 +320,15 @@ export default function Workout() {
   // the row peeks only once per workout (on the first set shown).
   const [swipeHint, setSwipeHint] = useState(() => { const c = readHints(); return hintDue(c, 'swipe-tick') && hintDue(c, 'swipe-tick-shown', 6); });
   const [swipePeek, setSwipePeek] = useState(swipeHint);
-  useEffect(() => { if (swipeHint) noteHintUsed('swipe-tick-shown'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Counted once per workout, and only once a workout is running (the hint
+  // shows under its next set), not on every visit to the tab.
+  const hintCounted = useRef(null);
+  const activeKey = active?.id ?? null;
+  useEffect(() => {
+    if (!swipeHint || activeKey == null || hintCounted.current === activeKey) return;
+    hintCounted.current = activeKey;
+    noteHintUsed('swipe-tick-shown');
+  }, [swipeHint, activeKey]);
   useEffect(() => { if (location.state?.short) navigate({ search: location.search }, { replace: true, state: null }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [painLimit, setPainLimit] = useState(false); // T-22 Set a limit, before the session
   useKeepAwake(Boolean(active), { idle: true, restRunning: Boolean(timer.endsAt) });

@@ -1735,6 +1735,7 @@ export default {
   'bento.unitH': 'h',
   'bento.ringShort': '{done}/{need}',
   'bento.paused': 'Paused',
+  'bento.kept': 'Kept',
   'rank.cardSub': 'Your rank',
   'routines.carousel': 'Fits your week',
   'stats.consistency': 'Training consistency',

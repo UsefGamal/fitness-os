@@ -102,7 +102,7 @@ function Bento({ data, today, onTab }) {
           <svg className="bento-ring" viewBox="0 0 100 100" role="img" aria-label={b.streak.paused ? t('pause.pausedNow') : t('bento.ring', { done: b.streak.done, need: b.streak.need })}>
             <circle cx="50" cy="50" r="40" fill="none" stroke="var(--surface3)" strokeWidth="10" />
             <circle cx="50" cy="50" r="40" fill="none" stroke="var(--accent-stroke)" strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - ring)} transform="rotate(-90 50 50)" />
-            <text x="50" y="57" textAnchor="middle" className="bento-ring-t">{b.streak.paused ? t('bento.paused') : t('bento.ringShort', { done: b.streak.done, need: b.streak.need })}</text>
+            <text x="50" y="57" textAnchor="middle" className="bento-ring-t">{b.streak.paused ? t('bento.paused') : b.streak.need && b.streak.done >= b.streak.need ? t('bento.kept') : t('bento.ringShort', { done: b.streak.done, need: b.streak.need })}</text>
           </svg>
         </div>
       ) : null}

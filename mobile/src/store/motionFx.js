@@ -26,11 +26,11 @@ function pressGlow(e) {
   const r = el.getBoundingClientRect();
   el.style.setProperty('--px', `${e.clientX - r.left}px`);
   el.style.setProperty('--py', `${e.clientY - r.top}px`);
-  el.classList.remove('glow');
+  el.classList.remove('press-glow');
   // Restart the glow on a second quick tap.
   void el.offsetWidth;
-  el.classList.add('glow');
-  setTimeout(() => el.classList.remove('glow'), 520);
+  el.classList.add('press-glow');
+  setTimeout(() => el.classList.remove('press-glow'), 520);
 }
 
 /** The highlight of a segmented control slides from the old tab to the new
