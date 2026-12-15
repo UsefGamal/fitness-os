@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.162',
+    items: [
+      { icon: 'timer', text: 'Samsung phones: the rest timer now asks One UI to show it in the status bar and the Now Bar, not only in the shade.' },
+      { icon: 'dumbbell', text: 'Android 16: the workout card between rests is a live notification too, with the workout clock.' },
+    ],
+  },
+  {
     version: '1.1.161',
     items: [
       { icon: 'play', text: 'Start is one simple button on Home, Start and Plan. Its arrow holds the rest.' },
