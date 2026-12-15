@@ -383,7 +383,6 @@ public class RestTimerService extends Service {
                 .setUsesChronometer(true)
                 .setOngoing(true)
                 .setRequestPromotedOngoing(true)
-            .addExtras(samsungLive())
                 .addExtras(samsungLive())
                 .setOnlyAlertOnce(true)
                 .setSilent(true)
@@ -609,18 +608,19 @@ public class RestTimerService extends Service {
         NotificationCompat.Builder b = new NotificationCompat.Builder(this, CHANNEL_RUNNING)
             .setSmallIcon(R.drawable.ic_stat_bolt)
             .setColor(a.fill)
-            .setStyle(style)
             .setContentTitle(title)
             .setContentText(sub)
             .setSubText(head)
             .setOngoing(true)
             .setRequestPromotedOngoing(true)
+            .addExtras(samsungLive())
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openApp());
+        b.setStyle(style);
         if (paused) {
             // The chip can't count while paused: it shows the frozen time.
             b.setShowWhen(false).setShortCriticalText(clock(left));

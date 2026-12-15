@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.163',
+    items: [
+      { icon: 'timer', text: 'Samsung phones: the rest countdown now reaches the lock screen pill and the status bar, like the workout clock already did.' },
+    ],
+  },
+  {
     version: '1.1.162',
     items: [
       { icon: 'timer', text: 'Samsung phones: the rest timer now asks One UI to show it in the status bar and the Now Bar, not only in the shade.' },
