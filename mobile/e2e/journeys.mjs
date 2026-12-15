@@ -257,7 +257,8 @@ async function resume(page) {
   await btn(page, en['workout.logSet'].replace('{n}', 2)).waitFor();
   // Gym mode hides the tab bar mid-workout: go Home by address.
   await page.goto(`${URL0}#/`);
-  await btn(page, en['home.resume']).click();
+  // Home's one-row card (Dec 2026) is a link that names the session.
+  await page.getByRole('link', { name: new RegExp(`^${en['home.resume']}`) }).click();
   await btn(page, en['workout.logSet'].replace('{n}', 2)).waitFor();
   const d = await read(page);
   const open = d.workouts.find((w) => !w.finished_at);
@@ -496,6 +497,8 @@ const comebackJourneys = Object.fromEntries(AWAY.map(([days, line]) => [`comebac
     await page.getByText(en[line]).waitFor();
     if (days < 14) return;
     // The first set says why it is lighter (or asks for a fresh pick).
+    // Home's card opens Start; Start's button begins the session.
+    await page.locator('.today-open').click();
     await page.getByRole('button', { name: /^Start / }).first().click();
     await page.getByText(/^Welcome back: /).first().waitFor();
   },

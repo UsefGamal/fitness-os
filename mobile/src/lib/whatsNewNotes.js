@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.163',
+    items: [
+      { icon: 'play', text: "Home's workout card is one simple row: tap it to open Start. The arrow keeps the options." },
+      { icon: 'heart', text: 'Every workout starts with its warm-up as step one, with follow along.' },
+      { icon: 'swap', text: 'Swiping the session deck on Home no longer flips to the next tab.' },
+    ],
+  },
+  {
     version: '1.1.162',
     items: [
       { icon: 'timer', text: 'Samsung phones: the rest timer now asks One UI to show it in the status bar and the Now Bar, not only in the shade.' },

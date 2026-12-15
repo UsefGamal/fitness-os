@@ -2402,3 +2402,27 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
 .other-icon svg { width: 22px; height: 22px; }
 .other-note { font-size: calc(var(--fs-sub) * var(--ts)); color: var(--deck-ink-2); }
 .sheet .other-flow { margin-inline: -16px; padding-inline: 16px; }
+
+/* Home Start card (Dec 2026, option A): one row, when + name, then Start. */
+.today-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.today-card { position: relative; }
+.today-what { min-width: 0; flex: 1 1 140px; display: flex; flex-direction: column; color: var(--text); text-decoration: none; min-height: 48px; justify-content: center; }
+.today-open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.today-card:has(.today-open:active) { scale: 0.99; }
+.today-card .split-start, .today-card .split-menu { position: relative; z-index: 1; }
+.today-chev { flex: none; color: var(--muted); }
+.today-when { color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); font-weight: 600; }
+.today-name { margin: 0; font-size: calc(var(--fs-t2) * var(--ts)); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; overflow-wrap: anywhere; }
+.today-card .ready-text { margin: 10px 0 0; }
+.today-go { width: auto; flex: none; padding: 0 20px; min-height: 48px; font-size: calc(var(--fs-body) * var(--ts)); }
+.split-box.compact { display: contents; }
+.compact > .split-start { flex: none; gap: 6px; }
+.compact > .split-start .btn.hero { min-height: 48px; font-size: calc(var(--fs-body) * var(--ts)); }
+.compact > .split-start .split-main { padding: 0 22px; border-radius: var(--r-pill); }
+.compact > .split-start .split-more { width: 48px; min-height: 48px; border-radius: var(--r-pill); background: var(--surface2); color: var(--text); }
+.compact > .split-menu { flex: 1 0 100%; margin-top: 2px; }
+.warm-lines { margin: 8px 0 12px; padding-inline-start: 20px; color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); display: grid; gap: 4px; }
+.warm-actions { gap: 8px; }
+.warm-first { gap: 12px; margin: 12px 0; color: var(--text); text-decoration: none; min-height: 64px; }
+.warm-first-icon { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--accent-dim); color: var(--accent); }
+.warm-first-title { display: block; font-weight: 700; }
