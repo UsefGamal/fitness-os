@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.158',
+    items: [
+      { icon: 'timer', text: 'Android 16: the rest timer is now a Live Update. The countdown shows in the status bar and on the lock screen.' },
+      { icon: 'lock', text: 'It uses your phone\'s own notification style, with +15 sec, Pause and Skip rest.' },
+    ],
+  },
+  {
     version: '1.1.157',
     items: [
       { icon: 'star', text: 'Polish: greys lean gently toward your colour, and fades at the edges look smoother.' },
