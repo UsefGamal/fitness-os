@@ -5,11 +5,18 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.158',
+    version: '1.1.159',
     items: [
       { icon: 'star', text: 'Softer, rounder corners on every card, tile and list, and pill-shaped buttons.' },
       { icon: 'bolt', text: "The light round today's workout keeps going until you start." },
       { icon: 'star', text: 'A brighter glow at the top of Home, bigger routine cards with dots, and a bigger rank card.' },
+    ],
+  },
+  {
+    version: '1.1.158',
+    items: [
+      { icon: 'timer', text: 'Android 16: the rest timer is now a Live Update. The countdown shows in the status bar and on the lock screen.' },
+      { icon: 'lock', text: 'It uses your phone\'s own notification style, with +15 sec, Pause and Skip rest.' },
     ],
   },
   {

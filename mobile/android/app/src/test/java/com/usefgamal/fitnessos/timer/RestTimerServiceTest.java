@@ -44,4 +44,19 @@ public class RestTimerServiceTest {
         // Red-team F3: each tick re-posts the card with its photo.
         assertEquals(5000L, RestTimerService.TICK_MS);
     }
+
+    @Test
+    public void liveUpdateOnlyFromAndroid16() {
+        assertEquals(false, RestTimerService.useLiveUpdate(35));
+        assertEquals(true, RestTimerService.useLiveUpdate(36));
+        assertEquals(true, RestTimerService.useLiveUpdate(37));
+    }
+
+    @Test
+    public void liveUpdateBarFillsAsTheRestGoes() {
+        assertEquals(0, RestTimerService.restGone(90, 90));
+        assertEquals(42, RestTimerService.restGone(90, 48));
+        assertEquals(90, RestTimerService.restGone(90, 0));
+        assertEquals(0, RestTimerService.restGone(90, 120)); // after +15 past the start
+    }
 }
