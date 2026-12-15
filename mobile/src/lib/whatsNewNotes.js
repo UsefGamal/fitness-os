@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.158',
+    items: [
+      { icon: 'star', text: 'Softer, rounder corners on every card, tile and list, and pill-shaped buttons.' },
+      { icon: 'bolt', text: "The light round today's workout keeps going until you start." },
+      { icon: 'star', text: 'A brighter glow at the top of Home, bigger routine cards with dots, and a bigger rank card.' },
+    ],
+  },
+  {
     version: '1.1.157',
     items: [
       { icon: 'star', text: 'Polish: greys lean gently toward your colour, and fades at the edges look smoother.' },
