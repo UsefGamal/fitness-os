@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { createPortal } from 'react-dom';
+
 import { holdModal } from '../lib/modal.js';
 import { pushOverlay } from '../lib/overlays.js';
 import Icon from './Icon.jsx';
@@ -95,7 +97,10 @@ export default function Sheet({ title, onClose, children, focusBody = false, dir
     start.current = null;
     setDy(0);
   };
-  return (
+  // Portalled to <body> (Plan's ⋯ menu): a page mid-swipe or mid-rise has a
+  // transform, and a fixed overlay inside a transformed box sits inside that
+  // box instead of on the screen, so the sheet showed off the screen.
+  return createPortal(
     <CloseContext.Provider value={close}>
       <div ref={wrap} className={`sheet-wrap${closing ? ' closing' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <button type="button" className="sheet-backdrop" tabIndex={-1} aria-hidden="true" onClick={ask} />
@@ -117,6 +122,7 @@ export default function Sheet({ title, onClose, children, focusBody = false, dir
           <div className="sheet-body" tabIndex={focusBody ? 0 : undefined}>{children}</div>
         </div>
       </div>
-    </CloseContext.Provider>
+    </CloseContext.Provider>,
+    document.body,
   );
 }

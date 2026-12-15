@@ -73,10 +73,14 @@
   --accent-shadow: 0 6px 20px var(--deep-shadow);
   --scrim: rgba(0, 0, 0, 0.62); /* the dim behind every popup and sheet */
   --glow-top: #d4ff4a;
-  /* Session deck cards stay dark with white words in both themes, like a printed card. */
-  --deck-base: #15161a;
+  /* Deck, cover flow and library cards (Dec 2026): a base taken from the
+     palette's own surface, a mesh of its colours on top. Dark: deep base,
+     white words; light: a pale tint with the page's own text colour. */
+  --deck-base: color-mix(in srgb, var(--surface) 70%, #000);
   --deck-ink: #fff;
   --deck-ink-2: rgba(255, 255, 255, 0.86);
+  --deck-m1: 52%;
+  --deck-m2: 40%;
   --chart-label: #8f9188;
   --body: #3a3c35;
   --body-head: #2c2d28;
@@ -133,9 +137,11 @@
   --save-bar-bg: #fff4cc;
   --deep-shadow: rgba(0, 0, 0, 0.18);
   --accent-shadow: 0 6px 16px var(--deep-shadow);
-  --deck-base: #15161a; /* deck cards stay dark in light mode too */
-  --deck-ink: #fff;
-  --deck-ink-2: rgba(255, 255, 255, 0.86);
+  --deck-base: color-mix(in srgb, var(--accent-fill) 8%, var(--surface));
+  --deck-ink: var(--text);
+  --deck-ink-2: var(--text-body, var(--text));
+  --deck-m1: 30%;
+  --deck-m2: 24%;
   --glow-top: #d4ff4a;
   --chart-label: #5c5e55;
   --body: #d3d4cc;
@@ -1687,7 +1693,6 @@ details.last-time[open] { padding-bottom: 8px; }
 .split-log .split-more { display: grid; place-items: center; }
 .watch-line { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 12px; padding: 0 16px; border-radius: var(--r-lg); background: var(--surface); color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); }
 .watch-line .chev { width: 16px; height: 16px; color: var(--faint); flex: none; }
-.home-customize { display: flex; justify-content: center; align-items: center; min-height: 44px; margin-top: 12px; color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); }
 .hero-card .hero-value .num { font-size: calc(var(--fs-display) * var(--ts)); }
 .hero-card .hero-value .unit { font-size: calc(var(--fs-sub) * var(--ts)); }
 /* Plan: the warm-up as one row that opens; muscle shapes beside the names. */
@@ -1705,14 +1710,12 @@ details.warm-more[open] { padding-bottom: 16px; }
 .plan-links { margin: 8px 0 8px; }
 .card-link .icon { width: 18px; height: 18px; margin-inline-end: 6px; }
 .hero-note { margin-top: 8px; }
-.week-count { color: var(--muted); }
-.week-count.kept { color: var(--accent); font-weight: 600; }
 .back-line { padding-block: 4px; }
 .back-text { font-size: calc(var(--fs-sub) * var(--ts)); }
 .nowrap { white-space: nowrap; }
 .ex-row .ex-meta { font-size: calc(var(--fs-foot) * var(--ts)); }
 .day-focus { align-items: flex-start; margin: 4px 4px 16px; }
-:root[data-theme="light"] .start-bar .btn { box-shadow: 0 0 0 6px var(--bg), 0 4px 12px color-mix(in srgb, var(--accent-fill) 25%, transparent); }
+:root[data-theme="light"] .start-bar .btn { box-shadow: 0 0 0 6px var(--bg), 0 4px 12px var(--deep-shadow); }
 
 /* X-style top bar on the main tabs (AppBar.jsx, Yusuf 29 Nov 2026): the
    mark, the tab's name, Settings. Scrolling down slides it and the tab bar
@@ -2189,22 +2192,12 @@ details.warm-more[open] { padding-bottom: 16px; }
 .seg button { transition: transform 0.12s ease, opacity 0.12s ease, background-color 0.12s ease, flex-grow var(--dur-std) var(--spring), border-radius var(--dur-std) var(--spring); }
 .seg button:not(.on):active { flex-grow: 1.25; border-radius: var(--r-xs); }
 
-.swipe-hint { display: flex; align-items: center; gap: 4px; margin: 4px 4px 0; }
-.swipe-hint .icon { width: 16px; height: 16px; flex: none; animation: hint-nudge 1.6s ease-in-out 3; }
-[dir="rtl"] .swipe-hint svg[data-icon='chev'], [dir="rtl"] .swipe-hint svg[data-icon='back'] { transform: none; } /* rows swipe the same way in both directions */
-.swipe-peek .swipe-top { animation: swipe-peek 1.2s var(--ease-emph) 800ms 1; }
-@keyframes hint-nudge { 50% { translate: 4px 0; } }
-.swipe-hint svg[data-icon='back'] { animation-name: hint-nudge-back; }
-@keyframes hint-nudge-back { 50% { translate: -4px 0; } }
-@keyframes swipe-peek { 30% { translate: 28px 0; } 60%, 100% { translate: 0 0; } }
-[dir="rtl"] .swipe-peek .swipe-top { animation: none; }
-
 @media (prefers-reduced-motion: reduce) {
-  .split-menu, .swipe-hint .icon, .swipe-peek .swipe-top { animation: none; }
+  .split-menu { animation: none; }
   .seg button { transition: none; }
 }
 /* reduce-motion mirror: Settings > Look > Reduce motion */
-:root[data-motion="reduce"] .split-menu, :root[data-motion="reduce"] .swipe-hint .icon, :root[data-motion="reduce"] .swipe-peek .swipe-top { animation: none; }
+:root[data-motion="reduce"] .split-menu { animation: none; }
 
 /* Trendy round 2 (Dec 2026), part 3: bento Stats, the routine carousel and
    holographic rank and badge cards. */
@@ -2233,7 +2226,10 @@ a.bento-tile:active, button.bento-tile:active { background: var(--surface2); }
 .r-card .r-best { background: var(--accent-dim); color: var(--accent); }
 .bento-edit { width: auto; margin: -4px 0 8px auto; display: flex; }
 .muscle-cards .m-card-item { flex: none; width: 46%; display: flex; scroll-snap-align: start; }
-.muscle-cards .m-card { --tone: var(--coral); width: 100%; min-height: 0; justify-content: flex-start; scroll-snap-align: none; }
+.muscle-cards .m-card { width: 100%; min-height: 0; justify-content: flex-start; scroll-snap-align: none; color: var(--deck-ink);
+  background: radial-gradient(90% 70% at 20% 10%, color-mix(in srgb, var(--accent-stroke) var(--deck-m1), transparent), transparent 70%),
+    radial-gradient(80% 60% at 90% 60%, color-mix(in srgb, var(--nile) var(--deck-m2), transparent), transparent 70%), var(--deck-base); }
+.muscle-cards .m-card .r-card-meta { color: var(--deck-ink-2); }
 .m-card .muscle-thumb { width: 96px; height: 96px; margin-bottom: 8px; border-radius: var(--r-md); overflow: hidden; display: grid; place-items: center; }
 .m-card .muscle-thumb figure, .m-card .muscle-thumb svg { width: 96px; height: 96px; }
 .other-sessions .tile-grid.swipe-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px; }
@@ -2327,15 +2323,14 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
 .session-deck { margin: 16px 0 8px; }
 .deck-head { margin: 0 2px 4px; }
 .deck-head .section-title { font-size: calc(var(--fs-t3) * var(--ts)); }
-.deck-hint { text-align: center; margin: 2px 0 0; }
 /* Cards behind show their colour only, so the top card reads clean. */
 .deck-pos-1 > *, .deck-pos-2 > * { visibility: hidden; }
 .deck { position: relative; height: 272px; }
 .deck-card { --m1: var(--accent-stroke); --m2: var(--nile); position: absolute; top: 8px; inset-inline-start: calc(50% - 104px); width: 208px; height: 244px;
   display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; padding: 18px; border: 0; border-radius: var(--r-xxl);
   font: inherit; text-align: start; color: var(--deck-ink); text-decoration: none; touch-action: pan-y; user-select: none; -webkit-tap-highlight-color: transparent;
-  background: radial-gradient(90% 70% at 20% 10%, color-mix(in srgb, var(--m1) 70%, transparent), transparent 70%),
-    radial-gradient(80% 60% at 90% 45%, color-mix(in srgb, var(--m2) 60%, transparent), transparent 70%), var(--deck-base);
+  background: radial-gradient(90% 70% at 20% 10%, color-mix(in srgb, var(--m1) var(--deck-m1), transparent), transparent 70%),
+    radial-gradient(80% 60% at 90% 45%, color-mix(in srgb, var(--m2) var(--deck-m2), transparent), transparent 70%), var(--deck-base);
   box-shadow: 0 10px 28px var(--deep-shadow); transition: translate var(--dur-std) var(--spring), rotate var(--dur-std) var(--spring), scale var(--dur-std) var(--spring); }
 @supports (corner-shape: squircle) { .deck-card { corner-shape: superellipse(1.6); } }
 .deck-home { --m1: var(--accent-stroke); --m2: var(--violet); }
@@ -2368,17 +2363,16 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
 @supports (corner-shape: squircle) { .flow-card { corner-shape: superellipse(1.6); } }
 .flow-card::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(180deg, color-mix(in srgb, var(--deck-base) 10%, transparent) 0%, color-mix(in srgb, var(--deck-base) 55%, transparent) 45%, color-mix(in srgb, var(--deck-base) 94%, transparent) 80%),
-    radial-gradient(120% 60% at 0% 100%, color-mix(in srgb, var(--guava) 55%, transparent), transparent 60%); }
+    radial-gradient(120% 60% at 0% 100%, color-mix(in srgb, var(--guava) var(--deck-m2), transparent), transparent 60%); }
 .flow-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
 .flow-plate { position: absolute; inset: 0; z-index: -2; display: grid; place-items: start center; padding-top: 44px; color: color-mix(in srgb, var(--deck-ink) 55%, transparent);
   background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--deck-ink) 14%, transparent) 0 22%, color-mix(in srgb, var(--deck-ink) 24%, transparent) 23% 26%, transparent 27%),
-    radial-gradient(90% 70% at 20% 10%, color-mix(in srgb, var(--guava) 50%, transparent), transparent 70%), radial-gradient(80% 60% at 90% 45%, color-mix(in srgb, var(--coral) 45%, transparent), transparent 70%), var(--deck-base); }
+    radial-gradient(90% 70% at 20% 10%, color-mix(in srgb, var(--guava) var(--deck-m1), transparent), transparent 70%), radial-gradient(80% 60% at 90% 45%, color-mix(in srgb, var(--accent-stroke) var(--deck-m2), transparent), transparent 70%), var(--deck-base); }
 .flow-plate svg { width: 40px; height: 40px; margin-top: 20px; }
 .flow-chip { margin-bottom: auto; max-width: 100%; padding: 3px 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--deck-base) 55%, transparent); font-size: calc(var(--fs-foot) * var(--ts)); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .flow-kcal { font-size: calc(var(--fs-hero) * 0.85); font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .flow-kcal small { font-size: calc(var(--fs-sub) * var(--ts)); font-weight: 700; margin-inline-start: 4px; letter-spacing: 0; }
 .flow-name { font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 800; line-height: 1.2; margin-top: 6px; }
-.flow-meta { font-size: calc(var(--fs-sub) * var(--ts)); color: var(--deck-ink-2); }
 @supports (animation-timeline: view(inline)) {
   .flow-card { animation: flow-turn linear both; animation-timeline: view(inline); }
 }
@@ -2387,3 +2381,24 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .flow-card { animation: none; } }
 /* reduce-motion mirror: Settings > Look > Reduce motion */
 :root[data-motion="reduce"] .flow-card { animation: none; }
+
+/* Start buttons in light (Dec 2026): soft, like the streak chip, not a
+   heavy fill. Home, Start and Plan. */
+:root[data-theme="light"] .btn.hero:not(.secondary):not(.ghost) { background: linear-gradient(var(--accent-dim), var(--accent-dim)) var(--surface); color: var(--accent); }
+/* Plan's pinned Start: its options open upward, over the list, not under the tab bar. */
+.start-bar > div { position: relative; }
+.start-bar .split-menu { position: absolute; inset-inline: 0; bottom: 100%; margin: 0 0 8px; box-shadow: 0 10px 28px var(--deep-shadow); transform-origin: bottom right; }
+[dir="rtl"] .start-bar .split-menu { transform-origin: bottom left; }
+
+/* Start's other sessions (Dec 2026): cover flow cards in the deck's mesh. */
+.other-item { flex: none; width: 62%; display: flex; scroll-snap-align: center; }
+.other-flow .other-card { width: 100%; min-height: 200px; border: 0; padding: 18px; font: inherit; text-align: start;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 2px;
+  background: radial-gradient(90% 70% at 20% 10%, color-mix(in srgb, var(--m1) var(--deck-m1), transparent), transparent 70%),
+    radial-gradient(80% 60% at 90% 45%, color-mix(in srgb, var(--m2) var(--deck-m2), transparent), transparent 70%), var(--deck-base); }
+.other-card::after { content: none; }
+.deck-intervals { --m1: var(--coral); --m2: var(--accent-stroke); }
+.other-icon { margin-bottom: auto; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--deck-ink) 14%, transparent); }
+.other-icon svg { width: 22px; height: 22px; }
+.other-note { font-size: calc(var(--fs-sub) * var(--ts)); color: var(--deck-ink-2); }
+.sheet .other-flow { margin-inline: -16px; padding-inline: 16px; }

@@ -75,7 +75,9 @@ const hugeText = (d) => ({ ...d, settings: { ...d.settings, text_size: 160 } });
 // A finished session two days back with every exercise in it, so the set
 // next set shows "last time 50 × 6" (the 27 Nov screenshot's row).
 // Friday is a rest day in the starting plan: open Full body A from the list.
-const openFullA = async (p) => { const a = p.getByRole('button', { name: /^Full body A/ }).first(); if (await a.count()) await a.click(); };
+// Start's other sessions (Dec 2026): inline on the pick list, else in the Start options sheet.
+const openOther = async (p) => { if (await p.locator('.other-card').count()) return; await p.getByRole('button', { name: en['home.startMore'] }).first().click(); await p.locator('.split-menu').getByRole('button', { name: new RegExp(en['start.otherItem']) }).click(); await p.locator('.sheet .other-card').first().waitFor(); };
+const openFullA = async (p) => { const a = p.getByRole('button', { name: /^Full body A/ }).first(); if (await a.count()) { await a.click(); await p.locator('[data-tour="start-go"]').waitFor(); } };
 // T-22: pain noted on the last two sessions, the first one today's session.
 const painData = (d) => ({
   ...d,
@@ -358,17 +360,18 @@ export const STATES = [
   { name: 'library: one group', route: '/library', act: (p) => p.getByRole('button', { name: 'Shoulders', exact: true }).first().click() },
   { name: 'library: equipment filter', route: '/library', act: async (p) => { const s = p.getByRole('combobox', { name: 'Equipment' }); await s.waitFor(); await s.selectOption('dumbbell'); } },
   { name: 'exercise: chart top set, 3 months', route: '/library/1', act: async (p) => { await p.getByRole('button', { name: en['chart.m.top'], exact: true }).click(); await p.getByRole('button', { name: en['chart.r.3m'], exact: true }).click(); } },
-  { name: 'start: recovery from the week', route: '/workout', act: async (p) => { await p.getByRole('button', { name: /^Recovery/ }).first().click(); await p.locator('.sheet').first().waitFor(); await p.getByRole('button', { name: '10 min' }).click(); } },
+  { name: 'start: recovery from the week', route: '/workout', act: async (p) => { await openOther(p); await p.getByRole('button', { name: /^Recovery/ }).first().click(); await p.locator('.sheet').first().waitFor(); await p.getByRole('button', { name: '10 min' }).click(); } },
   { name: 'follow: recovery, 35 min', route: '/follow?src=recovery:35' },
   // WUP-1: the warm-up drills follow the day's exercises, on Plan, Start and the follow-along.
   { name: 'plan: warm-up open', route: '/plan', act: async (p) => { await p.locator('details.warm-more summary').first().click(); }, check: (p) => p.getByText('Reach and Pull-down', { exact: false }).first().waitFor() },
-  { name: 'start: warm-up card', route: '/workout', act: async (p) => { await openFullA(p); await p.getByText('Warm up first').scrollIntoViewIfNeeded(); } },
+  { name: 'start: start options menu', route: '/workout', act: async (p) => { await openFullA(p); await btnNamed(p, en['home.startMore']).click(); }, check: (p) => p.locator('.split-menu').getByRole('button', { name: new RegExp(en['start.otherItem']) }).waitFor() },
+  { name: 'start: other sessions cover flow', route: '/workout', act: async (p) => { await openFullA(p); await openOther(p); }, check: (p) => p.locator('.sheet .other-card').first().waitFor() },
   { name: 'follow: warm-up', route: '/follow?src=warmup:full_a', check: (p) => p.getByText('Reach and Pull-down', { exact: false }).first().waitFor() },
   // D-19: the install guide's file card names tafra-<version>.apk.
   { name: 'install guide: file name', route: '/settings/install', check: (p) => p.getByText(en['install.card.file']).first().waitFor() },
   // S-JRN-6: done this week / not done yet on Start's list.
-  { name: 'start: short on time', route: '/workout', act: async (p) => { await openFullA(p); await p.getByRole('checkbox', { name: new RegExp(en['short.title'].replace('?', '\\?')) }).click(); }, check: (p) => p.getByText(en['short.left'].replace('{n}', ''), { exact: false }).waitFor() },
-  { name: 'start: short on time, started', route: '/workout', act: async (p) => { await openFullA(p); await p.getByRole('checkbox', { name: new RegExp(en['short.title'].replace('?', '\\?')) }).click(); await p.locator('[data-tour="start-go"]').click(); } },
+  { name: 'start: short on time', route: '/workout', act: async (p) => { await openFullA(p); await btnNamed(p, en['home.startMore']).click(); }, check: (p) => p.locator('.split-menu').getByRole('button', { name: new RegExp(en['home.startShortTime']) }).waitFor() },
+  { name: 'start: short on time, started', route: '/workout', act: async (p) => { await openFullA(p); await btnNamed(p, en['home.startMore']).click(); await p.locator('.split-menu').getByRole('button', { name: new RegExp(en['home.startShortTime']) }).click(); } },
   { name: 'start: done this week', route: '/workout', data: (d) => ({ ...d, workouts: [...d.workouts, { id: 9801, log_date: '2026-11-03', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', started_at: 1, finished_at: '2026-11-03T08:00:00Z', sets: [] }] }), check: (p) => p.getByText(en['start.notDone'], { exact: false }).first().waitFor() },
   { name: 'start: log another session', route: '/workout', act: async (p) => { await p.getByRole('button', { name: /^Padel/ }).first().click(); await p.locator('.sheet').first().waitFor(); } },
   { name: 'library: search', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('press') },
@@ -436,7 +439,7 @@ export const STATES = [
   { name: 'recap: last card', route: '/recap/2026-11', data: doneBefore, act: async (p) => { const next = p.getByRole('button', { name: en['recap.next'] }); while (await next.isEnabled()) await next.click(); }, check: (p) => p.getByText(en['recap.endBig']).last().waitFor() },
   { name: 'workout: set said out loud', route: '/workout', data: doneBefore, act: async (p) => { await p.evaluate(() => { globalThis.__tafraVoice = () => '60 kilos for 8'; }); await startSession(p); await p.getByRole('button', { name: en['voice.setAria'].replace('{n}', 1) }).click(); }, check: (p) => p.locator('.voice-heard').waitFor() },
   { name: 'sheet: ate something else, said out loud', route: '/meals', act: async (p) => { await p.evaluate(() => { globalThis.__tafraVoice = () => 'chicken shawarma 600 calories 35 grams of protein'; }); await mealAction(p, en['other.open']); await p.getByRole('button', { name: en['voice.food'] }).click(); }, check: async (p) => { await p.getByRole('textbox', { name: en['other.name'] }).and(p.locator('[value="Chicken shawarma"]')).waitFor(); } },
-  { name: 'settings: home layout, own order', route: '/settings/prefs', data: (d) => ({ ...d, settings: { ...d.settings, home_layout: { order: ['weight', 'week', 'stats'], hidden: ['stats'] } } }), check: (p) => p.getByText(en['layout.reset']).waitFor() },
+  { name: 'settings: home layout, own order', route: '/settings/modules', data: (d) => ({ ...d, settings: { ...d.settings, home_layout: { order: ['weight', 'week', 'stats'], hidden: ['stats'] } } }), check: (p) => p.getByText(en['layout.reset']).waitFor() },
   { name: 'home: own layout, week hidden', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, home_layout: { order: ['weight', 'stats', 'week'], hidden: ['week'] } } }), check: async (p) => { if (await p.locator('.home-week').count()) throw new Error('week shown though hidden'); } },
   { name: 'home: shortcut add water asks first', route: '/', act: (p) => p.evaluate(() => { window.location.hash = '#/?do=water'; }), check: (p) => p.getByText(en['home.shortcutWaterQ']).waitFor() },
   { name: 'home: shortcut log weight', route: '/', act: (p) => p.evaluate(() => { window.location.hash = '#/?do=weigh'; }), check: (p) => p.locator('.sheet').first().waitFor() },
