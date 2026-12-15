@@ -1,5 +1,5 @@
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 
 import ExercisePhotos from '../components/ExercisePhotos.jsx';
 import Sheet from '../components/Sheet.jsx';
@@ -56,6 +56,7 @@ import { t } from '../lib/i18n.js';
 import { announce, setLoggedLine } from '../lib/announce.js';
 import { isShortSession } from '../lib/summary.js';
 import { shortKeep, shortMinutes } from '../lib/shortSession.js';
+import { warmupFor } from '../lib/warmupDrills.js';
 import { setChange, setsText as lastText } from '../lib/lastTime.js';
 import { gateOn, safeDay } from '../lib/safety.js';
 import { allowedFor, safetyRules } from '../lib/exerciseSafety.js';
@@ -317,6 +318,7 @@ export default function Workout() {
   const [shortFor] = useState(() => (location.state?.short ? sessionKey : null));
   const shortOn = shortFor != null && shortFor === sessionKey;
   const [startMenu, setStartMenu] = useState(false);
+  const [warmDone, setWarmDone] = useState(false);
   const [otherOpen, setOtherOpen] = useState(() => Boolean(location.state?.other)); // Plan's Start options: Other session
   useEffect(() => { if (location.state?.short || location.state?.other) navigate({ search: location.search }, { replace: true, state: null }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [painLimit, setPainLimit] = useState(false); // T-22 Set a limit, before the session
@@ -630,6 +632,13 @@ export default function Workout() {
           ...(keepN ? [{ key: 'short', icon: 'timer', label: t('home.startShortTime'), sub: t('start.shortSub', { n: keepN, min: shortMinutes(day, keepN) }), onClick: () => start(true) }] : []),
           { key: 'other', icon: 'swap', label: t('start.otherItem'), onClick: () => setOtherOpen(true) },
         ]} />
+        {/* The day's first step (Dec 2026): the follow-along warm-up, its own
+            card before exercise 1, apart from each lift's warm-up sets. */}
+        <Link to={`/follow?src=warmup:${day.key}`} className="card row warm-first">
+          <span className="warm-first-icon" aria-hidden="true"><Icon name="play" /></span>
+          <span className="grow"><span className="warm-first-title">{t('warmStep.first')}</span><span className="meta">{t('warmStep.moves', { n: warmupFor(day, T, { targetOf: (n) => targetFor(n, T, entryOf(n)), allow: (n) => !unsafe(n) }).lines.length })}</span></span>
+          <Icon name="chev" className="icon chev" />
+        </Link>
         <div className="list">
           {(shortOn && keepN ? day.exercises.slice(0, keepN) : day.exercises).map((x, i) => (
             <div key={`${x.name}-${i}`} className="list-row">
@@ -865,6 +874,19 @@ export default function Workout() {
           ? <div className={`target-bar${lengthTarget.over ? ' over' : ''}`} style={{ margin: '10px 0 0' }} role="progressbar" aria-valuenow={Math.round(lengthTarget.fraction * 100)} aria-label={t('aria.workoutLength')}><span style={{ width: `${Math.min(100, lengthTarget.fraction * 100)}%` }} /></div>
           : <div className="target-bar" style={{ margin: '10px 0 0' }} role="progressbar" aria-valuenow={totalTarget ? Math.round((totalDone / totalTarget) * 100) : 0} aria-label={t('aria.workoutSets')}><span style={{ width: `${totalTarget ? Math.min(100, (totalDone / totalTarget) * 100) : 0}%` }} /></div>}
       </section>
+
+      {/* Warm-up is step one of every workout (Dec 2026): it shows until the
+          first set is logged or it's ticked off; no separate card on Start. */}
+      {active.sets.length === 0 && !warmDone ? (
+        <section className="card warm-step" aria-labelledby="warm-step-title">
+          <h2 className="card-title" id="warm-step-title">{t('warmStep.title')}</h2>
+          <ul className="warm-lines">{warmupFor(day, T, { targetOf: (n) => targetFor(n, T, entryOf(n)), allow: (n) => !unsafe(n) }).lines.map((l) => <li key={l}>{l}</li>)}</ul>
+          <div className="row warm-actions">
+            <Link to={`/follow?src=warmup:${day.key}`} className="btn secondary small grow"><Icon name="play" /> {t('warmStep.follow')}</Link>
+            <button type="button" className="btn ghost small grow" onClick={() => setWarmDone(true)}><Icon name="check" /> {t('warmStep.done')}</button>
+          </div>
+        </section>
+      ) : null}
 
       {finishing ? (
         <Sheet title={t('finish.sheetTitle', { label: day.label })} onClose={() => setFinishing(false)}>

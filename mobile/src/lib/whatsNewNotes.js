@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.162',
+    items: [
+      { icon: 'play', text: "Home's workout card is one simple row: tap it to open Start. The arrow keeps the options." },
+      { icon: 'heart', text: 'Every workout starts with its warm-up as step one, with follow along.' },
+      { icon: 'swap', text: 'Swiping the session deck on Home no longer flips to the next tab.' },
+    ],
+  },
+  {
     version: '1.1.161',
     items: [
       { icon: 'play', text: 'Start is one simple button on Home, Start and Plan. Its arrow holds the rest.' },

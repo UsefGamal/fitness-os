@@ -7,8 +7,9 @@ import Icon from './Icon.jsx';
  * arrow half opens the other ways to start. Home, Start and Plan share it, so
  * nothing about starting sits as small links under the button. `items`:
  * { key, icon, label, sub?, onClick }. Closes on a pick, an outside tap or
- * Escape; focus moves into it. */
-export default function SplitStart({ id, label, open, setOpen, onStart, items, tour }) {
+ * Escape; focus moves into it. `noMain`: the arrow only (Home's card opens Start itself). `compact`: Home's one-row card, the menu
+ * drops under the whole row (the box is display: contents). */
+export default function SplitStart({ id, label, open, setOpen, onStart, items, tour, compact = false, noMain = false }) {
   const box = useRef(null);
   const first = useRef(null);
   useEffect(() => {
@@ -22,9 +23,9 @@ export default function SplitStart({ id, label, open, setOpen, onStart, items, t
   }, [open, setOpen]);
   const pick = (f) => () => { setOpen(false); f?.(); };
   return (
-    <div ref={box}>
+    <div ref={box} className={compact ? 'split-box compact' : 'split-box'}>
       <div className={`split-start${open ? ' open' : ''}`}>
-        <button type="button" className="btn hero split-main" onClick={onStart} data-tour={tour}><Icon name="play" /> {label}</button>
+        {noMain ? null : <button type="button" className="btn hero split-main" onClick={onStart} data-tour={tour}>{compact ? null : <Icon name="play" />} {label}</button>}
         <button type="button" className="btn hero split-more" aria-label={t('home.startMore')} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}><Icon name="chev" className="icon chev" /></button>
       </div>
       <div id={id} className="split-menu" role="group" aria-label={t('home.startMore')} hidden={!open}>
