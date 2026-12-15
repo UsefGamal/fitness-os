@@ -59,4 +59,10 @@ public class RestTimerServiceTest {
         assertEquals(90, RestTimerService.restGone(90, 0));
         assertEquals(0, RestTimerService.restGone(90, 120)); // after +15 past the start
     }
+
+    @Test
+    public void samsungLiveKeyIsTheAutomationFlagNotAStyle() {
+        // A "style" key would send it down Samsung's private lane instead.
+        assertEquals("android.ongoingActivityNoti.automation", RestTimerService.SAMSUNG_LIVE_KEY);
+    }
 }

@@ -181,6 +181,10 @@ final class WorkoutCard {
         long shown = paused ? activeMs : activeMs + Math.max(0, now - at);
         String stateText = RestTimerService.tx("workoutPaused", "Workout paused");
         String main = exercise.isEmpty() ? title : exercise;
+        if (RestTimerService.useLiveUpdate(android.os.Build.VERSION.SDK_INT)) {
+            postLive(c, shown, stateText, main);
+            return;
+        }
         RemoteViews small = new RemoteViews(c.getPackageName(), R.layout.notif_card);
         RemoteViews big = new RemoteViews(c.getPackageName(), R.layout.notif_card_big);
         for (RemoteViews v : new RemoteViews[] {small, big}) {
@@ -235,6 +239,41 @@ final class WorkoutCard {
             .build();
         try {
             nm(c).notify(RestTimerService.ID_DONE, n);
+        } catch (RuntimeException ignored) {
+            // Notifications off (SecurityException on Android 13+): the app still works.
+        }
+    }
+
+    /** Android 16+: the workout card as a Live Update, so the workout clock
+     * sits in the status bar chip and the Now Bar between rests. Not run on
+     * a phone. */
+    private static void postLive(Context c, long shown, String stateText, String main) {
+        Accent a = Accent.of(c);
+        NotificationCompat.Builder b = new NotificationCompat.Builder(c, RestTimerService.CHANNEL_RUNNING)
+            .setSmallIcon(R.drawable.ic_stat_bolt)
+            .setColor(a.fill)
+            .setContentTitle(main)
+            .setContentText(detail)
+            .setSubText(paused ? (progress.isEmpty() ? stateText : stateText + " · " + progress) : (progress.isEmpty() ? null : progress))
+            .setOngoing(true)
+            .setRequestPromotedOngoing(true)
+            .addExtras(RestTimerService.samsungLive())
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setTimeoutAfter(TIMEOUT_MS)
+            .setContentIntent(openApp(c));
+        if (paused) {
+            b.setShowWhen(false).setShortCriticalText(stopwatch(shown));
+            b.addAction(0, RestTimerService.tx("resume", "Resume"), tapIntent(c, ACTION_RESUME, 11));
+        } else {
+            b.setWhen(System.currentTimeMillis() - shown).setShowWhen(true).setUsesChronometer(true);
+            b.addAction(0, RestTimerService.tx("pauseWorkout", "Pause workout"), tapIntent(c, ACTION_PAUSE, 10));
+        }
+        b.addAction(0, RestTimerService.tx("openWorkout", "Open workout"), openApp(c));
+        try {
+            nm(c).notify(RestTimerService.ID_DONE, b.build());
         } catch (RuntimeException ignored) {
             // Notifications off (SecurityException on Android 13+): the app still works.
         }

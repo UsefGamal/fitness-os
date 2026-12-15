@@ -383,6 +383,8 @@ public class RestTimerService extends Service {
                 .setUsesChronometer(true)
                 .setOngoing(true)
                 .setRequestPromotedOngoing(true)
+            .addExtras(samsungLive())
+                .addExtras(samsungLive())
                 .setOnlyAlertOnce(true)
                 .setSilent(true)
                 .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
@@ -571,6 +573,20 @@ public class RestTimerService extends Service {
     /** Android 16 promotes ongoing notifications that use a standard style to Live Updates. */
     static boolean useLiveUpdate(int sdk) {
         return sdk >= 36;
+    }
+
+    /** Samsung's One UI has its own live-notification pipeline, older than
+     * Android's Live Updates, that ignores a plain promoted notification from
+     * an app not on Samsung's list. This one extra asks One UI to treat it as
+     * an Android Live Update (status bar chip, Now Bar). Leave
+     * "android.ongoingActivityNoti.style" unset: any style sends it down
+     * Samsung's private lane instead. Other phones ignore the key. */
+    static final String SAMSUNG_LIVE_KEY = "android.ongoingActivityNoti.automation";
+
+    static android.os.Bundle samsungLive() {
+        android.os.Bundle b = new android.os.Bundle();
+        b.putBoolean(SAMSUNG_LIVE_KEY, true);
+        return b;
     }
 
     /** Seconds of the rest already gone: the Live Update's bar fills with it. */
