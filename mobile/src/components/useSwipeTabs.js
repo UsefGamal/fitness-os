@@ -9,7 +9,7 @@ import { DRAG, dragLock, dragOffset, neighbourTab, swipeCommits } from '../lib/s
 // Things that use a sideways drag themselves, or where a slip would hurt:
 // swipeable set rows, fields, segmented controls, charts you can scrub,
 // anything marked data-noswipe, and the set being logged in a workout.
-const OWN_DRAG = '.swipe, input, textarea, select, .seg, .stepper, .sheet-wrap, .ex-card.current, [data-noswipe]';
+const OWN_DRAG = '.swipe, input, textarea, select, .seg, .stepper, .sheet-wrap, .ex-card.current, [data-noswipe], .deck';
 
 function scrollsSideways(el, stop) {
   for (let n = el; n && n !== stop && n.nodeType === 1; n = n.parentElement) {

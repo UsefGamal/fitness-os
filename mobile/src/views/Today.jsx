@@ -22,29 +22,25 @@ import { sessionAt } from '../lib/times.js';
 import { hm, READINESS_TEXT, readiness } from '../lib/activity.js';
 import { eveningDone, eveningOn } from '../lib/evening.js';
 import { firstName, partOfDay, watchTiles } from '../lib/home.js';
-import * as P from '../lib/planEdit.js';
 import { mealDayFor, mealStart } from '../lib/meals.js';
 import { doneKeys, questsOn } from '../lib/quests.js';
-import { lastTimePreview } from '../lib/lastTime.js';
 import { isChangedOn, moveSession, moveTargets, programDayFor, sessionKeyOn, weekView } from '../lib/schedule.js';
 import { weekGlance } from '../lib/weekGlance.js';
 import WeekStrip from '../components/WeekStrip.jsx';
 import { t } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
-import { sessionMinutes } from '../lib/calendar.js';
 import { backupDue } from '../lib/durable.js';
-import { hardWeeksInARow, isRecoveryWeek, plannedDay, setRecoveryWeek } from '../lib/recovery.js';
+import { hardWeeksInARow, isRecoveryWeek, setRecoveryWeek } from '../lib/recovery.js';
 import { APP } from '../lib/version.js';
 import { markSeen, unseenNotes } from '../lib/whatsNew.js';
 import { tourDue } from '../lib/tour.js';
 import { WHATS_NEW } from '../lib/whatsNewNotes.js';
-import { starterProgress } from '../lib/starter.js';
 import { feedback } from '../store/feedback.js';
 import { content, useData } from '../store/useData.js';
 import { hasScreenLock, widgetStatus } from '../store/native.js';
 import { SESSIONS, SessionSheet } from './Session.jsx';
 import { useToday } from '../store/today.js';
-import { confirmScreening, hideRecheck, kcalHidden, markClearanceSeen, recheckDue, safeDay } from '../lib/safety.js';
+import { confirmScreening, hideRecheck, kcalHidden, markClearanceSeen, recheckDue } from '../lib/safety.js';
 import Screening from './Screening.jsx';
 import { homeCard } from '../lib/homeCard.js';
 import { photosLater } from '../lib/photos.js';
@@ -88,7 +84,6 @@ export default function Today() {
   const times = effectiveTimes(data, content, today);
   const moves = data.session_moves || [];
   const next = programDayFor(today, T, moves);
-  const nextDay = next ? P.effectiveDay(next.key, T, data) : null;
   const tonight = eveningOn(data, today);
   const todays = D.workoutOn(data, today);
   const mealSlots = content.nutrition.meal_slots.length;
@@ -325,15 +320,11 @@ export default function Today() {
       ) : null}
       <WorkoutCard
         next={next}
-        day={nextDay}
-        minutes={nextDay ? sessionMinutes(safeDay(data, plannedDay(data, nextDay, next?.onDate || today), today, content.training.safety_swaps?.swaps)) : null}
         time={sessionAt(times)}
         todays={todays}
         changed={isChangedOn(today, moves)}
         ready={readyLevel}
         readyText={readyText}
-        starter={starterProgress(data)}
-        last={next && !next.isRestToday ? lastTimePreview(data, next.key, today) : null}
         glow={light === 'workout'}
         again={(() => { const a = activeId ? null : lastAgain(data.workouts, T, { today, exclude: next && !next.isRestToday ? next.key : null }); return a ? { label: a.label, go: () => navigate(a.path) } : null; })()}
         onChange={() => setPicking(true)}
