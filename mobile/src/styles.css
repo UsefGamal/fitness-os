@@ -73,6 +73,10 @@
   --accent-shadow: 0 6px 20px var(--deep-shadow);
   --scrim: rgba(0, 0, 0, 0.62); /* the dim behind every popup and sheet */
   --glow-top: #d4ff4a;
+  /* Session deck cards stay dark with white words in both themes, like a printed card. */
+  --deck-base: #15161a;
+  --deck-ink: #fff;
+  --deck-ink-2: rgba(255, 255, 255, 0.86);
   --chart-label: #8f9188;
   --body: #3a3c35;
   --body-head: #2c2d28;
@@ -129,6 +133,9 @@
   --save-bar-bg: #fff4cc;
   --deep-shadow: rgba(0, 0, 0, 0.18);
   --accent-shadow: 0 6px 16px var(--deep-shadow);
+  --deck-base: #15161a; /* deck cards stay dark in light mode too */
+  --deck-ink: #fff;
+  --deck-ink-2: rgba(255, 255, 255, 0.86);
   --glow-top: #d4ff4a;
   --chart-label: #5c5e55;
   --body: #d3d4cc;
@@ -2314,3 +2321,69 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
 /* 5: two small buttons side by side keep their label on one line at 360px
  * (tighter padding; at large text sizes the label may still wrap rather than spill). */
 .btn.small.grow { padding-inline: 10px; gap: 6px; }
+
+/* Home (Dec 2026): other sessions as a fanned deck of mesh-colour cards,
+   right under today's workout. Each session has its own colour cloud. */
+.session-deck { margin: 16px 0 8px; }
+.deck-head { margin: 0 2px 4px; }
+.deck-head .section-title { font-size: calc(var(--fs-t3) * var(--ts)); }
+.deck-hint { text-align: center; margin: 2px 0 0; }
+/* Cards behind show their colour only, so the top card reads clean. */
+.deck-pos-1 > *, .deck-pos-2 > * { visibility: hidden; }
+.deck { position: relative; height: 272px; }
+.deck-card { --m1: var(--accent-stroke); --m2: var(--nile); position: absolute; top: 8px; inset-inline-start: calc(50% - 104px); width: 208px; height: 244px;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; padding: 18px; border: 0; border-radius: var(--r-xxl);
+  font: inherit; text-align: start; color: var(--deck-ink); text-decoration: none; touch-action: pan-y; user-select: none; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(90% 70% at 20% 10%, color-mix(in srgb, var(--m1) 70%, transparent), transparent 70%),
+    radial-gradient(80% 60% at 90% 45%, color-mix(in srgb, var(--m2) 60%, transparent), transparent 70%), var(--deck-base);
+  box-shadow: 0 10px 28px var(--deep-shadow); transition: translate var(--dur-std) var(--spring), rotate var(--dur-std) var(--spring), scale var(--dur-std) var(--spring); }
+@supports (corner-shape: squircle) { .deck-card { corner-shape: superellipse(1.6); } }
+.deck-home { --m1: var(--accent-stroke); --m2: var(--violet); }
+.deck-recovery { --m1: var(--nile); --m2: var(--violet); }
+.deck-cardio { --m1: var(--guava); --m2: var(--coral); }
+.deck-padel { --m1: var(--sun); --m2: var(--accent-stroke); }
+.deck-pos-0 { z-index: 3; rotate: -1deg; }
+.deck-pos-1 { z-index: 2; translate: 30% 0; rotate: 7deg; scale: 0.94; }
+.deck-pos-2 { z-index: 1; translate: -30% 0; rotate: -9deg; scale: 0.94; }
+[dir="rtl"] .deck-pos-1 { translate: -30% 0; rotate: -7deg; }
+[dir="rtl"] .deck-pos-2 { translate: 30% 0; rotate: 9deg; }
+.deck-card:active { scale: 0.98; }
+.deck-min { font-size: var(--fs-hero); font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.deck-min small { font-size: calc(var(--fs-sub) * var(--ts)); font-weight: 700; margin-inline-start: 4px; letter-spacing: 0; }
+.deck-min svg { width: 44px; height: 44px; }
+.deck-name { font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 800; line-height: 1.2; margin-top: 8px; }
+.deck-note { font-size: calc(var(--fs-sub) * var(--ts)); color: var(--deck-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+@media (prefers-reduced-motion: reduce) { .deck-card { transition: none; } }
+/* reduce-motion mirror: Settings > Look > Reduce motion */
+:root[data-motion="reduce"] .deck-card { transition: none; }
+
+/* Meal swap (Dec 2026): recommended meals as cover flow cards. The photo
+   fills the card, dimmed toward the bottom, with a soft guava glow; the
+   middle card faces you and its neighbours turn away (scroll-driven). */
+.flow { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 8px var(--gutter) 16px; margin: 0 calc(-1 * var(--gutter)) 4px; scroll-padding-inline: var(--gutter); }
+.flow::-webkit-scrollbar { display: none; }
+.flow-card { position: relative; isolation: isolate; overflow: hidden; flex: none; width: 70%; min-height: 300px; scroll-snap-align: center;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; padding: 18px; border-radius: var(--r-xxl);
+  background: var(--deck-base); color: var(--deck-ink); text-decoration: none; box-shadow: 0 10px 28px var(--deep-shadow); }
+@supports (corner-shape: squircle) { .flow-card { corner-shape: superellipse(1.6); } }
+.flow-card::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--deck-base) 10%, transparent) 0%, color-mix(in srgb, var(--deck-base) 55%, transparent) 45%, color-mix(in srgb, var(--deck-base) 94%, transparent) 80%),
+    radial-gradient(120% 60% at 0% 100%, color-mix(in srgb, var(--guava) 55%, transparent), transparent 60%); }
+.flow-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.flow-plate { position: absolute; inset: 0; z-index: -2; display: grid; place-items: start center; padding-top: 44px; color: color-mix(in srgb, var(--deck-ink) 55%, transparent);
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--deck-ink) 14%, transparent) 0 22%, color-mix(in srgb, var(--deck-ink) 24%, transparent) 23% 26%, transparent 27%),
+    radial-gradient(90% 70% at 20% 10%, color-mix(in srgb, var(--guava) 50%, transparent), transparent 70%), radial-gradient(80% 60% at 90% 45%, color-mix(in srgb, var(--coral) 45%, transparent), transparent 70%), var(--deck-base); }
+.flow-plate svg { width: 40px; height: 40px; margin-top: 20px; }
+.flow-chip { margin-bottom: auto; max-width: 100%; padding: 3px 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--deck-base) 55%, transparent); font-size: calc(var(--fs-foot) * var(--ts)); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flow-kcal { font-size: calc(var(--fs-hero) * 0.85); font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.flow-kcal small { font-size: calc(var(--fs-sub) * var(--ts)); font-weight: 700; margin-inline-start: 4px; letter-spacing: 0; }
+.flow-name { font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 800; line-height: 1.2; margin-top: 6px; }
+.flow-meta { font-size: calc(var(--fs-sub) * var(--ts)); color: var(--deck-ink-2); }
+@supports (animation-timeline: view(inline)) {
+  .flow-card { animation: flow-turn linear both; animation-timeline: view(inline); }
+}
+@keyframes flow-turn { 0% { transform: perspective(800px) rotateY(38deg) scale(0.86); } 50% { transform: none; } 100% { transform: perspective(800px) rotateY(-38deg) scale(0.86); } }
+[dir="rtl"] .flow-card { animation-direction: reverse; }
+@media (prefers-reduced-motion: reduce) { .flow-card { animation: none; } }
+/* reduce-motion mirror: Settings > Look > Reduce motion */
+:root[data-motion="reduce"] .flow-card { animation: none; }

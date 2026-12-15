@@ -4,7 +4,7 @@ import { cloneElement, Fragment, useCallback, useEffect, useMemo, useRef, useSta
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import DayPicker from '../components/DayPicker.jsx';
 import Icon from '../components/Icon.jsx';
-import QuickAction from '../components/QuickAction.jsx';
+import SessionDeck from '../components/SessionDeck.jsx';
 import { offerUndo } from '../store/undo.js';
 import StatTile from '../components/StatTile.jsx';
 import TypedLine from '../components/TypedLine.jsx';
@@ -77,7 +77,6 @@ import { lastAgain } from '../lib/doAgain.js';
 import { homeHint, noteHintUsed, readHints } from '../lib/hints.js';
 import { Capacitor } from '@capacitor/core';
 
-const QUICK = { home: ['dumbbell', 'accent'], recovery: ['heart', 'accent'], cardio: ['chart', 'accent'], padel: ['racket', 'accent'] };
 
 const hintLaunch = { counted: false };
 const NIGHT_DEPS = { activePlan, sessionKeyOn, programDayFor, effectiveTimes };
@@ -300,9 +299,8 @@ export default function Today() {
       {mood === 'night' ? <div className="night-sky" aria-hidden="true"><StarDust count={50} /></div> : <div className="aurora" data-mood={mood} aria-hidden="true"><i /><i /><i /></div>}
       <header className="home-head">
         {/* The Tafra mark and Settings sit in the top bar (AppBar.jsx). */}
-        <h1 className="greeting">
-          {name ? <><span className="greet-small">{t('home.greetName', { greet })}</span><span className="greet-name">{name} <span aria-hidden="true">👋</span></span></> : <span className="greet-name">{greet}</span>}
-        </h1>
+        {/* No greeting on screen (Dec 2026): Home opens on today's workout. Screen readers still get a page title. */}
+        <h1 className="sr-only">{name ? `${t('home.greetName', { greet })} ${name}` : greet}</h1>
         <div className="muted small home-date">{formatDate(today)}</div>
         {welcome ? <TypedLine className="welcome-line" text={welcome} onShown={welcomeShown} /> : null}
       </header>
@@ -354,6 +352,8 @@ export default function Today() {
         onStart={() => navigate('/workout', { state: { go: true } })}
         onStartShort={() => navigate('/workout', { state: { short: true, go: true } })}
       />
+      {/* Other sessions (Dec 2026): a fanned deck right under today's workout. */}
+      <SessionDeck sessions={SESSIONS} restDay={!next || Boolean(next.isRestToday)} logged={otherToday} onStart={setLogging} />
       {paused ? <div className="backup-line back-line" role="status" style={{ paddingInlineEnd: 12 }}><span className="grow small">{t('pause.home')}</span></div> : null}
       {still ? (
         <div className="still-row" role="group" aria-label={t('still.title')}>
@@ -467,32 +467,6 @@ export default function Today() {
       ) : null}
 
 
-      {/* Other sessions fold into one row (UX-04); open when one is logged today. */}
-      <details className="other-sessions" open={otherToday.length > 0}>
-        <summary>
-          <Icon name="plus" className="icon" />
-          <span className="grow">{t('home.other')}</span>
-          <span className="muted small">{otherToday.length ? t('home.loggedToday') : t('home.otherNote')}</span>
-          <Icon name="chev" className="icon chev" />
-        </summary>
-        <div className="tile-grid swipe-row">
-          {Object.entries(SESSIONS).map(([key, s]) => {
-            const logged = otherToday.find((w) => w.workout_type === key);
-            return (
-              <QuickAction
-                key={key}
-                to={logged ? `/history/${logged.id}` : undefined}
-                onClick={logged ? undefined : () => setLogging(key)}
-                icon={QUICK[key]?.[0] || 'play'}
-                tone={QUICK[key]?.[1]}
-                title={s.label}
-                note={logged ? `${t('home.loggedToday')}${logged.duration_min ? ` · ${logged.duration_min} min` : ''}` : s.note}
-                done={Boolean(logged)}
-              />
-            );
-          })}
-        </div>
-      </details>
       {logging ? <SessionSheet type={logging} onClose={() => setLogging(null)} /> : null}
       {hint ? <p className="muted small swipe-hint home-hint"><Icon name={hint === 'swipe-tabs' ? 'swap' : 'bolt'} className="icon" /> {t(`hint.${hint === 'swipe-tabs' ? 'swipeTabs' : 'iconShortcuts'}`)}</p> : null}
       {/* Personal density (Home simplify): hide what you don't use. */}

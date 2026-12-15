@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 import EmptyState from '../components/EmptyState.jsx';
 import Icon from '../components/Icon.jsx';
+import MealFlow from '../components/MealFlow.jsx';
 import MealRow from '../components/MealRow.jsx';
 import { addDays, formatDate } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
@@ -88,9 +89,7 @@ function LibraryScreen({ params }) {
       {recs.length ? (
         <>
           <div className="section-label">{t('lib.recommended')}</div>
-          <div className="list">
-            {recs.map((r) => <MealRow key={r.meal.key} meal={r.meal} fit={fit} hideKcal={hideKcal} to={detail(r.meal.key)} reasons={r.reasons} vs={current} />)}
-          </div>
+          <MealFlow recs={recs} fit={fit} hideKcal={hideKcal} detail={detail} vs={current} />
         </>
       ) : null}
 

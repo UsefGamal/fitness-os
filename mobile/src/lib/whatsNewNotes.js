@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.159',
+    items: [
+      { icon: 'dumbbell', text: "Home opens straight on today's workout: no more good-morning line." },
+      { icon: 'heart', text: 'Other sessions sit right under it as a colourful card deck: tap to start, swipe for the next. On rest days a walk comes first.' },
+      { icon: 'star', text: 'Swapping a meal shows the recommended ones as big photo cards you swipe through.' },
+    ],
+  },
+  {
     version: '1.1.158',
     items: [
       { icon: 'star', text: 'Softer, rounder corners on every card, tile and list, and pill-shaped buttons.' },

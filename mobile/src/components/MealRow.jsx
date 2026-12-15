@@ -10,7 +10,7 @@ import { MealThumb } from './MealPhoto.jsx';
 const N = content.nutrition;
 
 /** A recommendation's first reason, as a short line. */
-function reasonText(reasons) {
+export function reasonText(reasons) {
   const r = reasons?.[0];
   if (!r) return null;
   if (r.kind === 'goal') return t(`lib.why.goal.${r.goal}`);
@@ -22,7 +22,7 @@ function reasonText(reasons) {
 const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `\u2212${-n}` : '0');
 
 /** "+120 kcal, −8 g protein than now" (T-31); protein only with calories hidden. */
-function diffText(d, hideKcal) {
+export function diffText(d, hideKcal) {
   if (!d) return null;
   if (hideKcal) return d.protein ? t('lib.diff.protein', { protein: signed(d.protein) }) : t('lib.diff.sameProtein');
   if (!d.kcal && !d.protein) return t('lib.diff.same');
