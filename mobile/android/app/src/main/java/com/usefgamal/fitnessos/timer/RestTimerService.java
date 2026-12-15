@@ -33,8 +33,9 @@ import com.usefgamal.fitnessos.R;
  * The rest timer in the notification shade: an ongoing notification with the
  * workout's name, the next exercise, a countdown (Android draws it, so it
  * keeps going with the app closed), a progress bar, and Pause/Resume, +15s and
- * Skip buttons. On Android 16 it also asks to be a Live Update, so the
- * countdown shows as a chip in the status bar.
+ * Skip buttons. On Android 16+ it is a Live Update instead (liveRest): the
+ * phone's own card style, a countdown chip in the status bar, and Samsung's
+ * Now Bar on the lock screen.
  *
  * When the time is up it posts a "Rest done" notification that buzzes and
  * plays the notification sound (or stays silent when sounds are off in the
@@ -368,6 +369,35 @@ public class RestTimerService extends Service {
         String title = label.isEmpty() ? tx("setGoing", "Set going") : label;
         String sub = detail.isEmpty() ? tx("setGoing", "Set going") : detail;
         long since = Math.max(0, System.currentTimeMillis() - setStartedAt);
+        if (useLiveUpdate(Build.VERSION.SDK_INT)) {
+            // Android 16+: the set clock as a Live Update, counting up in the
+            // status bar chip. Not run on a phone.
+            NotificationCompat.Builder lb = new NotificationCompat.Builder(this, CHANNEL_RUNNING)
+                .setSmallIcon(R.drawable.ic_stat_bolt)
+                .setColor(Accent.of(this).fill)
+                .setContentTitle(title)
+                .setContentText(sub)
+                .setSubText(workout.isEmpty() ? null : workout)
+                .setWhen(System.currentTimeMillis() - since)
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .setOngoing(true)
+                .setRequestPromotedOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setSilent(true)
+                .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+                .setContentIntent(openApp())
+                .addAction(0, tx("doneSet", "Done set"), self(ACTION_DONE_SET, 9).let())
+                .addAction(0, tx("openWorkout", "Open workout"), openApp());
+            android.graphics.Bitmap pic = photoBitmap(this, photo);
+            if (pic != null) lb.setLargeIcon(pic);
+            Notification ln = lb.build();
+            if (first) startForegroundWith(ln);
+            else nm().notify(ID_RUNNING, ln);
+            return;
+        }
         RemoteViews small = new RemoteViews(getPackageName(), R.layout.notif_set);
         RemoteViews big = new RemoteViews(getPackageName(), R.layout.notif_set_big);
         Accent a = Accent.of(this);
@@ -516,6 +546,84 @@ public class RestTimerService extends Service {
         int max = (int) Math.max(1, Math.min(Integer.MAX_VALUE, (whole + 999) / 1000));
         int leftS = (int) Math.max(0, Math.min(max, (left + 999) / 1000));
 
+        // Android 16+: a Live Update in the phone's own style (status bar
+        // countdown chip, top of the shade, Samsung's Now Bar on the lock
+        // screen). Older phones keep our dark card (custom views can't be
+        // promoted to a Live Update).
+        Notification n = useLiveUpdate(Build.VERSION.SDK_INT)
+            ? liveRest(title, sub, state, paused, left, max, leftS)
+            : customRest(title, sub, state, paused, left, max, leftS);
+        if (first) {
+            if (!startForegroundWith(n)) return;
+        } else nm().notify(ID_RUNNING, n);
+
+        handler.removeCallbacks(finish);
+        handler.removeCallbacks(tick);
+        if (paused) {
+            releaseAwake(); // nothing to wake for while paused
+            return;
+        }
+        holdAwake(left + WAKE_SLACK_MS);
+        handler.postDelayed(finish, left);
+        handler.postDelayed(tick, Math.min(TICK_MS, left));
+    }
+
+    /** Android 16 promotes ongoing notifications that use a standard style to Live Updates. */
+    static boolean useLiveUpdate(int sdk) {
+        return sdk >= 36;
+    }
+
+    /** Seconds of the rest already gone: the Live Update's bar fills with it. */
+    static int restGone(int max, int leftS) {
+        return Math.max(0, Math.min(max, max - leftS));
+    }
+
+    /** The rest as an Android 16 Live Update: title, set line, a bar that
+     * fills as the rest goes, a countdown chip in the status bar (Android
+     * draws it), and +15 sec / Pause / Skip rest. Not colorized and no custom
+     * views, or Android won't promote it. Not run on a phone. */
+    private Notification liveRest(String title, String sub, String state, boolean paused, long left, int max, int leftS) {
+        Accent a = Accent.of(this);
+        NotificationCompat.ProgressStyle style = new NotificationCompat.ProgressStyle()
+            .setStyledByProgress(true)
+            .setProgressSegments(java.util.Collections.singletonList(
+                new NotificationCompat.ProgressStyle.Segment(max).setColor(a.fill)))
+            .setProgress(restGone(max, leftS));
+        String head = workout.isEmpty() ? state : state + " · " + workout;
+        NotificationCompat.Builder b = new NotificationCompat.Builder(this, CHANNEL_RUNNING)
+            .setSmallIcon(R.drawable.ic_stat_bolt)
+            .setColor(a.fill)
+            .setStyle(style)
+            .setContentTitle(title)
+            .setContentText(sub)
+            .setSubText(head)
+            .setOngoing(true)
+            .setRequestPromotedOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .setContentIntent(openApp());
+        if (paused) {
+            // The chip can't count while paused: it shows the frozen time.
+            b.setShowWhen(false).setShortCriticalText(clock(left));
+        } else {
+            b.setWhen(System.currentTimeMillis() + left)
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true);
+        }
+        android.graphics.Bitmap pic = photo.isEmpty() ? null : photoBitmap(this, photo);
+        if (pic != null) b.setLargeIcon(pic);
+        b.addAction(0, tx("plus15", "+15 sec"), self(ACTION_ADD, 1).putExtra(EXTRA_SECONDS, 15).let());
+        b.addAction(0, paused ? tx("resume", "Resume") : tx("pause", "Pause"), self(paused ? ACTION_RESUME : ACTION_PAUSE, 3).let());
+        b.addAction(0, tx("skipRest", "Skip rest"), self(ACTION_STOP, 2).putExtra("fromShade", true).let());
+        return b.build();
+    }
+
+    /** Our own dark rest card, for phones before Android 16. */
+    private Notification customRest(String title, String sub, String state, boolean paused, long left, int max, int leftS) {
         // Our own dark layout: a big countdown, Resting or Workout paused, the
         // next exercise and set, a bar that drains, and +15 sec / Pause /
         // Skip rest (30 Nov redesign: no weight or reps steppers here). The colour fills the card because the
@@ -581,20 +689,7 @@ public class RestTimerService extends Service {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openApp());
-        Notification n = b.build();
-        if (first) {
-            if (!startForegroundWith(n)) return;
-        } else nm().notify(ID_RUNNING, n);
-
-        handler.removeCallbacks(finish);
-        handler.removeCallbacks(tick);
-        if (paused) {
-            releaseAwake(); // nothing to wake for while paused
-            return;
-        }
-        holdAwake(left + WAKE_SLACK_MS);
-        handler.postDelayed(finish, left);
-        handler.postDelayed(tick, Math.min(TICK_MS, left));
+        return b.build();
     }
 
     /** A main button in the chosen palette's fill (ICON-1, appicon/Accent). */
