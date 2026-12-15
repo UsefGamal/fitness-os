@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router';
 import { overlayCount } from '../lib/overlays.js';
 import { reducedMotion } from '../store/motionFx.js';
 import { swipeProgress } from '../lib/barsScroll.js';
-import { noteHintUsed } from '../lib/hints.js';
 import { DRAG, dragLock, dragOffset, neighbourTab, swipeCommits } from '../lib/swipeNav.js';
 
 // Things that use a sideways drag themselves, or where a slip would hurt:
@@ -94,7 +93,7 @@ export default function useSwipeTabs(pathname, { rtl, tabs }) {
     const forward = rtl ? s.dx > 0 : s.dx < 0;
     const to = neighbourTab(pathname, forward, tabs);
     if (!to || overlayCount() > 0 || !swipeCommits({ dx: s.dx, ms: Date.now() - s.at, width: s.width })) { reset(s.el); return; }
-    const go = () => { noteHintUsed('swipe-tabs'); navigate(to, { state: { swipe: forward ? 'forward' : 'back' } }); };
+    const go = () => { navigate(to, { state: { swipe: forward ? 'forward' : 'back' } }); };
     if (calm()) { go(); return; }
     // Slide the page the rest of the way out, then show the next one coming
     // in; the top bar title finishes its move (TabBar resets --swipe).

@@ -72,7 +72,6 @@ export default function SessionDeck({ sessions, restDay, logged, onStart }) {
           );
         })}
       </div>
-      <p className="muted small deck-hint">{t('home.deckHint')}</p>
     </section>
   );
 }

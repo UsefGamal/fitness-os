@@ -52,7 +52,7 @@ import { homeLine, homeOrder, whatsNewMode } from '../lib/interrupts.js';
 import { homeBlocks } from '../lib/homeLayout.js';
 import { awayScore } from '../lib/scoreMoments.js';
 import { comeback, hideBack, missedYesterday, showBack, skipMissed, skipToday, stillTime } from '../lib/comeback.js';
-import { dismissWrap, weekShortLine, weekStats, wrapWeek } from '../lib/weekStats.js';
+import { dismissWrap, weekStats, wrapWeek } from '../lib/weekStats.js';
 import { WrapCard, WrapSheet } from '../components/WrapUp.jsx';
 import FirstWeekCard from '../components/FirstWeekCard.jsx';
 import HabitsInviteCard from '../components/HabitsInviteCard.jsx';
@@ -74,11 +74,8 @@ import StarDust from '../components/StarDust.jsx';
 import { auroraMood, nightState, sessionOn, tomorrowOf } from '../lib/night.js';
 import { nextLight } from '../lib/nextLight.js';
 import { lastAgain } from '../lib/doAgain.js';
-import { homeHint, noteHintUsed, readHints } from '../lib/hints.js';
-import { Capacitor } from '@capacitor/core';
 
 
-const hintLaunch = { counted: false };
 const NIGHT_DEPS = { activePlan, sessionKeyOn, programDayFor, effectiveTimes };
 
 export default function Today() {
@@ -222,18 +219,10 @@ export default function Today() {
   const [params, setParams] = useSearchParams();
   const doParam = params.get('do');
   const [askWater, setAskWater] = useState(false);
-  // One fading gesture hint (lib/hints.js), counted once per app launch.
-  const [hint] = useState(() => homeHint(readHints(), { native: Capacitor.isNativePlatform() && (D.moduleOn(data, 'water') || (D.moduleOn(data, 'weight') && !data.safety?.hide_weight)) }));
-  useEffect(() => {
-    if (!hint || hintLaunch.counted) return;
-    hintLaunch.counted = true;
-    noteHintUsed(`${hint}-shown`);
-  }, [hint]);
   const handled = useRef(null);
   useEffect(() => {
     if (!doParam || handled.current === doParam) return;
     handled.current = doParam;
-    noteHintUsed('icon-shortcuts');
     setParams({}, { replace: true });
     if (doParam === 'water' && D.moduleOn(data, 'water')) setAskWater(true);
     else if (doParam === 'weigh' && D.moduleOn(data, 'weight') && !data.safety?.hide_weight) setWeighing(true);
@@ -254,7 +243,6 @@ export default function Today() {
     <section className="home-week" aria-labelledby="home-week-title">
       <div className="card-head">
         <h2 className="card-title" id="home-week-title">{t('home.weekAria')}</h2>
-        <span className={`small week-count${weeks.week.planned && glance.days >= weeks.week.need ? ' kept' : ''}`}>{weekShortLine({ days: glance.days, planned: weeks.week.planned, need: weeks.week.need })}</span>
       </div>
       <WeekStrip week={weekView(today, T, data.session_moves || [], data)} doneDates={glance.done} onPick={(d) => navigate(`/plan?day=${d.date}`)} />
     </section>
@@ -418,7 +406,7 @@ export default function Today() {
       {/* The week at a glance (DV-04), Today's stats and the weight: in the
           person's own order when they set one (Settings > Look > Home layout). */}
       {homeBlocks(data, weightFirst).map((k) => <Fragment key={k}>{k === 'week' ? weekBlock : k === 'stats' ? todayBlock : weightBlock}</Fragment>)}
-      {showHabitsInvite(data, today) ? <HabitsInviteCard onOpen={() => { update(openHabits); announce(t('invite.on')); navigate('/quests'); }} onHide={() => { update(hideHabitsInvite); announce(t('invite.hidden')); document.querySelector('.home-customize')?.focus({ preventScroll: true }); }} /> : null}
+      {showHabitsInvite(data, today) ? <HabitsInviteCard onOpen={() => { update(openHabits); announce(t('invite.on')); navigate('/quests'); }} onHide={() => { update(hideHabitsInvite); announce(t('invite.hidden')); document.querySelector('.workout-card button, .workout-card a')?.focus({ preventScroll: true }); }} /> : null}
       {/* Not over the tour: What's new waits until it ends. */}
       {(newsMode === 'sheet' && !tourDue(data, { workoutActive: Boolean(activeId) })) || (newsOpen && news.length) ? <WhatsNewSheet notes={news} onClose={() => { setNewsOpen(false); update((d) => markSeen(d, APP.version)); }} /> : null}
       {askWater ? <ConfirmSheet title={t('home.shortcutWaterQ')} action={t('home.shortcutWaterAdd')} danger={false} onClose={() => setAskWater(false)} onConfirm={() => { update((d) => D.addWater(d, today, 250)); feedback('water'); offerUndo(t('home.shortcutWater'), (d) => D.addWater(d, today, -250)); setAskWater(false); }} /> : null}
@@ -468,9 +456,6 @@ export default function Today() {
 
 
       {logging ? <SessionSheet type={logging} onClose={() => setLogging(null)} /> : null}
-      {hint ? <p className="muted small swipe-hint home-hint"><Icon name={hint === 'swipe-tabs' ? 'swap' : 'bolt'} className="icon" /> {t(`hint.${hint === 'swipe-tabs' ? 'swipeTabs' : 'iconShortcuts'}`)}</p> : null}
-      {/* Personal density (Home simplify): hide what you don't use. */}
-      <Link to="/settings/modules" className="home-customize">{t('home.customize')}</Link>
     </div>
   );
 }

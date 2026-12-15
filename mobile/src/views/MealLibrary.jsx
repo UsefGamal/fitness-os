@@ -89,7 +89,7 @@ function LibraryScreen({ params }) {
       {recs.length ? (
         <>
           <div className="section-label">{t('lib.recommended')}</div>
-          <MealFlow recs={recs} fit={fit} hideKcal={hideKcal} detail={detail} vs={current} />
+          <MealFlow recs={recs} fit={fit} hideKcal={hideKcal} detail={detail} />
         </>
       ) : null}
 

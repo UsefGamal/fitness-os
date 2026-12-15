@@ -494,8 +494,19 @@ export default function Settings() {
         <Toggle on={reduceMotion(data)} onClick={() => update((d) => setReduceMotion(d, !reduceMotion(d)))} title={tr('theme.reduceMotion')} note={tr('theme.reduceMotionNote')} />
       </div>
       <p className="muted small" style={{ margin: '8px 16px 0' }}>{tr('theme.paletteNote')}</p>
-      {/* Home layout (trendy pack): move Home's three blocks or hide them. */}
-      <div className="section-label" style={{ marginTop: 16 }}>{t('layout.title')}</div>
+      <div className="list" style={{ marginTop: 16 }}>
+        {['modules', 'safety', 'health'].map((k) => (
+          <button key={k} type="button" className="list-row" onClick={() => navigate(`/settings/${k}`)}>
+            <Icon name={pageOf(k).icon} /><div className="grow"><div>{t(pageOf(k).title)}</div><div className="meta">{t(pageOf(k).note)}</div></div><Icon name="chev" className="icon chev" />
+          </button>
+        ))}
+      </div>
+      </>) : null}
+
+      {show('modules') ? (<>
+      {/* Home layout (trendy pack): move Home's three blocks or hide them.
+          Dec 2026: on one page with the modules, both decide what Home shows. */}
+      <div className="section-label">{t('layout.title')}</div>
       <div className="list">
         {blockOrder(data).map((k, i, all) => {
           const shown = !isHidden(data, k);
@@ -513,17 +524,7 @@ export default function Settings() {
       </div>
       <p className="muted small" style={{ margin: '8px 16px 0' }}>{t(customLayout(data) ? 'layout.noteOwn' : 'layout.noteAuto')}</p>
       {customLayout(data) ? <button type="button" className="btn ghost small" style={{ margin: '4px 8px 0' }} onClick={() => update(resetLayout)}>{t('layout.reset')}</button> : null}
-      <div className="list" style={{ marginTop: 16 }}>
-        {['modules', 'safety', 'health'].map((k) => (
-          <button key={k} type="button" className="list-row" onClick={() => navigate(`/settings/${k}`)}>
-            <Icon name={pageOf(k).icon} /><div className="grow"><div>{t(pageOf(k).title)}</div><div className="meta">{t(pageOf(k).note)}</div></div><Icon name="chev" className="icon chev" />
-          </button>
-        ))}
-      </div>
-      </>) : null}
-
-      {show('modules') ? (<>
-      <div className="section-label">{t('settings.modules')}</div>
+      <div className="section-label" style={{ marginTop: 16 }}>{t('settings.modulesList')}</div>
       <div className="list">
         {MODULES.filter((m) => m.key !== 'activity' || data.settings?.health?.enabled).map((m) => {
           const on = data.settings?.modules?.[m.key] !== false;

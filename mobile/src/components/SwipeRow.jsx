@@ -6,7 +6,7 @@ const LIMIT = 90; // px past which a swipe counts
 
 /** A row you can swipe: left runs onLeft (delete), right runs onRight (copy).
  * The buttons inside stay tappable; a short drag does nothing. */
-export default function SwipeRow({ children, onLeft, onRight, leftLabel = 'Delete', rightLabel = 'Copy', peek = false }) {
+export default function SwipeRow({ children, onLeft, onRight, leftLabel = 'Delete', rightLabel = 'Copy' }) {
   const [dx, setDx] = useState(0);
   const start = useRef(null);
   const down = (e) => {
@@ -39,9 +39,9 @@ export default function SwipeRow({ children, onLeft, onRight, leftLabel = 'Delet
     setDx(0);
   };
   return (
-    <div className={`swipe${peek && onRight ? ' swipe-peek' : ''}`}>
+    <div className="swipe">
       <div className="swipe-under" aria-hidden="true">
-        <span className={`swipe-right${dx >= LIMIT ? ' on' : ''}`}>{dx > 0 || peek ? rightLabel : ''}</span>
+        <span className={`swipe-right${dx >= LIMIT ? ' on' : ''}`}>{dx > 0 ? rightLabel : ''}</span>
         <span className={`swipe-left${dx <= -LIMIT ? ' on' : ''}`}>{dx < 0 ? leftLabel : ''}</span>
       </div>
       <div className="swipe-top" style={{ transform: dx ? `translateX(${dx}px)` : undefined, transition: dx ? 'none' : undefined }}

@@ -5,6 +5,17 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.161',
+    items: [
+      { icon: 'play', text: 'Start is one simple button on Home, Start and Plan. Its arrow holds the rest.' },
+      { icon: 'star', text: 'On the light look, Start buttons are soft, like the streak tag.' },
+      { icon: 'heart', text: 'Other sessions on Start are colourful swipe cards. Gesture tips are gone.' },
+      { icon: 'meals', text: 'Session, meal and library cards follow your colours, in light too.' },
+      { icon: 'check', text: "Plan's ⋯ menu always opens on screen." },
+      { icon: 'check', text: 'Home layout and modules are one page in Settings.' },
+    ],
+  },
+  {
     version: '1.1.160',
     items: [
       { icon: 'dumbbell', text: "Home opens straight on today's workout: no more good-morning line." },

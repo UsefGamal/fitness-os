@@ -9,6 +9,7 @@ import ExerciseRow from '../components/ExerciseRow.jsx';
 import MoreMenu from '../components/MoreMenu.jsx';
 import MyWeek from '../components/MyWeek.jsx';
 import Sheet from '../components/Sheet.jsx';
+import SplitStart from '../components/SplitStart.jsx';
 import WeekStrip from '../components/WeekStrip.jsx';
 import { entryFor, groupOf, photoSrc, thumbOf } from '../lib/catalogue.js';
 import * as D from '../lib/data.js';
@@ -151,6 +152,7 @@ export default function Plan() {
   const picked = week.find((d) => d.date === pickedRaw.date) || pickedRaw;
   const [choosing, setChoosing] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [startMenu, setStartMenu] = useState(false);
   // Which options sheet is open: 'move' | 'week' | 'evening' | 'terms'.
   const [opt, setOpt] = useState(null);
   const navigate = useNavigate();
@@ -227,6 +229,9 @@ export default function Plan() {
     ...(day && picked.date >= today ? [{ key: 'move', icon: 'undo', label: t('plan.opt.move'), note: t('plan.opt.moveNote'), onClick: () => setOpt('move') }] : []),
     ...(activeBlock(data) ? [{ key: 'week', icon: 'dumbbell', label: t('plan.opt.week'), note: t('plan.opt.weekNote'), onClick: () => setOpt('week') }] : []),
     { key: 'evening', icon: 'moon', label: t('plan.opt.evening'), note: t('plan.opt.eveningNote', { time: times.evening_time }), onClick: () => setOpt('evening') },
+    // Dec 2026: these were two links under Start; now nothing sits under it.
+    ...(day && !editing && picked.date >= today ? [{ key: 'calendar', icon: 'calendar', label: t('plan.calendar'), onClick: addToCalendar }] : []),
+    { key: 'library', icon: 'book', label: t('plan.library'), onClick: () => navigate('/library') },
     { key: 'share', icon: 'upload', label: t('plan.opt.share'), note: t('plan.opt.shareNote'), onClick: shareWeek },
     { key: 'print', icon: 'download', label: t('plan.opt.print'), note: t('plan.opt.printNote'), onClick: printWeek },
     { key: 'terms', icon: 'info', label: t('plan.opt.terms'), onClick: () => setOpt('terms') },
@@ -307,11 +312,12 @@ export default function Plan() {
                   (UX-08), and follows the picked day: another day's session
                   starts today (BeFit item 9). */}
               <div className="start-bar">
-                {picked.date === today ? (
-                  <button type="button" className="btn glow hero" onClick={() => navigate('/workout', { state: { go: true } })}><Icon name="play" /> {t('plan.start')}</button>
-                ) : (
-                  <button type="button" className="btn glow hero" onClick={() => navigate(`/workout?session=${day.key}`)}><Icon name="play" /> {t('plan.startDay', { label: day.label })}</button>
-                )}
+                <SplitStart id="plan-start-more" label={picked.date === today ? t('plan.start') : t('plan.startDay', { label: day.label })} open={startMenu} setOpen={setStartMenu}
+                  onStart={() => (picked.date === today ? navigate('/workout', { state: { go: true } }) : navigate(`/workout?session=${day.key}`))}
+                  items={[
+                    ...(picked.date === today ? [{ key: 'short', icon: 'timer', label: t('home.startShortTime'), onClick: () => navigate('/workout', { state: { short: true, go: true } }) }] : []),
+                    { key: 'other', icon: 'swap', label: t('start.otherItem'), onClick: () => navigate('/workout', { state: { other: true } }) },
+                  ]} />
               </div>
             </>
           )}
@@ -330,12 +336,6 @@ export default function Plan() {
       {shareMsg ? <p className="muted small" role="status" style={{ margin: '0 4px 12px' }}>{shareMsg}</p> : null}
       {choosing ? <DayPicker date={picked.date} dayName={longWeekday(picked.date)} training={T} data={data} update={update} onClose={() => setChoosing(false)} /> : null}
 
-      {/* Secondary actions by importance (Home and Plan simplify): two quiet
-          links, then the one place to make the plan your own. */}
-      <div className="card-links plan-links">
-        {day && !editing && picked.date >= today ? <button type="button" className="card-link" onClick={addToCalendar}><Icon name="calendar" className="icon" /> {t('plan.calendar')}</button> : null}
-        <Link to="/library" className="card-link"><Icon name="book" className="icon" /> {t('plan.library')}</Link>
-      </div>
       <div className="list">
         <Link to="/plan/mine" className="list-row" data-tour="plan-mine"><Icon name="plus" /><div className="grow"><div>{t('my.open')}</div><div className="meta small">{t('my.openNote')}</div></div><Icon name="chev" className="icon chev" /></Link>
       </div>

@@ -1,9 +1,9 @@
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { hintDue, noteHintUsed, readHints } from '../lib/hints.js';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 
 import ExercisePhotos from '../components/ExercisePhotos.jsx';
 import Sheet from '../components/Sheet.jsx';
+import SplitStart from '../components/SplitStart.jsx';
 import { painBefore } from '../lib/painNote.js';
 import PainLimitSheet from '../components/PainLimitSheet.jsx';
 import { parseSet } from '../lib/voiceParse.js';
@@ -34,7 +34,6 @@ import { targetFor, targetText } from '../lib/muscles.js';
 import { swapPicks } from '../lib/similar.js';
 import { pairedWithNext, pairWithNext, roundDone, roundRest, unpair } from '../lib/superset.js';
 import { firstForMuscles, warmupPlan } from '../lib/warmup.js';
-import { warmupFor } from '../lib/warmupDrills.js';
 import { addExtraSet, applyTweaks, emptyTweaks, exerciseNote, moveBy, pairsFrom, setExerciseNote, setTweaks, skipToEnd, swapFor } from '../lib/tweaks.js';
 import { buildSession, buildSwaps, ownedKinds } from '../lib/equipment.js';
 import { activeMs, clock, pauseWorkout, rememberedRest, rememberRest, restFor, restoreSet, resumeWorkout, targetProgress, trainingSettings } from '../lib/training.js';
@@ -182,36 +181,37 @@ const Thumb = memo(function Thumb({ entry, target, onClick, label }) {
   return onClick ? <button type="button" className="ex-thumb" onClick={onClick} aria-label={label}>{img}</button> : <span className="ex-thumb" aria-hidden="true">{img}</span>;
 });
 
-const OTHER_ICONS = { home: 'dumbbell', recovery: 'heart', cardio: 'chart', padel: 'racket' };
+const OTHER_ICONS = { intervals: 'waves', home: 'dumbbell', recovery: 'heart', cardio: 'chart', padel: 'racket' };
 
 /** Every other kind of session, so Start is the one place to begin any of
  * them (red-team journey 3): intervals, then home, recovery, cardio and
  * padel, which open the same log sheet as Home's and say when one is
- * already logged today. */
-function IntervalsLink() {
+ * already logged today. Dec 2026: cover flow cards in the palette's mesh
+ * colours, like Home's session deck. */
+function OtherSessions() {
   const navigate = useNavigate();
   const workouts = useData((s) => s.data.workouts);
   const [logging, setLogging] = useState(null);
   const today = useToday();
+  const cards = [
+    { key: 'intervals', label: t('start.intervals'), note: t('start.intervalsNote'), go: () => navigate('/intervals') },
+    ...Object.entries(SESSIONS).map(([key, s]) => {
+      const logged = workouts.find((w) => w.log_date === today && w.workout_type === key);
+      return { key, label: s.label, note: logged ? t('home.loggedToday') : s.note, done: Boolean(logged), go: () => (logged ? navigate(`/history/${logged.id}`) : setLogging(key)) };
+    }),
+  ];
   return (
     <>
-      <div className="section-label">{t('start.other')}</div>
-      <div className="list">
-        <button type="button" className="list-row" onClick={() => navigate('/intervals')}>
-          <Icon name="waves" />
-          <div className="grow"><div>Intervals</div><div className="meta">HIIT, Tabata, EMOM or your own</div></div>
-          <Icon name="chev" className="icon chev" />
-        </button>
-        {Object.entries(SESSIONS).map(([key, s]) => {
-          const logged = workouts.find((w) => w.log_date === today && w.workout_type === key);
-          return (
-            <button key={key} type="button" className="list-row" onClick={() => (logged ? navigate(`/history/${logged.id}`) : setLogging(key))}>
-              <Icon name={OTHER_ICONS[key] || 'play'} />
-              <div className="grow"><div>{s.label}</div><div className="meta">{logged ? t('home.loggedToday') : s.note}</div></div>
-              {logged ? <Icon name="check" className="icon tone-accent" /> : <Icon name="chev" className="icon chev" />}
+      <div className="flow other-flow" role="list" aria-label={t('start.other')}>
+        {cards.map((c) => (
+          <div key={c.key} role="listitem" className="other-item">
+            <button type="button" className={`flow-card other-card deck-${c.key}`} onClick={c.go}>
+              <span className="other-icon" aria-hidden="true"><Icon name={c.done ? 'check' : OTHER_ICONS[c.key] || 'play'} /></span>
+              <span className="flow-name">{c.label}</span>
+              <span className="other-note">{c.note}</span>
             </button>
-          );
-        })}
+          </div>
+        ))}
       </div>
       {logging ? <SessionSheet type={logging} onClose={() => setLogging(null)} /> : null}
     </>
@@ -235,7 +235,8 @@ function Picker({ onPick }) {
           </button>
         ))}
       </div>
-      <IntervalsLink />
+      <div className="section-label">{t('start.other')}</div>
+      <OtherSessions />
     </>
   );
 }
@@ -313,33 +314,11 @@ export default function Workout() {
   // Short on time (T-26): the first 2-3 exercises today, the plan unchanged.
   // Kept per session, so picking another session starts with it off.
   // Home's split Start (Dec 2026) can ask for the short version up front.
-  const [shortFor, setShortFor] = useState(() => (location.state?.short ? sessionKey : null));
+  const [shortFor] = useState(() => (location.state?.short ? sessionKey : null));
   const shortOn = shortFor != null && shortFor === sessionKey;
-  const setShortOn = (on) => setShortFor(on ? sessionKey : null);
-  // Hints that fade once learned (lib/hints.js): swipe a set to tick it.
-  // Shown in at most 6 workouts, so tapping the tick instead also retires it;
-  // the row peeks only once per workout (on the first set shown).
-  const [swipeHint, setSwipeHint] = useState(() => { const c = readHints(); return hintDue(c, 'swipe-tick') && hintDue(c, 'swipe-tick-shown', 6); });
-  const [swipePeek, setSwipePeek] = useState(swipeHint);
-  // Counted once per workout, and only once a workout is running (the hint
-  // shows under its next set), not on every visit to the tab.
-  const hintCounted = useRef(null);
-  const activeKey = active?.id ?? null;
-  useEffect(() => {
-    if (!swipeHint || activeKey == null || hintCounted.current === activeKey) return;
-    hintCounted.current = activeKey;
-    noteHintUsed('swipe-tick-shown');
-  }, [swipeHint, activeKey]);
-  // Once swipe to tick is learned: swipe a done set left to delete it.
-  const [delHint, setDelHint] = useState(() => { const c = readHints(); return !swipeHint && hintDue(c, 'swipe-delete') && hintDue(c, 'swipe-delete-shown', 6); });
-  const delCounted = useRef(null);
-  const hasDone = Boolean(active?.sets?.length);
-  useEffect(() => {
-    if (!delHint || !hasDone || activeKey == null || delCounted.current === activeKey) return;
-    delCounted.current = activeKey;
-    noteHintUsed('swipe-delete-shown');
-  }, [delHint, hasDone, activeKey]);
-  useEffect(() => { if (location.state?.short) navigate({ search: location.search }, { replace: true, state: null }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [startMenu, setStartMenu] = useState(false);
+  const [otherOpen, setOtherOpen] = useState(() => Boolean(location.state?.other)); // Plan's Start options: Other session
+  useEffect(() => { if (location.state?.short || location.state?.other) navigate({ search: location.search }, { replace: true, state: null }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [painLimit, setPainLimit] = useState(false); // T-22 Set a limit, before the session
   useKeepAwake(Boolean(active), { idle: true, restRunning: Boolean(timer.endsAt) });
 
@@ -568,7 +547,8 @@ export default function Workout() {
   // Do this again (UX-14): that time's swaps, when still the same session and safe.
   const carried = againFrom ? againSwaps(againFrom, day, { doneNames: new Set(againFrom.sets.map((x) => data.exercises.find((e) => e.id === x.exercise_id)?.name).filter(Boolean)), unsafe }) : {};
 
-  const start = () => {
+  // short: the split Start's "Short on time" (Dec 2026), the plan unchanged.
+  const start = (short = false) => {
     unlockAudio();
     feedback('workoutStart');
     let id;
@@ -585,7 +565,7 @@ export default function Workout() {
       if (back) r.data = { ...r.data, workouts: r.data.workouts.map((w) => (w.id === id ? { ...w, comeback: back.level, ...(back.level === 'short' ? {} : { easy: true }) } : w)) };
       // Do this again (UX-14): that time's swaps come along; equipment swaps win.
       const allSwaps = { ...carried, ...swaps };
-      const keep = shortOn ? shortKeep(day) : null;
+      const keep = short === true || shortOn ? shortKeep(day) : null;
       return Object.keys(allSwaps).length || keep ? setTweaks(r.data, id, { ...emptyTweaks(day.exercises.length), swaps: allSwaps, ...(keep ? { keep } : {}) }) : r.data;
     });
     setActiveWorkout(id);
@@ -646,20 +626,10 @@ export default function Workout() {
             ) : null}
           </section>
         ) : null}
-        {keepN ? (
-          <div className="list short-time" style={{ marginBottom: 12 }}>
-            <button type="button" role="checkbox" aria-checked={shortOn} className="list-row" onClick={() => setShortOn(!shortOn)}>
-              <Icon name="timer" />
-              <div className="grow"><div>{t('short.title')}</div><div className="meta">{t('short.note', { n: keepN, min: shortMinutes(day, keepN) })}</div></div>
-              <span className={`check${shortOn ? ' on' : ''}`} aria-hidden="true">{shortOn ? <Icon name="check" /> : null}</span>
-            </button>
-          </div>
-        ) : null}
-        <button type="button" className="btn hero" onClick={start} data-tour="start-go"><Icon name="play" /> Start {day.label}</button>
-        <div className="card" style={{ marginTop: 12 }}>
-          <div className="row between"><strong>Warm up first</strong><Link to={`/follow?src=warmup:${day.key}`} className="small" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minHeight: 44 }}><Icon name="play" /> Follow along</Link></div>
-          <div className="stack small muted" style={{ marginTop: 8 }}>{warmupFor(day, T, { targetOf: (n) => targetFor(n, T, entryOf(n)), allow: (n) => !unsafe(n) }).lines.map((l) => <div key={l}>{l}</div>)}</div>
-        </div>
+        <SplitStart id="start-opts" label={t('start.go', { label: day.label })} tour="start-go" open={startMenu} setOpen={setStartMenu} onStart={() => start()} items={[
+          ...(keepN ? [{ key: 'short', icon: 'timer', label: t('home.startShortTime'), sub: t('start.shortSub', { n: keepN, min: shortMinutes(day, keepN) }), onClick: () => start(true) }] : []),
+          { key: 'other', icon: 'swap', label: t('start.otherItem'), onClick: () => setOtherOpen(true) },
+        ]} />
         <div className="list">
           {(shortOn && keepN ? day.exercises.slice(0, keepN) : day.exercises).map((x, i) => (
             <div key={`${x.name}-${i}`} className="list-row">
@@ -667,9 +637,8 @@ export default function Workout() {
             </div>
           ))}
         </div>
-        {shortOn && keepN ? <p className="muted small" style={{ margin: '8px 4px 0' }}>{t('short.left', { n: day.exercises.length - keepN })}</p> : null}
         {requested ? <button type="button" className="btn ghost" onClick={() => setParams({})}>Back to today's plan</button> : null}
-        <IntervalsLink />
+        {otherOpen ? <Sheet title={t('start.other')} onClose={() => setOtherOpen(false)}><OtherSessions /></Sheet> : null}
         {equipOpen ? <EquipmentSheet onClose={() => setEquipOpen(false)} /> : null}
       </div>
     );
@@ -680,7 +649,6 @@ export default function Workout() {
   const noWeight = (w) => !timed && D.missingWeight(exRow, w);
   const logSet = (w = weight, r = reps) => {
     setHeard(null);
-    setSwipePeek(false);
     if (!exRow || r < 1) return;
     if (noWeight(w)) return;
     // A drop set armed with the Drop set button: logged as a drop, then the
@@ -1009,7 +977,7 @@ export default function Workout() {
                     const line = t('sets.line', { set: TYPE_LETTER[type] ? t(`setType.${type}`) : t('picker.title', { n: r.n || s.set_number }), what: isTime ? setLabel(s) : kgReps(s.weight_kg, s.reps) });
                     return (
                       <Fragment key={s.id}>
-                      <SwipeRow onLeft={() => { if (delHint) setDelHint(hintDue(noteHintUsed('swipe-delete'), 'swipe-delete')); removeSet(s); }} onRight={() => logSet(s.weight_kg, s.reps)}>
+                      <SwipeRow onLeft={() => removeSet(s)} onRight={() => logSet(s.weight_kg, s.reps)}>
                         <button type="button" className="set-done" aria-label={t('sets.editAria', { line: chg ? `${line} ${chg}` : line })} onClick={() => setTyping(s)}>
                           <Icon name="check" className="icon set-done-tick" />
                           <span className="grow">{line}</span>
@@ -1017,7 +985,6 @@ export default function Workout() {
                           {rpeKey(s) ? <span className="set-chg">{t(`rpe.${rpeKey(s)}`)}</span> : null}
                         </button>
                       </SwipeRow>
-                      {delHint && r.n === 1 ? <p className="muted small swipe-hint"><Icon name="back" className="icon" /> {t('hint.swipeDelete')}</p> : null}
                       </Fragment>
                     );
                   }
@@ -1029,7 +996,7 @@ export default function Workout() {
                   return (
                     <div key={`open-${r.n}`} className="set-next">
                       {/* Swipe the head right to tick the set (motion pack); the tick button stays. */}
-                      <SwipeRow onRight={noWeight(weight) ? undefined : () => { setSwipeHint(hintDue(noteHintUsed('swipe-tick'), 'swipe-tick')); logSet(); }} rightLabel={t('sets.swipeDone')} peek={swipeHint && swipePeek}>
+                      <SwipeRow onRight={noWeight(weight) ? undefined : () => logSet()} rightLabel={t('sets.swipeDone')}>
                       <div className="set-next-head">
                         <strong>{dropOn ? t('setType.drop') : t('picker.title', { n: r.n })}</strong>
                         {prev ? <span className="muted small">{t('sets.lastTime', { text: lastText([prev]) })}</span> : null}
@@ -1038,7 +1005,6 @@ export default function Workout() {
                         <button type="button" className="st-tick next" disabled={noWeight(weight)} aria-label={t('workout.logSet', { n: r.n })} onClick={() => logSet()}><Icon name="check" /></button>
                       </div>
                       </SwipeRow>
-                      {swipeHint && !noWeight(weight) ? <p className="muted small swipe-hint"><Icon name="chev" className="icon" /> {t('hint.swipeTick')}</p> : null}
                       {voiceAvailable() ? <p className={heard ? 'muted small voice-heard' : 'sr-only'} role="status">{heard || ''}</p> : null}
                       <div className={`set-steps${timed ? ' one' : ''}`}>
                         {timed ? null : (
