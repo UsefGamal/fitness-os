@@ -352,7 +352,7 @@ export const STATES = [
     },
   })),
   { name: 'library: muscle swipe cards', route: '/library', act: async (p) => { await p.route('**/exercise-db/index.json', (r) => r.fulfill({ json: { exercises: CLIMBER_CATALOGUE } })); await p.reload(); }, check: (p) => p.locator('.muscle-cards .m-card').first().waitFor() },
-  { name: 'home: other sessions swipe cards', route: '/', act: async (p) => { const d = p.locator('details.other-sessions'); await d.locator('summary').click(); await d.locator('.swipe-row').scrollIntoViewIfNeeded(); } },
+  { name: 'home: session deck, second card brought up', route: '/', act: async (p) => { const d = p.locator('.session-deck'); await d.scrollIntoViewIfNeeded(); await d.locator('.deck-pos-1').dispatchEvent('click'); await d.locator('.deck-pos-0').waitFor(); } },
   { name: 'sheet: stats tiles', route: '/stats', act: async (p) => { await p.getByRole('button', { name: en['tiles.edit'] }).click(); await p.getByRole('dialog', { name: en['tiles.title'] }).waitFor(); } },
   { name: 'stats: tiles chosen', route: '/stats', data: (d) => ({ ...d, settings: { ...d.settings, stats_tiles: { order: ['weight', 'week'], hidden: ['sleep'] } } }), check: (p) => p.locator('.bento').waitFor() },
   { name: 'library: one group', route: '/library', act: (p) => p.getByRole('button', { name: 'Shoulders', exact: true }).first().click() },
