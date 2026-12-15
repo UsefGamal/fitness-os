@@ -101,10 +101,10 @@ test('palette: Electric lime by default, any listed palette when chosen', () => 
 test('design law 16: every corner uses a --r-* size, and the sizes are a short fixed scale', () => {
   const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   const scale = [...css.matchAll(/--r-([a-z]+):\s*(\d+)px/g)].map((m) => [m[1], Number(m[2])]);
-  assert.deepEqual(scale, [['xs', 4], ['sm', 8], ['md', 12], ['lg', 16], ['xl', 20], ['pill', 999]]);
-  // Only tokens, 0 (square) or 50% (circle) are allowed, so a new screen can't bring its own 13px corner.
+  assert.deepEqual(scale, [['xs', 4], ['sm', 8], ['md', 12], ['lg', 16], ['xl', 20], ['xxl', 26], ['pill', 999]]);
+  // Only tokens, 0 (square), 50% (circle) or inherit (an overlay matching its host) are allowed, so a new screen can't bring its own 13px corner.
   const bad = [...css.matchAll(/border-radius:\s*([^;}]+)/g)].map((m) => m[1].trim())
-    .filter((v) => !v.split(/\s+/).every((p) => /^var\(--r-[a-z]+\)$/.test(p) || p === '0' || p === '50%'));
+    .filter((v) => !v.split(/\s+/).every((p) => /^var\(--r-[a-z]+\)$/.test(p) || p === '0' || p === '50%' || p === 'inherit'));
   assert.deepEqual(bad, []);
 });
 

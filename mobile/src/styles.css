@@ -40,6 +40,7 @@
   --r-md: 12px;
   --r-lg: 16px;
   --r-xl: 20px;
+  --r-xxl: 26px; /* cards and tiles with soft squircle corners (mobile shape fix, Dec 2026) */
   --r-pill: 999px;
   --gutter: 20px; /* screen padding, on the 8 px grid's half step */
   /* Brand (BRAND-1, "Guava & Nile"): green = training and progress, guava =
@@ -68,8 +69,8 @@
   --caution-dim: rgba(255, 159, 10, 0.14);
   --save-bar-bg: #2b2611; /* dark amber, so the yellow text reads (LF-1: was pointing at itself) */
   --deep-shadow: rgba(0, 0, 0, 0.7);
-  /* shadow under a filled accent button: tinted with the button's own colour, never grey (polish 16) */
-  --accent-shadow: 0 6px 20px rgba(0, 0, 0, 0.7), 0 2px 12px color-mix(in srgb, var(--accent-fill) 14%, transparent);
+  /* shadow under a floating button: a plain dark lift, no coloured glow (Material 3 lifts with tone, not light) */
+  --accent-shadow: 0 6px 20px var(--deep-shadow);
   --scrim: rgba(0, 0, 0, 0.62); /* the dim behind every popup and sheet */
   --glow-top: #d4ff4a;
   --chart-label: #8f9188;
@@ -127,7 +128,7 @@
   --caution-dim: rgba(255, 149, 0, 0.14);
   --save-bar-bg: #fff4cc;
   --deep-shadow: rgba(0, 0, 0, 0.18);
-  --accent-shadow: 0 6px 16px color-mix(in srgb, var(--accent-fill) 32%, transparent);
+  --accent-shadow: 0 6px 16px var(--deep-shadow);
   --glow-top: #d4ff4a;
   --chart-label: #5c5e55;
   --body: #d3d4cc;
@@ -181,15 +182,15 @@ button.list-row:active, a.list-row:active { background: var(--surface2); }
 .list-row .chev { color: var(--faint); }
 .list-row .meta { color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 20px; border-radius: var(--r-md); border: 0; background: var(--accent-fill); color: var(--on-accent); font-weight: 600; font-size: calc(var(--fs-body) * var(--ts)); width: 100%; transition: transform 0.12s ease; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 20px; border-radius: var(--r-pill); border: 0; background: var(--accent-fill); color: var(--on-accent); font-weight: 600; font-size: calc(var(--fs-body) * var(--ts)); width: 100%; transition: transform 0.12s ease; }
 .btn:active { transform: scale(0.97); }
 .btn.secondary { background: var(--surface2); color: var(--text); }
 .btn.ghost { background: none; color: var(--accent); min-height: 44px; }
 .btn.danger { background: none; color: var(--danger); }
-.btn.small { min-height: 44px; padding: 0 14px; font-size: calc(var(--fs-sub) * var(--ts)); width: auto; border-radius: var(--r-xl); }
+.btn.small { min-height: 44px; padding: 0 14px; font-size: calc(var(--fs-sub) * var(--ts)); width: auto; border-radius: var(--r-pill); }
 .btn:disabled { opacity: 0.4; }
 /* The one main action of a screen (LF-7): bigger, labelled, near the thumb. */
-.btn.hero { min-height: 58px; border-radius: var(--r-lg); font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 700; letter-spacing: -0.01em; }
+.btn.hero { min-height: 58px; border-radius: var(--r-pill); font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 700; letter-spacing: -0.01em; }
 .btn.hero .icon, .btn.hero svg { width: 22px; height: 22px; }
 
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: var(--r-md); background: var(--surface2); color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); font-weight: 600; }
@@ -2088,9 +2089,10 @@ details.warm-more[open] { padding-bottom: 16px; }
    and a soft blur under the top bar. Everything rests under reduced motion
    (phone or Settings) and on a low battery (:root.low-power, lowPower.js). */
 .page.home { position: relative; isolation: isolate; }
-.aurora { position: absolute; inset-inline: 0; top: 0; height: 420px; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0.5;
+.aurora { position: absolute; inset-inline: 0; top: 0; height: 420px; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0.72;
   -webkit-mask-image: linear-gradient(#000 30%, rgba(0, 0, 0, 0.7) 44%, rgba(0, 0, 0, 0.45) 57%, rgba(0, 0, 0, 0.25) 69%, rgba(0, 0, 0, 0.1) 82%, transparent 100%); mask-image: linear-gradient(#000 30%, rgba(0, 0, 0, 0.7) 44%, rgba(0, 0, 0, 0.45) 57%, rgba(0, 0, 0, 0.25) 69%, rgba(0, 0, 0, 0.1) 82%, transparent 100%); }
-.aurora i { position: absolute; width: 80%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--blob), transparent); }
+.aurora i { position: absolute; width: 80%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--blob), transparent); mix-blend-mode: screen; }
+:root[data-theme="light"] .aurora i { mix-blend-mode: normal; }
 .aurora i:nth-child(1) { --blob: var(--accent-stroke); left: -22%; top: 0; opacity: 0.5; animation: aurora-a 26s ease-in-out infinite alternate; }
 .aurora i:nth-child(2) { --blob: var(--nile); right: -26%; top: -10%; animation: aurora-b 32s ease-in-out infinite alternate; }
 .aurora i:nth-child(3) { --blob: var(--violet); left: 14%; top: 28%; opacity: 0.6; animation: aurora-a 38s ease-in-out infinite alternate-reverse; }
@@ -2103,21 +2105,26 @@ details.warm-more[open] { padding-bottom: 16px; }
 /* Squircle corners where the WebView has corner-shape (Chrome 139+);
    older ones keep today's round corners. */
 @supports (corner-shape: squircle) {
-  .card, .stat-tile { corner-shape: squircle; border-radius: var(--r-xl); }
-  .sheet { corner-shape: squircle; }
-  .tour-spot { corner-shape: squircle; }
+  /* A full squircle (superellipse(2)) at 20px reads squarer than a plain
+     round corner, so every surface uses a softer curve at a larger size,
+     as in the round 2 mockup. One shape for cards, tiles, list groups and
+     rows, so no card is left looking like a rectangle. */
+  .card, .stat-tile, .quick, .list, .ex-row, .bento-tile, .r-card, .holo, .night-next, .other-sessions > summary, .split-menu {
+    corner-shape: superellipse(1.6); border-radius: var(--r-xxl); }
+  .sheet { corner-shape: superellipse(1.6); border-start-start-radius: var(--r-xxl); border-start-end-radius: var(--r-xxl); }
+  .tour-spot { corner-shape: superellipse(1.6); }
+  /* Buttons stay true pills: a superellipse squares off a pill's round ends. */
 }
 
 /* A thin light circles today's workout card once when Home opens, then rests. */
 @property --glow-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .card-glow { position: relative; }
-.card-glow::before { content: ""; position: absolute; inset: 0; opacity: 0; border-radius: var(--r-xl); corner-shape: inherit; padding: 1.5px; pointer-events: none;
+.card-glow::before { content: ""; position: absolute; inset: 0; opacity: 0; border-radius: inherit; corner-shape: inherit; padding: 1.5px; pointer-events: none;
   background: conic-gradient(from var(--glow-a), transparent 0 70%, var(--accent-stroke) 86%, transparent 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: glow-spin 6s linear 600ms 1 backwards; }
+  animation: glow-spin 6s linear 600ms infinite backwards; }
 @keyframes glow-spin { from { --glow-a: 0deg; opacity: 1; } to { --glow-a: 360deg; opacity: 1; } }
-.stat-tile.card-glow::before { border-radius: var(--r-lg); }
 
 /* Home's cards rise in as they scroll into view (scroll-driven, no
    JavaScript). Only position and size move, never opacity, so text keeps
@@ -2196,7 +2203,6 @@ details.warm-more[open] { padding-bottom: 16px; }
    holographic rank and badge cards. */
 .bento { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 12px; grid-auto-flow: row dense; }
 .bento-tile { display: flex; flex-direction: column; gap: 2px; min-height: 92px; padding: 14px; border: 0; border-radius: var(--r-xl); background: var(--surface); color: var(--text); font: inherit; text-align: start; text-decoration: none; }
-@supports (corner-shape: squircle) { .bento-tile { corner-shape: squircle; } }
 .bento-tile.wide { grid-column: 1 / -1; }
 .bento-tile.tall { grid-row: span 2; }
 .bento-label { color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2214,9 +2220,8 @@ a.bento-tile:active, button.bento-tile:active { background: var(--surface2); }
 
 .r-carousel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px var(--gutter) 12px; margin: 0 calc(-1 * var(--gutter)) 8px; scroll-padding-inline: var(--gutter); }
 .r-carousel::-webkit-scrollbar { display: none; }
-.r-card { flex: none; width: 74%; min-height: 176px; scroll-snap-align: center; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 4px; padding: 16px; border: 0; border-radius: var(--r-xl);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 34%, var(--surface)), var(--surface) 75%); color: var(--text); font: inherit; text-align: start; }
-@supports (corner-shape: squircle) { .r-card { corner-shape: squircle; } }
+.r-card { flex: none; width: 74%; min-height: 236px; scroll-snap-align: center; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 4px; padding: 16px; border: 0; border-radius: var(--r-xl);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 58%, var(--surface)), var(--surface) 80%); color: var(--text); font: inherit; text-align: start; }
 .r-card .chip { margin-bottom: auto; }
 .r-card .r-best { background: var(--accent-dim); color: var(--accent); }
 .bento-edit { width: auto; margin: -4px 0 8px auto; display: flex; }
@@ -2229,16 +2234,18 @@ a.bento-tile:active, button.bento-tile:active { background: var(--surface2); }
 .other-sessions .tile-grid.swipe-row > * { flex: none; width: 62%; scroll-snap-align: start; }
 .r-card-name { font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
 .r-card-meta { color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); }
+.r-dots { display: flex; justify-content: center; gap: 6px; margin: -2px 0 14px; }
+.r-dots i { width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--surface3); transition: width var(--dur-std) var(--spring), background-color var(--dur-std) ease; }
+.r-dots i.on { width: 18px; background: var(--accent-stroke); }
 @supports (animation-timeline: view(inline)) {
   .r-card { animation: r-card-focus linear both; animation-timeline: view(inline); }
 }
 @keyframes r-card-focus { 0%, 100% { scale: 0.9; } 50% { scale: 1; } }
 
 .holo-wrap { display: grid; place-items: center; padding: 8px 0 16px; perspective: 700px; }
-.holo { position: relative; width: 168px; aspect-ratio: 3 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; overflow: hidden; touch-action: pan-y;
+.holo { position: relative; width: 220px; aspect-ratio: 3 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; overflow: hidden; touch-action: pan-y;
   border-radius: var(--r-xl); background: var(--surface2); color: var(--text); box-shadow: var(--card-shadow);
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 120ms linear; contain: paint; }
-@supports (corner-shape: squircle) { .holo { corner-shape: squircle; } }
 .holo::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0.55;
   background: linear-gradient(115deg, transparent 28%, color-mix(in srgb, var(--accent-stroke) 45%, transparent) 44%, color-mix(in srgb, var(--nile) 45%, transparent) 52%, color-mix(in srgb, var(--violet) 40%, transparent) 60%, transparent 74%);
   background-size: 260% 260%; background-position: var(--shine, 50%) 50%; }
@@ -2286,7 +2293,6 @@ a.bento-tile:active, button.bento-tile:active { background: var(--surface2); }
   background: radial-gradient(130% 80% at 50% 0%, color-mix(in srgb, var(--nile) 16%, var(--bg)), var(--bg) 70%); }
 .night-moon { display: block; width: 40px; height: 40px; margin: 24px 4px 4px; color: var(--nile); }
 .night-next { margin: 0 0 16px; padding: 18px; border-radius: var(--r-xl); background: color-mix(in srgb, var(--surface) 70%, transparent); }
-@supports (corner-shape: squircle) { .night-next { corner-shape: squircle; } }
 .night-session { font-size: calc(var(--fs-t2) * var(--ts)); font-weight: 800; color: var(--text); margin-top: 2px; }
 .night-time { font-size: calc(var(--fs-t1) * var(--ts)); font-weight: 800; color: var(--nile); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .night-list { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 4px; }

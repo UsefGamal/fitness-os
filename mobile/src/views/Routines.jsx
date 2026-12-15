@@ -24,6 +24,13 @@ export default function Routines() {
   const update = useData((s) => s.update);
   const navigate = useNavigate();
   const [open, setOpen] = useViewState('open', null);
+  // Which carousel card is centred, for the page dots under it (RTL scrolls negative).
+  const [slide, setSlide] = useState(0);
+  const onCarousel = (e) => {
+    const el = e.currentTarget;
+    const step = (el.firstElementChild?.offsetWidth || 1) + 10;
+    setSlide(Math.round(Math.abs(el.scrollLeft) / step));
+  };
   const [confirm, setConfirm] = useState(null);
   const [drop, setDrop] = useState(null);
   const running = activeBlock(data)?.template_id;
@@ -102,7 +109,7 @@ export default function Routines() {
         <>
           <div className="section-label">{t('routines.carousel')}</div>
           {/* Routine carousel (Dec 2026): swipe big cards, the middle one grows (scroll-driven CSS). */}
-          <div className="r-carousel">
+          <div className="r-carousel" onScroll={onCarousel}>
             {picks.map((r, i) => (
               <button key={r.id} type="button" className="r-card" style={{ '--tone': TONES[i % TONES.length] }} onClick={() => openFromCarousel(r.id)}>
                 {isBestFit(r.id, best) ? <span className="chip small r-best">{t('split.best')}</span> : null}
@@ -111,6 +118,7 @@ export default function Routines() {
               </button>
             ))}
           </div>
+          {picks.length > 1 ? <div className="r-dots" aria-hidden="true">{picks.map((r, i) => <i key={r.id} className={i === slide ? 'on' : undefined} />)}</div> : null}
         </>
       ) : null}
       {saved.length ? (
