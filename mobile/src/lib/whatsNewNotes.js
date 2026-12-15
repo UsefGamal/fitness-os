@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.164',
+    items: [
+      { icon: 'timer', text: 'Samsung phones: the rest countdown now reaches the lock screen pill and the status bar, like the workout clock already did.' },
+    ],
+  },
+  {
     version: '1.1.163',
     items: [
       { icon: 'play', text: "Home's workout card is one simple row: tap it to open Start. The arrow keeps the options." },
