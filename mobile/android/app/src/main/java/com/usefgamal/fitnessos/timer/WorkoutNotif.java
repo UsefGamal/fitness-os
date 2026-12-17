@@ -100,6 +100,8 @@ final class WorkoutNotif {
         /** The progress bar: max and value; max 0 = no bar. */
         int progressMax = 0;
         int progress = 0;
+        /** The bar in this many equal parts, one per set of the exercise (0 = one bar). */
+        int segments = 0;
         ExerciseSymbol symbol = ExerciseSymbol.LIFT;
         List<Action> actions = Collections.emptyList();
         /** Buzz and sound once (rest over); every other state is silent. */
@@ -126,11 +128,22 @@ final class WorkoutNotif {
                 long whole = Math.max(s.restTotalMs, left);
                 int max = (int) Math.max(1, Math.min(Integer.MAX_VALUE, (whole + 999) / 1000));
                 int leftS = (int) Math.max(0, Math.min(max, (left + 999) / 1000));
-                m.title = s.exercise.isEmpty() ? t.get("rest", "Rest") : fill(t.get("next", "Next: {label}"), s.exercise);
+                // Route A mockup (17 Dec): the header says Rest, the title is
+                // the exercise up next (short, so One UI doesn't cut it),
+                // the set line under it, and a bar with one part per set:
+                // the sets done are full and the next one fills with the rest.
+                m.title = s.exercise.isEmpty() ? t.get("rest", "Rest") : s.exercise;
                 m.text = s.setLine;
-                m.sub = paused ? t.get("workoutPaused", "Workout paused") : (s.progressText.isEmpty() ? t.get("resting", "Resting") : s.progressText);
-                m.progressMax = max;
-                m.progress = restGone(max, leftS);
+                m.sub = paused ? t.get("workoutPaused", "Workout paused") : t.get("restNextSet", "Rest · next set");
+                int[] set = setOf(s.setLine);
+                if (set != null) {
+                    m.segments = set[1];
+                    m.progressMax = set[1] * max;
+                    m.progress = (set[0] - 1) * max + restGone(max, leftS);
+                } else {
+                    m.progressMax = max;
+                    m.progress = restGone(max, leftS);
+                }
                 m.symbol = ExerciseSymbol.REST;
                 if (paused) {
                     m.chip = clock(left);
@@ -189,11 +202,33 @@ final class WorkoutNotif {
         }
     }
 
-    /** The whole workout's sets as the bar, when the app sent them. */
+    /** The exercise's sets as the bar (one part each, the sets before this one full),
+     * else the whole workout's sets when the app sent them. */
     private static void workoutBar(Model m, State s) {
+        int[] set = setOf(s.setLine);
+        if (set != null) {
+            m.segments = set[1];
+            m.progressMax = set[1];
+            m.progress = set[0] - 1;
+            return;
+        }
         if (s.planned <= 0) return;
         m.progressMax = s.planned;
         m.progress = Math.max(0, Math.min(s.planned, s.done));
+    }
+
+    private static final java.util.regex.Pattern SET_OF = java.util.regex.Pattern.compile("Set (\\d{1,2}) of (\\d{1,2})");
+
+    /** {set, of} from a set line ("Warm up: … · Set 2 of 4 · 60 kg × 8"), when the
+     * bar can show it in parts (2 to 10 sets, the set within them), else null. */
+    static int[] setOf(String line) {
+        if (line == null) return null;
+        java.util.regex.Matcher mt = SET_OF.matcher(line);
+        if (!mt.find()) return null;
+        int n = Integer.parseInt(mt.group(1));
+        int of = Integer.parseInt(mt.group(2));
+        if (of < 2 || of > 10 || n < 1 || n > of) return null;
+        return new int[] {n, of};
     }
 
     private static List<Action> list(Action... a) {

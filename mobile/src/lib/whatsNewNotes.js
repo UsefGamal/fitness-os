@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.167',
+    items: [
+      { icon: 'timer', text: 'The rest notification says Rest on top and shows the exercise up next without cutting it.' },
+      { icon: 'dumbbell', text: 'Its bar has one part per set: done sets are full, the next one fills as you rest.' },
+    ],
+  },
+  {
     version: '1.1.166',
     items: [
       { icon: 'timer', text: "Your workout is one notification from start to finish, in Android's own style." },

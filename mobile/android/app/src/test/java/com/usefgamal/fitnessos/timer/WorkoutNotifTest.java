@@ -56,18 +56,20 @@ public class WorkoutNotifTest {
     // ---- One mapper: every state ----
 
     @Test
-    public void restCountsDownWithNextExerciseSetAndBar() {
+    public void restLooksLikeTheRouteAMockup() {
         WorkoutNotif.State s = state(WorkoutNotif.Phase.REST);
         s.restEndsAt = NOW + 48_000;
         s.restTotalMs = 90_000;
         WorkoutNotif.Model m = WorkoutNotif.map(s, EN);
-        assertEquals("Next: Bench press", m.title);
+        assertEquals("Bench press", m.title);
         assertEquals("Set 3 of 4 · 60 kg × 8", m.text);
-        assertEquals("Push A · 5/15 sets", m.sub);
+        assertEquals("Rest · next set", m.sub);
         assertEquals(NOW + 48_000, m.clockAt);
         assertTrue(m.countDown);
-        assertEquals(90, m.progressMax);
-        assertEquals(42, m.progress);
+        // One part per set: sets 1-2 full, set 3's part fills with the rest.
+        assertEquals(4, m.segments);
+        assertEquals(4 * 90, m.progressMax);
+        assertEquals(2 * 90 + 42, m.progress);
         assertEquals("", m.chip);
         assertEquals(ExerciseSymbol.REST, m.symbol);
         assertEquals(Arrays.asList(WorkoutNotif.Action.ADD_15, WorkoutNotif.Action.PAUSE_REST, WorkoutNotif.Action.SKIP_REST), m.actions);
@@ -93,12 +95,12 @@ public class WorkoutNotifTest {
         s.restEndsAt = NOW + 120_000; // +15 past a 90 s rest just started
         s.restTotalMs = 90_000;
         WorkoutNotif.Model m = WorkoutNotif.map(s, EN);
-        assertEquals(120, m.progressMax);
-        assertEquals(0, m.progress);
+        assertEquals(4 * 120, m.progressMax);
+        assertEquals(2 * 120, m.progress);
     }
 
     @Test
-    public void liftingCountsUpTheWorkoutWithItsSetsAsTheBar() {
+    public void liftingCountsUpTheWorkoutWithTheExerciseSetsAsTheBar() {
         WorkoutNotif.State s = state(WorkoutNotif.Phase.LIFTING);
         s.activeMs = 12 * 60_000;
         WorkoutNotif.Model m = WorkoutNotif.map(s, EN);
@@ -106,8 +108,9 @@ public class WorkoutNotifTest {
         assertEquals("Set 3 of 4 · 60 kg × 8", m.text);
         assertEquals(NOW - 12 * 60_000, m.clockAt);
         assertFalse(m.countDown);
-        assertEquals(15, m.progressMax);
-        assertEquals(5, m.progress);
+        assertEquals(4, m.segments);
+        assertEquals(4, m.progressMax);
+        assertEquals(2, m.progress);
         assertEquals(ExerciseSymbol.BENCH, m.symbol);
         assertEquals(Arrays.asList(WorkoutNotif.Action.PAUSE_WORKOUT, WorkoutNotif.Action.OPEN), m.actions);
     }
@@ -162,6 +165,33 @@ public class WorkoutNotifTest {
             s.restTotalMs = 30_000;
             assertFalse(p.name(), WorkoutNotif.map(s, EN).title.isEmpty());
         }
+    }
+
+    @Test
+    public void withoutASetLineTheBarIsTheWholeRestOrWorkout() {
+        WorkoutNotif.State s = state(WorkoutNotif.Phase.REST);
+        s.setLine = "8 reps";
+        s.restEndsAt = NOW + 48_000;
+        s.restTotalMs = 90_000;
+        WorkoutNotif.Model m = WorkoutNotif.map(s, EN);
+        assertEquals(0, m.segments);
+        assertEquals(90, m.progressMax);
+        assertEquals(42, m.progress);
+        s.phase = WorkoutNotif.Phase.LIFTING;
+        m = WorkoutNotif.map(s, EN);
+        assertEquals(15, m.progressMax);
+        assertEquals(5, m.progress);
+    }
+
+    @Test
+    public void setLineGivesTheSetAndHowMany() {
+        assertEquals(Arrays.toString(new int[] {2, 4}), Arrays.toString(WorkoutNotif.setOf("Set 2 of 4 · 60 kg × 8")));
+        assertEquals(Arrays.toString(new int[] {1, 3}), Arrays.toString(WorkoutNotif.setOf("Warm up: 20 kg × 10 · Set 1 of 3 · 60 kg × 8")));
+        assertEquals(null, WorkoutNotif.setOf("Set 3"));
+        assertEquals(null, WorkoutNotif.setOf("Set 1 of 1"));
+        assertEquals(null, WorkoutNotif.setOf("Set 5 of 4"));
+        assertEquals(null, WorkoutNotif.setOf("Set 2 of 12"));
+        assertEquals(null, WorkoutNotif.setOf(null));
     }
 
     @Test

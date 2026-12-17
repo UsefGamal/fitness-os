@@ -173,6 +173,7 @@ export default {
   'shade.setGoing': 'Set going',
   'shade.resting': 'Resting',
   'shade.workoutPaused': 'Workout paused',
+  'shade.restNextSet': 'Rest · next set',
   'shade.less15': '−15',
   'shade.more15': '+15',
   'shade.less15Aria': 'Take 15 seconds off the rest',
