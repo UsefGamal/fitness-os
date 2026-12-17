@@ -45,7 +45,7 @@ import { feedback, unlockAudio } from '../store/feedback.js';
 import { syncHealth } from '../store/phoneSync.js';
 import { content, useData } from '../store/useData.js';
 import { useCatalogue } from '../store/catalogue.js';
-import { shadeLines, shadeLogChain } from '../lib/restTimer.js';
+import { shadeLines, shadeLogChain, shadePhoto } from '../lib/restTimer.js';
 import { useTimer } from '../store/useTimer.js';
 import { sendCard } from '../store/workoutShade.js';
 import { cardFor } from '../lib/workoutCard.js';
@@ -469,6 +469,7 @@ export default function Workout() {
         workoutId: active.id, title: day.label, exercise: ex?.name || '', setNo: work + 1, setsPlanned: ex?.sets || 0,
         weightKg: weight, reps, targetReps: ex?.reps, timed: isTimed, done, planned,
         activeMs: activeMs(active, Date.now()), paused: Boolean(active.paused_at), allDone: t('shade.allDone'),
+        photo: shadePhoto(photoSrc(entry?.photos?.[0])),
       }));
     }, 300);
     return () => clearTimeout(id);

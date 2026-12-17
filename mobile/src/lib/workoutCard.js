@@ -11,9 +11,9 @@ import { shadeLines } from './restTimer.js';
  * nothing needs sending.
  * @param {{ workoutId?: number, title?: string, exercise?: string, setNo?: number, setsPlanned?: number,
  *   weightKg?: number, reps?: number, targetReps?: string | number, timed?: boolean, done?: number, planned?: number,
- *   activeMs?: number, paused?: boolean, allDone?: string, setsWord?: string }} p
+ *   activeMs?: number, paused?: boolean, allDone?: string, setsWord?: string, photo?: string }} p
  */
-export function cardFor({ workoutId, title = '', exercise = '', setNo = 0, setsPlanned = 0, weightKg = 0, reps = 0, targetReps = '', timed = false, done = 0, planned = 0, activeMs = 0, paused = false, allDone = '' } = {}) {
+export function cardFor({ workoutId, title = '', exercise = '', setNo = 0, setsPlanned = 0, weightKg = 0, reps = 0, targetReps = '', timed = false, done = 0, planned = 0, activeMs = 0, paused = false, allDone = '', photo = '' } = {}) {
   if (!(workoutId > 0)) return null;
   const finished = planned > 0 && done >= planned;
   const lines = finished || (setsPlanned > 0 && setNo > setsPlanned) ? { detail: '' } : shadeLines({ setNo, setsPlanned, ...(timed ? { targetReps: reps ? `${Math.round(reps)}s` : targetReps } : { weightKg, reps, targetReps }) });
@@ -27,6 +27,8 @@ export function cardFor({ workoutId, title = '', exercise = '', setNo = 0, setsP
     // Numbers for the notification's progress bar (the text above stays for older APKs).
     done: Math.max(0, Math.min(Number(done) || 0, Number(planned) || 0)),
     planned: Math.max(0, Number(planned) || 0),
+    // The exercise's bundled photo (restTimer.shadePhoto), or '' once all sets are done.
+    photo: finished ? '' : String(photo || ''),
   };
   return { ...card, activeMs: Math.max(0, Math.round(activeMs) || 0), key: JSON.stringify(card) };
 }

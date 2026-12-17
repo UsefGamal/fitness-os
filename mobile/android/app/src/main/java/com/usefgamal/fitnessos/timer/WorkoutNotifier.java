@@ -290,8 +290,9 @@ final class WorkoutNotifier {
             b.setProgress(m.progressMax, m.progress, false);
         }
         if (tier != WorkoutNotif.Tier.C) {
-            Bitmap pic = (s.phase == WorkoutNotif.Phase.LIFTING || s.phase == WorkoutNotif.Phase.PAUSED)
-                ? null : RestTimerService.photoBitmap(c, RestTimerService.photo);
+            // The exercise's own photo: the card's between rests, the rest's otherwise.
+            Bitmap pic = RestTimerService.photoBitmap(c, (s.phase == WorkoutNotif.Phase.LIFTING || s.phase == WorkoutNotif.Phase.PAUSED)
+                ? WorkoutCard.photo : RestTimerService.photo);
             if (pic == null) pic = symbolBitmap(c, symbolRes, a.fill);
             if (pic != null) b.setLargeIcon(pic);
         }

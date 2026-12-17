@@ -36,6 +36,8 @@ final class WorkoutCard {
     /** Sets done and planned in the workout (0 planned = not sent). */
     static volatile int done = 0;
     static volatile int planned = 0;
+    /** The exercise's bundled photo (exercise-db/...), or "". */
+    static volatile String photo = "";
     /** Workout time (pauses left out) at `at`. */
     static volatile long activeMs = 0;
     /** Wall clock ms when activeMs was measured. */
@@ -74,6 +76,7 @@ final class WorkoutCard {
         detail = cut(o.optString("detail", ""), 120);
         progress = cut(o.optString("progress", ""), 80);
         planned = (int) Math.max(0, Math.min(o.optLong("planned", 0), 500));
+        photo = RestTimerService.safePhoto(o.optString("photo", ""));
         done = (int) Math.max(0, Math.min(o.optLong("done", 0), planned));
         activeMs = Math.max(0, Math.min(o.optLong("activeMs", 0), MAX_MS));
         at = now;
@@ -199,6 +202,7 @@ final class WorkoutCard {
             progress = p.getString("progress", "");
             done = p.getInt("done", 0);
             planned = p.getInt("planned", 0);
+            photo = RestTimerService.safePhoto(p.getString("photo", ""));
             activeMs = p.getLong("activeMs", 0);
             at = p.getLong("at", 0);
             paused = p.getBoolean("paused", false);
@@ -215,7 +219,7 @@ final class WorkoutCard {
         try {
             c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putLong("w", workoutId).putString("title", title).putString("exercise", exercise)
-                .putString("detail", detail).putString("progress", progress).putInt("done", done).putInt("planned", planned).putLong("activeMs", activeMs)
+                .putString("detail", detail).putString("progress", progress).putInt("done", done).putInt("planned", planned).putString("photo", photo).putLong("activeMs", activeMs)
                 .putLong("at", at).putBoolean("paused", paused).putString("key", key)
                 .putBoolean("doneUp", doneUp).putString("doneKey", doneKey).putString("pending", pending).apply();
         } catch (RuntimeException ignored) {

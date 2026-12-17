@@ -84,3 +84,10 @@ test('cardFor: a finished exercise opened again shows no "Set 4 of 3"', () => {
   const c = cardFor({ ...base, setNo: 4, setsPlanned: 3 });
   assert.equal(c.detail, '');
 });
+
+test('the card carries the exercise photo, and drops it once every set is done', () => {
+  const base = { workoutId: 3, title: 'Push A', exercise: 'Bench press', setNo: 1, setsPlanned: 3, planned: 9, photo: 'exercise-db/bench/0.jpg' };
+  assert.equal(cardFor({ ...base, done: 2 }).photo, 'exercise-db/bench/0.jpg');
+  assert.equal(cardFor({ ...base, done: 9, allDone: 'All done' }).photo, '');
+  assert.equal(cardFor({ ...base, photo: undefined, done: 0 }).photo, '');
+});
