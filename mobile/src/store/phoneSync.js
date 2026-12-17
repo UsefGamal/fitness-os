@@ -5,6 +5,7 @@ import { App } from '@capacitor/app';
 
 import { todayISO } from '../lib/dates.js';
 import { mergeDaily } from '../lib/activity.js';
+import { openRoute } from '../lib/liveSession.js';
 import { linkRoute } from '../lib/routes.js';
 import { clearHealthDeletes, healthRecordId, healthWorkouts, mergeWeighIns, pendingHealthDeletes, RECORD_GEN, recordKeyFor } from '../lib/health.js';
 import { timesOf } from '../lib/times.js';
@@ -13,6 +14,7 @@ import { applyWidgetWater, waterWidgetSnapshot } from '../lib/widgetWater.js';
 import { openFromReminders, replanIfNeeded, watchReminders } from './notify.js';
 import { Health, isNative, Widget } from './native.js';
 import { content, flushSave, useData } from './useData.js';
+import { useLiveSession } from './liveSession.js';
 import { useTimer } from './useTimer.js';
 import { takeCardAction } from './workoutShade.js';
 
@@ -46,7 +48,9 @@ async function takeWidgetWater() {
 
 // Widget taps open fitnessos://open/<route>; lib/routes.js allows only a few screens.
 function openDeepLink(url) {
-  const route = linkRoute(url);
+  const { data, activeWorkoutId } = useData.getState();
+  const workoutOn = (data?.workouts || []).some((w) => w.id === activeWorkoutId && !w.finished_at);
+  const route = openRoute(linkRoute(url), useLiveSession.getState().session, workoutOn);
   if (route) window.location.hash = `#${route}`;
 }
 

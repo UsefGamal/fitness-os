@@ -22,3 +22,9 @@ def test_home_alternates_are_home_moves_too():
             base = name.split(" (")[0]
             assert base not in GYM_ONLY, name
             assert not any(w in f" {base.lower()} " for w in GYM_WORDS), name
+
+
+def test_every_home_exercise_has_a_rest():
+    for day in home_program.PROGRAM:
+        for ex in day["exercises"]:
+            assert isinstance(ex.get("rest_s"), int) and 20 <= ex["rest_s"] <= 120, f"{day['label']}: {ex['name']}"
