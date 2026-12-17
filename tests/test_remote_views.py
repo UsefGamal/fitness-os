@@ -28,7 +28,13 @@ def remote_layouts():
 
 
 def test_there_are_remote_layouts():
-    assert len(remote_layouts()) >= 5
+    assert len(remote_layouts()) >= 3  # the widgets
+
+
+def test_no_custom_notification_layouts():
+    # The workout notification uses Android's own templates on every phone
+    # (WorkoutNotifier): a custom layout can't be promoted to a Live Update.
+    assert not sorted(LAYOUTS.glob("notif_*.xml"))
 
 
 def test_remote_layouts_use_only_remote_views():
@@ -98,13 +104,17 @@ def test_every_android_resource_xml_parses():
 
 
 def test_shade_timer_buttons_have_talkback_labels():
-    """T-40 (RT-Q83): every button on the big rest timer notification gets
-    a spoken description, set in code so it follows the app's language."""
-    java = (LAYOUTS.parent.parent / "java/com/usefgamal/fitnessos/timer/RestTimerService.java").read_text()
-    layout = (LAYOUTS / "notif_timer_big.xml").read_text()
-    for button in ("n_less", "n_more", "n_pause", "n_skip"):
-        assert f'android:id="@+id/{button}"' in layout
-        assert f"setContentDescription(R.id.{button}," in java, button
+    """T-40 (RT-Q83): every button on the workout notification is read out
+    by TalkBack. Android's own template buttons are text, so each action
+    needs a label in the app's language (WorkoutNotifier.label)."""
+    timer = LAYOUTS.parent.parent / "java/com/usefgamal/fitnessos/timer"
+    enum = (timer / "WorkoutNotif.java").read_text()
+    actions = re.search(r"enum Action \{([^}]*)\}", enum).group(1)
+    notifier = (timer / "WorkoutNotifier.java").read_text()
+    label = notifier[notifier.index("private static String label("):notifier.index("private static PendingIntent intent(")]
+    for a in [x.strip() for x in actions.split(",") if x.strip()]:
+        assert f"case {a}:" in label or a == "OPEN", a
+    assert 'default: return RestTimerService.tx("openWorkout"' in label
 
 
 def test_today_widget_cannot_shrink_below_its_content():

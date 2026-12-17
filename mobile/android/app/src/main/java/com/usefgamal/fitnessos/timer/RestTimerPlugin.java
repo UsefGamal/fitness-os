@@ -173,6 +173,36 @@ public class RestTimerPlugin extends Plugin {
         call.resolve(o);
     }
 
+    /** What this phone can do with the workout notification and what the last one got
+     * (WorkoutNotifier.capabilities): tier A/B/C/NONE, canPromote, lastPromoted... */
+    @PluginMethod
+    public void liveStatus(PluginCall call) {
+        try {
+            call.resolve(JSObject.fromJSONObject(WorkoutNotifier.capabilities(getContext())));
+        } catch (org.json.JSONException e) {
+            call.resolve(new JSObject());
+        }
+    }
+
+    /** Open Android 16's Live Updates switch for the app, else the app's notification settings. */
+    @PluginMethod
+    public void openLiveSettings(PluginCall call) {
+        android.content.Context c = getContext();
+        android.content.Intent i = WorkoutNotifier.promotionIntent(c);
+        if (i == null) {
+            i = new android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.getPackageName());
+        }
+        try {
+            c.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            // No such screen on this phone: nothing to open.
+        }
+        JSObject o = new JSObject();
+        o.put("promotionScreen", WorkoutNotifier.promotionIntent(c) != null);
+        call.resolve(o);
+    }
+
     /** Open Android's notification settings for the app (or the rest timer channel when only it is off). */
     @PluginMethod
     public void openSettings(PluginCall call) {

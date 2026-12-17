@@ -1,19 +1,8 @@
 package com.usefgamal.fitnessos.timer;
 
-import android.app.Notification;
 import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.net.Uri;
-import android.os.SystemClock;
-import android.view.View;
-import android.widget.RemoteViews;
-import androidx.core.app.NotificationCompat;
-import com.usefgamal.fitnessos.AppActivity;
-import com.usefgamal.fitnessos.R;
-import com.usefgamal.fitnessos.appicon.Accent;
 
 /**
  * The workout card: the notification a workout shows while no rest runs
@@ -22,11 +11,12 @@ import com.usefgamal.fitnessos.appicon.Accent;
  * clock and offers Resume. The app sends the card (RestTimer.card) every time
  * the workout changes, so it never shows an old count.
  *
- * It shares its id with the "Rest over" card (RestTimerService.ID_DONE): a
- * rest hides it (the rest notification shows instead), Rest over takes its
- * place when the rest ends, and the next change in the app puts the card
- * back. Pause and Resume here are kept for the app (takeAction), which
- * applies them to the workout at the time they were tapped.
+ * The card is one state of the workout's single notification
+ * (WorkoutNotifier.ID): a rest or set clock updates that notification in
+ * place, Rest over follows the rest, and the next change in the app puts the
+ * card back. This class keeps the card's state; WorkoutNotifier draws it.
+ * Pause and Resume here are kept for the app (takeAction), which applies
+ * them to the workout at the time they were tapped.
  */
 final class WorkoutCard {
     private WorkoutCard() {}
@@ -35,8 +25,6 @@ final class WorkoutCard {
     static final String ACTION_RESUME = "com.usefgamal.fitnessos.timer.CARD_RESUME";
     static final String EXTRA_WORKOUT_ID = "workoutId";
     private static final String PREFS = "workout_card";
-    /** A card nobody touched for this long goes (a workout left open overnight). */
-    private static final long TIMEOUT_MS = 3L * 60L * 60L * 1000L;
     private static final long MAX_MS = 24L * 60L * 60L * 1000L;
 
     /** The workout's id; 0 = no card. */
@@ -45,6 +33,9 @@ final class WorkoutCard {
     static volatile String exercise = "";
     static volatile String detail = "";
     static volatile String progress = "";
+    /** Sets done and planned in the workout (0 planned = not sent). */
+    static volatile int done = 0;
+    static volatile int planned = 0;
     /** Workout time (pauses left out) at `at`. */
     static volatile long activeMs = 0;
     /** Wall clock ms when activeMs was measured. */
@@ -73,7 +64,7 @@ final class WorkoutCard {
             doneUp = false;
             pending = "";
             save(c);
-            nm(c).cancel(RestTimerService.ID_DONE);
+            WorkoutNotifier.refresh(c);
             return;
         }
         long now = System.currentTimeMillis();
@@ -82,6 +73,8 @@ final class WorkoutCard {
         exercise = cut(o.optString("exercise", ""), 80);
         detail = cut(o.optString("detail", ""), 120);
         progress = cut(o.optString("progress", ""), 80);
+        planned = (int) Math.max(0, Math.min(o.optLong("planned", 0), 500));
+        done = (int) Math.max(0, Math.min(o.optLong("done", 0), planned));
         activeMs = Math.max(0, Math.min(o.optLong("activeMs", 0), MAX_MS));
         at = now;
         paused = o.optBoolean("paused", false);
@@ -113,14 +106,14 @@ final class WorkoutCard {
         load(c);
         doneUp = false;
         save(c);
-        nm(c).cancel(RestTimerService.ID_DONE);
+        // Nothing is cancelled: the rest or set clock updates the same notification.
     }
 
-    /** Is Rest over still in the shade? (Tapped, swiped or timed out, it isn't.) */
+    /** Is Rest over still in the shade? (Swiped or timed out, it isn't.) */
     private static boolean doneShowing(Context c) {
         try {
             for (android.service.notification.StatusBarNotification n : nm(c).getActiveNotifications()) {
-                if (n.getId() == RestTimerService.ID_DONE) return true;
+                if (n.getId() == WorkoutNotifier.ID) return true;
             }
             return false;
         } catch (RuntimeException e) {
@@ -134,9 +127,21 @@ final class WorkoutCard {
         if (workoutId <= 0 || RestTimerService.active() || RestTimerService.setStartedAt > 0) return;
         if (doneUp && doneShowing(c)) return;
         if (!RestTimerService.active() && RestTimerService.savedOn(c)) return; // a rest coming back after a restart
-        doneUp = false;
-        save(c);
-        post(c);
+        if (doneUp) {
+            doneUp = false; // Rest over was swiped away: the card takes its place
+            save(c);
+        }
+        WorkoutNotifier.refresh(c);
+    }
+
+    /** The card's state from disk if this process hasn't read it yet. */
+    static synchronized void loadNow(Context c) {
+        load(c);
+    }
+
+    /** Workout time to show at `now` (paused = frozen). */
+    static long shownMs(long now) {
+        return paused ? activeMs : Math.min(MAX_MS, activeMs + Math.max(0, now - at));
     }
 
     /** Pause or Resume tapped on the card. */
@@ -175,132 +180,6 @@ final class WorkoutCard {
         return p;
     }
 
-    private static void post(Context c) {
-        RestTimerService.ensureChannels(c);
-        long now = System.currentTimeMillis();
-        long shown = paused ? activeMs : activeMs + Math.max(0, now - at);
-        String stateText = RestTimerService.tx("workoutPaused", "Workout paused");
-        String main = exercise.isEmpty() ? title : exercise;
-        if (RestTimerService.useLiveUpdate(android.os.Build.VERSION.SDK_INT)) {
-            postLive(c, shown, stateText, main);
-            return;
-        }
-        RemoteViews small = new RemoteViews(c.getPackageName(), R.layout.notif_card);
-        RemoteViews big = new RemoteViews(c.getPackageName(), R.layout.notif_card_big);
-        for (RemoteViews v : new RemoteViews[] {small, big}) {
-            if (paused) {
-                v.setViewVisibility(R.id.c_clock, View.GONE);
-                v.setViewVisibility(R.id.c_clock_paused, View.VISIBLE);
-                v.setTextViewText(R.id.c_clock_paused, stopwatch(shown));
-            } else {
-                v.setViewVisibility(R.id.c_clock, View.VISIBLE);
-                v.setViewVisibility(R.id.c_clock_paused, View.GONE);
-                v.setChronometer(R.id.c_clock, SystemClock.elapsedRealtime() - shown, null, true);
-            }
-            v.setViewVisibility(R.id.c_state, paused ? View.VISIBLE : View.GONE);
-            v.setTextViewText(R.id.c_state, stateText);
-            v.setTextViewText(R.id.c_title, main);
-            v.setTextViewText(R.id.c_detail, detail);
-            v.setViewVisibility(R.id.c_detail, detail.isEmpty() ? View.GONE : View.VISIBLE);
-        }
-        big.setTextViewText(R.id.c_progress, progress);
-        big.setViewVisibility(R.id.c_progress, progress.isEmpty() ? View.GONE : View.VISIBLE);
-        Accent a = Accent.of(c);
-        big.setInt(R.id.c_main, "setBackgroundResource", a.buttonRes);
-        big.setTextColor(R.id.c_main, a.onFill);
-        String open = RestTimerService.tx("openWorkout", "Open workout");
-        if (paused) {
-            big.setTextViewText(R.id.c_main, RestTimerService.tx("resume", "Resume"));
-            big.setOnClickPendingIntent(R.id.c_main, tapIntent(c, ACTION_RESUME, 11));
-            big.setTextViewText(R.id.c_other, open);
-            big.setOnClickPendingIntent(R.id.c_other, openApp(c));
-        } else {
-            big.setTextViewText(R.id.c_main, open);
-            big.setOnClickPendingIntent(R.id.c_main, openApp(c));
-            big.setTextViewText(R.id.c_other, RestTimerService.tx("pauseWorkout", "Pause workout"));
-            big.setOnClickPendingIntent(R.id.c_other, tapIntent(c, ACTION_PAUSE, 10));
-        }
-        Notification n = new NotificationCompat.Builder(c, RestTimerService.CHANNEL_RUNNING)
-            .setSmallIcon(R.drawable.ic_stat_bolt)
-            .setColor(a.fill)
-            .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
-            .setCustomContentView(small)
-            .setCustomBigContentView(big)
-            .setContentTitle(paused ? stateText + " · " + title : title)
-            .setContentText(detail.isEmpty() ? main : main + " · " + detail)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .setSilent(true)
-            .setShowWhen(false)
-            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setTimeoutAfter(TIMEOUT_MS)
-            .setContentIntent(openApp(c))
-            .build();
-        try {
-            nm(c).notify(RestTimerService.ID_DONE, n);
-        } catch (RuntimeException ignored) {
-            // Notifications off (SecurityException on Android 13+): the app still works.
-        }
-    }
-
-    /** Android 16+: the workout card as a Live Update, so the workout clock
-     * sits in the status bar chip and the Now Bar between rests. Not run on
-     * a phone. */
-    private static void postLive(Context c, long shown, String stateText, String main) {
-        Accent a = Accent.of(c);
-        NotificationCompat.Builder b = new NotificationCompat.Builder(c, RestTimerService.CHANNEL_RUNNING)
-            .setSmallIcon(R.drawable.ic_stat_bolt)
-            .setColor(a.fill)
-            .setContentTitle(main)
-            .setContentText(detail)
-            .setSubText(paused ? (progress.isEmpty() ? stateText : stateText + " · " + progress) : (progress.isEmpty() ? null : progress))
-            .setOngoing(true)
-            .setRequestPromotedOngoing(true)
-            .addExtras(RestTimerService.samsungLive())
-            .setOnlyAlertOnce(true)
-            .setSilent(true)
-            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setTimeoutAfter(TIMEOUT_MS)
-            .setContentIntent(openApp(c));
-        if (paused) {
-            b.setShowWhen(false).setShortCriticalText(stopwatch(shown));
-            b.addAction(0, RestTimerService.tx("resume", "Resume"), tapIntent(c, ACTION_RESUME, 11));
-        } else {
-            b.setWhen(System.currentTimeMillis() - shown).setShowWhen(true).setUsesChronometer(true);
-            b.addAction(0, RestTimerService.tx("pauseWorkout", "Pause workout"), tapIntent(c, ACTION_PAUSE, 10));
-        }
-        b.addAction(0, RestTimerService.tx("openWorkout", "Open workout"), openApp(c));
-        try {
-            nm(c).notify(RestTimerService.ID_DONE, b.build());
-        } catch (RuntimeException ignored) {
-            // Notifications off (SecurityException on Android 13+): the app still works.
-        }
-    }
-
-    /** "12:40", "1:05:09": workout time like the app's stopwatch. */
-    static String stopwatch(long ms) {
-        long s = Math.max(0, ms / 1000);
-        long h = s / 3600;
-        long m = (s % 3600) / 60;
-        long sec = s % 60;
-        String mm = (m < 10 ? "0" : "") + m;
-        String ss = (sec < 10 ? "0" : "") + sec;
-        return h > 0 ? h + ":" + mm + ":" + ss : mm + ":" + ss;
-    }
-
-    private static PendingIntent tapIntent(Context c, String action, int code) {
-        Intent i = new Intent(c, RestTimerService.class).setAction(action).putExtra(EXTRA_WORKOUT_ID, workoutId);
-        return PendingIntent.getService(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    }
-
-    private static PendingIntent openApp(Context c) {
-        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("fitnessos://open/workout"), c, AppActivity.class)
-            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        return PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    }
-
     private static NotificationManager nm(Context c) {
         return (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
     }
@@ -318,6 +197,8 @@ final class WorkoutCard {
             exercise = p.getString("exercise", "");
             detail = p.getString("detail", "");
             progress = p.getString("progress", "");
+            done = p.getInt("done", 0);
+            planned = p.getInt("planned", 0);
             activeMs = p.getLong("activeMs", 0);
             at = p.getLong("at", 0);
             paused = p.getBoolean("paused", false);
@@ -334,7 +215,7 @@ final class WorkoutCard {
         try {
             c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putLong("w", workoutId).putString("title", title).putString("exercise", exercise)
-                .putString("detail", detail).putString("progress", progress).putLong("activeMs", activeMs)
+                .putString("detail", detail).putString("progress", progress).putInt("done", done).putInt("planned", planned).putLong("activeMs", activeMs)
                 .putLong("at", at).putBoolean("paused", paused).putString("key", key)
                 .putBoolean("doneUp", doneUp).putString("doneKey", doneKey).putString("pending", pending).apply();
         } catch (RuntimeException ignored) {

@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.165',
+    items: [
+      { icon: 'timer', text: "Your workout is one notification from start to finish, in Android's own style." },
+      { icon: 'dumbbell', text: 'It shows a symbol for the exercise and a bar for your sets or rest.' },
+      { icon: 'gear', text: 'Settings > Training says if your phone shows it as a Live Update.' },
+      { icon: 'bell', text: 'Samsung One UI 8: turn on Developer options > Live notifications for all apps.' },
+    ],
+  },
+  {
     version: '1.1.164',
     items: [
       { icon: 'timer', text: 'Samsung phones: the rest countdown now reaches the lock screen pill and the status bar, like the workout clock already did.' },

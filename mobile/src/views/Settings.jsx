@@ -37,7 +37,8 @@ import { exportOffer, exportWithFallback, offPhoneDays, onceAtATime } from '../l
 import { slotLabel } from '../lib/meals.js';
 import { isTime, leadText, REMIND_CHOICES, sessionTimeOn, setDayTime, setTimes, shiftTime, timesOf, WEEKDAYS } from '../lib/times.js';
 import { BEDTIME_LEAD } from '../lib/reminders.js';
-import { Health, installer, isNative, signingCode } from '../store/native.js';
+import { Health, RestTimer, installer, isNative, signingCode } from '../store/native.js';
+import { deviceLine, liveUpdateState } from '../lib/liveUpdate.js';
 import { healthSettings, syncHealth } from '../store/phoneSync.js';
 import { enableReminders, scheduleReminders } from '../store/notify.js';
 import { content, flushSave, useData } from '../store/useData.js';
@@ -745,6 +746,7 @@ function TrainingSettings({ data, update }) {
             options={TARGET_CHOICES.map((m) => [m, m ? tr('set.minutes', { n: m }) : tr('set.off')])} />
         </div>
         <p className="muted small" style={{ margin: '-4px 16px 12px' }}>{tr('set.restNote')}</p>
+        <LiveUpdateRow />
       </Fold>
 
       <Fold title={tr('set.equipExp')} {...fold('equip')}>
@@ -792,6 +794,33 @@ function TrainingSettings({ data, update }) {
         </div>
       </Fold>
     </div>
+  );
+}
+
+/** The workout notification's tier on this phone (native only; nothing on the web or an older app). */
+function LiveUpdateRow() {
+  const [status, setStatus] = useState(null);
+  useEffect(() => {
+    if (!isNative()) return undefined;
+    let live = true;
+    const read = () => RestTimer.liveStatus().then((s) => { if (live) setStatus(s); }, () => {});
+    read();
+    // Back from Android's settings: read it again.
+    const onShow = () => { if (document.visibilityState === 'visible') read(); };
+    document.addEventListener('visibilitychange', onShow);
+    return () => { live = false; document.removeEventListener('visibilitychange', onShow); };
+  }, []);
+  const view = liveUpdateState(status);
+  if (!view) return null;
+  const open = () => (view.button === 'live' ? RestTimer.openLiveSettings() : RestTimer.openSettings()).catch(() => {});
+  return (
+    <>
+      <div className="list">
+        <div className="list-row"><Icon name="timer" /><div className="grow"><div>{tr('live.title')}</div><div className="meta">{tr(`live.state.${view.state}`)}</div><div className="meta">{deviceLine(status)}</div></div></div>
+        {view.button ? <button type="button" className="list-row" onClick={open}><div className="grow">{tr(`live.button.${view.button}`)}</div><Icon name="chev" className="icon chev" /></button> : null}
+      </div>
+      {view.state === 'notPromoted' ? <p className="muted small" style={{ margin: '-4px 16px 12px' }}>{tr('live.note.notPromoted')}</p> : null}
+    </>
   );
 }
 

@@ -24,6 +24,9 @@ export function cardFor({ workoutId, title = '', exercise = '', setNo = 0, setsP
     detail: timed && lines.detail ? lines.detail.replace(/ reps$/, '') : lines.detail,
     progress: planned > 0 ? `${String(title).slice(0, 60)} · ${Math.max(0, done)}/${planned} sets` : String(title).slice(0, 60),
     paused: Boolean(paused),
+    // Numbers for the notification's progress bar (the text above stays for older APKs).
+    done: Math.max(0, Math.min(Number(done) || 0, Number(planned) || 0)),
+    planned: Math.max(0, Number(planned) || 0),
   };
   return { ...card, activeMs: Math.max(0, Math.round(activeMs) || 0), key: JSON.stringify(card) };
 }
