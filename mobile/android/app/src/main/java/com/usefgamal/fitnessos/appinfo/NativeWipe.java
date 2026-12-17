@@ -27,6 +27,7 @@ public final class NativeWipe {
         "fitness_os_widget",
         "rest_timer",
         "workout_card",
+        "live_update",
     };
     /** Kept: when the last app exit was read (CrashPlugin), else old exits come back as new crash lines. */
     static final String CRASH_PREFS = "fitness-os-crash";
