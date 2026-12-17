@@ -48,6 +48,7 @@ RestTimerService statics + WorkoutCard statics   (state lives here, as before)
   - **NONE**: notifications off; the app's own banner says so.
 - Never `setColorized`, never custom views, channel `rest_timer_v2` is DEFAULT importance, no group summary, always a content title.
 - Rest over alerts once on the `rest_done` (or `rest_done_silent`) channel in the same notification, then returns to the silent channel.
+- Rest (v1.1.167, Route A mockup): header "Rest · next set", title = the exercise up next, text = the set line, and a `ProgressStyle` bar with one segment per set (2-10 sets, parsed from "Set N of M"): earlier sets full, the next one fills with the rest. Lifting, set clock and Rest over use the same per-set segments.
 - `ExerciseSymbol` maps exercise names to 15 bundled vectors (`res/drawable/ic_ex_*.xml`), so it works offline.
 - Settings > Training > Rest & workout shows the tier, the last promotion result and the phone (`RestTimer.liveStatus()`), with a button for Android's Live Updates switch (`openLiveSettings`).
 
@@ -75,7 +76,7 @@ Never: two Tafra notifications at once, a blank card, a frozen clock, a dark cus
 
 | Phone | Status |
 | --- | --- |
-| Samsung Galaxy A55, One UI 8 (Android 16) | To test by the owner. Expect tier A requested; promotion only with the Developer option on. |
+| Samsung Galaxy A55, One UI 8 (Android 16) | 17 Dec, v1.1.166: promoted. Status bar chip (counting), pinned card with ProgressStyle and the exercise photo, lock screen card and Now Bar pill all showed. Chip colour (blue) and the pill's layout are drawn by One UI, not the app. |
 | Google Pixel, Android 16 | Not tested (no device). |
 | Xiaomi / HyperOS | Not tested (no device). |
 | Android 8-15 phone | Not tested (no device). Expect tier B. |

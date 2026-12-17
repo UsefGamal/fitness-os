@@ -280,8 +280,7 @@ final class WorkoutNotifier {
             if (m.progressMax > 0) {
                 NotificationCompat.ProgressStyle style = new NotificationCompat.ProgressStyle()
                     .setStyledByProgress(true)
-                    .setProgressSegments(java.util.Collections.singletonList(
-                        new NotificationCompat.ProgressStyle.Segment(m.progressMax).setColor(a.fill)))
+                    .setProgressSegments(segments(m, a.fill))
                     .setProgress(m.progress)
                     .setProgressTrackerIcon(IconCompat.createWithResource(c, symbolRes));
                 b.setStyle(style);
@@ -333,6 +332,18 @@ final class WorkoutNotifier {
     }
 
     // ---- Pieces --------------------------------------------------------
+
+    /** One part per set (Model.segments), or one bar. */
+    private static java.util.List<NotificationCompat.ProgressStyle.Segment> segments(WorkoutNotif.Model m, int color) {
+        java.util.List<NotificationCompat.ProgressStyle.Segment> out = new java.util.ArrayList<>();
+        if (m.segments > 1 && m.progressMax % m.segments == 0) {
+            int each = m.progressMax / m.segments;
+            for (int i = 0; i < m.segments; i++) out.add(new NotificationCompat.ProgressStyle.Segment(each).setColor(color));
+        } else {
+            out.add(new NotificationCompat.ProgressStyle.Segment(m.progressMax).setColor(color));
+        }
+        return out;
+    }
 
     static int symbolRes(ExerciseSymbol s) {
         switch (s) {
