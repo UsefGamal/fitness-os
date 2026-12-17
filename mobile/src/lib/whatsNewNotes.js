@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.165',
+    items: [
+      { icon: 'heart', text: 'Home: each card in the other sessions deck now has its own picture: a push-up, a stretch, a run and padel.' },
+    ],
+  },
+  {
     version: '1.1.164',
     items: [
       { icon: 'timer', text: 'Samsung phones: the rest countdown now reaches the lock screen pill and the status bar, like the workout clock already did.' },
