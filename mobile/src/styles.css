@@ -2323,10 +2323,11 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
 .session-deck { margin: 16px 0 8px; }
 .deck-head { margin: 0 2px 4px; }
 .deck-head .section-title { font-size: calc(var(--fs-t3) * var(--ts)); }
-/* Cards behind show their colour only, so the top card reads clean. */
+/* Cards behind show their colour and a faint picture only, so the top card reads clean. */
 .deck-pos-1 > *, .deck-pos-2 > * { visibility: hidden; }
+.deck-pos-1 > .deck-art, .deck-pos-2 > .deck-art { visibility: visible; opacity: 0.35; }
 .deck { position: relative; height: 272px; }
-.deck-card { --m1: var(--accent-stroke); --m2: var(--nile); position: absolute; top: 8px; inset-inline-start: calc(50% - 104px); width: 208px; height: 244px;
+.deck-card { --m1: var(--accent-stroke); --m2: var(--nile); position: absolute; isolation: isolate; overflow: hidden; top: 8px; inset-inline-start: calc(50% - 104px); width: 208px; height: 244px;
   display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; padding: 18px; border: 0; border-radius: var(--r-xxl);
   font: inherit; text-align: start; color: var(--deck-ink); text-decoration: none; touch-action: pan-y; user-select: none; -webkit-tap-highlight-color: transparent;
   background: radial-gradient(90% 70% at 20% 10%, color-mix(in srgb, var(--m1) var(--deck-m1), transparent), transparent 70%),
@@ -2343,10 +2344,14 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
 [dir="rtl"] .deck-pos-1 { translate: -30% 0; rotate: -7deg; }
 [dir="rtl"] .deck-pos-2 { translate: 30% 0; rotate: 9deg; }
 .deck-card:active { scale: 0.98; }
-.deck-min { font-size: var(--fs-hero); font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.deck-min small { font-size: calc(var(--fs-sub) * var(--ts)); font-weight: 700; margin-inline-start: 4px; letter-spacing: 0; }
-.deck-min svg { width: 44px; height: 44px; }
-.deck-name { font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 800; line-height: 1.2; margin-top: 8px; }
+.deck-art { position: absolute; z-index: -2; inset: 44px 10px auto; width: calc(100% - 20px); height: 52%; color: var(--deck-ink); pointer-events: none; }
+/* The fade behind the text keeps it readable over the picture. */
+.deck-card::before { content: ""; position: absolute; inset: auto 0 0; height: 50%; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--deck-base) 88%, transparent) 70%); }
+.deck-min { position: absolute; top: 12px; inset-inline-end: 12px; display: inline-flex; align-items: center; padding: 3px 10px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--deck-base) 70%, transparent); font-size: calc(var(--fs-foot) * var(--ts)); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.deck-min svg { width: 18px; height: 18px; }
+.deck-name { font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 800; line-height: 1.2; }
 .deck-note { font-size: calc(var(--fs-sub) * var(--ts)); color: var(--deck-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) { .deck-card { transition: none; } }
 /* reduce-motion mirror: Settings > Look > Reduce motion */

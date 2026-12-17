@@ -5,12 +5,18 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.165',
+    version: '1.1.166',
     items: [
       { icon: 'timer', text: "Your workout is one notification from start to finish, in Android's own style." },
-      { icon: 'dumbbell', text: 'It shows a symbol for the exercise and a bar for your sets or rest.' },
+      { icon: 'dumbbell', text: 'It shows the exercise photo or a symbol, and a bar for your sets or rest.' },
       { icon: 'gear', text: 'Settings > Training says if your phone shows it as a Live Update.' },
       { icon: 'bell', text: 'Samsung One UI 8: turn on Developer options > Live notifications for all apps.' },
+    ],
+  },
+  {
+    version: '1.1.165',
+    items: [
+      { icon: 'heart', text: 'Home: each card in the other sessions deck now has its own picture: a push-up, a stretch, a run and padel.' },
     ],
   },
   {

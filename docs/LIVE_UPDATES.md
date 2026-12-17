@@ -21,7 +21,7 @@ how to test it on a phone. Code: `mobile/android/app/src/main/java/com/usefgamal
 
 Tafra does not claim Now Bar support on any Samsung firmware until a phone shows it.
 
-## Design (v1.1.165)
+## Design (v1.1.166)
 
 ```
 RestTimerService statics + WorkoutCard statics   (state lives here, as before)

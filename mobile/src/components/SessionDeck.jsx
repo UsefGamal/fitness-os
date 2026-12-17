@@ -2,10 +2,12 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import Icon from './Icon.jsx';
+import SessionArt from './SessionArt.jsx';
 import { bringToFront, deckOrder, swipeDeck } from '../lib/sessionDeck.js';
 import { t } from '../lib/i18n.js';
 
-// Home (Dec 2026): the other sessions as a fanned deck of mesh-colour cards
+// Home (Dec 2026): the other sessions as a fanned deck of mesh-colour cards,
+// each with its own drawn scene (SessionArt.jsx),
 // right under today's workout. Tap the top card to start it, swipe it
 // sideways for the next, or tap a card peeking behind to bring it up.
 const SWIPE = 60; // px of drag that counts as a swipe, not a tap
@@ -51,16 +53,18 @@ export default function SessionDeck({ sessions, restDay, logged, onStart }) {
           const note = done ? `${t('home.loggedToday')}${done.duration_min ? ` · ${done.duration_min} ${t('home.deckMin')}` : ''}` : s.note;
           const body = (
             <>
-              <span className="deck-min" aria-hidden="true">{done ? <Icon name="check" /> : <>{s.minutes}<small>{t('home.deckMin')}</small></>}</span>
+              <SessionArt type={key} />
+              <span className="deck-min" aria-hidden="true">{done ? <Icon name="check" /> : `${s.minutes} ${t('home.deckMin')}`}</span>
               <span className="deck-name">{s.label}</span>
               <span className="deck-note">{note}</span>
+              {done ? null : <span className="sr-only">{`${s.minutes} ${t('home.deckMin')}`}</span>}
             </>
           );
           const style = i === 0 && dx ? { translate: `${dx}px 0`, rotate: `${dx / 18}deg`, transition: 'none' } : undefined;
           const cls = `deck-card deck-${key} deck-pos-${i}`;
           if (i > 0) {
             return (
-              <button key={key} type="button" className={cls} aria-label={t('home.deckShow', { label: s.label })} onClick={() => setOrder((o) => bringToFront(o, key))}>{body}</button>
+              <button key={key} type="button" className={cls} aria-label={`${t('home.deckShow', { label: s.label })}, ${s.minutes} ${t('home.deckMin')}`} onClick={() => setOrder((o) => bringToFront(o, key))}>{body}</button>
             );
           }
           if (done) return <Link key={key} to={`/history/${done.id}`} className={cls} style={style}>{body}</Link>;
