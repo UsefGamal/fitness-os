@@ -42,18 +42,18 @@ function activeWorkout() {
   return (data?.workouts || []).find((w) => w.id === activeWorkoutId && !w.finished_at) || null;
 }
 
-const sessionWords = {
+const sessionWords = () => ({
   allDone: t('session.allDone'),
   steps: (done, of) => t('session.steps', { done, of }),
   planned: (n) => t('session.planned', { n }),
-};
+});
 
 /** A home workout, recovery, cardio or padel session timed live, when no
  * gym workout is under way: the same card, with its steps as the bar. */
 function sessionShade() {
   if (!useData.getState().ready || activeWorkout()) return;
   const s = useLiveSession.getState().session;
-  if (s) sendCard(cardFor(sessionCardInput(s, sessionWords)));
+  if (s) sendCard(cardFor(sessionCardInput(s, sessionWords())));
   else clearCard();
 }
 
@@ -62,6 +62,9 @@ function snapshot() {
   const w = activeWorkout();
   // A rest that is over ("Rest done" still up) isn't on: pausing then must not restart it.
   const restOn = restOwnsShade() && (pausedLeft != null || (endsAt != null && endsAt > Date.now()));
+  // No gym workout: a timed session (and its rest between exercises) shares the one pause.
+  const live = w ? null : useLiveSession.getState().session;
+  if (live) return { workoutPaused: Boolean(live.pausedAt), restPaused: pausedLeft != null, restOn, id: live.id, session: true };
   return { workoutPaused: Boolean(w?.paused_at), restPaused: pausedLeft != null, restOn, id: w?.id ?? null };
 }
 
@@ -73,7 +76,8 @@ function link() {
   prev = next;
   if (!before || before.id !== next.id || next.id == null) return;
   const act = pauseLink(before, next);
-  if (act === 'pauseWorkout') useData.getState().update((d) => pauseWorkout(d, next.id));
+  if (next.session && (act === 'pauseWorkout' || act === 'resumeWorkout')) useLiveSession.getState().setPaused(act === 'pauseWorkout');
+  else if (act === 'pauseWorkout') useData.getState().update((d) => pauseWorkout(d, next.id));
   else if (act === 'resumeWorkout') useData.getState().update((d) => resumeWorkout(d, next.id));
   else if (act === 'pauseRest') useTimer.getState().pause();
   else if (act === 'resumeRest') useTimer.getState().resume();
@@ -108,7 +112,11 @@ export function startWorkoutShade() {
   prev = snapshot();
   // A cold start with no workout: an old card from before goes.
   if (useData.getState().ready && !activeWorkout()) sessionShade();
-  useLiveSession.subscribe((s, p) => { if (s.session !== p.session) sessionShade(); });
+  useLiveSession.subscribe((s, p) => {
+    if (s.session === p.session) return;
+    link();
+    sessionShade();
+  });
   useTimer.subscribe((s, p) => {
     if (s.pausedLeft !== p.pausedLeft || s.endsAt !== p.endsAt) link();
   });

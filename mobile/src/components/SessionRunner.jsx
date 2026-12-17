@@ -30,10 +30,10 @@ export default function SessionRunner({ hidden = false }) {
   const time = useSessionClock(shown ? session : null);
   if (!shown) return null;
   return (
-    <div className="timer-pill" role="timer" aria-live="off">
+    <div className="timer-pill">
       <button type="button" className="pill-open" onClick={() => navigate(`/session/${session.type}`)} aria-label={t('session.pillOpen')}>
         <Icon name="play" />
-        <span className="t">{time}</span>
+        <span className="t" role="timer" aria-live="off">{time}</span>
         <span className="pill-what">{session.pausedAt ? t('pill.paused') : session.label}</span>
       </button>
       <button type="button" className="pill-btn" onClick={() => useLiveSession.getState().setPaused(!session.pausedAt)}>{session.pausedAt ? t('shade.resume') : t('shade.pause')}</button>

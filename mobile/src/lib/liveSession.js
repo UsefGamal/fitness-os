@@ -3,11 +3,22 @@
 // and the same workout card in the notification shade as a gym workout
 // (lib/workoutCard.js cardFor). Pure helpers; store/liveSession.js keeps it.
 
-/** Rest after a home workout exercise before the next one, in seconds. */
+/** Rest after a home workout exercise when its content gives none, in seconds. */
 export const HOME_REST_S = 60;
 /** A session older than this when the app opens again is dropped. */
 export const STALE_MS = 6 * 60 * 60 * 1000;
 const MAX_ITEMS = 40;
+
+/** The rest after each line, in whole seconds from 15 to 180. */
+function restOf(rest, list) {
+  const out = {};
+  if (!rest || typeof rest !== 'object' || Array.isArray(rest)) return out;
+  for (const x of list) {
+    const n = Math.round(Number(rest[x]));
+    if (Number.isFinite(n) && n > 0) out[x] = Math.min(180, Math.max(15, n));
+  }
+  return out;
+}
 
 /** Headings and lines, checked and cut to size. */
 function groupsOf(groups) {
@@ -23,9 +34,9 @@ export const SESSION_TYPES = ['home', 'recovery', 'cardio', 'padel'];
 /**
  * A new session. `id` is the start time: the shade's Pause and Resume carry
  * it back, and it never matches a gym workout's small id.
- * @param {{ type: string, label: string, groups?: [string, string[]][], rest?: string[], plannedMin?: number, now?: number }} p
+ * @param {{ type: string, label: string, groups?: [string, string[]][], rest?: Record<string, number>, plannedMin?: number, now?: number }} p
  */
-export function newSession({ type, label, groups = [], rest = [], plannedMin = 0, now = Date.now() }) {
+export function newSession({ type, label, groups = [], rest = {}, plannedMin = 0, now = Date.now() }) {
   const parts = groupsOf(groups);
   const list = parts.flatMap(([, xs]) => xs).slice(0, MAX_ITEMS);
   return {
@@ -35,7 +46,8 @@ export function newSession({ type, label, groups = [], rest = [], plannedMin = 0
     // The checklist under its headings (Warm-up, Exercises, ...), and flat.
     groups: parts,
     items: list,
-    rest: rest.filter((x) => list.includes(x)),
+    // Seconds of rest after each exercise line that has one (home workout).
+    rest: restOf(rest, list),
     ticked: [],
     plannedMin: Math.max(0, Number(plannedMin) || 0),
     startedAt: now,
@@ -51,7 +63,7 @@ export function restoreSession(raw, now = Date.now()) {
   if (!Number.isFinite(s.startedAt) || !(s.id > 0) || !SESSION_TYPES.includes(s.type) || !Array.isArray(s.items)) return null;
   if (s.startedAt > now + 60_000 || now - s.startedAt > STALE_MS) return null;
   const groups = Array.isArray(s.groups) ? s.groups : [['', s.items]];
-  const base = newSession({ type: s.type, label: s.label, groups, rest: Array.isArray(s.rest) ? s.rest.map(String) : [], plannedMin: s.plannedMin, now: s.startedAt });
+  const base = newSession({ type: s.type, label: s.label, groups, rest: s.rest, plannedMin: s.plannedMin, now: s.startedAt });
   return {
     ...base,
     id: s.id,
@@ -89,8 +101,13 @@ export function nextItem(s) {
 /** The rest to start after `name` was ticked, in seconds, or 0: only after
  * an exercise that needs one, and only when another is still to do. */
 export function restAfter(s, name) {
-  if (!s || s.pausedAt || !s.rest.includes(name) || !s.ticked.includes(name)) return 0;
-  return s.rest.some((x) => !s.ticked.includes(x)) ? HOME_REST_S : 0;
+  if (!s || s.pausedAt || !(name in s.rest) || !s.ticked.includes(name)) return 0;
+  return Object.keys(s.rest).some((x) => !s.ticked.includes(x)) ? s.rest[name] : 0;
+}
+
+/** The exercise the rest leads to: the first one not ticked yet. */
+export function nextRested(s) {
+  return s ? Object.keys(s.rest).find((x) => !s.ticked.includes(x)) || '' : '';
 }
 
 /** Minutes to save: the time done, at least 1. */

@@ -3,20 +3,20 @@ import { test } from 'node:test';
 
 import { cardFor } from './workoutCard.js';
 import {
-  elapsedMs, HOME_REST_S, minutesOf, newSession, nextItem, openRoute, restAfter, restoreSession, sessionCardInput, setPaused, STALE_MS, toggleItem,
+  elapsedMs, minutesOf, newSession, nextItem, nextRested, openRoute, restAfter, restoreSession, sessionCardInput, setPaused, STALE_MS, toggleItem,
 } from './liveSession.js';
 
 const T0 = 1_766_000_000_000;
 const groups = [['Warm-up', ['5 min walk']], ['Exercises', ['Push-up · 12-20', 'Squat · 15']], ['Empty', []]];
 const words = { allDone: 'All done', steps: (d, o) => `${d} of ${o} done`, planned: (n) => `${n} min planned` };
-const home = () => newSession({ type: 'home', label: 'Upper A', groups, rest: ['Push-up · 12-20', 'Squat · 15', 'not a line'], plannedMin: 40, now: T0 });
+const home = () => newSession({ type: 'home', label: 'Upper A', groups, rest: { 'Push-up · 12-20': 60, 'Squat · 15': 45, 'not a line': 60, '5 min walk': 0 }, plannedMin: 40, now: T0 });
 
 test('a new session keeps its lines under their headings, drops empty ones', () => {
   const s = home();
   assert.equal(s.id, T0);
   assert.deepEqual(s.items, ['5 min walk', 'Push-up · 12-20', 'Squat · 15']);
   assert.deepEqual(s.groups.map(([g]) => g), ['Warm-up', 'Exercises']);
-  assert.deepEqual(s.rest, ['Push-up · 12-20', 'Squat · 15']);
+  assert.deepEqual(s.rest, { 'Push-up · 12-20': 60, 'Squat · 15': 45 });
 });
 
 test('the clock leaves pauses out, and one pause at a time', () => {
@@ -37,7 +37,8 @@ test('ticks, the next line and the rest after an exercise', () => {
   s = toggleItem(s, '5 min walk');
   assert.equal(restAfter(s, '5 min walk'), 0, 'no rest after the warm-up');
   s = toggleItem(s, 'Push-up · 12-20');
-  assert.equal(restAfter(s, 'Push-up · 12-20'), HOME_REST_S);
+  assert.equal(restAfter(s, 'Push-up · 12-20'), 60);
+  assert.equal(nextRested(s), 'Squat · 15');
   assert.equal(restAfter(setPaused(s, true, T0 + 1), 'Push-up · 12-20'), 0, 'no rest while paused');
   s = toggleItem(s, 'Squat · 15');
   assert.equal(restAfter(s, 'Squat · 15'), 0, 'no rest after the last one');

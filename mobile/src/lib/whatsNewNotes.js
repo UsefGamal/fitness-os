@@ -9,7 +9,7 @@ export const WHATS_NEW = [
     items: [
       { icon: 'play', text: 'Home workout, recovery, cardio and padel have Start timing: a live clock with pause.' },
       { icon: 'bell', text: 'They show in your notifications like a gym workout: the next step, a bar of steps done, Pause.' },
-      { icon: 'timer', text: 'In a home workout, ticking an exercise starts a one-minute rest before the next one.' },
+      { icon: 'timer', text: 'In a home workout, ticking an exercise starts a short rest (1 min, 30 s after holds) before the next one.' },
     ],
   },
   {

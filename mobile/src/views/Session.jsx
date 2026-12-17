@@ -9,7 +9,7 @@ import { content, useData } from '../store/useData.js';
 import { useToday } from '../store/today.js';
 import { recoveryLengths, recoveryPlan, topGroups, weekMuscles } from '../lib/recoverySession.js';
 import { t } from '../lib/i18n.js';
-import { minutesOf, nextItem, restAfter } from '../lib/liveSession.js';
+import { HOME_REST_S, minutesOf, nextItem, nextRested, restAfter } from '../lib/liveSession.js';
 import { useLiveSession } from '../store/liveSession.js';
 import { useTimer } from '../store/useTimer.js';
 import { useSessionClock } from '../components/SessionRunner.jsx';
@@ -85,9 +85,9 @@ function recoveryNote(week) {
 }
 
 /** Everything you fill in for a session; `onSaved` runs after it is logged. */
-/** Timing the session live: the clock, one pause, and Finish, which puts
- * the time in Minutes. Before it starts: a Start button. */
-function LivePanel({ live, other, gymOn, onStart, onFinish }) {
+/** Timing the session live: the clock and one pause; Save session below
+ * logs the time. Before it starts: a Start button. */
+function LivePanel({ live, other, gymOn, onStart }) {
   const time = useSessionClock(live);
   if (live) {
     const paused = Boolean(live.pausedAt);
@@ -101,7 +101,7 @@ function LivePanel({ live, other, gymOn, onStart, onFinish }) {
           <button type="button" className="btn secondary grow" onClick={() => useLiveSession.getState().setPaused(!paused)}>
             <Icon name={paused ? 'play' : 'pause'} /> {paused ? t('shade.resume') : t('shade.pause')}
           </button>
-          <button type="button" className="btn grow" onClick={onFinish} aria-label={t('session.finishAria')}><Icon name="check" /> {t('session.finish')}</button>
+          <button type="button" className="btn ghost grow" onClick={() => useLiveSession.getState().clear()}>{t('session.stop')}</button>
         </div>
       </section>
     );
@@ -115,10 +115,7 @@ function LivePanel({ live, other, gymOn, onStart, onFinish }) {
     );
   }
   return (
-    <div className="stack" style={{ marginBottom: 12 }}>
-      <button type="button" className="btn" onClick={onStart}><Icon name="play" /> {t('session.start')}</button>
-      <p className="muted small" style={{ margin: '0 4px' }}>{t('session.startNote')}</p>
-    </div>
+    <button type="button" className="btn" style={{ marginBottom: 12 }} onClick={onStart}><Icon name="play" /> {t('session.start')}</button>
   );
 }
 
@@ -160,7 +157,7 @@ export function SessionForm({ type, onSaved }) {
     const after = useLiveSession.getState().session;
     const restS = restAfter(after, name);
     if (restS > 0) {
-      const next = after.rest.find((x) => !after.ticked.includes(x)) || nextItem(after);
+      const next = nextRested(after) || nextItem(after);
       useTimer.getState().start(restS, next.split(' · ')[0], { detail: next.split(' · ')[1] || '', progress: after.label });
     }
   };
@@ -177,22 +174,18 @@ export function SessionForm({ type, onSaved }) {
   const label = live ? live.label : type === 'home' ? home.label : type === 'cardio' ? machine : meta.label;
   const shownTicks = live ? new Set(live.ticked) : ticked;
   const start = () => {
-    const rest = type === 'home' ? home.exercises.map((e) => `${e.name} · ${e.reps}`) : [];
+    const rest = type === 'home' ? Object.fromEntries(home.exercises.map((e) => [`${e.name} · ${e.reps}`, e.rest_s ?? HOME_REST_S])) : {};
     useLiveSession.getState().start({ type, label, groups: sections.filter(([, l]) => l?.length), rest, plannedMin: Number(minutes) || 0 });
-  };
-  const finish = () => {
-    if (!live) return;
-    setMinutes(String(minutesOf(live)));
-    setTicked(new Set(live.ticked));
-    useLiveSession.getState().clear();
   };
   const mins = live ? minutesOf(live) : Number(minutes);
   const rpeN = rpe === '' ? null : Number(rpe);
   const valid = mins >= 1 && mins <= 600 && (rpeN == null || (rpeN >= 1 && rpeN <= 10)) && date <= today;
 
   const save = () => {
+    // Timed: the minutes as they are now, not as the page last drew them.
+    const durationMin = live ? minutesOf(useLiveSession.getState().session || live) : mins;
     update((d) => D.logSession(d, {
-      date, type, label, durationMin: mins, sessionRpe: rpeN, result: type === 'padel' ? result : null, notes: notes.trim() || null,
+      date, type, label, durationMin, sessionRpe: rpeN, result: type === 'padel' ? result : null, notes: notes.trim() || null,
       checklist: items.map((name) => ({ item_name: name, completed: shownTicks.has(name) })),
     }));
     if (live) useLiveSession.getState().clear();
@@ -203,7 +196,7 @@ export function SessionForm({ type, onSaved }) {
   return (
     <>
 
-      <LivePanel live={live} other={running && !live ? running : null} gymOn={gymOn} onStart={start} onFinish={finish} />
+      <LivePanel live={live} other={running && !live ? running : null} gymOn={gymOn} onStart={start} />
       {type === 'home' && !live ? (
         <div className="seg" style={{ marginBottom: 12 }}>
           {T.home_program.map((d, i) => (
@@ -245,7 +238,7 @@ export function SessionForm({ type, onSaved }) {
 
       <section className="card stack">
         <div className="row">
-          <label className="field grow"><span>Minutes</span><input type="number" inputMode="numeric" value={live ? mins : minutes} readOnly={Boolean(live)} onChange={(e) => setMinutes(e.target.value)} /></label>
+          {live ? null : <label className="field grow"><span>Minutes</span><input type="number" inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value)} /></label>}
           <label className="field grow"><span>Effort, 1-10</span><input type="number" inputMode="numeric" min="1" max="10" value={rpe} onChange={(e) => setRpe(e.target.value)} /></label>
         </div>
         {type === 'padel' ? (

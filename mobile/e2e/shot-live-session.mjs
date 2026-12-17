@@ -15,7 +15,7 @@ for (const [w, theme] of [[360, 'dark'], [360, 'light'], [412, 'dark'], [412, 'l
   await ctx.addInitScript(() => { const put = () => { const s = document.createElement('style'); s.textContent = ':root{--sat:32px!important;--sab:48px!important}'; document.head.append(s); }; if (document.head) put(); else document.addEventListener('DOMContentLoaded', put); });
   const d = harnessPerson(); d.safety = SCREENED; d.settings = { ...d.settings, theme, tour: { done_on: '2026-11-01' } };
   const start = now.getTime() - 754_000;
-  const live = { id: start, type: 'home', label: day.label, groups: [['Warm-up', day.warmup], ['Exercises', ex], ['Cool-down', day.cooldown]], items: [...day.warmup, ...ex, ...day.cooldown], rest: ex, ticked: [...day.warmup, ex[0], ex[1]], plannedMin: 40, startedAt: start, pausedAt: null, pausedMs: 0 };
+  const live = { id: start, type: 'home', label: day.label, groups: [['Warm-up', day.warmup], ['Exercises', ex], ['Cool-down', day.cooldown]], items: [...day.warmup, ...ex, ...day.cooldown], rest: Object.fromEntries(ex.map((x) => [x, 60])), ticked: [...day.warmup, ex[0], ex[1]], plannedMin: 40, startedAt: start, pausedAt: null, pausedMs: 0 };
   await ctx.addInitScript(([k, v, lk, lv]) => { if (!localStorage.getItem(k)) { localStorage.setItem(k, v); localStorage.setItem(lk, lv); } }, ['fitness-os-data-v1', JSON.stringify(d), 'fitness-os-live-session', JSON.stringify(live)]);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('err', e.message));
