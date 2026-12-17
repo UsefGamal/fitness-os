@@ -43,7 +43,6 @@ def test_one_notification_id_for_the_workout():
         # The old id is only ever cancelled (a copy left by v1.1.164), never posted.
         assert not re.search(r"notify\(\s*(RestTimerService\.)?ID_DONE", text), name
         assert not re.search(r"notify\(\s*OLD_ID", text), name
-    assert "STOP_FOREGROUND_REMOVE" not in sources()["RestTimerService.java"]
 
 
 def test_promotion_is_checked_after_posting():

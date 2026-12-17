@@ -556,8 +556,16 @@ public class RestTimerService extends Service {
         endsAt = 0;
         pausedLeft = 0;
         save(this);
-        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH);
-        WorkoutNotifier.refresh(this, alert, loud && sound);
+        if (WorkoutNotifier.hasState(this)) {
+            // Let go of the notification without removing it; the next state updates it in place.
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH);
+            WorkoutNotifier.refresh(this, alert, loud && sound);
+        } else {
+            // No workout after this: remove it with the service (a cancel()
+            // right after DETACH can be ignored while Android still counts it
+            // as the service's notification).
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
+        }
         stopSelf();
     }
 

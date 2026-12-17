@@ -101,6 +101,12 @@ final class WorkoutNotifier {
         return ch == null ? WorkoutNotif.IMPORTANCE_UNKNOWN : ch.getImportance();
     }
 
+    private static boolean channelOff(Context c, String id) {
+        if (Build.VERSION.SDK_INT < 26) return false;
+        NotificationChannel ch = nm(c).getNotificationChannel(id);
+        return ch != null && ch.getImportance() == NotificationManager.IMPORTANCE_NONE;
+    }
+
     /** Android allows this app to post promoted notifications (the permission and the user's switch). */
     static boolean canPromote(Context c) {
         if (Build.VERSION.SDK_INT < WorkoutNotif.LIVE_SDK) return false;
@@ -184,16 +190,29 @@ final class WorkoutNotifier {
     /** `alert`: Rest over buzzes once; `withSound`: and plays the notification sound. */
     static void refresh(Context c, boolean alert, boolean withSound) {
         clearOld(c);
-        WorkoutNotif.State s = snapshot(c);
-        if (s.phase == WorkoutNotif.Phase.NONE) {
-            nm(c).cancel(ID);
-            return;
+        // Under the card's lock (the lock WorkoutCard already holds when it
+        // calls here, so no second lock and no deadlock): a state read on
+        // one thread can't be posted after a newer one from another.
+        synchronized (WorkoutCard.class) {
+            WorkoutNotif.State s = snapshot(c);
+            if (s.phase == WorkoutNotif.Phase.NONE || tier(c) == WorkoutNotif.Tier.NONE) {
+                // Nothing to show, or Android would drop the post: never leave an old state up.
+                nm(c).cancel(ID);
+                return;
+            }
+            try {
+                nm(c).notify(ID, build(c, s, alert, withSound));
+                verifyLater(c);
+            } catch (RuntimeException ignored) {
+                // Notifications off (SecurityException on Android 13+): the app still works.
+            }
         }
-        try {
-            nm(c).notify(ID, build(c, s, alert, withSound));
-            verifyLater(c);
-        } catch (RuntimeException ignored) {
-            // Notifications off (SecurityException on Android 13+): the app still works.
+    }
+
+    /** Is there a workout state to show (else the service removes its notification as it stops)? */
+    static boolean hasState(Context c) {
+        synchronized (WorkoutCard.class) {
+            return snapshot(c).phase != WorkoutNotif.Phase.NONE;
         }
     }
 
@@ -201,10 +220,12 @@ final class WorkoutNotifier {
     static Notification forService(Context c) {
         clearOld(c);
         verifyLater(c);
-        return build(c, snapshot(c), false, false);
+        synchronized (WorkoutCard.class) {
+            return build(c, snapshot(c), false, false);
+        }
     }
 
-    private static void clearOld(Context c) {
+    static void clearOld(Context c) {
         if (oldCleared) return;
         oldCleared = true;
         try {
@@ -221,6 +242,12 @@ final class WorkoutNotifier {
         if (m.title.isEmpty()) m.title = RestTimerService.tx("rest", "Rest"); // Android 16 needs a title to promote
         boolean loud = alert && m.alert;
         String channel = loud ? (withSound ? RestTimerService.CHANNEL_DONE : RestTimerService.CHANNEL_DONE_SILENT) : RestTimerService.CHANNEL_RUNNING;
+        if (loud && channelOff(c, channel)) {
+            // "Rest done" switched off in Android's settings: Rest over still
+            // replaces the rest, quietly, on the workout channel.
+            channel = RestTimerService.CHANNEL_RUNNING;
+            loud = false;
+        }
         Accent a = Accent.of(c);
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, channel)
             .setSmallIcon(R.drawable.ic_stat_bolt)

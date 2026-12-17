@@ -14,6 +14,8 @@ public class RestTimerPlugin extends Plugin {
     @Override
     public void load() {
         RestTimerService.foreground = true;
+        // A card or Rest over left by v1.1.164 and older (id 9102, custom layouts now removed).
+        WorkoutNotifier.clearOld(getContext());
         RestTimerService.listener = new RestTimerService.Listener() {
             @Override
             public void onChanged(long endsAt, long pausedLeft, String label) {

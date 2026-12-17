@@ -34,7 +34,7 @@ enum ExerciseSymbol {
     static ExerciseSymbol forName(String name) {
         if (name == null) return LIFT;
         String n = " " + name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim() + " ";
-        if (n.isBlank()) return LIFT;
+        if (n.trim().isEmpty()) return LIFT;
         for (Object[] row : WORDS) {
             for (String w : (String[]) row[1]) {
                 if (n.contains(" " + w)) return (ExerciseSymbol) row[0];
