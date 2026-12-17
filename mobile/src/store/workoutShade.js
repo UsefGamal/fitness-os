@@ -7,10 +7,12 @@
 // - Pause or Resume tapped on the card reaches the workout, with the time it
 //   was tapped, even when the app was closed then.
 import { t } from '../lib/i18n.js';
-import { cardAction, pauseLink } from '../lib/workoutCard.js';
+import { sessionCardInput } from '../lib/liveSession.js';
+import { cardAction, cardFor, pauseLink } from '../lib/workoutCard.js';
 import { pauseWorkout, resumeWorkout } from '../lib/training.js';
 import { isNative, RestTimer } from './native.js';
 import { useData } from './useData.js';
+import { useLiveSession } from './liveSession.js';
 import { restOwnsShade, useTimer } from './useTimer.js';
 
 let lastKey = null;
@@ -38,6 +40,21 @@ export function clearCard() {
 function activeWorkout() {
   const { data, activeWorkoutId } = useData.getState();
   return (data?.workouts || []).find((w) => w.id === activeWorkoutId && !w.finished_at) || null;
+}
+
+const sessionWords = {
+  allDone: t('session.allDone'),
+  steps: (done, of) => t('session.steps', { done, of }),
+  planned: (n) => t('session.planned', { n }),
+};
+
+/** A home workout, recovery, cardio or padel session timed live, when no
+ * gym workout is under way: the same card, with its steps as the bar. */
+function sessionShade() {
+  if (!useData.getState().ready || activeWorkout()) return;
+  const s = useLiveSession.getState().session;
+  if (s) sendCard(cardFor(sessionCardInput(s, sessionWords)));
+  else clearCard();
 }
 
 function snapshot() {
@@ -72,7 +89,13 @@ export async function takeCardAction() {
     return; // An older APK without the card.
   }
   // Every tap in order (Pause then Resume while the app was closed), each at its own time.
-  const list = (Array.isArray(got?.actions) ? got.actions : []).map((x) => cardAction(x, useData.getState().activeWorkoutId)).filter(Boolean);
+  const raw = Array.isArray(got?.actions) ? got.actions : [];
+  // A tap on a timed session's card ({ w: its id }) pauses or resumes it.
+  const session = useLiveSession.getState().session;
+  if (session) {
+    for (const a of raw.map((x) => cardAction(x, session.id)).filter(Boolean)) useLiveSession.getState().setPaused(a.paused, a.at);
+  }
+  const list = raw.map((x) => cardAction(x, useData.getState().activeWorkoutId)).filter(Boolean);
   if (!list.length) return;
   useData.getState().update((d) => list.reduce((acc, a) => (a.paused ? pauseWorkout(acc, a.workoutId, a.at) : resumeWorkout(acc, a.workoutId, a.at)), d));
 }
@@ -84,14 +107,15 @@ export function startWorkoutShade() {
   started = true;
   prev = snapshot();
   // A cold start with no workout: an old card from before goes.
-  if (useData.getState().ready && !activeWorkout()) clearCard();
+  if (useData.getState().ready && !activeWorkout()) sessionShade();
+  useLiveSession.subscribe((s, p) => { if (s.session !== p.session) sessionShade(); });
   useTimer.subscribe((s, p) => {
     if (s.pausedLeft !== p.pausedLeft || s.endsAt !== p.endsAt) link();
   });
   useData.subscribe((s, p) => {
     if (s.data === p.data && s.activeWorkoutId === p.activeWorkoutId) return;
     link();
-    if (s.ready && !activeWorkout()) clearCard();
+    if (s.ready && !activeWorkout()) sessionShade();
   });
   if (isNative()) {
     RestTimer.addListener('card', () => { takeCardAction(); });

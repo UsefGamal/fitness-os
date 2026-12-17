@@ -16,7 +16,9 @@ import { askPermissionsOnOpen } from './lib/reminderHealth.js';
 import { closeTopOverlay } from './lib/overlays.js';
 import RestTimer from './components/RestTimer.jsx';
 import IntervalRunner from './components/IntervalRunner.jsx';
+import SessionRunner from './components/SessionRunner.jsx';
 import { useIntervalRun } from './store/intervalRun.js';
+import { useLiveSession } from './store/liveSession.js';
 import { useTimer } from './store/useTimer.js';
 import TabBar from './components/TabBar.jsx';
 import useSwipeTabs from './components/useSwipeTabs.js';
@@ -104,8 +106,11 @@ function Shell() {
   const back = useNavigationType() === 'POP';
   const resting = useTimer((t) => Boolean(t.endsAt));
   // An interval run shows its own pill on every page but its own.
-  const intervals = useIntervalRun((s) => Boolean(s.run)) && pathname !== '/intervals';
-  const timing = resting || intervals;
+  const intervalRunOn = useIntervalRun((s) => Boolean(s.run));
+  const intervals = intervalRunOn && pathname !== '/intervals';
+  const runningSession = useLiveSession((s) => s.session);
+  const sessionPill = Boolean(runningSession) && !resting && !intervalRunOn && pathname !== `/session/${runningSession.type}`;
+  const timing = resting || intervals || sessionPill;
   // Swipe left or right on a tab page to open the tab next to it.
   const mealsOn = useData((s) => moduleOn(s.data, 'meals'));
   const locale = useData((s) => localeOf(s.data));
@@ -156,6 +161,7 @@ function Shell() {
       <AppBar pathname={pathname} on={appBar} />
       <RestTimer compact={pathname !== '/workout'} />
       <IntervalRunner />
+      <SessionRunner hidden={resting || intervalRunOn} />
       <Fanfare />
       <Announcer />
       <UndoToast hidden={pathname === '/workout'} place={timing ? (pathname === '/workout' && resting ? 'timer' : 'pill') : ''} />

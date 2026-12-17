@@ -11,9 +11,9 @@ import { shadeLines } from './restTimer.js';
  * nothing needs sending.
  * @param {{ workoutId?: number, title?: string, exercise?: string, setNo?: number, setsPlanned?: number,
  *   weightKg?: number, reps?: number, targetReps?: string | number, timed?: boolean, done?: number, planned?: number,
- *   activeMs?: number, paused?: boolean, allDone?: string, setsWord?: string, photo?: string }} p
+ *   activeMs?: number, paused?: boolean, allDone?: string, setsWord?: string, photo?: string, progressText?: string, detailText?: string }} p
  */
-export function cardFor({ workoutId, title = '', exercise = '', setNo = 0, setsPlanned = 0, weightKg = 0, reps = 0, targetReps = '', timed = false, done = 0, planned = 0, activeMs = 0, paused = false, allDone = '', photo = '' } = {}) {
+export function cardFor({ workoutId, title = '', exercise = '', setNo = 0, setsPlanned = 0, weightKg = 0, reps = 0, targetReps = '', timed = false, done = 0, planned = 0, activeMs = 0, paused = false, allDone = '', photo = '', progressText = '', detailText = '' } = {}) {
   if (!(workoutId > 0)) return null;
   const finished = planned > 0 && done >= planned;
   const lines = finished || (setsPlanned > 0 && setNo > setsPlanned) ? { detail: '' } : shadeLines({ setNo, setsPlanned, ...(timed ? { targetReps: reps ? `${Math.round(reps)}s` : targetReps } : { weightKg, reps, targetReps }) });
@@ -21,8 +21,9 @@ export function cardFor({ workoutId, title = '', exercise = '', setNo = 0, setsP
     workoutId,
     title: String(title).slice(0, 80),
     exercise: String(finished ? allDone : exercise).slice(0, 80),
-    detail: timed && lines.detail ? lines.detail.replace(/ reps$/, '') : lines.detail,
-    progress: planned > 0 ? `${String(title).slice(0, 60)} · ${Math.max(0, done)}/${planned} sets` : String(title).slice(0, 60),
+    detail: detailText ? String(detailText).slice(0, 120) : timed && lines.detail ? lines.detail.replace(/ reps$/, '') : lines.detail,
+    // A session that isn't sets (lib/liveSession.js) says its own line.
+    progress: progressText ? String(progressText).slice(0, 80) : planned > 0 ? `${String(title).slice(0, 60)} · ${Math.max(0, done)}/${planned} sets` : String(title).slice(0, 60),
     paused: Boolean(paused),
     // Numbers for the notification's progress bar (the text above stays for older APKs).
     done: Math.max(0, Math.min(Number(done) || 0, Number(planned) || 0)),

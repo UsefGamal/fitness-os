@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.168',
+    items: [
+      { icon: 'play', text: 'Home workout, recovery, cardio and padel have Start timing: a live clock with pause.' },
+      { icon: 'bell', text: 'They show in your notifications like a gym workout: the next step, a bar of steps done, Pause.' },
+      { icon: 'timer', text: 'In a home workout, ticking an exercise starts a one-minute rest before the next one.' },
+    ],
+  },
+  {
     version: '1.1.167',
     items: [
       { icon: 'timer', text: 'The rest notification says Rest on top and shows the exercise up next without cutting it.' },

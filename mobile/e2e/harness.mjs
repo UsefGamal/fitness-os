@@ -668,6 +668,8 @@ export const STATES = [
   // swapped and labelled, and the HIIT preset's jumps swapped.
   { name: 'safety: no jumps on', route: '/settings/safety', data: noJumps, check: (p) => p.locator('[aria-pressed="true"]', { hasText: en['safety.lowImpact'] }).waitFor() },
   { name: 'plan: jump swapped', route: '/plan', data: (d) => noJumps(onRoutine('circuit-20')(d)), act: (p) => p.locator('.week-day').nth(4).click(), check: (p) => p.locator('.ex-row .chip', { hasText: en['safety.lowImpactSwap'] }).first().waitFor() },
+  { name: 'session: home timing', route: '/session/home', act: async (p) => { await btnNamed(p, en['session.start']).click(); await p.locator('.live-session .live-clock').waitFor(); } },
+  { name: 'session: pill on home', route: '/session/cardio', act: async (p) => { await btnNamed(p, en['session.start']).click(); await p.evaluate(() => { window.location.hash = '#/'; }); }, check: (p) => p.getByRole('button', { name: en['session.pillOpen'] }).waitFor() },
   { name: 'intervals: hiit low impact', route: '/intervals', data: noJumps, check: (p) => p.locator('.list-row .chip', { hasText: en['safety.lowImpactSwap'] }).first().waitFor() },
   // Swap safety (audit C-F1-F3, Q187): Intervals holds hard sets back
   // until the doctor note is answered, then runs gentler rounds; the swap
