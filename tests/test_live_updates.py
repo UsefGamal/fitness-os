@@ -62,3 +62,19 @@ def test_every_exercise_symbol_has_a_drawable():
     for sym in [n.strip() for n in names.split(",") if n.strip()]:
         assert (ANDROID / f"res/drawable/ic_ex_{sym.lower()}.xml").exists(), sym
         assert f"R.drawable.ic_ex_{sym.lower()}" in sources()["WorkoutNotifier.java"], sym
+
+
+def test_rest_done_cue_does_not_wait_for_the_screen():
+    """18 Dec 2026: with the screen locked the 3-2-1 beeps played but Rest
+    over was silent and didn't buzz, because the service chimed only while
+    the app was on screen and left the rest to the notification update.
+    The service now chimes and buzzes itself, with alarm usage."""
+    src = sources()
+    service = src["RestTimerService.java"]
+    finish = service[service.index("private void finish()"):]
+    finish = finish[:finish.index("\n    }\n")]
+    assert "DoneCue.play(this, sound)" in finish
+    assert "foreground" not in finish
+    cue = src["DoneCue.java"]
+    assert "USAGE_ALARM" in cue
+    assert "TonePlayer.play(" in cue
