@@ -5,6 +5,7 @@ import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.os.Build;
+import android.os.PowerManager;
 import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
@@ -30,11 +31,16 @@ import android.os.VibratorManager;
 final class DoneCue {
     static final String NOTES = "[[660,0,0.35],[990,0.18,0.5]]";
     static final long[] PATTERN = {0, 300, 150, 300};
+    /** How long the CPU stays up for the chime (it is under a second). */
+    static final long HOLD_MS = 2000L;
 
     private DoneCue() {}
 
     /** Chime (if `sound`) and buzz. True when the chime played. */
     static boolean play(Context c, boolean sound) {
+        // The service lets go of its rest wakelock right after this; keep the
+        // CPU up a moment so a locked phone builds and starts the chime.
+        holdBriefly(c);
         boolean chimed = false;
         if (sound) {
             try {
@@ -43,8 +49,18 @@ final class DoneCue {
                 // Fixed notes: can't happen.
             }
         }
-        if (buzzAllowed(c)) buzz(c);
+        // "Rest done" turned off in Android's settings: no buzz either.
+        if (buzzAllowed(c) && !WorkoutNotifier.channelOff(c, RestTimerService.CHANNEL_DONE_SILENT)) buzz(c);
         return chimed;
+    }
+
+    private static void holdBriefly(Context c) {
+        try {
+            PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+            if (pm != null) pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "fitnessos:restdone").acquire(HOLD_MS);
+        } catch (RuntimeException ignored) {
+            // No lock: the chime may just start late.
+        }
     }
 
     /** Buzz unless the phone is on silent or Do Not Disturb is on. */

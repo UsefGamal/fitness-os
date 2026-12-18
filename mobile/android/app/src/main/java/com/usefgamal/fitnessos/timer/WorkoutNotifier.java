@@ -101,7 +101,7 @@ final class WorkoutNotifier {
         return ch == null ? WorkoutNotif.IMPORTANCE_UNKNOWN : ch.getImportance();
     }
 
-    private static boolean channelOff(Context c, String id) {
+    static boolean channelOff(Context c, String id) {
         if (Build.VERSION.SDK_INT < 26) return false;
         NotificationChannel ch = nm(c).getNotificationChannel(id);
         return ch != null && ch.getImportance() == NotificationManager.IMPORTANCE_NONE;
