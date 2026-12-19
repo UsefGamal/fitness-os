@@ -60,6 +60,7 @@ final class WorkoutNotifier {
         s.done = WorkoutCard.done;
         s.planned = WorkoutCard.planned;
         s.workout = WorkoutCard.title;
+        s.marks = WorkoutCard.marks;
         if (RestTimerService.active()) {
             s.phase = RestTimerService.pausedLeft > 0 ? WorkoutNotif.Phase.REST_PAUSED : WorkoutNotif.Phase.REST;
             s.exercise = RestTimerService.label;
@@ -68,6 +69,13 @@ final class WorkoutNotifier {
             s.restEndsAt = RestTimerService.endsAt;
             s.restLeftMs = RestTimerService.pausedLeft;
             s.restTotalMs = RestTimerService.totalMs;
+            if (RestTimerService.endsAt > 0) {
+                try {
+                    s.restEndsClock = android.text.format.DateFormat.getTimeFormat(c).format(new java.util.Date(RestTimerService.endsAt));
+                } catch (RuntimeException ignored) {
+                    // No time format: the title falls back to the exercise.
+                }
+            }
         } else if (RestTimerService.setStartedAt > 0) {
             s.phase = WorkoutNotif.Phase.SET;
             s.exercise = RestTimerService.label;
@@ -283,6 +291,13 @@ final class WorkoutNotifier {
                     .setProgressSegments(segments(m, a.fill))
                     .setProgress(m.progress)
                     .setProgressTrackerIcon(IconCompat.createWithResource(c, symbolRes));
+                if (m.marks.length > 0) {
+                    // Talabat look: a tick where you started, a dot where each
+                    // exercise ends, a flag at the end of the workout.
+                    style.setProgressPoints(points(m, a.fill))
+                        .setProgressStartIcon(IconCompat.createWithResource(c, R.drawable.ic_ex_tick))
+                        .setProgressEndIcon(IconCompat.createWithResource(c, R.drawable.ic_ex_flag));
+                }
                 b.setStyle(style);
             }
         } else if (tier != WorkoutNotif.Tier.C && m.progressMax > 0) {
@@ -334,9 +349,23 @@ final class WorkoutNotifier {
     // ---- Pieces --------------------------------------------------------
 
     /** One part per set (Model.segments), or one bar. */
+    private static java.util.List<NotificationCompat.ProgressStyle.Point> points(WorkoutNotif.Model m, int color) {
+        java.util.List<NotificationCompat.ProgressStyle.Point> out = new java.util.ArrayList<>();
+        for (int v : m.marks) out.add(new NotificationCompat.ProgressStyle.Point(v).setColor(color));
+        return out;
+    }
+
     private static java.util.List<NotificationCompat.ProgressStyle.Segment> segments(WorkoutNotif.Model m, int color) {
         java.util.List<NotificationCompat.ProgressStyle.Segment> out = new java.util.ArrayList<>();
-        if (m.segments > 1 && m.progressMax % m.segments == 0) {
+        if (m.marks.length > 0) {
+            // One part per exercise, split at the dots.
+            int from = 0;
+            for (int v : m.marks) {
+                out.add(new NotificationCompat.ProgressStyle.Segment(v - from).setColor(color));
+                from = v;
+            }
+            out.add(new NotificationCompat.ProgressStyle.Segment(Math.max(1, m.progressMax - from)).setColor(color));
+        } else if (m.segments > 1 && m.progressMax % m.segments == 0) {
             int each = m.progressMax / m.segments;
             for (int i = 0; i < m.segments; i++) out.add(new NotificationCompat.ProgressStyle.Segment(each).setColor(color));
         } else {

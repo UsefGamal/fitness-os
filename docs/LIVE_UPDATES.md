@@ -51,6 +51,7 @@ RestTimerService statics + WorkoutCard statics   (state lives here, as before)
 - Rest (v1.1.167, Route A mockup): header "Rest · next set", title = the exercise up next, text = the set line, and a `ProgressStyle` bar with one segment per set (2-10 sets, parsed from "Set N of M"): earlier sets full, the next one fills with the rest. Lifting, set clock and Rest over use the same per-set segments.
 - `ExerciseSymbol` maps exercise names to 15 bundled vectors (`res/drawable/ic_ex_*.xml`), so it works offline.
 - Settings > Training > Rest & workout shows the tier, the last promotion result and the phone (`RestTimer.liveStatus()`), with a button for Android's Live Updates switch (`openLiveSettings`).
+- Talabat look (v1.1.170, option B, mockup in the project's notif-talabat-2026-12 files): the bold title says the moment ("Next set at 7:42 PM", "Rest paused · 1:01", "Set 3 of 4 going", "Go · Set 3 of 4"), the text is "exercise · rest of the set line", no sub text. When the app sends `marks` (where each exercise ends, in sets), the bar is the whole workout: one segment per exercise, a point at each end, a tick start icon, a flag end icon, the tracker icon is the exercise. Buttons: rest +15 s and Skip (Resume and Skip when paused), set clock Done set, Rest over Log set (or Start set) and +30 s, lifting Pause (Resume). Open is gone: a tap opens the workout. Standard ProgressStyle allows icons only at the start, end and tracker; the points between are dots.
 
 ## Phone test (needs a real phone; CI can't run it)
 
