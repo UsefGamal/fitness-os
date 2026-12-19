@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.169',
+    items: [
+      { icon: 'bell', text: 'Rest over now chimes and buzzes with the screen locked too, not only with the app open.' },
+    ],
+  },
+  {
     version: '1.1.168',
     items: [
       { icon: 'play', text: 'Home workout, recovery, cardio and padel have Start timing: a live clock with pause.' },
