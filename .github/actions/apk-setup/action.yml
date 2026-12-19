@@ -39,12 +39,12 @@ runs:
         path: mobile/public/exercise-db
         key: exercise-db-${{ hashFiles('content/exercise_photos.py', 'scripts/fetch_exercise_photos.py') }}
 
-    # RepDB drawings for moves with no photo (about 30 small WebP files);
-    # they change only when content/exercise_drawings.py changes.
+    # Pexels photos for moves the dataset doesn't show (about 50 WebP files);
+    # they change only when content/move_photos.py changes.
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: mobile/public/exercise-art
-        key: exercise-art-${{ hashFiles('content/exercise_drawings.py', 'scripts/fetch_exercise_drawings.py') }}
+        path: mobile/public/move-photos
+        key: move-photos-${{ hashFiles('content/move_photos.py', 'scripts/fetch_move_photos.py') }}
 
     # Meal photos come from Wikimedia Commons, which limits request rates.
     # Each run starts from the last run's set, fetches what is missing for
