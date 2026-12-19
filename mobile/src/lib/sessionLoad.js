@@ -11,6 +11,7 @@
 // - cardio or sport = one light set per MIN_PER_SET minutes, at most
 //   MAX_SPORT_SETS, on the muscles content/interval_program.py lists for it.
 import { targetFor } from './muscles.js';
+import { AEROBIC_TYPES } from './guidedSessions.js';
 
 export const ROUND_SHARE = 0.5;
 export const HOME_SETS = 2;
@@ -79,7 +80,7 @@ export function cardioMinutes(workouts, from, to) {
   let n = 0;
   for (const w of workouts || []) {
     if (w.log_date < from || w.log_date > to) continue;
-    if (w.workout_type === 'cardio' || w.workout_type === 'padel') n += Number(w.duration_min) || 0;
+    if (AEROBIC_TYPES.includes(w.workout_type)) n += Number(w.duration_min) || 0;
   }
   return n;
 }

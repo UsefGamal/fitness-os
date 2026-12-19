@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.169',
+    items: [
+      { icon: 'play', text: 'Six new sessions to follow along: Yoga flow, Shadow boxing, Core 15, Jump rope, Sweat 20 and Wake-up 10.' },
+      { icon: 'book', text: 'Each one has 6 or more drill sets to pick from, with its own warm-up and cool-down.' },
+      { icon: 'heart', text: 'Another sport: log football, swimming, cycling, tennis and more, with win or loss for matches.' },
+      { icon: 'star', text: 'See all under Or do something else shows every session. Tap the star to keep up to 4 on Home.' },
+    ],
+  },
+  {
     version: '1.1.168',
     items: [
       { icon: 'play', text: 'Home workout, recovery, cardio and padel have Start timing: a live clock with pause.' },

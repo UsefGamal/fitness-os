@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import Icon from '../components/Icon.jsx';
+import SessionArt from '../components/SessionArt.jsx';
 import { entryFor, photoSrc, thumbOf } from '../lib/catalogue.js';
 import { todayISO } from '../lib/dates.js';
 import * as D from '../lib/data.js';
@@ -12,6 +13,7 @@ import { amountOf, followSteps, startOf } from '../lib/followAlong.js';
 import { effectiveDay } from '../lib/planEdit.js';
 import { targetFor } from '../lib/muscles.js';
 import { safeDay } from '../lib/safety.js';
+import { GUIDED_KEYS, guidedLow, guidedPlan, isRest, parseGuided } from '../lib/guidedSessions.js';
 import { applyTweaks } from '../lib/tweaks.js';
 import { warmupFor } from '../lib/warmupDrills.js';
 import { isRecoveryWeek, recoveryDay } from '../lib/recovery.js';
@@ -28,7 +30,8 @@ import { content, useData } from '../store/useData.js';
 import { t } from '../lib/i18n.js';
 
 /** What to play for `src`: recovery | warmup:<day> | cooldown:<day> |
- * home-warmup:<i> | home-cooldown:<i> | stretch:<workout id> (STR-1). */
+ * home-warmup:<i> | home-cooldown:<i> | stretch:<workout id> (STR-1) |
+ * guided:<key>.<drill> (lib/guidedSessions.js). */
 function source(src, data, catalogue, activeId) {
   const T = activePlan(data, content);
   const [kind, arg] = (src || 'recovery').split(':');
@@ -58,6 +61,11 @@ function source(src, data, catalogue, activeId) {
     const w = data.workouts.find((x) => x.id === Number(arg));
     const lines = w ? cooldownLines(workedMuscles(w, data.exercises, content.training), content.training.cooldown) : [];
     return lines.length ? { title: t('cooldown.title'), lines, log: 'recovery' } : null;
+  }
+  if (kind === 'guided') {
+    const at = parseGuided(arg);
+    const plan = at ? guidedPlan(content.training.guided, at[0], at[1], { low: guidedLow(data, todayISO()) }) : null;
+    return plan ? { title: plan.label, lines: plan.lines, log: at[0] } : null;
   }
   if (kind === 'home-warmup' || kind === 'home-cooldown') {
     const day = T.home_program[Number(arg)];
@@ -178,7 +186,7 @@ export default function FollowAlong() {
   };
   const save = () => {
     const mins = Math.max(1, Math.round(elapsedMs / 60000));
-    update((d) => D.logSession(d, { date: todayISO(), type: src.log, label: src.title, durationMin: mins, checklist: src.lines.map((l) => ({ item_name: l, completed: true })) }));
+    update((d) => D.logSession(d, { date: todayISO(), type: src.log, label: src.title, durationMin: mins, checklist: src.lines.filter((l) => !isRest(l)).map((l) => ({ item_name: l, completed: true })) }));
     setSaved(true);
   };
   const photo = (name) => {
@@ -201,10 +209,13 @@ export default function FollowAlong() {
     const step = steps[at.index];
     const next = steps[at.index + 1];
     const img = photo(step.name);
+    // A guided move with no photo shows its session's drawn picture.
+    const art = !img && GUIDED_KEYS.includes(src.log);
     return (
       <div className="timer-full follow" role="timer" aria-live="polite">
         <div className="muted small">{src.title} · {at.index + 1} of {steps.length}</div>
         {img ? <img key={img} className="follow-photo" src={img} alt="" onError={(e) => { e.currentTarget.hidden = true; }} /> : null}
+        {art ? <div className={`follow-photo follow-art deck-${src.log}`}><SessionArt type={src.log} /></div> : null}
         <div className="follow-name">{step.name}</div>
         {step.side ? <div className="interval-phase rest">{step.side}</div> : null}
         {amountOf(step) ? <div className="muted small follow-line">{amountOf(step)}</div> : null}

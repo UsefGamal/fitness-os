@@ -42,7 +42,7 @@ const SUNDAY = new Date('2026-11-08T07:00:00Z');
 const AFTERNOON = new Date('2026-11-06T12:00:00Z');
 const PORT = 4179;
 
-export const ROUTES = ['/', '/plan', '/plan/routines', '/plan/mine', '/workout', '/meals', '/stats', '/history', '/library', '/settings', '/settings/data', '/settings/training', '/settings/times', '/settings/prefs', '/settings/about', '/settings/install', '/settings/help', '/settings/privacy', '/shopping', '/quests', '/challenges', '/profile', '/snapshots', '/photos', '/intervals', '/session/home', '/session/recovery'];
+export const ROUTES = ['/', '/plan', '/plan/routines', '/plan/mine', '/workout', '/meals', '/stats', '/history', '/library', '/settings', '/settings/data', '/settings/training', '/settings/times', '/settings/prefs', '/settings/about', '/settings/install', '/settings/help', '/settings/privacy', '/shopping', '/quests', '/challenges', '/profile', '/snapshots', '/photos', '/intervals', '/session/home', '/session/recovery', '/session/boxing', '/session/sport'];
 export const WIDTHS = [360, 390, 412];
 export const DIRS = ['ltr', 'rtl'];
 export const MIN_TAP = 44;
@@ -354,6 +354,16 @@ export const STATES = [
     },
   })),
   { name: 'library: muscle swipe cards', route: '/library', act: async (p) => { await p.route('**/exercise-db/index.json', (r) => r.fulfill({ json: { exercises: CLIMBER_CATALOGUE } })); await p.reload(); }, check: (p) => p.locator('.muscle-cards .m-card').first().waitFor() },
+  // Layout A (Dec 2026): See all opens every session; stars pin up to 4.
+  { name: 'home: see all sessions sheet', route: '/', act: async (p) => { await p.locator('.deck-all').click(); await p.locator('.all-grid').first().waitFor(); }, check: (p) => p.getByText(en['deck.allTitle']).first().waitFor() },
+  { name: 'home: see all, deck full note', route: '/', act: async (p) => { await p.locator('.deck-all').click(); await p.locator('.deck-yoga .all-pin').click(); }, check: (p) => p.getByText(en['deck.full'].replace('{n}', '4')).waitFor() },
+  { name: 'home: deck with pinned boxing and yoga', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, deck_pins: ['boxing', 'yoga', 'recovery'] } }), check: (p) => p.locator('.deck-boxing, .deck-yoga').first().waitFor() },
+  { name: 'session: yoga, drill sets', route: '/session/yoga', check: (p) => p.getByRole('button', { name: 'Open hips' }).waitFor() },
+  { name: 'session: jump rope, no jumping on', route: '/session/rope', data: (d) => ({ ...d, safety: { ...(d.safety || {}), low_impact: true } }), check: (p) => p.getByText(en['guided.low']).waitFor() },
+  { name: 'session: another sport, match result', route: '/session/sport', check: (p) => p.getByRole('button', { name: 'Win' }).waitFor() },
+  { name: 'follow: shadow boxing', route: '/follow?src=guided:boxing.0' },
+  { name: 'follow: wake-up, playing (drawn picture)', route: '/follow?src=guided:wake.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); }, check: (p) => p.locator('.follow-art').waitFor() },
+  { name: 'follow: core, playing (photo)', route: '/follow?src=guided:core.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); } },
   { name: 'home: session deck, second card brought up', route: '/', act: async (p) => { const d = p.locator('.session-deck'); await d.scrollIntoViewIfNeeded(); await d.locator('.deck-pos-1').dispatchEvent('click'); await d.locator('.deck-pos-0').waitFor(); } },
   { name: 'sheet: stats tiles', route: '/stats', act: async (p) => { await p.getByRole('button', { name: en['tiles.edit'] }).click(); await p.getByRole('dialog', { name: en['tiles.title'] }).waitFor(); } },
   { name: 'stats: tiles chosen', route: '/stats', data: (d) => ({ ...d, settings: { ...d.settings, stats_tiles: { order: ['weight', 'week'], hidden: ['sleep'] } } }), check: (p) => p.locator('.bento').waitFor() },

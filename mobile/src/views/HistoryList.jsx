@@ -6,7 +6,7 @@ import { t } from '../lib/i18n.js';
 import { formatDate, monthLabel } from '../lib/dates.js';
 import { useData } from '../store/useData.js';
 
-const TYPE = { gym: 'Gym', home: 'Home session', recovery: 'Recovery', cardio: 'Cardio', padel: 'Padel' };
+const TYPE = { gym: 'Gym', home: 'Home session', recovery: 'Recovery', cardio: 'Cardio', padel: 'Padel', yoga: 'Yoga', boxing: 'Shadow boxing', core: 'Core', rope: 'Jump rope', sweat: 'Sweat 20', wake: 'Wake-up', sport: 'Sport' };
 
 /** A row's title: its label, else the plan session it came from ("Pull"),
  * else its type (CHART-1: an unlabelled plan session no longer reads "Gym"). */

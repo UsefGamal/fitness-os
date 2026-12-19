@@ -26,6 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from content.exercise_photos import EXERCISE_DB_COMMIT, EXERCISE_DB_REPO, EXERCISE_PHOTOS  # noqa: E402
+from content.guided_sessions import GUIDED_PHOTOS  # noqa: E402
 
 WEBP_QUALITY = 70
 MAX_WIDTH = 850  # the dataset's photos are 750-850 px wide; never upscale
@@ -81,9 +82,9 @@ def _write_photo(src: Path, dest_stem: Path) -> str:
 def build(source: Path, out: Path) -> dict:
     exercises = json.loads((source / "dist" / "exercises.json").read_text(encoding="utf-8"))
     known = {e["id"] for e in exercises}
-    missing = sorted(set(EXERCISE_PHOTOS.values()) - known)
+    missing = sorted((set(EXERCISE_PHOTOS.values()) | set(GUIDED_PHOTOS.values())) - known)
     if missing:
-        raise SystemExit(f"content/exercise_photos.py points at ids the dataset doesn't have: {missing}")
+        raise SystemExit(f"content/exercise_photos.py or guided_sessions.py points at ids the dataset doesn't have: {missing}")
 
     entries = []
     for e in exercises:

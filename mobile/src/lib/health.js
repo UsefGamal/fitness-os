@@ -7,7 +7,7 @@ import * as D from './data.js';
 // The session type as other apps see it (SEC-15). Health Connect is read
 // by other apps, so only the type and the plan's session name go there,
 // never what the person typed about the session.
-const TYPE_TITLE = { gym: 'Gym', home: 'Home workout', recovery: 'Recovery', cardio: 'Cardio', padel: 'Padel' };
+const TYPE_TITLE = { gym: 'Gym', home: 'Home workout', recovery: 'Recovery', cardio: 'Cardio', padel: 'Padel', yoga: 'Yoga', boxing: 'Shadow boxing', core: 'Core', rope: 'Jump rope', sweat: 'Sweat 20', wake: 'Wake-up', sport: 'Sport' };
 const MAX_LABEL = 40;
 
 /** "Gym: Upper" from a workout. `notes` holds the session name, and for a
@@ -66,7 +66,7 @@ export function healthRecordId(data, id) {
 // never equals an unmoved one of the next.
 export const RECORD_GEN = 2;
 
-const KIND = { gym: 'strength', home: 'calisthenics', recovery: 'stretching', cardio: 'walking', padel: 'other' };
+const KIND = { gym: 'strength', home: 'calisthenics', recovery: 'stretching', cardio: 'walking', padel: 'other', yoga: 'stretching', wake: 'stretching', boxing: 'calisthenics', core: 'calisthenics', sweat: 'calisthenics', rope: 'other', sport: 'other' };
 
 /** Add weigh-ins from Health Connect for dates the app has none for (the
  * app's own entries always win). Uses the last reading of each day. A

@@ -24,6 +24,7 @@ from content import (  # noqa: E402
     exercise_targets,
     fitness_test,
     food_items,
+    guided_sessions,
     gym_exercises,
     gym_program,
     home_program,
@@ -81,6 +82,8 @@ def build_content() -> dict:
                 },
                 "cardio_session": cardio_program.CARDIO_SESSION,
                 "cardio_alternatives": cardio_program.ALTERNATIVES,
+                "guided": guided_sessions.GUIDED_SESSIONS,
+                "other_sports": guided_sessions.OTHER_SPORTS,
                 "intervals": {
                     "moves": interval_program.INTERVAL_MOVES,
                     "preset_moves": interval_program.PRESET_MOVES,
@@ -91,7 +94,7 @@ def build_content() -> dict:
                 ],
                 "progressions": progressions.LADDERS,
                 "fitness_test": {"every_days": fitness_test.EVERY_DAYS, "items": fitness_test.ITEMS, "mobility": fitness_test.MOBILITY, "guide": fitness_test.GUIDE, "norms": fitness_test.NORMS, "levels": fitness_test.LEVELS},
-                "exercise_photos": exercise_photos.EXERCISE_PHOTOS,
+                "exercise_photos": {**guided_sessions.GUIDED_PHOTOS, **exercise_photos.EXERCISE_PHOTOS},
                 "cooldown": {
                     "max": cooldown_stretches.COOLDOWN_MAX,
                     "stretches": [

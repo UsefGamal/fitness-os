@@ -3,6 +3,8 @@ import test from 'node:test';
 
 import { entryFor, filterCatalogue, groupOf, groupsOf, isStretch } from './catalogue.js';
 import { content } from './testContent.js';
+import { moveName } from './followAlong.js';
+import { playLine } from './guidedSessions.js';
 
 const E = (id, name, primary, equipment = 'barbell', secondary = []) => ({ id, name, primary, secondary, equipment, instructions: [], photos: [] });
 const entries = [
@@ -37,6 +39,10 @@ test('every plan exercise with a mapping points at a real name in our content', 
   const ours = new Set(content.training.exercise_library.map((x) => x[1]));
   JSON.stringify(content.training, (k, v) => { if (k === 'name' && typeof v === 'string') ours.add(v); return v; });
   for (const m of content.training.intervals.moves) ours.add(m); // interval moves
+  // Guided sessions' moves, as the follow-along names them, both versions.
+  for (const g of Object.values(content.training.guided)) {
+    for (const d of g.drills) for (const l of [...g.warmup, ...d.lines, ...g.cooldown]) for (const low of [false, true]) ours.add(moveName(playLine(l, low)));
+  }
   const stray = Object.keys(content.training.exercise_photos).filter((n) => !ours.has(n));
   assert.deepEqual(stray, []);
 });

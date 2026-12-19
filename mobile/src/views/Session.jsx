@@ -13,6 +13,7 @@ import { HOME_REST_S, minutesOf, nextItem, nextRested, restAfter } from '../lib/
 import { useLiveSession } from '../store/liveSession.js';
 import { useTimer } from '../store/useTimer.js';
 import { useSessionClock } from '../components/SessionRunner.jsx';
+import { GUIDED_KEYS, guidedLow, guidedPlan, guidedSrc, hasJumps, isMatchSport, isRest } from '../lib/guidedSessions.js';
 
 const T = content.training;
 
@@ -21,7 +22,11 @@ export const SESSIONS = {
   recovery: { label: 'Recovery', note: 'Walk, stretch, breathe', minutes: T.recovery.default },
   cardio: { label: 'Cardio', note: T.cardio_session.label, minutes: 25 },
   padel: { label: 'Padel', note: 'Match or practice', minutes: 90 },
+  // Guided sessions (content/guided_sessions.py): the first drill set's minutes on the card.
+  ...Object.fromEntries(GUIDED_KEYS.filter((k) => T.guided?.[k]).map((k) => [k, { label: T.guided[k].label, note: T.guided[k].note, minutes: guidedPlan(T.guided, k, 0).minutes, guided: true }])),
+  sport: { label: t('guided.anotherSport'), note: t('guided.anotherNote'), minutes: 60 },
 };
+const SPORTS = T.other_sports || [];
 
 const RESULTS = [['win', 'Win'], ['draw', 'Draw'], ['loss', 'Loss']];
 
@@ -125,13 +130,18 @@ export function SessionForm({ type, onSaved }) {
   const today = useToday();
   const [date, setDate] = useState(today);
   const [homeDay, setHomeDay] = useState(0);
+  const [drill, setDrill] = useState(0);
+  const [sport, setSport] = useState(SPORTS[0]?.name || '');
+  const data = useData((s) => s.data);
+  const low = meta?.guided ? guidedLow(data, today) : false;
+  const plan = meta?.guided ? guidedPlan(T.guided, type, drill, { low }) : null;
   const [length, setLength] = useState(T.recovery.default);
   const workouts = useData((s) => s.data.workouts);
   const exercises = useData((s) => s.data.exercises);
   const week = useMemo(() => (type === 'recovery' ? weekMuscles(workouts, exercises, T, today) : null), [type, workouts, exercises, today]);
   const rest = useMemo(() => (week ? recoveryPlan(T.recovery, T.cooldown, week, length) : null), [week, length]);
   const [machine, setMachine] = useState(T.cardio_session.label);
-  const [minutes, setMinutes] = useState(rest ? rest.minutes : meta?.minutes ?? 30);
+  const [minutes, setMinutes] = useState(rest ? rest.minutes : plan ? plan.minutes : meta?.minutes ?? 30);
   const [rpe, setRpe] = useState('');
   const [result, setResult] = useState(null);
   const [notes, setNotes] = useState('');
@@ -169,9 +179,13 @@ export function SessionForm({ type, onSaved }) {
     sections = [[t('recovery.steps'), rest.lines]];
   } else if (type === 'cardio') {
     sections = [['Warm-up', T.cardio_session.warmup], ['Cool-down', T.cardio_session.cooldown]];
+  } else if (plan) {
+    const noRest = (list) => list.filter((l) => !isRest(l));
+    sections = [[t('guided.warmup'), noRest(plan.warmup)], [t('guided.main'), noRest(plan.main)], [t('guided.cooldown'), noRest(plan.cooldown)]];
   }
   const items = live ? live.items : sections.flatMap(([, list]) => list || []);
-  const label = live ? live.label : type === 'home' ? home.label : type === 'cardio' ? machine : meta.label;
+  const label = live ? live.label : type === 'home' ? home.label : type === 'cardio' ? machine : plan ? plan.label : type === 'sport' ? sport || meta.label : meta.label;
+  const showResult = type === 'padel' || (type === 'sport' && isMatchSport(SPORTS, live ? live.label : sport));
   const shownTicks = live ? new Set(live.ticked) : ticked;
   const start = () => {
     const rest = type === 'home' ? Object.fromEntries(home.exercises.map((e) => [`${e.name} · ${e.reps}`, e.rest_s ?? HOME_REST_S])) : {};
@@ -185,7 +199,7 @@ export function SessionForm({ type, onSaved }) {
     // Timed: the minutes as they are now, not as the page last drew them.
     const durationMin = live ? minutesOf(useLiveSession.getState().session || live) : mins;
     update((d) => D.logSession(d, {
-      date, type, label, durationMin, sessionRpe: rpeN, result: type === 'padel' ? result : null, notes: notes.trim() || null,
+      date, type, label, durationMin, sessionRpe: rpeN, result: showResult ? result : null, notes: notes.trim() || null,
       checklist: items.map((name) => ({ item_name: name, completed: shownTicks.has(name) })),
     }));
     if (live) useLiveSession.getState().clear();
@@ -217,6 +231,30 @@ export function SessionForm({ type, onSaved }) {
         </section>
       ) : null}
 
+      {plan && !live ? (
+        <>
+          <div className="section-label" id="drill-sets">{t('guided.drills')}</div>
+          <div className="chip-row" role="group" aria-labelledby="drill-sets">
+            {T.guided[type].drills.map((d, i) => (
+              <button key={d.key} type="button" className={`chip-btn${i === drill ? ' on' : ''}`} aria-pressed={i === drill} onClick={() => { setDrill(i); setMinutes(guidedPlan(T.guided, type, i, { low }).minutes); setTicked(new Set()); }}>{d.label}</button>
+            ))}
+          </div>
+          <p className="muted small" style={{ margin: '0 4px 8px' }}>{plan.focus}</p>
+          {low && hasJumps(T.guided[type], T.guided[type].drills[drill]) ? <p className="muted small" style={{ margin: '0 4px 8px' }}>{t('guided.low')}</p> : null}
+          {(data.safety?.injury_areas || []).length ? <p className="muted small" style={{ margin: '0 4px 8px' }}>{t('guided.sore')}</p> : null}
+          <Link className="btn secondary" to={`/follow?src=${guidedSrc(type, drill)}`} style={{ marginBottom: 12 }}><Icon name="play" /> {t('recovery.follow', { n: plan.minutes })}</Link>
+        </>
+      ) : null}
+      {type === 'sport' && !live ? (
+        <>
+          <div className="section-label" id="sport-pick">{t('guided.sport')}</div>
+          <div className="chip-row" role="group" aria-labelledby="sport-pick">
+            {SPORTS.map((x) => (
+              <button key={x.name} type="button" className={`chip-btn${x.name === sport ? ' on' : ''}`} aria-pressed={x.name === sport} onClick={() => { setSport(x.name); setResult(null); }}>{x.name}</button>
+            ))}
+          </div>
+        </>
+      ) : null}
       {type === 'recovery' ? (
         <>
           <p className="muted small" style={{ margin: '0 4px 12px' }}>{recoveryNote(week)}</p>
@@ -241,7 +279,7 @@ export function SessionForm({ type, onSaved }) {
           {live ? null : <label className="field grow"><span>Minutes</span><input type="number" inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value)} /></label>}
           <label className="field grow"><span>Effort, 1-10</span><input type="number" inputMode="numeric" min="1" max="10" value={rpe} onChange={(e) => setRpe(e.target.value)} /></label>
         </div>
-        {type === 'padel' ? (
+        {showResult ? (
           <div className="seg">
             {RESULTS.map(([k, l]) => <button key={k} type="button" className={result === k ? 'on' : ''} onClick={() => setResult(result === k ? null : k)}>{l}</button>)}
           </div>
