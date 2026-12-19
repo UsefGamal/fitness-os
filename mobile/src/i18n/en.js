@@ -965,6 +965,10 @@ export default {
   'about.signingNote': 'Must match the code in the release message.',
   'about.notInstalled': "If an update says \"App not installed\", don't uninstall: that deletes your data. Send a bug report from Settings > About instead.",
   'about.report': 'Send a note or bug report',
+  'about.pictures': 'Exercise pictures',
+  'about.photos': 'Photos: free-exercise-db',
+  'about.photosNote': 'Public domain.',
+  'about.drawingsNote': 'Drawings of moves the photos don\'t show. Opens their page in your browser.',
   'about.reportNote': 'Versions, counts and recent errors only; nothing personal.',
 
   'mtag.Legs': 'Legs',

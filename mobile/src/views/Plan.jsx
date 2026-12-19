@@ -30,6 +30,8 @@ import { isRecoveryWeek, plannedDay, setRecoveryWeek } from '../lib/recovery.js'
 import { sessionIcs, sessionMinutes } from '../lib/calendar.js';
 import { MUSCLE, dayMuscles, targetFor } from '../lib/muscles.js';
 import { warmupFor } from '../lib/warmupDrills.js';
+import { pictureFor } from '../lib/movePicture.js';
+import MovePicture from '../components/MovePicture.jsx';
 import { moveSession, moveTargets, undoMove, weekView } from '../lib/schedule.js';
 import { swapPicks } from '../lib/similar.js';
 import { useCatalogue } from '../store/catalogue.js';
@@ -301,7 +303,7 @@ export default function Plan() {
                   <span className="grow"><span className="warm-title">{t('plan.warmTitle')}</span><span className="warm-sub">{t('plan.warmSub', { what: warm.opener, n: warm.lines.length - (warm.opener ? 1 : 0) })}</span></span>
                   <Icon name="chev" className="icon chev" />
                 </summary>
-                <div className="stack" style={{ marginTop: 8 }}>{warm.lines.slice(warm.opener ? 1 : 0).map((line) => <div key={line} className="muted small">{line}</div>)}</div>
+                <div className="stack" style={{ marginTop: 8 }}>{warm.lines.slice(warm.opener ? 1 : 0).map((line) => <div key={line} className="warm-line"><MovePicture picture={pictureFor(line, T, catalogue?.byId)} size="thumb" /><span className="muted small">{line}</span></div>)}</div>
                 <Link to={`/follow?src=warmup:${day.key}`} className="btn ghost small" style={{ marginTop: 6 }}><Icon name="play" /> {t('plan.follow')}</Link>
               </details>
               {day.exercises.map((ex, i) => (

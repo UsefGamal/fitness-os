@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.171',
+    items: [
+      { icon: 'play', text: 'Warm-ups and stretches in Follow along now show a picture for almost every move, so no more searching online.' },
+      { icon: 'star', text: 'The picture swaps between the start and end of the move, so you see how it goes.' },
+      { icon: 'flame', text: "The Plan's warm-up list and the list before you start show small pictures too." },
+    ],
+  },
+  {
     version: '1.1.170',
     items: [
       { icon: 'bell', text: 'The workout notification is simpler: one bold line says when your next set is, one small line says what it is.' },

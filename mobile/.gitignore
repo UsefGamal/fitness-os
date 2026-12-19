@@ -14,5 +14,6 @@ android/capacitor-cordova-android-plugins/
 *.keystore
 *.jks
 public/exercise-db/
+public/exercise-art/
 public/meal-photos/
 dist-device/

@@ -7,7 +7,7 @@ import { blockOrder, customLayout, isHidden, moveBlock, resetLayout, toggleBlock
 import Icon from '../components/Icon.jsx';
 import { pageOf, searchSettings, SETTINGS_GROUPS } from '../lib/settingsPages.js';
 import Sheet from '../components/Sheet.jsx';
-import { fromPlay, safeOutside, shareAppText, updateUrl } from '../lib/links.js';
+import { fromPlay, REPDB_URL, safeOutside, shareAppText, updateUrl } from '../lib/links.js';
 import InstallGuide from '../components/InstallGuide.jsx';
 import HelpPage from '../components/HelpPage.jsx';
 import PrivacyPage from '../components/PrivacyPage.jsx';
@@ -596,6 +596,11 @@ export default function Settings() {
       <div className="list">
         <button type="button" className="list-row" onClick={() => setReport(true)}><Icon name="upload" /><div className="grow"><div>{t('about.report')}</div><div className="meta">{t('about.reportNote')}</div></div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={shareApp}><Icon name="upload" /><div className="grow"><div>{t('settings.share')}</div><div className="meta">{t('settings.shareNote')}</div></div><Icon name="chev" className="icon chev" /></button>
+      </div>
+      <div className="section-label">{t('about.pictures')}</div>
+      <div className="list">
+        <div className="list-row"><div className="grow"><div>{t('about.photos')}</div><div className="meta">{t('about.photosNote')}</div></div></div>
+        <a className="list-row" href={safeOutside(REPDB_URL)} target="_blank" rel="noreferrer"><div className="grow"><div>{content.training.exercise_drawings?.credit}</div><div className="meta">{t('about.drawingsNote')}</div></div><Icon name="chev" className="icon chev" /></a>
       </div>
       </>) : null}
     </div>
