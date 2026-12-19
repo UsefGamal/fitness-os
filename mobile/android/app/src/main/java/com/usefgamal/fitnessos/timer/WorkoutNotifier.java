@@ -285,6 +285,12 @@ final class WorkoutNotifier {
         if (tier == WorkoutNotif.Tier.A) {
             b.setRequestPromotedOngoing(true);
             if (!m.chip.isEmpty()) b.setShortCriticalText(m.chip);
+        }
+        // Android 16's bar (segments, dots, tick, flag) also works without
+        // Live Updates: a phone that can't or won't promote (Tier B on 36+)
+        // gets the same card in the shade, just no chip or lock pill.
+        boolean styled = tier != WorkoutNotif.Tier.C && Build.VERSION.SDK_INT >= WorkoutNotif.LIVE_SDK;
+        if (styled) {
             if (m.progressMax > 0) {
                 NotificationCompat.ProgressStyle style = new NotificationCompat.ProgressStyle()
                     .setStyledByProgress(true)
