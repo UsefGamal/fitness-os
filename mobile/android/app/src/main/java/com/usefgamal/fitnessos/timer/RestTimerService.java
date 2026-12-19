@@ -25,9 +25,9 @@ import androidx.core.app.ServiceCompat;
  * asks to be a Live Update (status bar chip, top of the shade, lock screen);
  * elsewhere it is a standard notification with the same content.
  *
- * When the time is up the same notification turns into Rest over, which
- * buzzes and plays the notification sound (or stays silent when sounds are
- * off in the app's settings), and the service stops. A partial wakelock held
+ * When the time is up the service chimes and buzzes itself (DoneCue, so it
+ * works with the screen locked), the same notification turns into Rest
+ * over, and the service stops. A partial wakelock held
  * for the length of the rest keeps the CPU awake, so the Handler's delayed
  * "done" fires on time with the screen locked (TL-02). The lock goes on
  * Pause, Skip, Stop, at the end, or by its timeout.
@@ -115,7 +115,7 @@ public class RestTimerService extends Service {
     static volatile String photo = "";
     /** When "Start set" was tapped (wall clock ms); 0 when no set is going. */
     static volatile long setStartedAt = 0;
-    /** The app is on screen: play the "rest done" chime directly instead of relying on the notification sound. */
+    /** The app is on screen (kept for the plugin; the rest-done cue plays either way, see DoneCue). */
     static volatile boolean foreground = false;
 
     static boolean active() {
@@ -141,7 +141,6 @@ public class RestTimerService extends Service {
         return v != null ? v : fallback;
     }
 
-    private static final String DONE_NOTES = "[[660,0,0.35],[990,0.18,0.5]]";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable finish = this::finish;
@@ -523,18 +522,14 @@ public class RestTimerService extends Service {
     }
 
     private void finish() {
-        boolean chime = sound && foreground;
-        if (chime) {
-            try {
-                TonePlayer.play(this, new org.json.JSONArray(DONE_NOTES), 0.9, false);
-            } catch (org.json.JSONException ignored) {
-                // Fixed notes: can't happen.
-            }
-        }
-        // Rest over takes the rest's place in the same notification: it
-        // buzzes (and sounds, unless the app chimed itself or sounds are off).
+        // The service chimes and buzzes itself, screen on or locked: an
+        // in-place update of the ongoing notification came through silent
+        // on the lock screen (A55, 18 Dec), while the 3-2-1 beeps played.
+        DoneCue.play(this, sound);
+        // Rest over takes the rest's place in the same notification, as a
+        // heads-up with no sound of its own (the chime above is the sound).
         WorkoutCard.donePosted(this);
-        end(true, !chime);
+        end(true, false);
         Listener ls = listener;
         if (ls != null) ls.onStopped(true);
     }

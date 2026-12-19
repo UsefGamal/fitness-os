@@ -5,11 +5,25 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.169',
+    version: '1.1.171',
     items: [
       { icon: 'play', text: 'Warm-ups and stretches in Follow along now show a picture for almost every move, so no more searching online.' },
       { icon: 'star', text: 'The picture swaps between the start and end of the move, so you see how it goes.' },
       { icon: 'flame', text: "The Plan's warm-up list and the list before you start show small pictures too." },
+    ],
+  },
+  {
+    version: '1.1.170',
+    items: [
+      { icon: 'bell', text: 'The workout notification is simpler: one bold line says when your next set is, one small line says what it is.' },
+      { icon: 'dumbbell', text: 'Its bar is the whole workout, with a dot where each exercise ends and a flag at the finish.' },
+      { icon: 'timer', text: 'Only the buttons you need: +15 s and Skip while resting, Log set when rest is over.' },
+    ],
+  },
+  {
+    version: '1.1.169',
+    items: [
+      { icon: 'bell', text: 'Rest over now chimes and buzzes with the screen locked too, not only with the app open.' },
     ],
   },
   {

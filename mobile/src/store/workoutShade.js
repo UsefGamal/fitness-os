@@ -19,6 +19,7 @@ let lastKey = null;
 
 const texts = () => ({
   openWorkout: t('shade.openWorkout'), pauseWorkout: t('shade.pauseWorkout'), resume: t('shade.resume'), workoutPaused: t('shade.workoutPaused'),
+  setGoingN: t('shade.setGoingN'), goSet: t('shade.goSet'),
 });
 
 /** Send the workout card to the shade (a lib/workoutCard.js cardFor result), if it changed. */

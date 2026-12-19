@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { cardAction, cardFor, pauseLink } from './workoutCard.js';
+import { cardAction, cardFor, marksFor, pauseLink } from './workoutCard.js';
 
 const base = { workoutId: 7, title: 'Full body A', exercise: 'Seated Cable Row', setNo: 2, setsPlanned: 3, weightKg: 50, reps: 10, done: 8, planned: 15, activeMs: 760000 };
 
@@ -90,4 +90,13 @@ test('the card carries the exercise photo, and drops it once every set is done',
   assert.equal(cardFor({ ...base, done: 2 }).photo, 'exercise-db/bench/0.jpg');
   assert.equal(cardFor({ ...base, done: 9, allDone: 'All done' }).photo, '');
   assert.equal(cardFor({ ...base, photo: undefined, done: 0 }).photo, '');
+});
+
+test('marksFor: a dot where each exercise ends, only when the sets add up', () => {
+  assert.deepEqual(marksFor([3, 4, 3], 10), [3, 7]);
+  assert.deepEqual(marksFor([4], 4), []);
+  assert.deepEqual(marksFor([3, 4], 9), []);
+  assert.deepEqual(marksFor([3, 0, 4], 7), [3]);
+  assert.deepEqual(marksFor(undefined, 0), []);
+  assert.deepEqual(cardFor({ workoutId: 1, planned: 7, exerciseSets: [3, 4] }).marks, [3]);
 });
