@@ -367,6 +367,17 @@ export const STATES = [
   { name: 'start: start options menu', route: '/workout', act: async (p) => { await openFullA(p); await btnNamed(p, en['home.startMore']).click(); }, check: (p) => p.locator('.split-menu').getByRole('button', { name: new RegExp(en['start.otherItem']) }).waitFor() },
   { name: 'start: other sessions cover flow', route: '/workout', act: async (p) => { await openFullA(p); await openOther(p); }, check: (p) => p.locator('.sheet .other-card').first().waitFor() },
   { name: 'follow: warm-up', route: '/follow?src=warmup:full_a', check: (p) => p.getByText('Reach and Pull-down', { exact: false }).first().waitFor() },
+  // Move pictures (Dec 2026): the list before Start has a small picture per
+  // move; playing, the big picture swaps start and end poses.
+  { name: 'follow: warm-up playing', route: '/follow?src=warmup:full_a', act: async (p) => {
+    await p.getByRole('button', { name: /^Start / }).click();
+    await p.locator('.timer-full .move-pic.big').waitFor();
+  } },
+  { name: 'follow: own drawing playing', route: '/follow?src=warmup:full_a', act: async (p) => {
+    await p.getByRole('button', { name: /^Start / }).click();
+    for (let i = 0; i < 8 && !(await p.locator('.follow-name', { hasText: 'Reach and Pull-down' }).count()); i++) await p.getByRole('button', { name: en['aria.next'] }).click();
+    await p.locator('.timer-full .move-pic.art').waitFor();
+  } },
   // D-19: the install guide's file card names tafra-<version>.apk.
   { name: 'install guide: file name', route: '/settings/install', check: (p) => p.getByText(en['install.card.file']).first().waitFor() },
   // S-JRN-6: done this week / not done yet on Start's list.

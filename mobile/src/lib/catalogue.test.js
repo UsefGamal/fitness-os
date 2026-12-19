@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { entryFor, filterCatalogue, groupOf, groupsOf, isStretch } from './catalogue.js';
+import { moveName } from './followAlong.js';
 import { content } from './testContent.js';
 
 const E = (id, name, primary, equipment = 'barbell', secondary = []) => ({ id, name, primary, secondary, equipment, instructions: [], photos: [] });
@@ -37,6 +38,12 @@ test('every plan exercise with a mapping points at a real name in our content', 
   const ours = new Set(content.training.exercise_library.map((x) => x[1]));
   JSON.stringify(content.training, (k, v) => { if (k === 'name' && typeof v === 'string') ours.add(v); return v; });
   for (const m of content.training.intervals.moves) ours.add(m); // interval moves
+  // Plan lines name moves too ("Glute bridges x15", "Calf stretch, 30s/side"),
+  // and home swaps carry a note in brackets.
+  const lines = [];
+  JSON.stringify(content.training, (k, v) => { if ((k === 'warmup' || k === 'cooldown') && Array.isArray(v)) lines.push(...v.filter((x) => typeof x === 'string')); return v; });
+  Object.entries(content.training.home_alternates).forEach(([k, v]) => lines.push(k, ...v));
+  for (const l of lines) { ours.add(l); ours.add(moveName(l)); }
   const stray = Object.keys(content.training.exercise_photos).filter((n) => !ours.has(n));
   assert.deepEqual(stray, []);
 });

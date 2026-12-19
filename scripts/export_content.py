@@ -20,6 +20,7 @@ from content import (  # noqa: E402
     challenges,
     cooldown_stretches,
     eating_out_guide,
+    exercise_drawings,
     exercise_photos,
     exercise_targets,
     fitness_test,
@@ -92,6 +93,13 @@ def build_content() -> dict:
                 "progressions": progressions.LADDERS,
                 "fitness_test": {"every_days": fitness_test.EVERY_DAYS, "items": fitness_test.ITEMS, "mobility": fitness_test.MOBILITY, "guide": fitness_test.GUIDE, "norms": fitness_test.NORMS, "levels": fitness_test.LEVELS},
                 "exercise_photos": exercise_photos.EXERCISE_PHOTOS,
+                # Drawn pictures where no photo fits (content/exercise_drawings.py).
+                "exercise_drawings": {
+                    "credit": exercise_drawings.REPDB_CREDIT,
+                    "files": exercise_drawings.EXERCISE_DRAWINGS,
+                    "timed": exercise_drawings.TIMED_LINE_PICTURES,
+                    "art": exercise_drawings.MOVE_ART,
+                },
                 "cooldown": {
                     "max": cooldown_stretches.COOLDOWN_MAX,
                     "stretches": [

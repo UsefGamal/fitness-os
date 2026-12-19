@@ -11,6 +11,8 @@ import LineChart from '../components/LineChart.jsx';
 import { formatDate } from '../lib/dates.js';
 import { safeVideo } from '../lib/links.js';
 import { entryFor } from '../lib/catalogue.js';
+import { pictureFor } from '../lib/movePicture.js';
+import MovePicture from '../components/MovePicture.jsx';
 import * as D from '../lib/data.js';
 import { CHART_METRICS, CHART_RANGES, exerciseSeries, inRange } from '../lib/insights.js';
 import { useToday } from '../store/today.js';
@@ -41,6 +43,8 @@ export default function ExerciseDetail() {
     .filter((r) => r.x);
   const photo = ex && catalogue ? entryFor(ex.name, content.training, catalogue.byId) : null;
   const target = targetFor(ex.name, plan, photo);
+  // No photo: a RepDB drawing or one of ours (Tibia Wall, Y-Bench), if any.
+  const drawn = ex && !photo ? pictureFor(ex.name, content.training, catalogue?.byId) : null;
   const video = inPlan.map((r) => safeVideo(r.x.video)).find(Boolean);
 
   return (
@@ -53,7 +57,7 @@ export default function ExerciseDetail() {
           <ExercisePhotos entry={photo} />
           {photo.name.toLowerCase() !== ex.name.toLowerCase() ? <p className="muted small" style={{ margin: '-6px 4px 12px' }}>Photos show {photo.name}, the closest match.</p> : null}
         </>
-      ) : null}
+      ) : drawn ? <div style={{ margin: '0 0 12px' }}><MovePicture picture={drawn} /></div> : null}
       <ExerciseTabs
         entry={photo}
         target={target}
