@@ -552,7 +552,7 @@ details.more > summary::-webkit-details-marker { display: none; }
 /* reduce-motion mirror: Settings > Look > Reduce motion */
 :root[data-motion="reduce"] .move-pic .pose-end { animation: none; }
 /* A clip's loop sits over its still frame; Reduce motion keeps the still. */
-:root[data-motion="reduce"] .move-pic .clip-loop { display: none; }
+:root[data-motion="reduce"] .move-pic .clip-loop, :root.low-power .move-pic .clip-loop { display: none; }
 @media (prefers-reduced-motion: reduce) { .move-pic .pose-end { animation: none; } .move-pic .clip-loop { display: none; } }
 .warm-line { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .follow-name { font-size: calc(var(--fs-t2) * var(--ts)); font-weight: 700; text-align: center; padding: 0 16px; }

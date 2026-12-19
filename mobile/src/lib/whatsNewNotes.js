@@ -8,8 +8,7 @@ export const WHATS_NEW = [
     version: '1.1.173',
     items: [
       { icon: 'camera', text: 'Every move now shows a real person: gym lifts, warm-ups, stretches, yoga and boxing. No more drawings or icons.' },
-      { icon: 'play', text: 'Yoga poses, boxing, jumping jacks and high knees play as short moving clips. Reduce motion keeps them still.' },
-      { icon: 'book', text: 'Yoga and boxing come from one set each, so a session looks the same from start to end.' },
+      { icon: 'play', text: 'Many yoga poses, punches, jumping jacks and high knees play as short moving clips. Reduce motion keeps them still.' },
     ],
   },
   {
