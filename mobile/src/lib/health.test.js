@@ -47,7 +47,8 @@ test('Health Connect gets the session type and name, never typed notes (SEC-15)'
   assert.equal(healthTitle({ workout_type: 'padel', notes: 'Padel · lost 6-2, knee hurt' }), 'Padel');
   assert.equal(healthTitle({ workout_type: 'cardio', notes: 'Zone 2 · felt dizzy' }), 'Cardio: Zone 2');
   assert.equal(healthTitle({ workout_type: 'gym', notes: null }), 'Gym');
-  assert.equal(healthTitle({ workout_type: 'yoga', notes: '' }), 'Workout');
+  assert.equal(healthTitle({ workout_type: 'pilates', notes: '' }), 'Workout');
+  assert.equal(healthTitle({ workout_type: 'yoga', notes: 'Yoga flow: Open hips' }), 'Yoga: Yoga flow: Open hips');
   assert.equal(healthTitle({ workout_type: 'gym', notes: 'x'.repeat(100) }).length, 'Gym: '.length + 40);
   let data = D.emptyData(content);
   data = D.logSession(data, { date: '2026-11-03', type: 'recovery', label: 'Mobility', notes: 'sore back', durationMin: 20, now: at('2026-11-03', 20) });

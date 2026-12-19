@@ -27,6 +27,7 @@ import { HARD_WEEKS, isRecoveryWeek } from './recovery.js';
 import { CARDIO_GUIDE_MIN } from './sessionLoad.js';
 import { liftOf, STANDARDS, WINDOW_DAYS } from './strengthLevel.js';
 import { GUIDE, HELPER_SHARE } from './weeklySets.js';
+import { AEROBIC_TYPES, STRETCH_TYPES } from './guidedSessions.js';
 
 export const SCORE_KEYS = ['strength', 'stamina', 'mobility', 'recovery'];
 /** Days back for "now vs then". */
@@ -173,7 +174,7 @@ function aerobic(w, nameOf) {
     const work = ((Number(w.intervals.rounds) || 0) * (Number(w.intervals.work_s) || 0)) / 60;
     return { minutes: work * 2, session: work > 0 };
   }
-  if (w.workout_type === 'cardio' || w.workout_type === 'padel') {
+  if (AEROBIC_TYPES.includes(w.workout_type)) {
     const m = Number(w.duration_min) || 0;
     return { minutes: w.workout_type === 'cardio' && VIGOROUS.test(w.notes || '') ? m * 2 : m, session: m > 0 };
   }
@@ -256,7 +257,7 @@ function mobilityAt(data, index, date, training) {
   const first = index.dates[0];
   if (!check && (!first || first > date)) return none('history');
   const recent = between(index, addDays(date, -(WINDOW - 1)), date);
-  const stretchDays = new Set(recent.filter((w) => w.workout_type === 'recovery').map((w) => w.log_date));
+  const stretchDays = new Set(recent.filter((w) => STRETCH_TYPES.includes(w.workout_type)).map((w) => w.log_date));
   if (!check) {
     if (daysBetween(first, date) < MIN_HISTORY - 1) return none(stretchDays.size ? 'history' : 'stretch');
     if (!stretchDays.size) return none('stretch');
@@ -341,8 +342,8 @@ function recoveryAt(data, index, date, training, entryOf) {
   // Light days: a recovery session on a day with no other session (a
   // cool-down after the gym, a home workout or padel doesn't count), about
   // one a week.
-  const busyDays = new Set(two.filter((w) => w.workout_type !== 'recovery').map((w) => w.log_date));
-  const light = new Set(two.filter((w) => w.workout_type === 'recovery' && !busyDays.has(w.log_date)).map((w) => w.log_date)).size;
+  const busyDays = new Set(two.filter((w) => !STRETCH_TYPES.includes(w.workout_type)).map((w) => w.log_date));
+  const light = new Set(two.filter((w) => STRETCH_TYPES.includes(w.workout_type) && !busyDays.has(w.log_date)).map((w) => w.log_date)).size;
   parts.push({ key: 'light', points: Math.min(1, light / 2 / LIGHT_GOAL) * LIGHT_MAX, max: LIGHT_MAX, days: light });
   // Effort and pain: session effort 8 or less, and no pain noted.
   const rpes = two.map((w) => Number(w.session_rpe)).filter((n) => n >= 1 && n <= 10);

@@ -65,3 +65,9 @@ test('cardio minutes in a week', () => {
   assert.equal(cardioMinutes(ws, '2026-11-15', '2026-11-21'), 115);
   assert.equal(cardioMinutes(null, '2026-11-15', '2026-11-21'), 0);
 });
+
+test('yoga and wake-up are stretch days, not cycling ("Spine" holds "spin")', () => {
+  assert.deepEqual(sessionLoads(one({ type: 'wake', label: 'Wake-up 10: Spine', durationMin: 10 }), T), []);
+  assert.deepEqual(sessionLoads(one({ type: 'yoga', label: 'Yoga flow: Balance', durationMin: 20 }), T), []);
+  assert.ok(sessionLoads(one({ type: 'boxing', label: 'Shadow boxing: Power', durationMin: 24 }), T).length);
+});

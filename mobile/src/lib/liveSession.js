@@ -2,6 +2,7 @@
 // timed live: a stopwatch with one pause, the checklist ticked as you go,
 // and the same workout card in the notification shade as a gym workout
 // (lib/workoutCard.js cardFor). Pure helpers; store/liveSession.js keeps it.
+import { SESSION_TYPES } from './guidedSessions.js';
 
 /** Rest after a home workout exercise when its content gives none, in seconds. */
 export const HOME_REST_S = 60;
@@ -29,7 +30,7 @@ function groupsOf(groups) {
     .slice(0, 6);
 }
 /** The sessions that can be timed (views/Session.jsx SESSIONS). */
-export const SESSION_TYPES = ['home', 'recovery', 'cardio', 'padel'];
+export { SESSION_TYPES };
 
 /**
  * A new session. `id` is the start time: the shade's Pause and Resume carry

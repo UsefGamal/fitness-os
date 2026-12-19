@@ -46,6 +46,12 @@ PRESET_MOVES = {
 # first row whose words appear in the session's name wins; "padel" is
 # matched by the session type too. Muscle keys match mobile/src/lib/muscles.js.
 SESSION_MUSCLES = [
+    # Guided sessions (content/guided_sessions.py), matched by their names
+    # before "step" or "row" can catch "Jump rope: Step patterns".
+    (["boxing"], ["front delts", "obliques"], ["triceps", "calves", "side delts"]),
+    (["jump rope"], ["calves", "quadriceps"], ["front delts", "forearms"]),
+    (["core 15"], ["abdominals", "obliques"], ["lower back", "hip flexors"]),
+    (["sweat 20"], ["quadriceps", "glutes"], ["chest", "abdominals", "triceps"]),
     (["padel", "tennis", "squash"], ["quadriceps", "glutes", "calves"], ["hamstrings", "front delts", "forearms", "obliques"]),
     (["bike", "cycling", "cycle", "spin"], ["quadriceps", "glutes"], ["calves", "hamstrings"]),
     (["row"], ["lats", "middle back", "quadriceps"], ["biceps", "glutes", "hamstrings", "lower back"]),

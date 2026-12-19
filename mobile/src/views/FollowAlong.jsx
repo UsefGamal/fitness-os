@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import Icon from '../components/Icon.jsx';
+import SessionArt from '../components/SessionArt.jsx';
 import { entryFor } from '../lib/catalogue.js';
 import { pictureFor } from '../lib/movePicture.js';
 import MovePicture from '../components/MovePicture.jsx';
@@ -14,6 +15,7 @@ import { amountOf, followSteps, startOf } from '../lib/followAlong.js';
 import { effectiveDay } from '../lib/planEdit.js';
 import { targetFor } from '../lib/muscles.js';
 import { safeDay } from '../lib/safety.js';
+import { GUIDED_KEYS, guidedLow, guidedPlan, isRest, parseGuided } from '../lib/guidedSessions.js';
 import { applyTweaks } from '../lib/tweaks.js';
 import { warmupFor } from '../lib/warmupDrills.js';
 import { isRecoveryWeek, recoveryDay } from '../lib/recovery.js';
@@ -30,7 +32,8 @@ import { content, useData } from '../store/useData.js';
 import { t } from '../lib/i18n.js';
 
 /** What to play for `src`: recovery | warmup:<day> | cooldown:<day> |
- * home-warmup:<i> | home-cooldown:<i> | stretch:<workout id> (STR-1). */
+ * home-warmup:<i> | home-cooldown:<i> | stretch:<workout id> (STR-1) |
+ * guided:<key>.<drill> (lib/guidedSessions.js). */
 function source(src, data, catalogue, activeId) {
   const T = activePlan(data, content);
   const [kind, arg] = (src || 'recovery').split(':');
@@ -60,6 +63,11 @@ function source(src, data, catalogue, activeId) {
     const w = data.workouts.find((x) => x.id === Number(arg));
     const lines = w ? cooldownLines(workedMuscles(w, data.exercises, content.training), content.training.cooldown) : [];
     return lines.length ? { title: t('cooldown.title'), lines, log: 'recovery' } : null;
+  }
+  if (kind === 'guided') {
+    const at = parseGuided(arg);
+    const plan = at ? guidedPlan(content.training.guided, at[0], at[1], { low: guidedLow(data, todayISO()) }) : null;
+    return plan ? { title: plan.label, lines: plan.lines, log: at[0] } : null;
   }
   if (kind === 'home-warmup' || kind === 'home-cooldown') {
     const day = T.home_program[Number(arg)];
@@ -180,10 +188,17 @@ export default function FollowAlong() {
   };
   const save = () => {
     const mins = Math.max(1, Math.round(elapsedMs / 60000));
-    update((d) => D.logSession(d, { date: todayISO(), type: src.log, label: src.title, durationMin: mins, checklist: src.lines.map((l) => ({ item_name: l, completed: true })) }));
+    update((d) => D.logSession(d, { date: todayISO(), type: src.log, label: src.title, durationMin: mins, checklist: src.lines.filter((l) => !isRest(l)).map((l) => ({ item_name: l, completed: true })) }));
     setSaved(true);
   };
   const picture = (name) => pictureFor(name, content.training, catalogue?.byId);
+  // Yoga poses (public/yoga-poses) lead in the Yoga session; elsewhere a
+  // pose fills in where no photo or drawing fits.
+  const stepPicture = (name) => {
+    const pose = content.training.yoga_poses?.[name];
+    const posePic = pose ? { kind: 'drawing', srcs: [`yoga-poses/${pose}.svg`], thumb: `yoga-poses/${pose}.svg` } : null;
+    return (src?.log === 'yoga' && posePic) || picture(name) || posePic;
+  };
 
   if (run) {
     if (at.done) {
@@ -199,11 +214,14 @@ export default function FollowAlong() {
     }
     const step = steps[at.index];
     const next = steps[at.index + 1];
-    const pic = picture(step.name);
+    // No picture at all: the guided session's own drawn scene.
+    const pic = stepPicture(step.name);
+    const art = !pic && GUIDED_KEYS.includes(src.log);
     return (
       <div className="timer-full follow" role="timer" aria-live="polite">
         <div className="muted small">{src.title} · {at.index + 1} of {steps.length}</div>
         {pic ? <MovePicture key={step.name} picture={pic} /> : null}
+        {art ? <div className={`move-pic big follow-art deck-${src.log}`} aria-hidden="true"><SessionArt type={src.log} /></div> : null}
         <div className="follow-name">{step.name}</div>
         {step.side ? <div className="interval-phase rest">{step.side}</div> : null}
         {amountOf(step) ? <div className="muted small follow-line">{amountOf(step)}</div> : null}
@@ -228,7 +246,7 @@ export default function FollowAlong() {
       <div className="list">
         {steps.map((s, i) => (
           <div key={`${s.label}-${i}`} className="list-row">
-            {s.side !== 'Right side' ? <MovePicture picture={picture(s.name)} size="thumb" /> : <span className="move-pic thumb" style={{ background: 'none' }} aria-hidden="true" />}
+            {s.side !== 'Right side' ? <StepThumb picture={stepPicture(s.name)} session={GUIDED_KEYS.includes(src.log) ? src.log : null} /> : <span className="move-pic thumb" style={{ background: 'none' }} aria-hidden="true" />}
             <div className="grow"><div>{s.name}{s.side ? <span className="meta"> · {s.side.toLowerCase()}</span> : null}</div>{s.side !== 'Right side' && amountOf(s) ? <div className="meta">{amountOf(s)}</div> : null}</div>
             <span className="meta">{clock(s.seconds)}</span>
           </div>
@@ -237,4 +255,10 @@ export default function FollowAlong() {
       <button type="button" className="btn" onClick={start}><Icon name="play" /> Start {clock(total)}</button>
     </div>
   );
+}
+
+/** A list row's small picture; a guided move with none shows its session's drawn scene. */
+function StepThumb({ picture, session }) {
+  if (picture || !session) return <MovePicture picture={picture} size="thumb" />;
+  return <span className={`move-pic thumb follow-art deck-${session}`} aria-hidden="true"><SessionArt type={session} /></span>;
 }

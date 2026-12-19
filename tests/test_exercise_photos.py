@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from content.exercise_photos import EXERCISE_DB_COMMIT, EXERCISE_PHOTOS
+from content.guided_sessions import GUIDED_PHOTOS
 from content.gym_exercises import SEED_EXERCISES
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -83,7 +84,7 @@ def test_commit_is_pinned():
 def test_build_writes_slim_index_and_photos(tmp_path):
     src = tmp_path / "src"
     (src / "dist").mkdir(parents=True)
-    ids = sorted(set(EXERCISE_PHOTOS.values()))
+    ids = sorted(set(EXERCISE_PHOTOS.values()) | set(GUIDED_PHOTOS.values()))
     exercises = []
     for i, ex_id in enumerate(ids):
         images = []
