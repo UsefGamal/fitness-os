@@ -11,7 +11,7 @@
 // - cardio or sport = one light set per MIN_PER_SET minutes, at most
 //   MAX_SPORT_SETS, on the muscles content/interval_program.py lists for it.
 import { targetFor } from './muscles.js';
-import { AEROBIC_TYPES } from './guidedSessions.js';
+import { AEROBIC_TYPES, STRETCH_TYPES } from './guidedSessions.js';
 
 export const ROUND_SHARE = 0.5;
 export const HOME_SETS = 2;
@@ -51,7 +51,7 @@ const nameOf = (item) => String(item?.item_name || '').split(' · ')[0].trim();
  * @returns {{ target: { main: string[], helpers: string[] }, sets: number }[]}
  */
 export function sessionLoads(w, training, entryOf = () => null) {
-  if (!w || (w.sets || []).length || w.workout_type === 'gym' || w.workout_type === 'recovery') return [];
+  if (!w || (w.sets || []).length || w.workout_type === 'gym' || STRETCH_TYPES.includes(w.workout_type)) return [];
   const items = Array.isArray(w.checklist_items) ? w.checklist_items : [];
   const out = [];
   if (w.intervals) {

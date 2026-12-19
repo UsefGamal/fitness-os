@@ -1277,7 +1277,6 @@ export default {
   'deck.follow': 'Follow along',
   'deck.log': 'Log a sport',
   'deck.pin': 'Pin {label} to Home',
-  'deck.pinned': '{label} is on Home',
   'deck.full': 'Home holds {n}. Unpin one first.',
   'deck.lastPin': 'Keep at least one on Home.',
   'guided.drills': 'Drill sets',

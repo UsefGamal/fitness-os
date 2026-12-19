@@ -92,7 +92,7 @@ function recoveryNote(week) {
 /** Everything you fill in for a session; `onSaved` runs after it is logged. */
 /** Timing the session live: the clock and one pause; Save session below
  * logs the time. Before it starts: a Start button. */
-function LivePanel({ live, other, gymOn, onStart }) {
+function LivePanel({ live, other, gymOn, onStart, quiet = false }) {
   const time = useSessionClock(live);
   if (live) {
     const paused = Boolean(live.pausedAt);
@@ -120,7 +120,7 @@ function LivePanel({ live, other, gymOn, onStart }) {
     );
   }
   return (
-    <button type="button" className="btn" style={{ marginBottom: 12 }} onClick={onStart}><Icon name="play" /> {t('session.start')}</button>
+    <button type="button" className={quiet ? 'btn secondary' : 'btn'} style={{ marginBottom: 12 }} onClick={onStart}><Icon name="play" /> {t('session.start')}</button>
   );
 }
 
@@ -210,7 +210,7 @@ export function SessionForm({ type, onSaved }) {
   return (
     <>
 
-      <LivePanel live={live} other={running && !live ? running : null} gymOn={gymOn} onStart={start} />
+      <LivePanel live={live} other={running && !live ? running : null} gymOn={gymOn} onStart={start} quiet={Boolean(plan)} />
       {type === 'home' && !live ? (
         <div className="seg" style={{ marginBottom: 12 }}>
           {T.home_program.map((d, i) => (
@@ -242,7 +242,7 @@ export function SessionForm({ type, onSaved }) {
           <p className="muted small" style={{ margin: '0 4px 8px' }}>{plan.focus}</p>
           {low && hasJumps(T.guided[type], T.guided[type].drills[drill]) ? <p className="muted small" style={{ margin: '0 4px 8px' }}>{t('guided.low')}</p> : null}
           {(data.safety?.injury_areas || []).length ? <p className="muted small" style={{ margin: '0 4px 8px' }}>{t('guided.sore')}</p> : null}
-          <Link className="btn secondary" to={`/follow?src=${guidedSrc(type, drill)}`} style={{ marginBottom: 12 }}><Icon name="play" /> {t('recovery.follow', { n: plan.minutes })}</Link>
+          <Link className="btn" to={`/follow?src=${guidedSrc(type, drill)}`} style={{ marginBottom: 12 }}><Icon name="play" /> {t('recovery.follow', { n: plan.minutes })}</Link>
         </>
       ) : null}
       {type === 'sport' && !live ? (
@@ -281,7 +281,7 @@ export function SessionForm({ type, onSaved }) {
         </div>
         {showResult ? (
           <div className="seg">
-            {RESULTS.map(([k, l]) => <button key={k} type="button" className={result === k ? 'on' : ''} onClick={() => setResult(result === k ? null : k)}>{l}</button>)}
+            {RESULTS.map(([k, l]) => <button key={k} type="button" className={result === k ? 'on' : ''} aria-pressed={result === k} onClick={() => setResult(result === k ? null : k)}>{l}</button>)}
           </div>
         ) : null}
         <label className="field"><span>Date</span><input type="date" value={date} max={today} onChange={(e) => setDate(e.target.value)} /></label>

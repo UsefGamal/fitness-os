@@ -58,3 +58,7 @@ test('unknown or repeated pins are dropped, an all-unknown list falls back', () 
   assert.deepEqual(deckPins({ settings: { deck_pins: 'yoga' } }, ALL), K);
   assert.equal(DECK_SIZE, DEFAULT_PINS.length);
 });
+
+test('junk or long pin lists keep only known keys, at most four', () => {
+  assert.deepEqual(deckPins({ settings: { deck_pins: ['yoga', 1, null, 'rope', 'core', 'sweat', 'wake'] } }, ALL), ['yoga', 'rope', 'core', 'sweat']);
+});

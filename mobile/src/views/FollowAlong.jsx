@@ -246,7 +246,7 @@ export default function FollowAlong() {
       <div className="list">
         {steps.map((s, i) => (
           <div key={`${s.label}-${i}`} className="list-row">
-            {s.side !== 'Right side' ? (() => { const p = stepPicture(s.name); return p || !GUIDED_KEYS.includes(src.log) ? <MovePicture picture={p} size="thumb" /> : <span className={`move-pic thumb follow-art deck-${src.log}`} aria-hidden="true"><SessionArt type={src.log} /></span>; })() : <span className="move-pic thumb" style={{ background: 'none' }} aria-hidden="true" />}
+            {s.side !== 'Right side' ? <StepThumb picture={stepPicture(s.name)} session={GUIDED_KEYS.includes(src.log) ? src.log : null} /> : <span className="move-pic thumb" style={{ background: 'none' }} aria-hidden="true" />}
             <div className="grow"><div>{s.name}{s.side ? <span className="meta"> · {s.side.toLowerCase()}</span> : null}</div>{s.side !== 'Right side' && amountOf(s) ? <div className="meta">{amountOf(s)}</div> : null}</div>
             <span className="meta">{clock(s.seconds)}</span>
           </div>
@@ -255,4 +255,10 @@ export default function FollowAlong() {
       <button type="button" className="btn" onClick={start}><Icon name="play" /> Start {clock(total)}</button>
     </div>
   );
+}
+
+/** A list row's small picture; a guided move with none shows its session's drawn scene. */
+function StepThumb({ picture, session }) {
+  if (picture || !session) return <MovePicture picture={picture} size="thumb" />;
+  return <span className={`move-pic thumb follow-art deck-${session}`} aria-hidden="true"><SessionArt type={session} /></span>;
 }

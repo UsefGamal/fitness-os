@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import Icon from './Icon.jsx';
@@ -42,6 +42,9 @@ function AllSessions({ sessions, pins, onClose, onStart }) {
   const update = useData((s) => s.update);
   const all = Object.keys(sessions);
   const [note, setNote] = useState(null);
+  const noteRef = useRef(null);
+  // A star tapped low in the sheet: bring its note into view.
+  useEffect(() => { if (note) noteRef.current?.scrollIntoView?.({ block: 'nearest' }); }, [note]);
   const pin = (key) => {
     const on = pins.includes(key);
     if (!on && pins.length >= DECK_SIZE) { setNote(t('deck.full', { n: DECK_SIZE })); return; }
@@ -73,7 +76,7 @@ function AllSessions({ sessions, pins, onClose, onStart }) {
   return (
     <Sheet title={t('deck.allTitle')} onClose={onClose}>
       <p className="muted small" style={{ margin: '0 4px 8px' }}>{t('deck.pinNote', { n: DECK_SIZE })}</p>
-      <p className={note ? 'small deck-note-line' : 'sr-only'} role="status">{note}</p>
+      <p ref={noteRef} className={note ? 'small deck-note-line' : 'sr-only'} role="status">{note}</p>
       {group(t('deck.follow'), all.filter((k) => !LOG_KEYS.includes(k)))}
       {group(t('deck.log'), all.filter((k) => LOG_KEYS.includes(k)))}
     </Sheet>
