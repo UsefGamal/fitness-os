@@ -294,7 +294,7 @@ final class WorkoutNotifier {
                 if (m.marks.length > 0) {
                     // Talabat look: a tick where you started, a dot where each
                     // exercise ends, a flag at the end of the workout.
-                    style.setProgressPoints(points(m, a.fill))
+                    style.setProgressPoints(points(m))
                         .setProgressStartIcon(IconCompat.createWithResource(c, R.drawable.ic_ex_tick))
                         .setProgressEndIcon(IconCompat.createWithResource(c, R.drawable.ic_ex_flag));
                 }
@@ -349,9 +349,17 @@ final class WorkoutNotifier {
     // ---- Pieces --------------------------------------------------------
 
     /** One part per set (Model.segments), or one bar. */
-    private static java.util.List<NotificationCompat.ProgressStyle.Point> points(WorkoutNotif.Model m, int color) {
+    static final int MAX_POINTS = 4;
+    private static final int POINT_GREY = 0xFF9E9E9E;
+
+    private static java.util.List<NotificationCompat.ProgressStyle.Point> points(WorkoutNotif.Model m) {
         java.util.List<NotificationCompat.ProgressStyle.Point> out = new java.util.ArrayList<>();
-        for (int v : m.marks) out.add(new NotificationCompat.ProgressStyle.Point(v).setColor(color));
+        // Android 16 keeps at most 4 points and drops the rest, so past 4
+        // exercise ends the gaps between the segments alone mark them (a dot
+        // missing in the middle would mislead). Grey, so a dot shows on the
+        // filled part of the bar too, in dark and light shades.
+        if (m.marks.length > MAX_POINTS) return out;
+        for (int v : m.marks) out.add(new NotificationCompat.ProgressStyle.Point(v).setColor(POINT_GREY));
         return out;
     }
 
