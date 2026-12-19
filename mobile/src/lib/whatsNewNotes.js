@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.170',
+    items: [
+      { icon: 'bell', text: 'The workout notification is simpler: one bold line says when your next set is, one small line says what it is.' },
+      { icon: 'dumbbell', text: 'Its bar is the whole workout, with a dot where each exercise ends and a flag at the finish.' },
+      { icon: 'timer', text: 'Only the buttons you need: +15 s and Skip while resting, Log set when rest is over.' },
+    ],
+  },
+  {
     version: '1.1.169',
     items: [
       { icon: 'bell', text: 'Rest over now chimes and buzzes with the screen locked too, not only with the app open.' },

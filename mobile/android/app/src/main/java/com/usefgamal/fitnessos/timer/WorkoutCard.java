@@ -36,6 +36,8 @@ final class WorkoutCard {
     /** Sets done and planned in the workout (0 planned = not sent). */
     static volatile int done = 0;
     static volatile int planned = 0;
+    /** Where each exercise ends, in sets (all but the last), for the dots on the bar. */
+    static volatile int[] marks = new int[0];
     /** The exercise's bundled photo (exercise-db/...), or "". */
     static volatile String photo = "";
     /** Workout time (pauses left out) at `at`. */
@@ -78,6 +80,7 @@ final class WorkoutCard {
         planned = (int) Math.max(0, Math.min(o.optLong("planned", 0), 500));
         photo = RestTimerService.safePhoto(o.optString("photo", ""));
         done = (int) Math.max(0, Math.min(o.optLong("done", 0), planned));
+        marks = parseMarks(o.optJSONArray("marks"), planned);
         activeMs = Math.max(0, Math.min(o.optLong("activeMs", 0), MAX_MS));
         at = now;
         paused = o.optBoolean("paused", false);
@@ -91,6 +94,36 @@ final class WorkoutCard {
         }
         save(c);
         if (!keepDone) postIfIdle(c);
+    }
+
+    static int[] parseMarks(org.json.JSONArray a, int planned) {
+        if (a == null) return new int[0];
+        int[] raw = new int[Math.min(a.length(), 20)];
+        for (int i = 0; i < raw.length; i++) raw[i] = (int) Math.max(0, Math.min(a.optLong(i, 0), 500));
+        return WorkoutNotif.marksWithin(raw, planned);
+    }
+
+    static int[] parseMarks(String saved, int planned) {
+        if (saved == null || saved.isEmpty()) return new int[0];
+        String[] bits = saved.split(",");
+        int[] raw = new int[Math.min(bits.length, 20)];
+        for (int i = 0; i < raw.length; i++) {
+            try {
+                raw[i] = Integer.parseInt(bits[i].trim());
+            } catch (NumberFormatException e) {
+                raw[i] = 0;
+            }
+        }
+        return WorkoutNotif.marksWithin(raw, planned);
+    }
+
+    static String joinMarks(int[] m) {
+        StringBuilder b = new StringBuilder();
+        for (int v : m) {
+            if (b.length() > 0) b.append(',');
+            b.append(v);
+        }
+        return b.toString();
     }
 
     /** Rest over took the card's place. */
@@ -202,6 +235,7 @@ final class WorkoutCard {
             progress = p.getString("progress", "");
             done = p.getInt("done", 0);
             planned = p.getInt("planned", 0);
+            marks = parseMarks(p.getString("marks", ""), planned);
             photo = RestTimerService.safePhoto(p.getString("photo", ""));
             activeMs = p.getLong("activeMs", 0);
             at = p.getLong("at", 0);
@@ -219,7 +253,7 @@ final class WorkoutCard {
         try {
             c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putLong("w", workoutId).putString("title", title).putString("exercise", exercise)
-                .putString("detail", detail).putString("progress", progress).putInt("done", done).putInt("planned", planned).putString("photo", photo).putLong("activeMs", activeMs)
+                .putString("detail", detail).putString("progress", progress).putInt("done", done).putInt("planned", planned).putString("marks", joinMarks(marks)).putString("photo", photo).putLong("activeMs", activeMs)
                 .putLong("at", at).putBoolean("paused", paused).putString("key", key)
                 .putBoolean("doneUp", doneUp).putString("doneKey", doneKey).putString("pending", pending).apply();
         } catch (RuntimeException ignored) {
