@@ -619,3 +619,28 @@ GUIDED_PHOTOS = {
         "Skier hops", "Free style", "Single-leg hops",
     )},
 }
+
+# Yoga pose pictures (mobile/public/yoga-poses/, CC0 images from the Yoga
+# API by Alexandre C., see NOTICE.txt there): move name -> file. The Yoga
+# session shows these before any photo; other sessions use them when a move
+# has no photo.
+YOGA_POSES = {
+    "Bridge": "bridge",
+    "Cat-cow": "cat",
+    "Child's pose": "child",
+    "Child's pose rest": "child",
+    "Lying still": "corpse",
+    "Downward dog": "down-dog",
+    "Wide-leg fold": "wide-fold",
+    "Half moon": "half-moon",
+    "Low lunge": "low-lunge",
+    "Plank": "plank",
+    "Seated forward fold": "seated-fold",
+    "Head to knee fold": "seated-fold",
+    "Side plank": "side-plank",
+    "Triangle": "triangle",
+    "Cobra": "up-dog",
+    "Warrior I": "warrior-1",
+    "Warrior II": "warrior-2",
+    "Warrior III": "warrior-3",
+}

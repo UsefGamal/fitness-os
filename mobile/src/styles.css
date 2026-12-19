@@ -541,6 +541,7 @@ details.more > summary::-webkit-details-marker { display: none; }
 /* Phase 10 */
 .timer-full.follow { gap: 12px; }
 .follow-photo { width: min(300px, 80vw); aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r-lg); background: var(--surface2); }
+.follow-pose { object-fit: contain; padding: 8px; }
 /* A guided move with no photo: the session's drawn picture (Dec 2026). */
 .follow-art { position: relative; isolation: isolate; overflow: hidden; color: var(--deck-ink);
   background: radial-gradient(90% 70% at 20% 10%, color-mix(in srgb, var(--m1) var(--deck-m1), transparent), transparent 70%), radial-gradient(80% 60% at 90% 45%, color-mix(in srgb, var(--m2) var(--deck-m2), transparent), transparent 70%), var(--deck-base); }

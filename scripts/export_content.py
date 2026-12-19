@@ -84,6 +84,7 @@ def build_content() -> dict:
                 "cardio_alternatives": cardio_program.ALTERNATIVES,
                 "guided": guided_sessions.GUIDED_SESSIONS,
                 "other_sports": guided_sessions.OTHER_SPORTS,
+                "yoga_poses": guided_sessions.YOGA_POSES,
                 "intervals": {
                     "moves": interval_program.INTERVAL_MOVES,
                     "preset_moves": interval_program.PRESET_MOVES,
