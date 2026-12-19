@@ -382,12 +382,13 @@ export const STATES = [
   // move; playing, the big picture swaps start and end poses.
   { name: 'follow: warm-up playing', route: '/follow?src=warmup:full_a', act: async (p) => {
     await p.getByRole('button', { name: /^Start / }).click();
-    await p.locator('.timer-full .move-pic.big').waitFor();
+    // CI has no downloaded photos (no exercise-db catalogue), so wait on the step, not its picture.
+    await p.locator('.timer-full .follow-name').waitFor();
   } },
   { name: 'follow: reach and pull-down photo', route: '/follow?src=warmup:full_a', act: async (p) => {
     await p.getByRole('button', { name: /^Start / }).click();
     for (let i = 0; i < 8 && !(await p.locator('.follow-name', { hasText: 'Reach and Pull-down' }).count()); i++) await p.getByRole('button', { name: en['aria.next'] }).click();
-    await p.locator('.timer-full .move-pic img').first().waitFor();
+    await p.locator('.follow-name', { hasText: 'Reach and Pull-down' }).waitFor();
   } },
   // D-19: the install guide's file card names tafra-<version>.apk.
   { name: 'install guide: file name', route: '/settings/install', check: (p) => p.getByText(en['install.card.file']).first().waitFor() },
