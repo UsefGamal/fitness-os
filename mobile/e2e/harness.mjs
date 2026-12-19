@@ -363,7 +363,7 @@ export const STATES = [
   { name: 'session: another sport, match result', route: '/session/sport', check: (p) => p.getByRole('button', { name: 'Win' }).waitFor() },
   { name: 'follow: shadow boxing', route: '/follow?src=guided:boxing.0' },
   { name: 'follow: wake-up, playing (drawn picture)', route: '/follow?src=guided:wake.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); }, check: (p) => p.locator('.follow-art').waitFor() },
-  { name: 'follow: yoga, playing (pose picture)', route: '/follow?src=guided:yoga.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); await btnNamed(p, en['aria.next']).click(); await btnNamed(p, en['aria.next']).click(); }, check: (p) => p.locator('.follow-pose').waitFor() },
+  { name: 'follow: yoga, playing (pose picture)', route: '/follow?src=guided:yoga.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); await btnNamed(p, en['aria.next']).click(); await btnNamed(p, en['aria.next']).click(); }, check: (p) => p.locator('.move-pic img[src*="yoga-poses"]').first().waitFor() },
   { name: 'follow: core, playing (photo)', route: '/follow?src=guided:core.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); } },
   { name: 'home: session deck, second card brought up', route: '/', act: async (p) => { const d = p.locator('.session-deck'); await d.scrollIntoViewIfNeeded(); await d.locator('.deck-pos-1').dispatchEvent('click'); await d.locator('.deck-pos-0').waitFor(); } },
   { name: 'sheet: stats tiles', route: '/stats', act: async (p) => { await p.getByRole('button', { name: en['tiles.edit'] }).click(); await p.getByRole('dialog', { name: en['tiles.title'] }).waitFor(); } },
@@ -378,6 +378,17 @@ export const STATES = [
   { name: 'start: start options menu', route: '/workout', act: async (p) => { await openFullA(p); await btnNamed(p, en['home.startMore']).click(); }, check: (p) => p.locator('.split-menu').getByRole('button', { name: new RegExp(en['start.otherItem']) }).waitFor() },
   { name: 'start: other sessions cover flow', route: '/workout', act: async (p) => { await openFullA(p); await openOther(p); }, check: (p) => p.locator('.sheet .other-card').first().waitFor() },
   { name: 'follow: warm-up', route: '/follow?src=warmup:full_a', check: (p) => p.getByText('Reach and Pull-down', { exact: false }).first().waitFor() },
+  // Move pictures (Dec 2026): the list before Start has a small picture per
+  // move; playing, the big picture swaps start and end poses.
+  { name: 'follow: warm-up playing', route: '/follow?src=warmup:full_a', act: async (p) => {
+    await p.getByRole('button', { name: /^Start / }).click();
+    await p.locator('.timer-full .move-pic.big').waitFor();
+  } },
+  { name: 'follow: own drawing playing', route: '/follow?src=warmup:full_a', act: async (p) => {
+    await p.getByRole('button', { name: /^Start / }).click();
+    for (let i = 0; i < 8 && !(await p.locator('.follow-name', { hasText: 'Reach and Pull-down' }).count()); i++) await p.getByRole('button', { name: en['aria.next'] }).click();
+    await p.locator('.timer-full .move-pic.art').waitFor();
+  } },
   // D-19: the install guide's file card names tafra-<version>.apk.
   { name: 'install guide: file name', route: '/settings/install', check: (p) => p.getByText(en['install.card.file']).first().waitFor() },
   // S-JRN-6: done this week / not done yet on Start's list.

@@ -5,12 +5,21 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.171',
+    version: '1.1.172',
     items: [
       { icon: 'play', text: 'Six new sessions to follow along: Yoga flow, Shadow boxing, Core 15, Jump rope, Sweat 20 and Wake-up 10.' },
       { icon: 'book', text: 'Each one has 6 or more drill sets to pick from, with its own warm-up and cool-down.' },
       { icon: 'heart', text: 'Another sport: log football, swimming, cycling, tennis and more, with win or loss for matches.' },
       { icon: 'star', text: 'See all under Or do something else shows every session. Tap the star to keep up to 4 on Home.' },
+      { icon: 'camera', text: 'Every move shows a picture: yoga poses, exercise photos, or a drawing of the session.' },
+    ],
+  },
+  {
+    version: '1.1.171',
+    items: [
+      { icon: 'play', text: 'Warm-ups and stretches in Follow along now show a picture for almost every move, so no more searching online.' },
+      { icon: 'star', text: 'The picture swaps between the start and end of the move, so you see how it goes.' },
+      { icon: 'flame', text: "The Plan's warm-up list and the list before you start show small pictures too." },
     ],
   },
   {

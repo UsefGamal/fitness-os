@@ -4,7 +4,9 @@ import { useNavigate, useSearchParams } from 'react-router';
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import Icon from '../components/Icon.jsx';
 import SessionArt from '../components/SessionArt.jsx';
-import { entryFor, photoSrc, thumbOf } from '../lib/catalogue.js';
+import { entryFor } from '../lib/catalogue.js';
+import { pictureFor } from '../lib/movePicture.js';
+import MovePicture from '../components/MovePicture.jsx';
 import { todayISO } from '../lib/dates.js';
 import * as D from '../lib/data.js';
 import { cooldownLines, workedMuscles } from '../lib/cooldown.js';
@@ -189,9 +191,13 @@ export default function FollowAlong() {
     update((d) => D.logSession(d, { date: todayISO(), type: src.log, label: src.title, durationMin: mins, checklist: src.lines.filter((l) => !isRest(l)).map((l) => ({ item_name: l, completed: true })) }));
     setSaved(true);
   };
-  const photo = (name) => {
-    const e = catalogue ? entryFor(name, content.training, catalogue.byId) : null;
-    return e ? photoSrc(e.photos?.[0] || thumbOf(e)) : null;
+  const picture = (name) => pictureFor(name, content.training, catalogue?.byId);
+  // Yoga poses (public/yoga-poses) lead in the Yoga session; elsewhere a
+  // pose fills in where no photo or drawing fits.
+  const stepPicture = (name) => {
+    const pose = content.training.yoga_poses?.[name];
+    const posePic = pose ? { kind: 'drawing', srcs: [`yoga-poses/${pose}.svg`], thumb: `yoga-poses/${pose}.svg` } : null;
+    return (src?.log === 'yoga' && posePic) || picture(name) || posePic;
   };
 
   if (run) {
@@ -208,18 +214,14 @@ export default function FollowAlong() {
     }
     const step = steps[at.index];
     const next = steps[at.index + 1];
-    // Yoga poses (public/yoga-poses) lead in the Yoga session; elsewhere a
-    // pose picture only fills in where there is no photo.
-    const pose = content.training.yoga_poses?.[step.name];
-    const poseSrc = pose ? `yoga-poses/${pose}.svg` : null;
-    const img = (src.log === 'yoga' && poseSrc) || photo(step.name) || poseSrc;
-    // A guided move with no photo shows its session's drawn picture.
-    const art = !img && GUIDED_KEYS.includes(src.log);
+    // No picture at all: the guided session's own drawn scene.
+    const pic = stepPicture(step.name);
+    const art = !pic && GUIDED_KEYS.includes(src.log);
     return (
       <div className="timer-full follow" role="timer" aria-live="polite">
         <div className="muted small">{src.title} · {at.index + 1} of {steps.length}</div>
-        {img ? <img key={img} className={`follow-photo${img === poseSrc ? ' follow-pose' : ''}`} src={img} alt="" onError={(e) => { e.currentTarget.hidden = true; }} /> : null}
-        {art ? <div className={`follow-photo follow-art deck-${src.log}`}><SessionArt type={src.log} /></div> : null}
+        {pic ? <MovePicture key={step.name} picture={pic} /> : null}
+        {art ? <div className={`move-pic big follow-art deck-${src.log}`} aria-hidden="true"><SessionArt type={src.log} /></div> : null}
         <div className="follow-name">{step.name}</div>
         {step.side ? <div className="interval-phase rest">{step.side}</div> : null}
         {amountOf(step) ? <div className="muted small follow-line">{amountOf(step)}</div> : null}
@@ -244,6 +246,7 @@ export default function FollowAlong() {
       <div className="list">
         {steps.map((s, i) => (
           <div key={`${s.label}-${i}`} className="list-row">
+            {s.side !== 'Right side' ? (() => { const p = stepPicture(s.name); return p || !GUIDED_KEYS.includes(src.log) ? <MovePicture picture={p} size="thumb" /> : <span className={`move-pic thumb follow-art deck-${src.log}`} aria-hidden="true"><SessionArt type={src.log} /></span>; })() : <span className="move-pic thumb" style={{ background: 'none' }} aria-hidden="true" />}
             <div className="grow"><div>{s.name}{s.side ? <span className="meta"> · {s.side.toLowerCase()}</span> : null}</div>{s.side !== 'Right side' && amountOf(s) ? <div className="meta">{amountOf(s)}</div> : null}</div>
             <span className="meta">{clock(s.seconds)}</span>
           </div>
