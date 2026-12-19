@@ -540,8 +540,8 @@ details.more > summary::-webkit-details-marker { display: none; }
 
 /* Phase 10 */
 .timer-full.follow { gap: 12px; }
-/* Move pictures (lib/movePicture.js): photo, RepDB drawing or our own
-   drawing. Two poses swap every 1.5 s on the big picture. */
+/* Move pictures (lib/movePicture.js): always a photo. Two poses swap
+   every 1.5 s on the big picture. */
 .move-pic { position: relative; overflow: hidden; background: var(--surface2); flex: none; }
 .move-pic.big { width: min(100%, 420px, 45dvh); aspect-ratio: 3 / 2; /* at most 30% of a short screen's height, so Pause and Stop stay on screen */ border-radius: var(--r-lg); }
 .move-pic.thumb { width: 56px; height: 42px; border-radius: var(--r-sm); }

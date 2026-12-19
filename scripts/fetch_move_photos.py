@@ -84,7 +84,7 @@ def main() -> None:
     ids = photo_ids()
     fetched = 0
     for pid in ids:
-        if (out / f"{pid}.webp").is_file():
+        if (out / f"{pid}.webp").is_file() and (out / f"{pid}-t.webp").is_file():
             continue
         data = _get(PEXELS.format(id=pid))
         if not data.startswith(b"\xff\xd8"):

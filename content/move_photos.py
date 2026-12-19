@@ -60,10 +60,10 @@ MOVE_PHOTO_GROUPS = [
         "Child's pose rest", 'Thread the needle',
     ]),
     (4534594, 'Vlada Karpovich', 'standing split', [
-        'Dancer pose', 'Warrior III',
+        'Warrior III',
     ]),
     (4534578, 'Vlada Karpovich', 'downward dog', [
-        'Downward dog', 'Dolphin pose',
+        'Downward dog', 'Dolphin pose', 'Pike Push-up', 'Pike push-ups', 'Incline Pike Push-up',
     ]),
     (4534590, 'Vlada Karpovich', 'easy seat', [
         'Easy breathing', 'Deep breaths', 'Box breathing', 'Slow breathing',
@@ -87,7 +87,7 @@ MOVE_PHOTO_GROUPS = [
         'Seated forward fold', 'Head to knee fold',
     ]),
     (4534603, 'Vlada Karpovich', 'kneeling lunge', [
-        'Low lunge', 'Lizard pose', 'Bird dog hold', 'Bird Dog',
+        'Low lunge', 'Lizard pose',
     ]),
     (4534575, 'Vlada Karpovich', 'reverse warrior', [
         'Reverse warrior',
@@ -96,7 +96,7 @@ MOVE_PHOTO_GROUPS = [
         'Side angle',
     ]),
     (4534658, 'Vlada Karpovich', 'sphinx', [
-        'Sphinx', 'Locust pose',
+        'Sphinx',
     ]),
     (4534585, 'Vlada Karpovich', 'cobra', [
         'Cobra',
@@ -146,7 +146,7 @@ MOVE_PHOTO_GROUPS = [
         'Wall angels', 'Wall Slide', 'Forward Wall',
     ]),
     (4426393, 'Ketut Subiyanto', 'standing quad stretch', [
-        'Standing quad stretch',
+        'Standing quad stretch', 'Dancer pose',
     ]),
     (4426322, 'Ketut Subiyanto', 'standing knee hug', [
         'Standing knee hug', 'Walking knee hugs', 'Standing knee to elbow', 'Standing side crunch',
@@ -161,7 +161,7 @@ MOVE_PHOTO_GROUPS = [
         'Burpees', 'Step-back burpees',
     ]),
     (8401198, 'RDNE Stock project', 'feet-up push-up', [
-        'Pike Push-up', 'Pike push-ups', 'Feet-elevated Pike Push-up', 'Incline Pike Push-up',
+        'Feet-elevated Pike Push-up',
     ]),
     (4775201, 'Maksim Goncharenok', 'push-up', [
         'Knee Push-up', 'Archer Push-up',
@@ -171,6 +171,8 @@ MOVE_PHOTO_GROUPS = [
     ]),
 ]
 
+# These win over exercise_photos.py and GUIDED_PHOTOS on purpose (e.g. Bridge,
+# Child's pose rest, Seated forward fold), so yoga moves share one room.
 MOVE_PHOTOS = {name: pid for pid, _, _, names in MOVE_PHOTO_GROUPS for name in names}
 PHOTOGRAPHERS = sorted({by for _, by, _, _ in MOVE_PHOTO_GROUPS})
 
@@ -180,7 +182,10 @@ MOVE_DB_PHOTOS = {
     'Ankle rolls': 'Ankle_Circles',
     'Arm cross swings': 'Dynamic_Chest_Stretch',
     'Arm swings': 'Arm_Circles',
-    'Bear crawl hold': 'Plank',
+    'Bear crawl hold': 'Cat_Stretch',
+    'Bird dog hold': 'Cat_Stretch',
+    'Bird Dog': 'Cat_Stretch',
+    'Locust pose': 'Superman',
     'Box Pistol Squat': 'Bodyweight_Squat',
     'Boxer shuffle': 'Rope_Jumping',
     'Chest doorway stretch': 'One_Arm_Against_Wall',
