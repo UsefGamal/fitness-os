@@ -83,6 +83,10 @@ final class WorkoutNotif {
         /** Rest over can log the set it shows (and it is a timed hold: Start set). */
         boolean canLog = false;
         boolean timed = false;
+        /** When the rest ends as the phone writes a time ("7:42 PM"), or "". */
+        String restEndsClock = "";
+        /** Where each exercise ends, in sets done (all but the last), for the dots on the bar. */
+        int[] marks = new int[0];
     }
 
     /** What the notification says, the same for every tier. */
@@ -102,6 +106,8 @@ final class WorkoutNotif {
         int progress = 0;
         /** The bar in this many equal parts, one per set of the exercise (0 = one bar). */
         int segments = 0;
+        /** Dots on the bar where an exercise ends (bar units), or none. */
+        int[] marks = new int[0];
         ExerciseSymbol symbol = ExerciseSymbol.LIFT;
         List<Action> actions = Collections.emptyList();
         /** Buzz and sound once (rest over); every other state is silent. */
@@ -132,11 +138,17 @@ final class WorkoutNotif {
                 // the exercise up next (short, so One UI doesn't cut it),
                 // the set line under it, and a bar with one part per set:
                 // the sets done are full and the next one fills with the rest.
-                m.title = s.exercise.isEmpty() ? t.get("rest", "Rest") : s.exercise;
-                m.text = s.setLine;
-                m.sub = paused ? t.get("workoutPaused", "Workout paused") : t.get("restNextSet", "Rest · next set");
+                // Talabat look (18 Dec, option B): the bold line says when you
+                // go again, the small line what's next, the bar is the whole
+                // workout with a dot where each exercise ends, two buttons.
+                if (paused) m.title = fill(t.get("restPausedLeft", "Rest paused · {label}"), clock(left));
+                else if (!s.restEndsClock.isEmpty()) m.title = fill(t.get("nextSetAt", "Next set at {label}"), s.restEndsClock);
+                else m.title = s.exercise.isEmpty() ? t.get("rest", "Rest") : s.exercise;
+                m.text = joinDot(s.exercise, s.setLine);
                 int[] set = setOf(s.setLine);
-                if (set != null) {
+                if (s.planned > 0 && s.marks.length > 0) {
+                    wholeWorkout(m, s);
+                } else if (set != null) {
                     m.segments = set[1];
                     m.progressMax = set[1] * max;
                     m.progress = (set[0] - 1) * max + restGone(max, leftS);
@@ -144,30 +156,31 @@ final class WorkoutNotif {
                     m.progressMax = max;
                     m.progress = restGone(max, leftS);
                 }
-                m.symbol = ExerciseSymbol.REST;
+                m.symbol = s.exercise.isEmpty() ? ExerciseSymbol.REST : ExerciseSymbol.forName(s.exercise);
                 if (paused) {
                     m.chip = clock(left);
                 } else {
                     m.clockAt = s.restEndsAt;
                     m.countDown = true;
                 }
-                m.actions = list(Action.ADD_15, paused ? Action.RESUME_REST : Action.PAUSE_REST, Action.SKIP_REST);
+                m.actions = list(paused ? Action.RESUME_REST : Action.ADD_15, Action.SKIP_REST);
                 return m;
             }
             case SET: {
-                m.title = s.exercise.isEmpty() ? t.get("setGoing", "Set going") : s.exercise;
-                m.text = s.setLine;
-                m.sub = s.progressText;
+                String part = setPart(s.setLine);
+                m.title = part.isEmpty() ? t.get("setGoing", "Set going") : fill(t.get("setGoingN", "{label} going"), part);
+                m.text = joinDot(s.exercise, otherPart(s.setLine));
                 m.clockAt = s.setStartedAt;
                 m.symbol = ExerciseSymbol.forName(s.exercise);
                 workoutBar(m, s);
-                m.actions = list(Action.DONE_SET, Action.OPEN);
+                m.actions = list(Action.DONE_SET);
                 return m;
             }
             case REST_OVER: {
-                m.title = s.exercise.isEmpty() ? t.get("done", "Rest done") : s.exercise;
-                m.text = !s.setLine.isEmpty() ? s.setLine : t.get("nextSet", "Time for your next set");
-                m.sub = t.get("done", "Rest done");
+                String part = setPart(s.setLine);
+                m.title = part.isEmpty() ? t.get("go", "GO") : fill(t.get("goSet", "Go · {label}"), part);
+                String what = joinDot(s.exercise, otherPart(s.setLine));
+                m.text = !what.isEmpty() ? what : t.get("nextSet", "Time for your next set");
                 m.chip = t.get("go", "GO");
                 m.symbol = ExerciseSymbol.forName(s.exercise);
                 workoutBar(m, s);
@@ -175,7 +188,6 @@ final class WorkoutNotif {
                 List<Action> a = new ArrayList<>();
                 if (s.canLog) a.add(s.timed ? Action.START_SET : Action.LOG_SET);
                 a.add(Action.MORE_REST);
-                a.add(Action.OPEN);
                 m.actions = Collections.unmodifiableList(a);
                 return m;
             }
@@ -185,15 +197,14 @@ final class WorkoutNotif {
                 String name = !s.exercise.isEmpty() ? s.exercise : (!s.workout.isEmpty() ? s.workout : t.get("workout", "Workout"));
                 m.title = paused ? t.get("workoutPaused", "Workout paused") : name;
                 m.text = paused ? name : s.setLine;
-                m.sub = s.progressText;
                 m.symbol = ExerciseSymbol.forName(s.exercise);
                 workoutBar(m, s);
                 if (paused) {
                     m.chip = stopwatchChip(s.activeMs);
-                    m.actions = list(Action.RESUME_WORKOUT, Action.OPEN);
+                    m.actions = list(Action.RESUME_WORKOUT);
                 } else {
                     m.clockAt = s.now - Math.max(0, s.activeMs);
-                    m.actions = list(Action.PAUSE_WORKOUT, Action.OPEN);
+                    m.actions = list(Action.PAUSE_WORKOUT);
                 }
                 return m;
             }
@@ -205,6 +216,10 @@ final class WorkoutNotif {
     /** The exercise's sets as the bar (one part each, the sets before this one full),
      * else the whole workout's sets when the app sent them. */
     private static void workoutBar(Model m, State s) {
+        if (s.planned > 0 && s.marks.length > 0) {
+            wholeWorkout(m, s);
+            return;
+        }
         int[] set = setOf(s.setLine);
         if (set != null) {
             m.segments = set[1];
@@ -215,6 +230,60 @@ final class WorkoutNotif {
         if (s.planned <= 0) return;
         m.progressMax = s.planned;
         m.progress = Math.max(0, Math.min(s.planned, s.done));
+    }
+
+    /** The whole workout as the bar: sets done of planned, a dot where each exercise ends. */
+    private static void wholeWorkout(Model m, State s) {
+        m.progressMax = s.planned;
+        m.progress = Math.max(0, Math.min(s.planned, s.done));
+        m.segments = 0;
+        m.marks = marksWithin(s.marks, s.planned);
+    }
+
+    /** The marks that fall inside the bar, in order, at most 20. */
+    static int[] marksWithin(int[] marks, int max) {
+        if (marks == null) return new int[0];
+        int[] out = new int[Math.min(marks.length, 20)];
+        int n = 0;
+        int last = 0;
+        for (int v : marks) {
+            if (n >= out.length) break;
+            if (v > last && v < max) {
+                out[n++] = v;
+                last = v;
+            }
+        }
+        return java.util.Arrays.copyOf(out, n);
+    }
+
+    /** "Set 3 of 4" from a set line, or "". */
+    static String setPart(String line) {
+        if (line == null) return "";
+        java.util.regex.Matcher mt = SET_OF.matcher(line);
+        return mt.find() ? mt.group(0) : "";
+    }
+
+    /** The set line without its "Set 3 of 4" part ("60 kg × 8"). */
+    static String otherPart(String line) {
+        if (line == null) return "";
+        String part = setPart(line);
+        if (part.isEmpty()) return line.trim();
+        StringBuilder out = new StringBuilder();
+        for (String bit : line.split(" · ")) {
+            String b = bit.trim();
+            if (b.isEmpty() || b.equals(part)) continue;
+            if (out.length() > 0) out.append(" · ");
+            out.append(b);
+        }
+        return out.toString();
+    }
+
+    static String joinDot(String a, String b) {
+        a = a == null ? "" : a.trim();
+        b = b == null ? "" : b.trim();
+        if (a.isEmpty()) return b;
+        if (b.isEmpty()) return a;
+        return a + " · " + b;
     }
 
     private static final java.util.regex.Pattern SET_OF = java.util.regex.Pattern.compile("Set (\\d{1,2}) of (\\d{1,2})");

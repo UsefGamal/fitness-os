@@ -468,6 +468,7 @@ export default function Workout() {
       sendCard(cardFor({
         workoutId: active.id, title: day.label, exercise: ex?.name || '', setNo: work + 1, setsPlanned: ex?.sets || 0,
         weightKg: weight, reps, targetReps: ex?.reps, timed: isTimed, done, planned,
+        exerciseSets: day.exercises.map((x) => x.sets),
         activeMs: activeMs(active, Date.now()), paused: Boolean(active.paused_at), allDone: t('shade.allDone'),
         photo: shadePhoto(photoSrc(entry?.photos?.[0])),
       }));

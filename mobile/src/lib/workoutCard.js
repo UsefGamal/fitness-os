@@ -5,15 +5,30 @@
 
 import { shadeLines } from './restTimer.js';
 
+/** Where each exercise ends on a bar of `planned` sets ([3, 4, 3] of 10 -> [3, 7]),
+ * or [] when the counts don't add up to the plan or there is only one exercise. */
+export function marksFor(exerciseSets, planned) {
+  const counts = (Array.isArray(exerciseSets) ? exerciseSets : []).map((n) => Math.max(0, Math.round(Number(n) || 0)));
+  const total = counts.reduce((a, b) => a + b, 0);
+  if (counts.length < 2 || counts.length > 21 || total !== Number(planned)) return [];
+  const out = [];
+  let at = 0;
+  for (const n of counts.slice(0, -1)) {
+    at += n;
+    if (n > 0 && at < total) out.push(at);
+  }
+  return out;
+}
+
 /**
  * The card for the shade, or null when there is no workout.
  * `key` is everything the card says except the clock: when it is the same,
  * nothing needs sending.
  * @param {{ workoutId?: number, title?: string, exercise?: string, setNo?: number, setsPlanned?: number,
  *   weightKg?: number, reps?: number, targetReps?: string | number, timed?: boolean, done?: number, planned?: number,
- *   activeMs?: number, paused?: boolean, allDone?: string, setsWord?: string, photo?: string, progressText?: string, detailText?: string }} p
+ *   activeMs?: number, paused?: boolean, allDone?: string, setsWord?: string, photo?: string, progressText?: string, detailText?: string, exerciseSets?: number[] }} p
  */
-export function cardFor({ workoutId, title = '', exercise = '', setNo = 0, setsPlanned = 0, weightKg = 0, reps = 0, targetReps = '', timed = false, done = 0, planned = 0, activeMs = 0, paused = false, allDone = '', photo = '', progressText = '', detailText = '' } = {}) {
+export function cardFor({ workoutId, title = '', exercise = '', setNo = 0, setsPlanned = 0, weightKg = 0, reps = 0, targetReps = '', timed = false, done = 0, planned = 0, activeMs = 0, paused = false, allDone = '', photo = '', progressText = '', detailText = '', exerciseSets = [] } = {}) {
   if (!(workoutId > 0)) return null;
   const finished = planned > 0 && done >= planned;
   const lines = finished || (setsPlanned > 0 && setNo > setsPlanned) ? { detail: '' } : shadeLines({ setNo, setsPlanned, ...(timed ? { targetReps: reps ? `${Math.round(reps)}s` : targetReps } : { weightKg, reps, targetReps }) });
@@ -30,6 +45,8 @@ export function cardFor({ workoutId, title = '', exercise = '', setNo = 0, setsP
     planned: Math.max(0, Number(planned) || 0),
     // The exercise's bundled photo (restTimer.shadePhoto), or '' once all sets are done.
     photo: finished ? '' : String(photo || ''),
+    // Where each exercise ends, in sets: the dots on the notification's bar.
+    marks: marksFor(exerciseSets, planned),
   };
   return { ...card, activeMs: Math.max(0, Math.round(activeMs) || 0), key: JSON.stringify(card) };
 }
