@@ -968,7 +968,7 @@ export default {
   'about.pictures': 'Exercise pictures',
   'about.photos': 'Photos: free-exercise-db',
   'about.photosNote': 'Public domain.',
-  'about.movePhotos': 'More photos: Pexels',
+  'about.movePhotos': 'More photos and clips: Pexels',
   'about.movePhotosNote': 'Free to use. By {names}. Opens Pexels in your browser.',
   'about.reportNote': 'Versions, counts and recent errors only; nothing personal.',
 

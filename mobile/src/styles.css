@@ -540,8 +540,8 @@ details.more > summary::-webkit-details-marker { display: none; }
 
 /* Phase 10 */
 .timer-full.follow { gap: 12px; }
-/* Move pictures (lib/movePicture.js): always a photo. Two poses swap
-   every 1.5 s on the big picture. */
+/* Move pictures (lib/movePicture.js): a looping clip or a photo. Two photo
+   poses swap every 1.5 s on the big picture. */
 .move-pic { position: relative; overflow: hidden; background: var(--surface2); flex: none; }
 .move-pic.big { width: min(100%, 420px, 45dvh); aspect-ratio: 3 / 2; /* at most 30% of a short screen's height, so Pause and Stop stay on screen */ border-radius: var(--r-lg); }
 .move-pic.thumb { width: 56px; height: 42px; border-radius: var(--r-sm); }
@@ -551,7 +551,9 @@ details.more > summary::-webkit-details-marker { display: none; }
 @keyframes pose-swap { 50% { opacity: 1; } }
 /* reduce-motion mirror: Settings > Look > Reduce motion */
 :root[data-motion="reduce"] .move-pic .pose-end { animation: none; }
-@media (prefers-reduced-motion: reduce) { .move-pic .pose-end { animation: none; } }
+/* A clip's loop sits over its still frame; Reduce motion keeps the still. */
+:root[data-motion="reduce"] .move-pic .clip-loop { display: none; }
+@media (prefers-reduced-motion: reduce) { .move-pic .pose-end { animation: none; } .move-pic .clip-loop { display: none; } }
 .warm-line { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .follow-name { font-size: calc(var(--fs-t2) * var(--ts)); font-weight: 700; text-align: center; padding: 0 16px; }
 .follow-line { text-align: center; padding: 0 24px; }

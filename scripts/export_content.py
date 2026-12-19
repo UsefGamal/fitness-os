@@ -34,6 +34,7 @@ from content import (  # noqa: E402
     meal_library,
     meal_plan,
     milestones,
+    move_clips,
     move_photos,
     progressions,
     recovery_program,
@@ -100,6 +101,9 @@ def build_content() -> dict:
                 "move_photos": move_photos.MOVE_PHOTOS,
                 "move_photographers": move_photos.PHOTOGRAPHERS,
                 "timed_photos": move_photos.TIMED_LINE_PHOTOS,
+                # Looping clips that win over the photo (content/move_clips.py).
+                "move_clips": move_clips.MOVE_CLIP_KEYS,
+                "move_videographers": move_clips.VIDEOGRAPHERS,
                 "cooldown": {
                     "max": cooldown_stretches.COOLDOWN_MAX,
                     "stretches": [

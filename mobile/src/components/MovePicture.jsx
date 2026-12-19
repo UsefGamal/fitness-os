@@ -1,6 +1,6 @@
-// A move's photo (lib/movePicture.js). With two poses the big picture swaps
-// start and end every 1.5 s so the movement shows (CSS only; still under
-// Reduce motion).
+// A move's picture (lib/movePicture.js). A clip plays its loop over a still
+// frame; with two photo poses the big picture swaps start and end every
+// 1.5 s. Both are CSS only, and still under Reduce motion.
 
 /** @param {{ picture: any, size?: 'big' | 'thumb' }} props */
 export default function MovePicture({ picture, size = 'big' }) {
@@ -12,7 +12,7 @@ export default function MovePicture({ picture, size = 'big' }) {
   return (
     <div className={cls} aria-hidden="true">
       {srcs.map((src, i) => (
-        <img key={src} src={src} alt="" className={i === 1 ? 'pose-end' : undefined} loading={thumb ? 'lazy' : undefined} onError={(e) => { e.currentTarget.hidden = true; }} />
+        <img key={src} src={src} alt="" className={i === 1 ? (picture.kind === 'clip' ? 'clip-loop' : 'pose-end') : undefined} loading={thumb ? 'lazy' : undefined} onError={(e) => { e.currentTarget.hidden = true; }} />
       ))}
     </div>
   );

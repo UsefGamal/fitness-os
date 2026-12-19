@@ -1,5 +1,6 @@
-// Which photo shows a move (Dec 2026): every move shows a real person.
-// The move's own photo (content/move_photos.py, Pexels) first, then a
+// Which picture shows a move (Dec 2026): every move shows a real person.
+// A short looping clip of the move (content/move_clips.py) first, then the
+// move's own photo (content/move_photos.py, Pexels), then a
 // free-exercise-db photo, and for a timed line ("5 min easy walk or bike")
 // a photo of the activity. Pure, tested beside it.
 
@@ -20,16 +21,21 @@ function lookup(table, name) {
 /** A move photo id -> its bundled URLs (scripts/fetch_move_photos.py). */
 export const movePhotoSrc = (id) => `move-photos/${id}.webp`;
 const movePhotoThumb = (id) => `move-photos/${id}-t.webp`;
+/** A clip key -> its loop (scripts/fetch_move_clips.py). */
+export const moveClipSrc = (key) => `move-clips/${key}.webp`;
 
 /** A free-exercise-db entry -> a picture. */
 const dbPicture = (entry) => ({ kind: 'photo', srcs: entry.photos.slice(0, 2).map(photoSrc), thumb: photoSrc(thumbOf(entry)), entry });
 
 /** The picture for a plan line or a move name, or null:
+ *   { kind: 'clip', srcs: [still, loop], thumb }   a looping clip
  *   { kind: 'photo', srcs, thumb, entry? }   start (and end) pose
  * `byId` is the loaded catalogue's map; without it only the move photos show. */
 export function pictureFor(line, training, byId) {
   if (!line) return null;
   const name = moveName(line) || line;
+  const clip = lookup(training?.move_clips, name);
+  if (clip) return { kind: 'clip', srcs: [`move-clips/${clip}-s.webp`, moveClipSrc(clip)], thumb: `move-clips/${clip}-t.webp` };
   const own = lookup(training?.move_photos, name);
   if (own) return { kind: 'photo', srcs: [movePhotoSrc(own)], thumb: movePhotoThumb(own) };
   if (!byId) return null;

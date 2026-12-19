@@ -22,8 +22,8 @@ const nextTo = (src) => async (p) => {
 const SHOTS = [
   ['1-follow-list', '/follow?src=warmup:upper', ulppl, null],
   ['2-follow-warmup', '/follow?src=warmup:upper', ulppl, play],
-  ['3-follow-boxing', '/follow?src=guided:boxing.1', (d) => d, nextTo('move-photos/99449')],
-  ['4-follow-yoga', '/follow?src=guided:yoga.1', (d) => d, nextTo('move-photos/6739078')],
+  ['3-follow-boxing', '/follow?src=guided:boxing.1', (d) => d, nextTo('move-clips/straight')],
+  ['4-follow-yoga', '/follow?src=guided:yoga.1', (d) => d, nextTo('move-clips/warrior-1')],
   ['4b-yoga-list', '/follow?src=guided:yoga.1', (d) => d, null],
   ['5-plan-warmup', '/plan', ulppl, async (p) => { await p.locator('details.warm-more summary').first().click(); await p.waitForTimeout(400); await p.locator('details.warm-more').first().scrollIntoViewIfNeeded(); }],
   ['6-about-credit', '/settings/about', (d) => d, async (p) => { await p.getByText(en['about.pictures']).scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, 200)); }],

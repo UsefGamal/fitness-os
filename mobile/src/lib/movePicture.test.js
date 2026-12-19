@@ -4,7 +4,7 @@ import test from 'node:test';
 import content from '../content.json' with { type: 'json' };
 import { followSteps } from './followAlong.js';
 import { GUIDED_KEYS, guidedPlan, isRest } from './guidedSessions.js';
-import { movePhotoSrc, pictureFor } from './movePicture.js';
+import { moveClipSrc, movePhotoSrc, pictureFor } from './movePicture.js';
 
 const T = content.training;
 // A stand-in catalogue: every id the photo table names, with two photos.
@@ -25,14 +25,20 @@ test('line spellings find the same photo', () => {
   assert.equal(pictureFor('Decline Push-up (harder)', T, byId).entry.id, 'Decline_Push-Up');
 });
 
-test('a move with its own photo shows it, even before the catalogue loads', () => {
+test('a move with its own clip plays it over a still frame, even before the catalogue loads', () => {
   const p = pictureFor('Jab', T, null);
-  assert.deepEqual(p, { kind: 'photo', srcs: [movePhotoSrc(9944908)], thumb: 'move-photos/9944908-t.webp' });
+  assert.deepEqual(p, { kind: 'clip', srcs: ['move-clips/straight-s.webp', moveClipSrc('straight')], thumb: 'move-clips/straight-t.webp' });
+  assert.equal(pictureFor('Seated forward fold', T, byId).srcs[1], moveClipSrc('seated-fold'));
+});
+
+test('a move with its own photo shows it, even before the catalogue loads', () => {
+  const p = pictureFor('Half moon', T, null);
+  assert.deepEqual(p, { kind: 'photo', srcs: [movePhotoSrc(4534609)], thumb: 'move-photos/4534609-t.webp' });
   assert.equal(pictureFor('Leg swings x10/leg', T, null), null);
 });
 
 test('a move photo wins over a catalogue photo, so a session keeps one look', () => {
-  assert.equal(pictureFor('Seated forward fold', T, byId).srcs[0], movePhotoSrc(4534645));
+  assert.equal(pictureFor('Half pigeon', T, byId).srcs[0], movePhotoSrc(4534653));
   assert.equal(pictureFor('Leg swings x10/leg', T, byId).entry.id, 'Front_Leg_Raises');
 });
 
@@ -42,7 +48,7 @@ test('timed lines get a photo of the activity', () => {
   assert.equal(pictureFor('5 min easy walk on the treadmill', T, byId).entry.id, 'Walking_Treadmill');
   assert.equal(pictureFor('3 min jog in place', T, byId).entry.id, 'Jogging_Treadmill');
   // Recovery lines lose their minutes in Follow along, so they match by name.
-  assert.equal(pictureFor('Slow breathing', T, byId).srcs[0], movePhotoSrc(4534590));
+  assert.equal(pictureFor('Slow breathing', T, byId).srcs[1], moveClipSrc('easy-seat'));
   assert.equal(pictureFor('Foam roll quads and calves', T, byId).entry.id, 'Quadriceps-SMR');
   assert.equal(pictureFor('Easy walk', T, byId).entry.id, 'Trail_Running_Walking');
 });
